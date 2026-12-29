@@ -1,0 +1,76 @@
+"use client";
+
+import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
+import { GoalFormField } from "@/components/savings-goals/GoalFormField";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { BILL_REPEATS, type BillRepeat } from "@/lib/bills/bill-repeat";
+
+export interface BillScheduleFieldsProps {
+  idPrefix: string;
+  repeat: BillRepeat;
+  firstDue: string;
+  secondDay: string;
+  firstDueError: string | undefined;
+  secondDayError: string | undefined;
+  onRepeatChange: (repeat: BillRepeat) => void;
+  onFirstDueChange: (firstDue: string) => void;
+  onSecondDayChange: (secondDay: string) => void;
+}
+
+/**
+ * A Bill's schedule (#1291, design section 3): how often it repeats, the
+ * day it is first due, and, twice a month, its second day of the month.
+ */
+export function BillScheduleFields({
+  idPrefix,
+  repeat,
+  firstDue,
+  secondDay,
+  firstDueError,
+  secondDayError,
+  onRepeatChange,
+  onFirstDueChange,
+  onSecondDayChange,
+}: BillScheduleFieldsProps) {
+  const repeatId = `${idPrefix}-repeat`;
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={repeatId}>{COPY.repeatLabel}</Label>
+        <Select
+          id={repeatId}
+          value={repeat}
+          onChange={(e) => {
+            const next = BILL_REPEATS.find((r) => r === e.target.value);
+            if (next !== undefined) onRepeatChange(next);
+          }}
+        >
+          {BILL_REPEATS.map((option) => (
+            <option key={option} value={option}>
+              {COPY.repeatOptions[option]}
+            </option>
+          ))}
+        </Select>
+      </div>
+      <GoalFormField
+        id={`${idPrefix}-first-due`}
+        label={COPY.firstDueLabel}
+        type="date"
+        value={firstDue}
+        error={firstDueError}
+        onValueChange={onFirstDueChange}
+      />
+      {repeat === "twiceMonthly" && (
+        <GoalFormField
+          id={`${idPrefix}-second-day`}
+          label={COPY.secondDayLabel}
+          inputMode="numeric"
+          value={secondDay}
+          error={secondDayError}
+          onValueChange={onSecondDayChange}
+        />
+      )}
+    </>
+  );
+}

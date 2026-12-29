@@ -1,0 +1,162 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { BILL_DIALOG_COPY, BillDialog } from "@/components/bills/BillDialog";
+import { optionalLabelText } from "@/components/field-label/FieldLabel";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
+
+const SET_ASIDE_LABEL = optionalLabelText(BILL_DIALOG_COPY.setAsideLabel);
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.setSystemTime(new Date("2027-01-10T12:00:00"));
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+function renderDialog(props: Partial<Parameters<typeof BillDialog>[0]> = {}) {
+  const onSubmit = vi.fn().mockResolvedValue(undefined);
+  render(
+    <BillDialog
+      open={true}
+      onOpenChange={vi.fn()}
+      onSubmit={onSubmit}
+      accounts={[]}
+      cards={[]}
+      {...props}
+    />,
+  );
+  return { onSubmit };
+}
+
+function fill(label: string, value: string) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+}
+
+/** A $600 Bill due every 6 months, first due in March. */
+function fillInsurance() {
+  fill(BILL_DIALOG_COPY.nameLabel, "Car Insurance");
+  fill(BILL_DIALOG_COPY.amountLabel, "600");
+  fill(BILL_DIALOG_COPY.repeatLabel, "halfYear");
+  fill(BILL_DIALOG_COPY.firstDueLabel, "2027-03-03");
+}
+
+function submit() {
+  fireEvent.click(
+    screen.getByRole("button", { name: BILL_DIALOG_COPY.createButton }),
+  );
+}
+
+describe("BillDialog (#1291)", () => {
+  it("sets aside the prorated amount by default", async () => {
+    const { onSubmit } = renderDialog({ freeMoney: 1000 });
+    fillInsurance();
+    submit();
+    await vi.waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith({
+        cadence: { anchorOn: "2027-03-03", every: 6, unit: "month" },
+        isFixed: false,
+        name: "Car Insurance",
+        periodAmount: 600,
+        setAside: 300,
+      });
+    });
+    expect(
+      screen.getByText(BILL_DIALOG_COPY.aboutMonthly({ amount: "$100" })),
+    ).toBeDefined();
+  });
+
+  it("caps the default at the free money and spreads the rest until due", () => {
+    renderDialog({ freeMoney: 120 });
+    fillInsurance();
+    expect(
+      screen.getByText(
+        BILL_DIALOG_COPY.setAsideSpread({
+          amount: "$160.00",
+          month: "March",
+          then: "$100.00",
+        }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("refuses more set aside than the Ledger has free", () => {
+    const { onSubmit } = renderDialog({ freeMoney: 120 });
+    fillInsurance();
+    fill(SET_ASIDE_LABEL, "200");
+    submit();
+    expect(
+      screen.getByText(
+        BILL_DIALOG_COPY.setAsideAboveFree({ amount: "$120.00" }),
+      ),
+    ).toBeDefined();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("requires a name, an amount and a first due day", () => {
+    const { onSubmit } = renderDialog({ freeMoney: 0 });
+    submit();
+    expect(
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({ field: BILL_DIALOG_COPY.nameLabel }),
+      ),
+    ).toBeDefined();
+    expect(
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({ field: BILL_DIALOG_COPY.amountLabel }),
+      ),
+    ).toBeDefined();
+    expect(
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({
+          field: BILL_DIALOG_COPY.firstDueLabel,
+        }),
+      ),
+    ).toBeDefined();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("refuses a new Bill first due before today", () => {
+    renderDialog({ freeMoney: 0 });
+    fillInsurance();
+    fill(BILL_DIALOG_COPY.firstDueLabel, "2027-01-01");
+    submit();
+    expect(
+      screen.getByText(BILL_DIALOG_COPY.firstDueBeforeToday),
+    ).toBeDefined();
+  });
+
+  it("asks for the second day of a twice-a-month Bill", () => {
+    renderDialog({ freeMoney: 0 });
+    fillInsurance();
+    fill(BILL_DIALOG_COPY.repeatLabel, "twiceMonthly");
+    fill(BILL_DIALOG_COPY.secondDayLabel, "3");
+    submit();
+    expect(screen.getByText(BILL_DIALOG_COPY.secondDayInvalid)).toBeDefined();
+  });
+
+  it("edits a Bill without asking what is set aside", async () => {
+    const { onSubmit } = renderDialog({
+      bill: {
+        cadence: { anchorOn: "2026-12-01", every: 1, unit: "month" },
+        isFixed: true,
+        name: "Rent",
+        periodAmount: 1800,
+      },
+      heldNextMonth: 0,
+    });
+    expect(screen.queryByLabelText(SET_ASIDE_LABEL)).toBeNull();
+    fill(BILL_DIALOG_COPY.amountLabel, "1850");
+    fireEvent.click(
+      screen.getByRole("button", { name: BILL_DIALOG_COPY.saveButton }),
+    );
+    await vi.waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ periodAmount: 1850, setAside: 0 }),
+      );
+    });
+  });
+});
