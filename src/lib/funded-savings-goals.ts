@@ -23,22 +23,51 @@ export function withGoalFunding(
   transactions: BudgetLedgerTransaction[],
   postedThrough: CalendarDay,
 ): FundedSavingsGoal[] {
-  const funding = { collected: {}, funded: {}, owed: {} };
-  const posted = postedTransactions(transactions, postedThrough);
-  for (const ledgerId of new Set(goals.map((goal) => goal.ledgerId))) {
-    // Through `postedThrough`'s month, so each budget's carry-over past its
-    // carryover cap goes to the goals on the 1st (#1156).
-    const ledger = computeLedgerGoalFunding(
-      goals.filter((goal) => goal.ledgerId === ledgerId),
-      posted.filter((tx) => tx.ledgerId === ledgerId),
-      undefined,
-      calendarDayMonth(postedThrough),
-    );
+  return shownWithFunding(
+    goals,
+    mergedFundingFigures(
+      ledgersGoalFunding(goals, transactions, postedThrough).values(),
+    ),
+  );
+}
+
+/** Several ledgers' per-goal figures in one, each goal's from its own. */
+export function mergedFundingFigures(
+  ledgers: Iterable<GoalFundingFigures>,
+): GoalFundingFigures {
+  const funding: GoalFundingFigures = { collected: {}, funded: {}, owed: {} };
+  for (const ledger of ledgers) {
     Object.assign(funding.funded, ledger.funded);
     Object.assign(funding.owed, ledger.owed);
     Object.assign(funding.collected, ledger.collected);
   }
-  return shownWithFunding(goals, funding);
+  return funding;
+}
+
+/**
+ * Each ledger's replay (`computeLedgerGoalFunding`), by ledger id, over its
+ * transactions posted by `postedThrough`, as `withGoalFunding` runs it. Goals
+ * and transactions may span ledgers; only a ledger with a goal is replayed.
+ */
+export function ledgersGoalFunding(
+  goals: BudgetLedgerSavingsGoal[],
+  transactions: BudgetLedgerTransaction[],
+  postedThrough: CalendarDay,
+): Map<string, LedgerGoalFunding> {
+  const posted = postedTransactions(transactions, postedThrough);
+  return new Map(
+    [...new Set(goals.map((goal) => goal.ledgerId))].map((ledgerId) => [
+      ledgerId,
+      // Through `postedThrough`'s month, so each budget's carry-over past its
+      // carryover cap goes to the goals on the 1st (#1156).
+      computeLedgerGoalFunding(
+        goals.filter((goal) => goal.ledgerId === ledgerId),
+        posted.filter((tx) => tx.ledgerId === ledgerId),
+        undefined,
+        calendarDayMonth(postedThrough),
+      ),
+    ]),
+  );
 }
 
 /** The per-goal figures of a replay that the app shows on each goal. */

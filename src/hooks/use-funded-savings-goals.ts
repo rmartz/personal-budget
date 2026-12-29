@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useSavingsGoals } from "@/hooks/use-savings-goals";
@@ -10,6 +10,7 @@ import { latestMoveOut } from "@/lib/earmarks/earmark-lock";
 import { isBudget, splitBudgets } from "@/lib/firebase/schema/savings-goals";
 import { shownWithFunding } from "@/lib/funded-savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
+import { ledgerGoalEtas } from "@/lib/ledger-goal-etas";
 import { availableLedgerMoney } from "@/lib/ledgers/available-money";
 import { splitScheduled } from "@/lib/ledgers/scheduled";
 
@@ -39,6 +40,9 @@ import { splitScheduled } from "@/lib/ledgers/scheduled";
  * nothing until its date (#1157). `posted` are those transactions, for a
  * replay that must agree with it (`budgetOpeningFreeMoney`); `scheduled` are
  * the ones dated later. A list of every transaction takes both.
+ *
+ * `goalEtas` holds each open goal's expected funding date, as its page works
+ * it out (`ledgerGoalEtas`, #1067).
  */
 export function useFundedSavingsGoals(uid: string, ledgerId: string) {
   const goals = useSavingsGoals(uid, ledgerId);
@@ -73,6 +77,20 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
     [goals.savingsGoals, funding],
   );
 
+  // The moment the ETAs stand for, as a goal's page takes it on load.
+  const [referenceDate] = useState(() => new Date());
+  const goalEtas = useMemo(
+    () =>
+      ledgerGoalEtas({
+        budgetInflows: funding.budgetInflows,
+        budgets: shown.budgets,
+        inflows: funding.inflows,
+        ledgerGoals: shown.goals,
+        referenceDate,
+      }),
+    [funding, shown, referenceDate],
+  );
+
   const hasUnreadable = goals.hasUnreadable || transactions.hasUnreadable;
   const isLoading = goals.isLoading || transactions.isLoading;
   const error = goals.error ?? transactions.error;
@@ -85,6 +103,7 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
     inflows: funding.inflows,
     history: funding.history,
     budgetInflows: funding.budgetInflows,
+    goalEtas,
     available:
       isLoading || error !== undefined || hasUnreadable
         ? undefined

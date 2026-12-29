@@ -146,6 +146,20 @@ export const MixedStates: Story = {
   },
 };
 
+/** Every open goal with its ETA, sorted By ETA: no date sorts last (#1067). */
+export const SortedByEta: Story = {
+  args: {
+    ...MixedStates.args,
+    goalEtas: new Map([
+      ["goal-1", { kind: "funded" }],
+      ["goal-2", { kind: "eta", date: new Date(2027, 8, 1) }],
+      ["goal-3", { kind: "no-rate" }],
+      ["goal-4", { kind: "funded" }],
+    ]),
+    sort: "eta",
+  },
+};
+
 const closedGoals = [
   {
     id: "goal-5",

@@ -56,6 +56,7 @@ Tooltips (`InfoTooltip`, see [Hover Information](../../src/components/AGENTS.md#
 - A tooltip is never needed to finish a task.
 - It is succinct: one short line. A long tooltip is a UX smell that suggests the UI isn't intuitive. `local/max-tooltip-length` caps it at 120 characters.
 - Give the source, not the engine.
+- It sits on the figure it explains, not on the figure's label: "ETA" stays plain, and the date beside it carries the tooltip.
 
 ### Page notes
 

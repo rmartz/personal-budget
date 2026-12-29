@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { GOALS_LEDGER_PARAM } from "@/components/goals/goals-href";
 import { GoalsListView } from "@/components/goals/GoalsListView";
 import { useGoalsNewGoal } from "@/components/goals/use-goals-new-goal";
+import { useGoalsSort } from "@/components/goals/use-goals-sort";
 import { useGoalsStatus } from "@/components/goals/use-goals-status";
 import { NewSavingsGoalDialog } from "@/components/savings-goals/NewSavingsGoalDialog";
 import { useAllFundedSavingsGoals } from "@/hooks/use-all-funded-savings-goals";
@@ -13,7 +14,8 @@ import { useLedgers } from "@/hooks/use-ledgers";
 
 /**
  * The Goals page: every goal, or one ledger's when its URL names one, on the
- * tab `?status=` names (`goalsHref`). It reads the URL, so its page wraps it in
+ * tab `?status=` names (`goalsHref`), open goals in the order `?sort=` names
+ * (`useGoalsSort`). It reads the URL, so its page wraps it in
  * Suspense.
  */
 export function GoalsPageContent() {
@@ -22,10 +24,12 @@ export function GoalsPageContent() {
   const ledgerFilter =
     ledgerParam === null || ledgerParam === "" ? undefined : ledgerParam;
   const { status, selectStatus } = useGoalsStatus();
+  const { sort, selectSort } = useGoalsSort();
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const {
     goals,
+    goalEtas,
     isLoading: goalsLoading,
     error: goalsError,
   } = useAllFundedSavingsGoals(uid);
@@ -49,6 +53,7 @@ export function GoalsPageContent() {
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
       <GoalsListView
         goals={goals}
+        goalEtas={goalEtas}
         ledgerCashCaps={ledgerCashCaps}
         ledgerNames={ledgerNames}
         isLoading={goalsLoading}
@@ -56,6 +61,8 @@ export function GoalsPageContent() {
         ledgerFilter={ledgerFilter}
         status={status}
         onStatusChange={selectStatus}
+        sort={sort}
+        onSortChange={selectSort}
         onAddGoal={newGoal.openDialog}
       />
       <NewSavingsGoalDialog {...newGoal.dialogProps} />

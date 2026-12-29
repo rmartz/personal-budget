@@ -53,6 +53,15 @@ describe("useFundedSavingsGoals", () => {
     expect(result.current.savingsGoals[0]?.fundedAmount).toBe(250);
   });
 
+  it("dates each open goal from the ledger's deposits (#1067)", () => {
+    reads.goals = { savingsGoals: [goal], ...ready };
+    reads.transactions = { transactions: [deposit], ...ready };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoals("uid-1", "ledger-1"),
+    );
+    expect(result.current.goalEtas.get("goal-1")?.kind).toBe("eta");
+  });
+
   describe("with a deposit dated after today (#1157)", () => {
     const scheduled = { ...deposit, id: "tx-later", date: "2026-02-01" };
 

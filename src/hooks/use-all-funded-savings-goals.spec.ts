@@ -66,6 +66,26 @@ describe("useAllFundedSavingsGoals", () => {
     ]);
   });
 
+  it("dates each ledger's goals from that ledger's rate alone (#1067)", () => {
+    // Home's budget takes all of Home's deposits; Travel has no budget.
+    const groceries = {
+      ...makeGoal("groceries", "home"),
+      monthlyAmount: 400,
+      refills: true,
+    };
+    reads.goals = {
+      goals: [makeGoal("trip", "travel"), makeGoal("roof", "home"), groceries],
+      ...ready,
+    };
+    reads.transactions = {
+      transactions: [makeDeposit("travel", 250), makeDeposit("home", 400)],
+      ...ready,
+    };
+    const { result } = renderHook(() => useAllFundedSavingsGoals("uid-1"));
+    expect(result.current.goalEtas.get("roof")).toEqual({ kind: "no-rate" });
+    expect(result.current.goalEtas.get("trip")?.kind).toBe("eta");
+  });
+
   it("leaves deleted goals out", () => {
     reads.goals = {
       goals: [{ ...makeGoal("trip", "travel"), deletedAt: "2026-02-01" }],
