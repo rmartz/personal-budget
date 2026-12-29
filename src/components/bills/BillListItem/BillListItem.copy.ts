@@ -4,7 +4,7 @@ export const BILL_LIST_ITEM_COPY = {
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:
-    "Its payments still to come are removed. Its past payments stay, and its unspent money goes back to the Ledger.",
+    "Its payments still to come are removed. Its past payments stay. Its unspent money goes back to the Ledger.",
   deleteConfirmTitle: "Delete Bill?",
   dueLabel: ({ amount, day }: { amount: string; day: string }) =>
     `${amount} due ${day}`,

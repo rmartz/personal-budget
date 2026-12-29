@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import type { ProjectedFrom } from "@/components/bills/BillDialog/bill-form";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
 import { BillFixedField } from "@/components/bills/BillDialog/BillFixedField";
@@ -29,10 +30,10 @@ export interface BillDialogProps {
   /** The Bill being edited; leave it out to add one. */
   bill?: BillInput;
   /**
-   * When editing: what its "About … a month" projects from this month on
-   * (`BillRowFacts.projectedFromAmount`).
+   * When editing: what its "About … a month" projects from this month on,
+   * for the schedule and amount in the form (`projectedFromAfterEdit`).
    */
-  projectedFrom?: number;
+  projectedFrom?: ProjectedFrom;
   /** When editing: its payments not posted yet that the user has edited. */
   editedUpcomingCount?: number;
   /**

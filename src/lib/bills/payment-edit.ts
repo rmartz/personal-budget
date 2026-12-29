@@ -35,7 +35,8 @@ function hasLaterActual(
  * Bill's payment, its amount changes and no later payment holds an actual
  * yet, the Bill takes the new amount as its own from `today` on, and its
  * payments after `tx` that the user hasn't edited follow it
- * (`billInputAfterPaymentEdit`, `editBillIn`), in the same write. `undefined` when the payment is no longer stored.
+ * (`billInputAfterPaymentEdit`, `editBillIn`), in the same write.
+ * `undefined` when the payment is no longer stored.
  */
 export function paymentEditIn(
   data: StoredUserData,

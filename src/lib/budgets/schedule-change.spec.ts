@@ -85,6 +85,29 @@ describe("a Bill rescheduled part way through a month (#1291)", () => {
     expect(passedOverCents(bill, "2026-12-28")).toBe(0);
   });
 
+  // $100 monthly on the 20th, changed on Dec 20 to $50 every 2 weeks from
+  // Dec 20: the Dec 20 payment stays the old $100 one, so December needs
+  // $100 rather than the new schedule's $50.
+  it("funds a shared change day at the old payment's amount", () => {
+    const bill = makeGoal({
+      bill: { isFixed: true, nextDueOn: "2027-01-03" },
+      cadence: { anchorOn: "2026-12-20", every: 2, unit: "week" },
+      createdAt: "2026-10-01",
+      id: "rent",
+      periodAmount: 50,
+      priorSettings: {
+        "2026-12-20": {
+          cadence: monthlyOn("2026-10-20"),
+          periodAmount: 100,
+          priority: 1,
+        },
+      },
+      refills: true,
+    });
+    delete bill.targetAmount;
+    expect(passedOverCents(bill, "2026-12-28")).toBe(-5_000);
+  });
+
   it("changes nothing the month after", () => {
     const bill = rescheduled("2026-12-20", "2026-10-25", "2026-11-05");
     expect(passedOverCents(bill, "2027-01-10")).toBe(0);

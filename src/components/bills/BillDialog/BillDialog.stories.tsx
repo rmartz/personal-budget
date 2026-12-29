@@ -57,7 +57,7 @@ export const Edit: Story = {
       periodAmount: 60,
     },
     freeMoney: undefined,
-    projectedFrom: 40,
+    projectedFrom: () => 40,
   },
 };
 
@@ -72,7 +72,7 @@ export const EditReplacingEditedPayment: Story = {
     },
     editedUpcomingCount: 1,
     freeMoney: undefined,
-    projectedFrom: 90,
+    projectedFrom: () => 90,
   },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
@@ -100,6 +100,6 @@ export const EditTwiceAMonth: Story = {
       periodAmount: 400,
     },
     freeMoney: undefined,
-    projectedFrom: 0,
+    projectedFrom: () => 0,
   },
 };

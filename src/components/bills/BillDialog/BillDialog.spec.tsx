@@ -160,7 +160,7 @@ describe("BillDialog (#1291)", () => {
         name: "Rent",
         periodAmount: 1800,
       },
-      projectedFrom: 0,
+      projectedFrom: () => 0,
     });
     expect(screen.queryByLabelText(SET_ASIDE_LABEL)).toBeNull();
     fill(BILL_DIALOG_COPY.amountLabel, "1850");
@@ -183,7 +183,11 @@ describe("BillDialog (#1291)", () => {
     };
 
     it("says it replaces them", () => {
-      renderDialog({ bill: rent, editedUpcomingCount: 1, projectedFrom: 0 });
+      renderDialog({
+        bill: rent,
+        editedUpcomingCount: 1,
+        projectedFrom: () => 0,
+      });
       fill(BILL_DIALOG_COPY.firstDueLabel, "2026-12-03");
       expect(
         screen.getByText(BILL_DIALOG_COPY.replacesEdited({ count: 1 })),
@@ -191,7 +195,11 @@ describe("BillDialog (#1291)", () => {
     });
 
     it("says nothing on the same schedule", () => {
-      renderDialog({ bill: rent, editedUpcomingCount: 1, projectedFrom: 0 });
+      renderDialog({
+        bill: rent,
+        editedUpcomingCount: 1,
+        projectedFrom: () => 0,
+      });
       fill(BILL_DIALOG_COPY.amountLabel, "1850");
       expect(
         screen.queryByText(BILL_DIALOG_COPY.replacesEdited({ count: 1 })),

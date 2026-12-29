@@ -36,7 +36,12 @@ import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 import { Button } from "@/components/ui/button";
 import { billInputFrom, type NewBillInput } from "@/lib/bills/bill-input";
 import type { BillRowFacts } from "@/lib/bills/bill-row";
-import { formatIsoMonthName, shiftIsoMonth } from "@/lib/dates";
+import { projectedFromAfterEdit } from "@/lib/bills/edit-projection";
+import {
+  formatIsoMonthName,
+  shiftIsoMonth,
+  todayCalendarDay,
+} from "@/lib/dates";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
@@ -96,7 +101,12 @@ export function BillListItemView({
     [bill, facts.projectedFromAmount, hintMonth],
   );
   const dueLine = facts.overdraws ? (
-    <InfoTooltip variant="warning" label={COPY.overdrawsWarning}>
+    // A trigger is a button, which centres its text when it wraps.
+    <InfoTooltip
+      variant="warning"
+      label={COPY.overdrawsWarning}
+      className="text-left"
+    >
       <span className="text-amber-700 dark:text-amber-400">{due}</span>
     </InfoTooltip>
   ) : (
@@ -197,7 +207,14 @@ export function BillListItemView({
             open={editDialogOpen}
             onOpenChange={onEditDialogOpenChange}
             bill={billInputFrom(bill)}
-            projectedFrom={facts.projectedFromAmount}
+            projectedFrom={(edit) =>
+              projectedFromAfterEdit(
+                bill,
+                facts.projectedFromAmount,
+                edit,
+                todayCalendarDay(),
+              )
+            }
             editedUpcomingCount={facts.editedUpcomingCount}
             accounts={accounts}
             cards={cards}

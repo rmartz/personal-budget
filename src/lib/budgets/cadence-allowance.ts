@@ -57,8 +57,8 @@ export interface CadenceAllowance {
  * How many of a Bill's due days in `month` are passed over, their payments
  * never written: those before it was created or while it was closed
  * (`isDueDayPassedOver`), and, in the month a new schedule took over on or
- * before `date`, the new schedule's due days before it did
- * (`scheduleChangeIn`). 0 for a Budget, which writes no payments.
+ * before `date`, the new schedule's due days it wrote no payment for
+ * (`dueDaysBeforeChange`). 0 for a Budget, which writes no payments.
  */
 function passedOverDueDays(
   goal: BudgetLedgerSavingsGoal,
@@ -70,19 +70,17 @@ function passedOverDueDays(
   const first = firstCalendarDayOfMonth(month);
   const last = lastCalendarDayOfIsoMonth(month);
   const change = scheduleChangeIn(goal, cadence, date);
-  const changedFrom =
+  const unwritten =
     change !== undefined && calendarDayMonth(change.from) === month
-      ? change.from
-      : undefined;
+      ? dueDaysBeforeChange(cadence, change).inForce
+      : [];
   const mayPassOver =
-    changedFrom !== undefined ||
+    unwritten.length > 0 ||
     (goal.createdAt !== undefined && goal.createdAt > first) ||
     goal.closedPeriods.some((period) => period.reopenedAt > first);
   if (!mayPassOver) return 0;
   return dueDaysBetween(cadence, first, last).filter(
-    (day) =>
-      isDueDayPassedOver(goal, day) ||
-      (changedFrom !== undefined && day < changedFrom),
+    (day) => isDueDayPassedOver(goal, day) || unwritten.includes(day),
   ).length;
 }
 
@@ -90,7 +88,7 @@ function passedOverDueDays(
  * What a Bill's passed-over due days in the month of `date` would have cost,
  * in cents: the projection counts them as already held, since their payments
  * are never written. In the month a new schedule took over, the old
- * schedule's payments before it are taken off again: they were written, and
+ * schedule's payments on or before it are taken off again: they were written, and
  * the projection, which reads only the new schedule, doesn't count them.
  * 0 for a Budget or without a cadence.
  */

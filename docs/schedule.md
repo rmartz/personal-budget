@@ -73,6 +73,8 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
   months collect.
 - **The funding order** (`fundingTier`) sorts each collection pass: Bills due in the month the
   pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
+  A Bill whose old schedule had a payment written in the month, before a mid-month schedule
+  change, counts as due.
 - **The cap**: a Bill's is `capCents`, plus what it has spent and what it has collected for
   next month. A Budget with a cap takes the larger of its own and `capCents`, and one with no
   cap (#1082) carries over all it doesn't spend. The allowance is capped the same way.
@@ -113,6 +115,8 @@ payments it just wrote that the new schedule has no due day for. Two gaps remain
 mid-run can still get that run's payments, and a run racing an edit can leave payments at the
 old amount or miss a due day (#1320). Due days before a Bill was created, or while it was
 closed, are passed over, and so, in the month an edit gives a Bill a new schedule, are the new
-schedule's due days before the edit; the old schedule's payments before it are funded as written
-(`scheduleChangeIn`). Each payment's `goalId` names its Bill, so the replay counts it as the
-Bill's spending.
+schedule's due days before the edit; the old schedule's payments on or before the edit day are
+funded as written, at their old amount (`dueDaysBeforeChange`). A due day both schedules share
+on the edit day keeps the old payment, so it is funded at the old amount and passed over for the
+new schedule. Each payment's `goalId` names its Bill, so the replay counts it as the Bill's
+spending.

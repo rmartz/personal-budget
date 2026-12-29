@@ -19,6 +19,7 @@ import {
   isDayOfMonth,
   repeatOf,
 } from "@/lib/bills/bill-repeat";
+import type { BillScheduleEdit } from "@/lib/bills/edit-projection";
 import {
   type CalendarDay,
   calendarDayOfMonth,
@@ -178,10 +179,17 @@ export interface FormFiguresContext {
   /** The user has typed in "Already set aside", so it no longer follows its default. */
   setAsideTouched: boolean;
   freeMoney: number | undefined;
-  projectedFrom: number | undefined;
+  /**
+   * When editing: what the hint projects from, for the schedule and amount
+   * in the form (`projectedFromAfterEdit`).
+   */
+  projectedFrom: ProjectedFrom | undefined;
   /** This month, as `YYYY-MM`. */
   month: string;
 }
+
+/** What an edited Bill projects from, for a schedule and amount. */
+export type ProjectedFrom = (edit: BillScheduleEdit) => number;
 
 /**
  * "Already set aside" as shown: its default (the prorated amount capped at
@@ -208,7 +216,9 @@ export function formFigures(
     isEdit || setAsideTouched || freeMoney === undefined
       ? form.setAside
       : textFromAmount(defaultSetAside(cadence, amount, month, freeMoney));
-  const held = isEdit ? (projectedFrom ?? 0) : (amountFromText(setAside) ?? 0);
+  const held = isEdit
+    ? (projectedFrom?.({ cadence, periodAmount: amount }) ?? 0)
+    : (amountFromText(setAside) ?? 0);
   return { hint: fundingHint(cadence, amount, held, month), setAside };
 }
 

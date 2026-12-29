@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import type { ProjectedFrom } from "@/components/bills/BillDialog/bill-form";
 import {
   type BillForm,
   billFormErrors,
@@ -19,7 +20,7 @@ export interface UseBillFormOptions {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   bill: BillInput | undefined;
-  projectedFrom: number | undefined;
+  projectedFrom: ProjectedFrom | undefined;
   editedUpcomingCount: number;
   freeMoney: number | undefined;
   onSubmit: (input: NewBillInput) => Promise<void>;

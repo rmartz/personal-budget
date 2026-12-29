@@ -102,7 +102,8 @@ function withBillEdit(
  * hasn't edited take the new amount and name in place, so a skipped
  * payment stays skipped; on a new schedule all of them are removed, edited
  * ones too, and its `nextDueOn` moves to the new schedule's first due day
- * from today, for the server to write them from (`writeDueBills`, the one writer of payments).
+ * from today, for the server to write them from (`writeDueBills`, the one
+ * writer of payments).
  * Posted payments never change. `undefined` when the Bill is gone.
  */
 export function editBillIn(

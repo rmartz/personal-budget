@@ -17,7 +17,7 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   deleteAriaLabel: ({ description }: { description: string }) =>
     `Delete transaction: ${description}`,
   deleteBillPaymentDescription: ({ name }: { name: string }) =>
-    `This skips one payment of ${name}. The Bill carries on with its next payment, and this one's money stays set aside in it.`,
+    `This skips one payment of ${name}. The Bill carries on with its next payment. This one's money stays set aside in it.`,
   deleteButtonLabel: "Delete transaction",
   deleteCancelButton: "Cancel",
   deleteClosedGoalPurchaseDescription: (goalName: string) =>
