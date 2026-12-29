@@ -53,7 +53,7 @@ export const PRIVACY_POLICY_COPY = {
     {
       heading: "Cookies and Browser Storage",
       paragraphs: [
-        "The app sets one cookie, which keeps you signed in. It lasts up to 14 days and renews while you use the app. The app also uses your browser's storage to hold your sign-in details, when your sign-in was last renewed and whether you signed out.",
+        "The app sets one cookie, which keeps you signed in. It lasts up to 14 days and renews while you use the app. The app also uses your browser's storage to hold your sign-in details, when your sign-in was last renewed and whether you signed out. Google's Firebase software keeps its own connection details there too, and the recent dates you used the app, which it sends to Google.",
         "There are no advertising or analytics cookies. If you sign in with Google, its sign-in window follows Google's own privacy policy.",
       ],
     },

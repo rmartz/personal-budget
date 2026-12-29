@@ -35,4 +35,11 @@ describe("LinkedText", () => {
       screen.getByRole("link", { name: "rules" }).getAttribute("target"),
     ).toBeNull();
   });
+
+  it("opens links in a new tab when asked", () => {
+    render(<LinkedText openInNewTab text={SEGMENTS} />);
+    expect(
+      screen.getByRole("link", { name: "rules" }).getAttribute("target"),
+    ).toBe("_blank");
+  });
 });

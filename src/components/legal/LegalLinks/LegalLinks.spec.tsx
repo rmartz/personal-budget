@@ -12,6 +12,8 @@ describe("LegalLinks", () => {
     [LEGAL_LINKS_COPY.terms, "/terms"],
   ])("links %s to %s", (name, href) => {
     render(<LegalLinks />);
-    expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
+    const link = screen.getByRole("link", { name });
+    expect(link.getAttribute("href")).toBe(href);
+    expect(link.getAttribute("target")).toBeNull();
   });
 });
