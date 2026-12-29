@@ -216,9 +216,13 @@ export async function updateTransaction(
     ...(data.earmarkGoalId !== undefined ? { goalId: data.earmarkGoalId } : {}),
     // `null` removes the mark.
     ...(data.kind !== undefined ? { kind: data.kind } : {}),
-    // A saved payment is no longer the Bill's estimate, even at the same
-    // amount: the user has confirmed it (#1291, design section 2).
-    ...(current.estimated === true ? { estimated: null } : {}),
+    // A saved payment is no longer the Bill's estimate when the user typed
+    // a new amount, or confirmed it at its amount once it posted; a future
+    // payment saved at its estimate (a note, say) keeps it (#1291).
+    ...(current.estimated === true &&
+    (data.amount !== current.amount || date <= todayCalendarDay())
+      ? { estimated: null }
+      : {}),
   };
   if (current.billDueOn === undefined || data.amount === current.amount) {
     await update(transactionRef(uid, ledgerId, id), fields);

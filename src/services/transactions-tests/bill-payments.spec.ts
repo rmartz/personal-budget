@@ -113,14 +113,33 @@ describe("updateTransaction on a Bill's payment (#1291)", () => {
     });
   });
 
-  // Saving it at its estimated amount confirms that amount.
-  it("clears the estimate when saved at the same amount", async () => {
-    await updateTransaction("uid", "ledger", "phone_2027-01-15", {
-      ...edit,
-      notes: "Autopay",
+  describe("its estimate mark on a save at the same amount", () => {
+    afterEach(() => {
+      vi.useRealTimers();
     });
-    expect(vi.mocked(update).mock.calls[0]?.[1]).toMatchObject({
-      estimated: null,
+
+    // A note on a future payment confirms nothing.
+    it("stays before the payment posts", async () => {
+      vi.useFakeTimers({ now: new Date("2026-12-28T12:00:00") });
+      await updateTransaction("uid", "ledger", "phone_2027-01-15", {
+        ...edit,
+        notes: "Autopay",
+      });
+      expect(vi.mocked(update).mock.calls[0]?.[1]).not.toHaveProperty(
+        "estimated",
+      );
+    });
+
+    // Saving a posted payment at its estimate confirms that amount.
+    it("clears once the payment has posted", async () => {
+      vi.useFakeTimers({ now: new Date("2027-01-20T12:00:00") });
+      await updateTransaction("uid", "ledger", "phone_2027-01-15", {
+        ...edit,
+        notes: "Autopay",
+      });
+      expect(vi.mocked(update).mock.calls[0]?.[1]).toMatchObject({
+        estimated: null,
+      });
     });
   });
 

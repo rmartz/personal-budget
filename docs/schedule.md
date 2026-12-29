@@ -101,9 +101,10 @@ moved anchor) it deletes every payment that hasn't posted, edited ones too, whic
 dialog says first, and moves `nextDueOn` to the new schedule's first due day from today. Either
 way it then calls the same endpoint. Deleting a Bill deletes its payments dated after today.
 Editing one payment's amount on a varying Bill (`paymentEditIn`, in `updateTransaction`) makes
-it the Bill's amount from today on, unless a later payment already holds an actual, and the
-Bill's unedited payments after it follow, in the same write; saving any payment clears its
-estimate mark.
+it the Bill's amount from today on, unless a later payment already holds an actual (no estimate
+mark, posted or not), and the Bill's unedited payments after it follow, in the same write; a
+save clears its estimate mark when the amount changes or once the payment has posted, so a note
+on a future payment confirms nothing.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only from the value the run read, and never onto a

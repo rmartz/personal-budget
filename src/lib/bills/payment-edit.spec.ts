@@ -74,25 +74,13 @@ describe("paymentEditIn (#1291)", () => {
 
   it("leaves the Bill's amount on a later payment's actual", () => {
     const later = editTo(72);
-    // Jan 15's $72 has posted by Jan 20.
-    const older = paymentEditIn(
-      later,
-      payment(later, "phone_2027-01-01"),
-      { amount: 55, estimated: null },
-      "2027-01-20",
-    );
-    expect(record(older ?? {})).toMatchObject({ periodAmount: 72 });
-  });
-
-  it("counts a later payment saved before it posts as no actual", () => {
-    const later = editTo(72);
     const older = paymentEditIn(
       later,
       payment(later, "phone_2027-01-01"),
       { amount: 55, estimated: null },
       TODAY,
     );
-    expect(record(older ?? {})).toMatchObject({ periodAmount: 55 });
+    expect(record(older ?? {})).toMatchObject({ periodAmount: 72 });
   });
 
   it("leaves a fixed Bill's amount alone", () => {
