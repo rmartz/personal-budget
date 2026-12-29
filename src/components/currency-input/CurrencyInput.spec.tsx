@@ -305,8 +305,33 @@ describe("CurrencyInput", () => {
     expect(onAmountChange).not.toHaveBeenCalled();
   });
 
-  it("shows a negative amount with a true minus sign away from focus", () => {
-    expect(renderInput({ amount: -1250 }).value).toBe("\u22121,250.00");
+  it("shows a negative amount with its sign before the $ away from focus", () => {
+    expect(renderInput({ amount: -1250 }).value).toBe("\u2212$1,250.00");
+  });
+
+  it("hides the fixed $ while a negative amount shows its own", () => {
+    renderInput({ amount: -1250 });
+    expect(screen.queryByText(CURRENCY_INPUT_COPY.prefix)).toBeNull();
+  });
+
+  it("shows the fixed $ again while a negative amount is edited", () => {
+    fireEvent.focus(renderInput({ amount: -1250 }));
+    expect(screen.queryByText(CURRENCY_INPUT_COPY.prefix)).not.toBeNull();
+  });
+
+  it("shows a negative placeholder with its sign before its own $", () => {
+    const input = renderInput({ placeholderAmount: -50 });
+    expect([
+      input.placeholder,
+      screen.queryByText(CURRENCY_INPUT_COPY.prefix),
+    ]).toEqual(["\u2212$50.00", null]);
+  });
+
+  it("keeps the whole of a negative amount selected on focus", () => {
+    const input = renderInput({ amount: -1250 });
+    input.setSelectionRange(0, input.value.length);
+    fireEvent.focus(input);
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 5]);
   });
 
   it("edits a negative amount with a plain hyphen while focused", () => {

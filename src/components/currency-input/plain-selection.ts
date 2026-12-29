@@ -2,9 +2,10 @@
 export type SelectionRange = readonly [number, number];
 
 function plainOffset(formatted: string, plain: string, offset: number) {
-  // Every character but a thousands separator carries over to the plain text;
-  // the formatted text's trailing cents may run past its end.
-  const carried = formatted.slice(0, offset).replaceAll(",", "").length;
+  // Every character but a thousands separator, or a negative amount's `$`,
+  // carries over to the plain text; the formatted text's trailing cents may
+  // run past its end.
+  const carried = formatted.slice(0, offset).replace(/[$,]/g, "").length;
   return Math.min(carried, plain.length);
 }
 

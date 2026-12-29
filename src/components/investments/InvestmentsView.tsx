@@ -57,8 +57,6 @@ export interface InvestmentsViewProps {
   /** The figures shown are the last good ones and may be out of date. */
   refreshFailed?: boolean;
   summary: InvestmentsSummary;
-  /** A recorded trade couldn't be deleted. */
-  tradeDeleteError?: string;
   /** The trades recorded this month, in the order to list them. */
   tradesThisMonth: InvestmentTrade[];
 }
@@ -83,7 +81,6 @@ export function InvestmentsView({
   postureError,
   refreshFailed = false,
   summary,
-  tradeDeleteError,
   tradesThisMonth,
 }: InvestmentsViewProps) {
   const hasLedgers = ledgerFigures.length > 0;
@@ -243,7 +240,6 @@ export function InvestmentsView({
 
       {!loadFailed && hasAccounts && (
         <TradesThisMonthCard
-          deleteError={tradeDeleteError}
           holdingNames={new Map(accounts.map(({ id, name }) => [id, name]))}
           onDelete={onDeleteTrade}
           trades={tradesThisMonth}

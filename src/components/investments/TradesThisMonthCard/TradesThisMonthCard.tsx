@@ -16,8 +16,6 @@ import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import { formatCurrency } from "@/lib/formatters";
 
 export interface TradesThisMonthCardProps {
-  /** A trade couldn't be deleted. */
-  deleteError?: string;
   /** Each holding's name by id; a trade of a deleted holding has none. */
   holdingNames: ReadonlyMap<string, string>;
   onDelete: (trade: InvestmentTrade) => void;
@@ -27,7 +25,6 @@ export interface TradesThisMonthCardProps {
 
 /** The trades recorded this month (#1080), each with a way to delete it. */
 export function TradesThisMonthCard({
-  deleteError,
   holdingNames,
   onDelete,
   trades,
@@ -92,11 +89,6 @@ export function TradesThisMonthCard({
               );
             })}
           </ul>
-        )}
-        {deleteError !== undefined && (
-          <p role="alert" className="px-6 text-destructive">
-            {deleteError}
-          </p>
         )}
       </CardContent>
     </Card>

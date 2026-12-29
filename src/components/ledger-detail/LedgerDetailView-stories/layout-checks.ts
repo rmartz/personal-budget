@@ -66,11 +66,30 @@ async function expectRowActionsVisible(scroller: HTMLElement) {
 }
 
 /**
+ * With a mouse, a Budgets & Goals row's actions sit in their own column, so
+ * they never cover the row's last figure (#1302).
+ */
+async function expectActionsClearOfFigures(scroller: HTMLElement) {
+  const cells = scroller.querySelectorAll<HTMLElement>(
+    "td[data-goals-actions-cell]",
+  );
+  if (cells.length === 0) throw new Error("Expected row action cells");
+  for (const cell of cells) {
+    const panel = cell.querySelector("button")?.parentElement;
+    if (!panel) throw new Error("Expected a row's actions");
+    await expect(panel.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      cell.getBoundingClientRect().left,
+    );
+  }
+}
+
+/**
  * Both tables pin their actions to the card's right edge when they scroll:
  * the goals (#826) and the transactions (#850).
  */
 export async function expectActionsVisible(canvasElement: HTMLElement) {
   await expectRowActionsVisible(getGoalsScroller(canvasElement));
+  await expectActionsClearOfFigures(getGoalsScroller(canvasElement));
   await expectRowActionsVisible(getTransactionTable(canvasElement).scroller);
 }
 

@@ -7,12 +7,10 @@ import { BudgetDeleteDialog } from "@/components/budgets/BudgetListItem/BudgetDe
 import { BUDGET_LIST_ITEM_COPY as COPY } from "@/components/budgets/BudgetListItem/BudgetListItem.copy";
 import { BudgetRowAmounts } from "@/components/budgets/BudgetListItem/BudgetRowAmounts";
 import { BudgetRowProgress } from "@/components/budgets/BudgetListItem/BudgetRowProgress";
-import {
-  HOVER_ROW_ACTIONS_CELL,
-  HOVER_ROW_ACTIONS_PANEL,
-} from "@/components/row-actions/hover-row-actions";
+import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import {
   GOALS_ACTIONS_CELL,
+  GOALS_ACTIONS_PANEL,
   GOALS_CELL,
   GOALS_NARROW_ONLY,
   GOALS_WIDE_ONLY_CELL,
@@ -149,9 +147,10 @@ export function BudgetListItemView({
         <div className="flex flex-col items-end gap-1">
           <span>{formatCurrency(figures.availableAmount)}</span>
           {/* The part it carried over, which its carryover cap limits
-              (#1156). */}
+              (#1156). In a tablet-width card it wraps, so the table fits
+              beside its actions' column (#1302). */}
           {figures.carriedOverAmount > 0 && (
-            <span className="text-xs text-muted-foreground @3xl:whitespace-nowrap">
+            <span className="text-xs text-muted-foreground @4xl:whitespace-nowrap">
               {COPY.carriedOverLabel({ amount: carriedOver })}
             </span>
           )}
@@ -174,7 +173,7 @@ export function BudgetListItemView({
         )}
         data-goals-actions-cell
       >
-        <div className={cn("flex items-center gap-1", HOVER_ROW_ACTIONS_PANEL)}>
+        <div className={cn("flex items-center gap-1", GOALS_ACTIONS_PANEL)}>
           <Button
             variant="ghost"
             size="icon"

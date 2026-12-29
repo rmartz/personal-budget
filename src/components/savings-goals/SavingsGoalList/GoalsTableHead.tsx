@@ -4,6 +4,7 @@ import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actio
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
 import {
   GOALS_ACTIONS_CELL,
+  GOALS_ACTIONS_SPACE,
   GOALS_CELL,
   GOALS_WIDE_ONLY_CELL,
 } from "@/components/savings-goals/goals-table";
@@ -51,9 +52,9 @@ export function GoalsTableHead({ listsBudgets }: GoalsTableHeadProps) {
             ? SAVINGS_GOAL_LIST_COPY.columnTargetWithBudgets
             : SAVINGS_GOAL_LIST_COPY.columnTarget}
         </th>
-        {/* The actions take no column width with a pointer that can hover:
-            they float over the row's end (#826 UAT). So the heading is for
-            screen readers only. Opaque, like the actions cells, so scrolled
+        {/* With a pointer that can hover, the heading holds the column open
+            for the rows' actions, so they never cover a figure (#1302). Its
+            text is for screen readers only. Opaque, like the actions cells, so scrolled
             cells don't show through. */}
         <th
           className={cn(
@@ -65,6 +66,7 @@ export function GoalsTableHead({ listsBudgets }: GoalsTableHeadProps) {
           <span className="sr-only">
             {SAVINGS_GOAL_LIST_COPY.columnActions}
           </span>
+          <div aria-hidden="true" className={GOALS_ACTIONS_SPACE} />
         </th>
       </tr>
     </thead>

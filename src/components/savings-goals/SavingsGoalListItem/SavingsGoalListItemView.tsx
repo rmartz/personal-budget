@@ -6,16 +6,14 @@ import { useState } from "react";
 
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { GoalEta } from "@/components/goals/GoalEta";
-import {
-  HOVER_ROW_ACTIONS_CELL,
-  HOVER_ROW_ACTIONS_PANEL,
-} from "@/components/row-actions/hover-row-actions";
+import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import { RowChevron } from "@/components/row-chevron/RowChevron";
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { EditSavingsGoalDialog } from "@/components/savings-goals/EditSavingsGoalDialog/EditSavingsGoalDialog";
 import {
   GOALS_ACTIONS_CELL,
+  GOALS_ACTIONS_PANEL,
   GOALS_CELL,
   GOALS_WIDE_ONLY_CELL,
 } from "@/components/savings-goals/goals-table";
@@ -189,9 +187,9 @@ export function SavingsGoalListItemView({
         <GoalRowTarget target={target} warning={targetWarning} />
       </td>
       {/* Pinned to the right edge of a scrolling goals table (#826). With a
-          pointer that can hover, the cell takes no width but its chevron's:
-          the actions float over the row's end on an opaque panel, tinted
-          like the hovered row, only while the row is hovered, holds
+          pointer that can hover, the heading holds the column open for the
+          actions (#1302): they show over the chevron on an opaque panel,
+          tinted like the hovered row, only while the row is hovered, holds
           keyboard focus or has its menu open. Keyboard focus means
           :focus-visible, not :focus-within: closing the menu hands focus
           back to the ⋯ button, and after a click outside that must not keep
@@ -204,7 +202,7 @@ export function SavingsGoalListItemView({
       >
         <div className="flex items-center">
           <div
-            className={cn("flex items-center gap-1", HOVER_ROW_ACTIONS_PANEL)}
+            className={cn("flex items-center gap-1", GOALS_ACTIONS_PANEL)}
             data-goal-actions
           >
             <EditSavingsGoalDialog

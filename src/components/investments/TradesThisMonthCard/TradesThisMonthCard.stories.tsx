@@ -53,10 +53,3 @@ export const WithTrades: Story = {
 export const Empty: Story = {
   args: { ...WithTrades.args, trades: [] },
 };
-
-export const DeleteFailed: Story = {
-  args: {
-    ...WithTrades.args,
-    deleteError: TRADES_THIS_MONTH_CARD_COPY.deleteError,
-  },
-};
