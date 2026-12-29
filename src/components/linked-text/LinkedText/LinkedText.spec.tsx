@@ -28,4 +28,11 @@ describe("LinkedText", () => {
       screen.getByRole("link", { name: "rules" }).getAttribute("href"),
     ).toBe("/rules");
   });
+
+  it("opens links in the same tab by default", () => {
+    render(<LinkedText text={SEGMENTS} />);
+    expect(
+      screen.getByRole("link", { name: "rules" }).getAttribute("target"),
+    ).toBeNull();
+  });
 });

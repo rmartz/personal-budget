@@ -219,7 +219,7 @@ export function SignUpFormView({
           </Button>
         </form>
         <p className="text-xs text-muted-foreground">
-          <LinkedText text={SIGN_UP_FORM_COPY.legalNotice} />
+          <LinkedText openInNewTab text={SIGN_UP_FORM_COPY.legalNotice} />
         </p>
       </CardContent>
       <CardFooter className="justify-center gap-1 text-sm">

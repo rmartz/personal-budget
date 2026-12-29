@@ -173,7 +173,7 @@ export function SignInFormView({
           </Button>
         </form>
         <p className="text-xs text-muted-foreground">
-          <LinkedText text={SIGN_IN_FORM_COPY.legalNotice} />
+          <LinkedText openInNewTab text={SIGN_IN_FORM_COPY.legalNotice} />
         </p>
       </CardContent>
       <CardFooter className="justify-center gap-1 text-sm">

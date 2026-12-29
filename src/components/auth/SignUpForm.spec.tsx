@@ -56,7 +56,7 @@ describe("SignUpFormView", () => {
     it.each([
       [TERMS_OF_SERVICE_COPY.title, "/terms"],
       [PRIVACY_POLICY_COPY.title, "/privacy"],
-    ])("links the %s", (name, href) => {
+    ])("links the %s in a new tab, keeping what was typed", (name, href) => {
       render(
         <SignUpFormView
           isLoading={false}
@@ -65,9 +65,9 @@ describe("SignUpFormView", () => {
           onGoogleSignIn={vi.fn()}
         />,
       );
-      expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(
-        href,
-      );
+      const link = screen.getByRole("link", { name });
+      expect(link.getAttribute("href")).toBe(href);
+      expect(link.getAttribute("target")).toBe("_blank");
     });
 
     it("renders the sign-in link", () => {

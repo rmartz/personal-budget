@@ -53,7 +53,9 @@ Good to know:
   port.
 - **Test users stay in staging** until someone deletes them. Any `local-test:` user
   is safe to delete.
-- **Plain `localhost` is unchanged** and keeps the normal sign-in page.
+- **Plain `localhost` is unchanged** and keeps the normal sign-in page. Use it, or
+  `127.0.0.1`, to see the signed-out landing page: on a `<name>.localhost` address `/`
+  opens the test user page.
 - **The sample data's current month is only partly entered,** so `/investments`
   asks you to enter this month's balances in place of a recommendation
   until the rest are entered on `/reconcile`. Each value saves as it is

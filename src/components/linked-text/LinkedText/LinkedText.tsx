@@ -13,11 +13,13 @@ export interface TextSegment {
 export type LinkedTextValue = string | readonly TextSegment[];
 
 export interface LinkedTextProps {
+  /** For links beside a form, where leaving the page would lose what was typed. */
+  openInNewTab?: boolean;
   text: LinkedTextValue;
 }
 
 /** Text that may have links inside it. */
-export function LinkedText({ text }: LinkedTextProps) {
+export function LinkedText({ openInNewTab = false, text }: LinkedTextProps) {
   const segments: readonly TextSegment[] =
     typeof text === "string" ? [{ text }] : text;
   return (
@@ -30,6 +32,7 @@ export function LinkedText({ text }: LinkedTextProps) {
             key={index}
             href={segment.href}
             prefetch={false}
+            target={openInNewTab ? "_blank" : undefined}
             className="font-medium text-foreground underline underline-offset-4"
           >
             {segment.text}

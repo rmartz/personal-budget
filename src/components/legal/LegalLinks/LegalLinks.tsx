@@ -14,13 +14,13 @@ const LINKS = [
  */
 export function LegalLinks() {
   return (
-    <footer className="flex justify-center gap-4 px-4 py-4 text-xs text-muted-foreground">
+    <footer className="flex justify-center gap-4 px-4 py-3 text-xs text-muted-foreground">
       {LINKS.map(({ href, label }) => (
         <Link
           key={href}
           href={href}
           prefetch={false}
-          className="underline-offset-4 hover:underline"
+          className="py-1 underline-offset-4 hover:underline"
         >
           {label}
         </Link>
