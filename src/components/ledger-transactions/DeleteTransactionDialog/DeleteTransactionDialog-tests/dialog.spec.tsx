@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LEDGER_TRANSACTION_LIST_COPY as COPY } from "@/components/ledger-transactions/copy";
 import { DeleteTransactionDialog } from "@/components/ledger-transactions/DeleteTransactionDialog";
+import { SPEND_OUTCOME_NOTE_COPY } from "@/components/spend-outcome/SpendOutcomeNote";
 
 afterEach(cleanup);
 
@@ -59,5 +60,49 @@ describe("DeleteTransactionDialog", () => {
       screen.getByRole("button", { name: COPY.deleteConfirmButton }),
     );
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it("warns when deleting takes the Ledger's cash below zero", () => {
+    render(
+      <DeleteTransactionDialog
+        belowZero={120}
+        open
+        onConfirm={vi.fn()}
+        onOpenChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText(
+        SPEND_OUTCOME_NOTE_COPY.belowZero({ amount: "$120.00" }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("still deletes a deposit it warns about", () => {
+    const onConfirm = vi.fn();
+    render(
+      <DeleteTransactionDialog
+        belowZero={120}
+        open
+        onConfirm={onConfirm}
+        onOpenChange={vi.fn()}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: COPY.deleteConfirmButton }),
+    );
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith();
+  });
+
+  it("says nothing of the cash when deleting leaves it at zero or above", () => {
+    render(
+      <DeleteTransactionDialog
+        belowZero={0}
+        open
+        onConfirm={vi.fn()}
+        onOpenChange={vi.fn()}
+      />,
+    );
+    expect(screen.queryAllByRole("status")).toHaveLength(0);
   });
 });

@@ -64,7 +64,8 @@ export const ACCOUNTS_PAGE_COPY = {
    */
   staleBalanceNote: (month: string) =>
     `Balance from ${month}, missing recent data`,
-  tagline: "Your bank accounts and credit cards.",
+  tagline:
+    "Your bank accounts and credit cards. Their money goes into Ledgers.",
   tierLabels: TIER_LABELS,
   title: "Accounts",
 } as const;

@@ -65,6 +65,11 @@ export interface LedgerTransactionListViewProps {
     closedGoal?: ClosedGoalPurchaseDelete,
   ) => void;
   onEditTransaction?: (transaction: BudgetLedgerTransaction) => void;
+  /**
+   * How far below zero deleting a transaction takes the Ledger's cash
+   * (#1264), for its delete confirmation to warn of; zero when it doesn't.
+   */
+  deleteBelowZero?: (id: string) => number;
 }
 
 /** Date, type, description, amount, balance and actions. */
@@ -90,6 +95,7 @@ export function LedgerTransactionListView({
   onAddDeposit,
   onDeleteTransaction,
   onEditTransaction,
+  deleteBelowZero,
 }: LedgerTransactionListViewProps) {
   const rows = transactionRowsOf(transactions, goalNames, budgetIds);
   const startId = rows.find(
@@ -107,12 +113,15 @@ export function LedgerTransactionListView({
   );
   // Kept once the dialog closes, so its text holds while it animates out.
   const [deleteTarget, setDeleteTarget] = useState<LedgerTransactionRowData>();
+  // Worked out on opening, so it holds once the delete removes the row.
+  const [deleteBelowZeroAmount, setDeleteBelowZeroAmount] = useState(0);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // One transaction swiped open at a time, across every month.
   const swipeRow = useSwipeOpenRow();
 
   function handleDeleteClick(row: LedgerTransactionRowData) {
     setDeleteTarget(row);
+    setDeleteBelowZeroAmount(deleteBelowZero?.(row.id) ?? 0);
     setIsDeleteOpen(true);
   }
 
@@ -204,6 +213,7 @@ export function LedgerTransactionListView({
 
       <DeleteTransactionDialog
         {...deleteDialogPropsOf(deleteTarget, closedGoals)}
+        belowZero={deleteBelowZeroAmount}
         open={isDeleteOpen}
         onConfirm={handleDeleteConfirm}
         onOpenChange={setIsDeleteOpen}

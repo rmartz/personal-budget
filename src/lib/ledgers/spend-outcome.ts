@@ -124,3 +124,11 @@ export function spendNeedsNote({
 }: SpendOutcome): boolean {
   return belowZero > 0 || budgetOver > 0 || fromInvested > 0;
 }
+
+/**
+ * An outcome that is only cash taken `belowZero` dollars below zero, as a
+ * deposit's edit or delete has (#1264), for `SpendOutcomeNote` to say.
+ */
+export function belowZeroOutcome(belowZero: number): SpendOutcome {
+  return { belowZero, budgetOver: 0, fromInvested: 0 };
+}

@@ -76,19 +76,10 @@ describe("DashboardView Ledgers card", () => {
     ).toBeDefined();
   });
 
-  it("is the one ledger's Transactions, linking to it", () => {
+  it("is the Ledgers list with one ledger (#1216)", () => {
     renderView({ ledgers: SINGLE });
-    const link = screen.getByRole("link", {
-      name: APP_SHELL_COPY.linkTransactions,
-    });
-    expect(link.getAttribute("href")).toBe("/ledgers/solo");
-  });
-
-  it("never says Ledgers to someone with one ledger", () => {
-    renderView({ ledgers: SINGLE });
-    expect(
-      screen.queryByRole("link", { name: APP_SHELL_COPY.linkLedgers }),
-    ).toBeNull();
+    const link = screen.getByRole("link", { name: APP_SHELL_COPY.linkLedgers });
+    expect(link.getAttribute("href")).toBe("/ledgers");
   });
 
   it("is the Ledgers list with several ledgers", () => {

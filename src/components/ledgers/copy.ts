@@ -74,6 +74,6 @@ export const LEDGERS_PAGE_COPY = {
   mobileTotalLabel: "Total",
   noCashCapLabel: "no cash cap",
   tagline:
-    "Keep money for different areas apart, such as spending, savings, car or home.",
+    "Each Ledger keeps money for one area of your life apart, such as spending, car or home.",
   title: "Ledgers",
 } as const;

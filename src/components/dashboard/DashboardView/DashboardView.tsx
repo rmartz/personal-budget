@@ -51,8 +51,8 @@ const SKELETON_CARDS = 8;
 /**
  * Every area's main figures on one page, money first and setup last. While
  * the areas load it holds them all behind one skeleton, then shows them
- * together, as the nav does (#1047, #1102): no card appears after the rest
- * or shows the wrong title meanwhile. A failure never holds the page (that
+ * together, as the nav does (#1047, #1102): no card appears after the rest.
+ * A failure never holds the page (that
  * card shows its error), and neither does a slow area past
  * `useDashboardHold`'s wait.
  * The Ledgers' figures take three cells, laid out by `LedgersCards`.

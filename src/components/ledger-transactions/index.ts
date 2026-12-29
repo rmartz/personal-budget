@@ -6,6 +6,10 @@ export { AddExpenseDialog } from "@/components/ledger-transactions/AddExpenseDia
 export { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 export type { DeleteTransactionDialogProps } from "@/components/ledger-transactions/DeleteTransactionDialog";
 export { DeleteTransactionDialog } from "@/components/ledger-transactions/DeleteTransactionDialog";
+export {
+  deleteBelowZeroFor,
+  editOutcomeContextFor,
+} from "@/components/ledger-transactions/edit-outcome";
 export type {
   EditTransactionDialogProps,
   EditTransactionInput,

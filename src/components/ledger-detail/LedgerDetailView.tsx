@@ -78,6 +78,8 @@ export interface LedgerDetailViewProps {
     closedGoal?: ClosedGoalPurchaseDelete,
   ) => void;
   onEditTransaction: (tx: BudgetLedgerTransaction) => void;
+  /** How far below zero deleting a transaction takes the cash (#1264). */
+  deleteBelowZero?: (id: string) => number;
   onDeleteGoal: (id: string) => void;
   onEditGoal: (
     id: string,
@@ -111,6 +113,7 @@ export function LedgerDetailView({
   onAddGoal,
   onDeleteTransaction,
   onEditTransaction,
+  deleteBelowZero,
   onDeleteGoal,
   onEditGoal,
   onLoadAlreadySaved,
@@ -361,6 +364,7 @@ export function LedgerDetailView({
               onAddDeposit={onAddDeposit}
               onDeleteTransaction={onDeleteTransaction}
               onEditTransaction={onEditTransaction}
+              deleteBelowZero={deleteBelowZero}
             />
           )}
         </div>
