@@ -49,10 +49,12 @@ describe("reconciliationPatchSchema", () => {
     ).toBe(true);
   });
 
-  it("refuses a negative bill amount", () => {
+  it("refuses the monthly Bill amounts a tab from before #1291 sends", () => {
     expect(
-      reconciliationPatchSchema.safeParse({ expenseAmounts: { rent: -5 } })
-        .success,
+      reconciliationPatchSchema.safeParse({
+        accountBalances: { a1: 5 },
+        expenseAmounts: { rent: 5 },
+      }).success,
     ).toBe(false);
   });
 
@@ -67,8 +69,11 @@ describe("reconciliationPatchSchema", () => {
 describe("patchPaths", () => {
   it("names each amount by its path", () => {
     expect(
-      patchPaths({ accountBalances: { a1: 1500 }, expenseAmounts: { e1: 90 } }),
-    ).toEqual({ "accountBalances/a1": 1500, "expenseAmounts/e1": 90 });
+      patchPaths({
+        accountBalances: { a1: 1500 },
+        holdingBalances: { h1: 90 },
+      }),
+    ).toEqual({ "accountBalances/a1": 1500, "holdingBalances/h1": 90 });
   });
 
   it("names each card balance by its own path", () => {

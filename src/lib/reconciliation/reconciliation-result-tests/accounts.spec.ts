@@ -74,7 +74,8 @@ describe("calculateReconciliation per account", () => {
         second: 2500,
       },
       accounts: [checking, second, savings, moneyMarket],
-      expenses: [{ ...rent, payingAccountId: checking.id }],
+      billPayments: [{ ...rent, payingAccountId: checking.id }],
+      cashEnteredOn: { checking: "2026-12-01", second: "2026-12-01" },
     });
     expect(result.tierTransfers).toEqual([]);
     // Checking has Everyday's highest target, so it is the primary account.

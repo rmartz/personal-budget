@@ -36,7 +36,7 @@ export function cashEntryDays(
 /**
  * The entry days /reconcile works with: today for a balance edited on the
  * page and not saved yet, since saving it enters it today. A blank balance
- * has no day, as on the server.
+ * has no day.
  */
 export function entryDaysWithEdits(
   days: Record<string, CalendarDay>,

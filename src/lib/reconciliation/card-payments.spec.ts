@@ -125,7 +125,6 @@ describe("cardPayments", () => {
     const { accountTargets } = calculateAccountTargets({
       accountBalances: BALANCES,
       accounts: ACCOUNTS,
-      expenseAmounts: {},
       expenses: cardExpenses(cards, cardBalances),
       plannedTargets: tiers,
       recommendedInvestment: 0,
@@ -161,7 +160,6 @@ describe("cardPayments — the chosen Primary account (#1212)", () => {
       accountBalances: BALANCES,
       accounts: ACCOUNTS,
       chosenPrimaryAccountId: "pursue",
-      expenseAmounts: {},
       expenses: cardExpenses([rewards], { rewards: { statementBalance: 640 } }),
       plannedTargets: { longTerm: 0, reserve: 0, shortTerm: 640 },
       recommendedInvestment: 0,

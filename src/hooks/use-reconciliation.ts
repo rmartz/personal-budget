@@ -115,26 +115,33 @@ export function useReconciliation(
     ],
   );
 
-  const calculated = useMemo(
-    () =>
-      calculateReconciliation({
-        // What was already traded comes from the month's recorded trades once
-        // it has one (#1080).
-        ...withNetTraded(entries, month, tradesQuery.trades, enteredAt),
-        ...monthSetup,
-        ...(chosenPrimaryAccountId !== undefined
-          ? { chosenPrimaryAccountId }
-          : {}),
-        billPayments,
-        estimatedHoldingBalances: Object.fromEntries(
-          Object.entries(holdingEstimates).map(([id, { amount }]) => [
-            id,
-            amount,
-          ]),
-        ),
-        ledgers: ledgers ?? [],
-        posture,
-      }),
+  const inputs = useMemo(
+    () => ({
+      // What was already traded comes from the month's recorded trades once
+      // it has one (#1080).
+      ...withNetTraded(entries, month, tradesQuery.trades, enteredAt),
+      ...monthSetup,
+      ...(chosenPrimaryAccountId !== undefined
+        ? { chosenPrimaryAccountId }
+        : {}),
+      billPayments,
+      estimatedHoldingBalances: Object.fromEntries(
+        Object.entries(holdingEstimates).map(([id, { amount }]) => [
+          id,
+          amount,
+        ]),
+      ),
+      // A balance not entered yet is entered today once it is, so its
+      // account's Bills show ahead of it.
+      cashEnteredOn: Object.fromEntries(
+        monthSetup.accounts.map(({ id }) => [
+          id,
+          entries.cashEnteredOn[id] ?? postedThrough,
+        ]),
+      ),
+      ledgers: ledgers ?? [],
+      posture,
+    }),
     [
       billPayments,
       chosenPrimaryAccountId,
@@ -144,24 +151,17 @@ export function useReconciliation(
       ledgers,
       month,
       monthSetup,
+      postedThrough,
       posture,
       tradesQuery.trades,
     ],
   );
+  const calculated = useMemo(() => calculateReconciliation(inputs), [inputs]);
 
   // The very payments the outcome counted, for the rows that list them.
   const accountBills = useMemo(
-    () =>
-      billsByAccount(
-        countedBills({
-          ...entries,
-          ...monthSetup,
-          billPayments,
-          chosenPrimaryAccountId,
-        }),
-        monthSetup.accounts,
-      ),
-    [billPayments, chosenPrimaryAccountId, entries, monthSetup],
+    () => billsByAccount(countedBills(inputs), inputs.accounts),
+    [inputs],
   );
 
   const primaryAccountId =

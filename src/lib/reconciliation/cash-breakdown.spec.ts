@@ -9,6 +9,7 @@ import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
 import {
   checking,
   moneyMarket,
+  rent,
   resultOf,
   savings,
 } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
@@ -23,14 +24,13 @@ function withCash(
   longTermFloat?: number,
 ): Partial<ReconciliationInputs> {
   return {
+    billPayments: [],
     accountBalances: { checking: 2000, mm: longTerm, savings: 4010 },
     accounts: [
       { ...checking, targetFloat: 2000 },
       { ...savings, targetFloat: 4010 },
       { ...moneyMarket, targetFloat: longTermFloat },
     ],
-    expenseAmounts: {},
-    expenses: [],
     holdingBalances: {},
     holdings: [],
     ledgers: [],
@@ -180,8 +180,7 @@ describe("cashBreakdown", () => {
     const breakdown = cashBreakdown(
       resultOf({
         ...withCash(1000, 700),
-        expenseAmounts: { rent: 150 },
-        expenses: [{ id: "rent", name: "Rent", typicalAmount: 150 }],
+        billPayments: [{ ...rent, amount: 150 }],
       }),
     );
     expect(breakdown.expensesSplit).toEqual({

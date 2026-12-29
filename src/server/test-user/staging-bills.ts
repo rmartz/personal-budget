@@ -1,6 +1,7 @@
 /**
- * The active profile's Household ledger (#1291): Bills and a Budget with a
- * cadence, which the engine funds but no UI edits yet. Every day is in the
+ * The active profile's Bills (#1291), on its Household ledger, with a Budget
+ * with a cadence, which the engine funds but no UI edits yet, and on its Home
+ * ledger. Every day is in the
  * month the seed runs, so the closed months' snapshots still hold, and the
  * Bills' payments are written by the app (`writeDueBills`) on its first
  * server read, never stored here.
@@ -89,6 +90,89 @@ export function buildHouseholdLedger(month: string) {
         },
         periodAmount: 90,
         bill: { nextDueOn: dayOf(monthAfter(month, 2), 10) },
+      },
+    },
+  };
+}
+
+/**
+ * The Home ledger: a fixed Bill paid from an account of its own, a varying
+ * one, an infrequent one part funded, and one charged to a credit card.
+ */
+export function buildHomeLedger(month: string) {
+  const first = dayOf(month, 1);
+  const created = { createdAt: first, createdAtTime: `${first}T11:00:00.000Z` };
+  const insuranceDue = dayOf(monthAfter(month, 3), 3);
+  return {
+    ledger: { name: "Home" },
+    transactions: {
+      // Covers what each Bill starts with: $1,800, $120, $400 and $40.
+      "tx-1": {
+        type: "deposit",
+        date: first,
+        amount: 2400,
+        description: "Starting balance",
+        createdAt: `${first}T10:00:00.000Z`,
+        order: "V",
+        kind: "oneOff",
+      },
+      "tx-2": {
+        type: "deposit",
+        date: first,
+        amount: 2100,
+        description: "Paycheck",
+        createdAt: `${first}T12:00:00.000Z`,
+        order: "l",
+      },
+    },
+    goals: {
+      rent: {
+        name: "Rent",
+        priority: 1,
+        refills: true,
+        ...created,
+        cadence: { anchorOn: first, every: 1, unit: "month" },
+        periodAmount: 1800,
+        openingAmount: 1800,
+        bill: {
+          isFixed: true,
+          nextDueOn: first,
+          payingAccountId: "thrift-checking",
+        },
+      },
+      electric: {
+        name: "Electric Bill",
+        priority: 2,
+        refills: true,
+        ...created,
+        cadence: { anchorOn: dayOf(month, 20), every: 1, unit: "month" },
+        periodAmount: 120,
+        openingAmount: 120,
+        bill: { nextDueOn: dayOf(month, 20) },
+      },
+      "car-insurance": {
+        name: "Car Insurance",
+        priority: 3,
+        refills: true,
+        ...created,
+        cadence: { anchorOn: insuranceDue, every: 6, unit: "month" },
+        periodAmount: 650,
+        openingAmount: 400,
+        bill: { isFixed: true, nextDueOn: insuranceDue },
+      },
+      gym: {
+        name: "Gym Membership",
+        priority: 4,
+        refills: true,
+        ...created,
+        cadence: { anchorOn: dayOf(month, 5), every: 1, unit: "month" },
+        periodAmount: 40,
+        openingAmount: 40,
+        bill: {
+          cardId: "pursue-rewards",
+          isFixed: true,
+          nextDueOn: dayOf(month, 5),
+        },
       },
     },
   };

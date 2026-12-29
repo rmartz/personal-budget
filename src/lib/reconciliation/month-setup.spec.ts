@@ -11,7 +11,7 @@ const NO_ENTRIES: ReconciliationEntryValues = {
   accountBalances: {},
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
-  expenseAmounts: {},
+  cashEnteredOn: {},
   holdingBalances: {},
 };
 
@@ -27,14 +27,6 @@ function makeSetup(createdMonth: string | undefined): MonthSetup {
       },
     ],
     cards: [{ id: "card-1", name: "Rewards Card", ...created }],
-    expenses: [
-      {
-        id: "exp-1",
-        name: "Electric Bill",
-        typicalAmount: 80,
-        ...created,
-      },
-    ],
     holdings: [
       {
         id: "hold-1",
@@ -56,7 +48,6 @@ describe("setupForMonth", () => {
         ...earlier.accounts.map((a) => ({ ...a, id: "acct-0" })),
       ],
       cards: later.cards,
-      expenses: later.expenses,
       holdings: [
         ...later.holdings,
         ...earlier.holdings.map((h) => ({ ...h, id: "hold-0" })),
@@ -70,7 +61,6 @@ describe("setupForMonth", () => {
     ).toEqual({
       accounts: [withEarlier(undefined).accounts[1]],
       cards: [],
-      expenses: [],
       holdings: [withEarlier(undefined).holdings[1]],
     });
   });
@@ -122,14 +112,6 @@ describe("setupForMonth", () => {
       cardBalances: { "card-1": { statementBalance: 40 } },
     });
     expect(cards.map((c) => c.id)).toEqual(["card-1"]);
-  });
-
-  it("keeps a later expense with an amount entered for the month", () => {
-    const { expenses } = setupForMonth("2026-11", makeSetup("2026-12"), {
-      ...NO_ENTRIES,
-      expenseAmounts: { "exp-1": 75 },
-    });
-    expect(expenses.map((e) => e.id)).toEqual(["exp-1"]);
   });
 
   it("keeps a later holding with a balance entered for the month", () => {

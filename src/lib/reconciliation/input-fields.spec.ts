@@ -16,9 +16,9 @@ describe("toPatch", () => {
   });
 
   it("clears a blank input", () => {
-    expect(toPatch({ [amountKey("expenseAmounts", "e1")]: undefined })).toEqual(
-      { expenseAmounts: { e1: null } },
-    );
+    expect(
+      toPatch({ [amountKey("accountBalances", "a1")]: undefined }),
+    ).toEqual({ accountBalances: { a1: null } });
   });
 
   it("puts both of a card's balances under the card", () => {
@@ -73,7 +73,6 @@ describe("shownInputs", () => {
       accountBalances: {},
       alreadyInvested: undefined,
       cardBalances: {},
-      expenseAmounts: {},
       holdingBalances: {},
     });
   });

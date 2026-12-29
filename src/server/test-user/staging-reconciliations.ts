@@ -23,6 +23,8 @@ export function buildReconciliations(now: Date) {
     return `${String(first.getFullYear())}-${String(first.getMonth() + 1).padStart(2, "0")}`;
   };
   const thisMonth = monthOf(0);
+  // The 15th, or today before then: a balance is never entered ahead.
+  const enteredOn = `${thisMonth}-${String(Math.min(15, now.getDate())).padStart(2, "0")}`;
   const lastMonth = monthOf(-1);
   const closedMonth = monthOf(-2);
   return {
@@ -31,8 +33,13 @@ export function buildReconciliations(now: Date) {
       cardBalances: {
         "pursue-rewards": { statementBalance: 410, totalBalance: 520 },
       },
-      expenseAmounts: { electric: 115 },
-      updatedAt: `${thisMonth}-01T12:00:00.000Z`,
+      // Entered mid-month, so Everyday counts the Bills due from that day
+      // through the day before it next month (#1291).
+      accountBalancesEnteredOn: { "pursue-checking": enteredOn },
+      accountBalancesUpdatedAt: {
+        "pursue-checking": `${enteredOn}T12:00:00.000Z`,
+      },
+      updatedAt: `${enteredOn}T12:00:00.000Z`,
     },
     [lastMonth]: {
       accountBalances: {
@@ -44,7 +51,6 @@ export function buildReconciliations(now: Date) {
         "pursue-rewards": { statementBalance: 400, totalBalance: 480 },
         "store-card": { statementBalance: 0, totalBalance: 0 },
       },
-      expenseAmounts: { "car-insurance": 650, electric: 130 },
       holdingBalances: { bonds: 4600, "us-stocks": 6900 },
       updatedAt: `${lastMonth}-28T12:00:00.000Z`,
     },
