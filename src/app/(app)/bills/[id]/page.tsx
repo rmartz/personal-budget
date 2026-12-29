@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 
 import { BillDetailView } from "@/components/bills/BillDetailView";
-import { EditBillDialog } from "@/components/bills/BillListItem";
+import { EditBillDialog } from "@/components/bills/EditBillDialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useBillActions, useBillHistory } from "@/hooks/use-bills";
 import { useCreditCards } from "@/hooks/use-credit-cards";

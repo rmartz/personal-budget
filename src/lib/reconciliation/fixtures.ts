@@ -58,6 +58,7 @@ export function makeBillPayment(
     description: "Rent",
     estimated: false,
     id: "rent_2026-12-01",
+    isBillDeleted: false,
     isFixed: false,
     isPosted: true,
     ledgerId: "home",

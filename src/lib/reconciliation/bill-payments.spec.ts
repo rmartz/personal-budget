@@ -79,6 +79,7 @@ describe("ledgerBillPayments", () => {
         description: "Electric payment",
         estimated: true,
         id: "electric_2027-01-20",
+        isBillDeleted: false,
         isFixed: false,
         isPosted: false,
         ledgerId: "home",
@@ -116,10 +117,13 @@ describe("ledgerBillPayments", () => {
     ).toHaveLength(1);
   });
 
-  it("keeps a deleted Bill's payment", () => {
+  it("keeps a deleted Bill's payment, saying the Bill is gone", () => {
     expect(
-      paymentsOf([paid("2026-12-20")], [bill({}, { deletedAt: "2026-12-22" })]),
-    ).toHaveLength(1);
+      paymentsOf(
+        [paid("2026-12-20")],
+        [bill({}, { deletedAt: "2026-12-22" })],
+      ).map(({ isBillDeleted }) => isBillDeleted),
+    ).toEqual([true]);
   });
 
   it("names a payment whose Bill can't be read by its description", () => {

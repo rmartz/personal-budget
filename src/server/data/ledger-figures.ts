@@ -1,24 +1,15 @@
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
-import {
-  type LedgerBillPayment,
-  ledgerBillPayments,
-} from "@/lib/reconciliation/bill-payments";
+import { ledgerBillPayments } from "@/lib/reconciliation/bill-payments";
 import {
   calculateLedgerMonthFigures,
-  type LedgerMonthFigures,
+  isInMonthFigures,
   type MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
+import type { LedgersInMonth } from "@/lib/reconciliation/ledgers-in-month";
 import { listCreditCards } from "@/server/data/credit-cards";
 import { listLedgerRecords } from "@/server/data/ledgers";
 import { listAllSavingsGoals } from "@/server/data/savings-goals";
 import { listAllTransactions } from "@/server/data/transactions";
-
-/** What a month's reconciliation takes from the ledgers. */
-export interface MonthLedgerFigures {
-  /** The Bill payments around the month (`ledgerBillPayments`, #1291). */
-  billPayments: LedgerBillPayment[];
-  ledgers: LedgerMonthFigures[];
-}
 
 /**
  * Every ledger's cash and investment portions at the end of a month, plus that
@@ -42,7 +33,7 @@ export async function getMonthLedgerFigures(
   uid: string,
   bounds: MonthBounds,
   postedThrough: CalendarDay,
-): Promise<MonthLedgerFigures> {
+): Promise<LedgersInMonth> {
   const [cards, goals, ledgers, transactions] = await Promise.all([
     listCreditCards(uid),
     listAllSavingsGoals(uid),
@@ -50,7 +41,7 @@ export async function getMonthLedgerFigures(
     listAllTransactions(uid),
   ]);
   const isPosted = ({ date }: { date: CalendarDay }) =>
-    date < bounds.end && date <= postedThrough;
+    isInMonthFigures(date, bounds, postedThrough);
   const ledgerIds = new Set(ledgers.map((ledger) => ledger.id));
   const hasBeenUsed = transactions.some(
     (tx) => ledgerIds.has(tx.ledgerId) && isPosted(tx),

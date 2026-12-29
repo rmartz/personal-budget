@@ -7,7 +7,7 @@ import {
   storedMonth,
   storedState,
 } from "@/app/(app)/reconcile/page-tests/fixtures";
-import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { RECONCILE_PAST_MONTH_HINT_VIEW_COPY } from "@/components/reconcile/ReconcilePastMonthHintView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";

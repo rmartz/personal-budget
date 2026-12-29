@@ -1,6 +1,6 @@
 "use client";
 
-import { BILL_LIST_ITEM_COPY as COPY } from "@/components/bills/BillListItem/BillListItem.copy";
+import { BILL_DELETE_DIALOG_COPY as COPY } from "@/components/bills/BillDeleteDialog/BillDeleteDialog.copy";
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
@@ -18,7 +18,7 @@ export interface BillDeleteDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-/** The confirmation before a Bill row's Delete. */
+/** The confirmation before a Bill is deleted. */
 export function BillDeleteDialog({
   open,
   onConfirm,
@@ -29,14 +29,12 @@ export function BillDeleteDialog({
       <AlertDialogPortal>
         <AlertDialogBackdrop />
         <AlertDialogPopup>
-          <AlertDialogTitle>{COPY.deleteConfirmTitle}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {COPY.deleteConfirmDescription}
-          </AlertDialogDescription>
+          <AlertDialogTitle>{COPY.title}</AlertDialogTitle>
+          <AlertDialogDescription>{COPY.description}</AlertDialogDescription>
           <div className="mt-6 flex justify-end gap-3">
-            <AlertDialogClose>{COPY.deleteCancelButton}</AlertDialogClose>
+            <AlertDialogClose>{COPY.cancelButton}</AlertDialogClose>
             <Button variant="destructive" onClick={onConfirm}>
-              {COPY.deleteConfirmButton}
+              {COPY.confirmButton}
             </Button>
           </div>
         </AlertDialogPopup>

@@ -21,6 +21,21 @@ type Story = StoryObj<typeof meta>;
 
 export const New: Story = {};
 
+/** Added away from a Ledger's page, so it asks for the Ledger. */
+export const NewChoosingLedger: Story = {
+  args: {
+    freeMoney: undefined,
+    ledgerChoice: {
+      ledgerId: undefined,
+      ledgers: [
+        { id: "home", name: "Home" },
+        { id: "household", name: "Household" },
+      ],
+      onLedgerIdChange: fn(),
+    },
+  },
+};
+
 /**
  * A $600 Bill due every 6 months: "Already set aside" defaults to what it
  * would hold on its steady schedule, capped at the free money.

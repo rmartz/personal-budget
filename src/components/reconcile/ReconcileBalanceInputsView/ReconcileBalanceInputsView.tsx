@@ -7,7 +7,7 @@ import {
   AMOUNT_ASIDE_CLASS,
   AMOUNT_WIDTH_CLASS,
 } from "@/components/reconcile/amount-row-columns";
-import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView/ReconcileBalanceInputsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { Label } from "@/components/ui/label";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";

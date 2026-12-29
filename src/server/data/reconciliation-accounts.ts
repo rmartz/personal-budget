@@ -7,10 +7,8 @@ import {
   reconciliationAccountToFirebase,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { patchPaths } from "@/lib/reconciliation/reconciliation-patch";
-import {
-  entryDayPaths,
-  keepLegacyEntryTimes,
-} from "@/server/data/reconciliations";
+import { entryDayPaths } from "@/server/data/entry-paths";
+import { keepLegacyEntryTimes } from "@/server/data/reconciliations";
 
 /** An account's balance for a month that hasn't ended. */
 export interface StartingBalance {

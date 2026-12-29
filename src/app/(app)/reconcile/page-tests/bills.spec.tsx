@@ -7,7 +7,7 @@ import {
   storedMonth,
   storedState,
 } from "@/app/(app)/reconcile/page-tests/fixtures";
-import { ADD_BILL_DIALOG_COPY } from "@/components/bills/AddBillDialog";
+import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
@@ -102,8 +102,6 @@ describe("ReconcilePage — Bill payments", () => {
     fireEvent.click(
       screen.getByRole("button", { name: RECONCILE_VIEW_COPY.actionAddBill }),
     );
-    expect(
-      screen.getByLabelText(ADD_BILL_DIALOG_COPY.ledgerLabel),
-    ).toBeDefined();
+    expect(screen.getByLabelText(BILL_DIALOG_COPY.ledgerLabel)).toBeDefined();
   });
 });

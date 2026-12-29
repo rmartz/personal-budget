@@ -42,7 +42,8 @@ export function ReconcileBillRow({
   save,
 }: ReconcileBillRowProps) {
   const inputId = useId();
-  const { billId, date, estimated, isFixed, ledgerName, name } = payment;
+  const { billId, date, estimated, isBillDeleted, isFixed, ledgerName, name } =
+    payment;
   const day = formatCalendarDayNoYear(date);
   const detail = (
     <p className="text-xs text-muted-foreground wrap-anywhere">
@@ -60,13 +61,15 @@ export function ReconcileBillRow({
         {formatCurrency(payment.amount)}
       </span>
       <span className={AMOUNT_ASIDE_CLASS}>
-        <Link
-          href={`/bills/${billId}`}
-          aria-label={COPY.editAriaLabel({ name })}
-          className={buttonVariants({ size: "sm", variant: "ghost" })}
-        >
-          {COPY.editLink}
-        </Link>
+        {!isBillDeleted && (
+          <Link
+            href={`/bills/${billId}`}
+            aria-label={COPY.editAriaLabel({ name })}
+            className={buttonVariants({ size: "sm", variant: "ghost" })}
+          >
+            {COPY.editLink}
+          </Link>
+        )}
       </span>
       {/* Holds the save mark's place, which a fixed amount never has. */}
       <span aria-hidden="true" className={SAVE_MARK_CLASS} />

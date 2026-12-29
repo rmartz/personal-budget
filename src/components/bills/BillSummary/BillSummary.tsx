@@ -1,5 +1,6 @@
-import { BillDueLine, repeatText } from "@/components/bills/BillListItem";
+import { BillDueLine } from "@/components/bills/BillDueLine";
 import { BILL_SUMMARY_COPY as COPY } from "@/components/bills/BillSummary/BillSummary.copy";
+import { repeatText } from "@/components/bills/repeat-text";
 import type { BillEntry } from "@/lib/bills/bill-entry";
 import { availablePaidFrom, paidFromOf } from "@/lib/expenses/paid-from";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";

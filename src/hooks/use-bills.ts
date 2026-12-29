@@ -57,7 +57,7 @@ export function useBills(uid: string) {
   };
 }
 
-/** One Bill with its payments (#1291); `bill` is null if there is none. */
+/** One Bill with its payments (#1291); `history` is undefined if there is none. */
 export function useBillHistory(uid: string, id: string) {
   const postedThrough = usePostedThroughDay();
   const queryKey = ["bills", uid, "history", id, postedThrough];

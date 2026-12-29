@@ -1,4 +1,3 @@
-import { type CalendarDay, clampToTodaySomewhere } from "@/lib/calendar-day";
 import { formatIsoTimestamp } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { readOrReport } from "@/lib/firebase/read-or-report";
@@ -16,6 +15,7 @@ import {
   patchPaths,
   type ReconciliationPatch,
 } from "@/lib/reconciliation/reconciliation-patch";
+import { entryDayPaths, entryTimePaths } from "@/server/data/entry-paths";
 import { holdingValuePaths } from "@/server/data/holding-value-paths";
 
 /**
@@ -173,41 +173,6 @@ export async function keepLegacyEntryTimes(
     paths.map((path) =>
       monthRef.child(path).transaction((current: unknown) => current ?? at),
     ),
-  );
-}
-
-/** The entry-time paths of the balances a patch sets or clears (#1210). */
-function entryTimePaths(
-  field: "accountBalances" | "holdingBalances",
-  balances: Record<string, unknown> | undefined,
-  at: Date,
-): Record<string, string> {
-  return Object.fromEntries(
-    Object.keys(balances ?? {}).map((id) => [
-      `${field}UpdatedAt/${id}`,
-      formatIsoTimestamp(at),
-    ]),
-  );
-}
-
-/**
- * The entry-day paths of the cash balances a patch sets or clears (#1291):
- * the user's own day (`valuesDate`), kept to a day it is today somewhere. A
- * cleared balance has none, and one set with no day named counts from its
- * entry time (`cashEntryDays`).
- */
-export function entryDayPaths(
-  balances: Record<string, number | null> | undefined,
-  day: CalendarDay | undefined,
-  at: Date,
-): Record<string, CalendarDay | null> {
-  return Object.fromEntries(
-    Object.entries(balances ?? {}).map(([id, balance]) => [
-      `accountBalancesEnteredOn/${id}`,
-      balance === null || day === undefined
-        ? null
-        : clampToTodaySomewhere(day, at),
-    ]),
   );
 }
 

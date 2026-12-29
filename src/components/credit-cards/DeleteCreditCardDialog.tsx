@@ -13,7 +13,7 @@ import {
 export interface DeleteCreditCardDialogProps {
   cardName: string;
   /**
-   * Names of the expenses charged to the card; undefined while they aren't
+   * Names of the Bills charged to the card; undefined while they aren't
    * known, when the dialog warns about them in general.
    */
   chargedBillNames: string[] | undefined;

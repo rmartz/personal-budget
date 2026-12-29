@@ -4,11 +4,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { AddBillDialog } from "@/components/bills/AddBillDialog";
-import {
-  BillDeleteDialog,
-  EditBillDialog,
-} from "@/components/bills/BillListItem";
+import { BillDeleteDialog } from "@/components/bills/BillDeleteDialog";
 import { BILLS_VIEW_COPY, BillsView } from "@/components/bills/BillsView";
+import { EditBillDialog } from "@/components/bills/EditBillDialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useBillActions, useBills } from "@/hooks/use-bills";
 import { useCreditCards } from "@/hooks/use-credit-cards";

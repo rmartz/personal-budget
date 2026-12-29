@@ -101,6 +101,11 @@ describe("ReconcileBillsView", () => {
     ).toBe("/bills/rent");
   });
 
+  it("links to no page for a fixed Bill that was deleted", () => {
+    renderView([{ ...rent, isBillDeleted: true }]);
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   it("reports a changed amount by its payment", () => {
     const { onAmountChange } = renderView();
     fireEvent.change(electricInput(), { target: { value: "131.5" } });

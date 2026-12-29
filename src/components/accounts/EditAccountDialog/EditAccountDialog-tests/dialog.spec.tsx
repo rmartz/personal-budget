@@ -55,7 +55,6 @@ function renderContainer(
         id: "rent",
         name: "Rent",
         payingAccountId: "account-1",
-        typicalAmount: 900,
       },
     ],
     onSubmit: onSave,

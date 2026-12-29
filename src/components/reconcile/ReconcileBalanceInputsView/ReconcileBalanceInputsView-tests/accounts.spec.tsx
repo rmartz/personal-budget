@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
 import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
-import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView";
 import {
   baseProps,
   makeAccount,
-} from "@/components/reconcile/ReconcileBalanceInputsView-tests/fixtures";
+} from "@/components/reconcile/ReconcileBalanceInputsView/ReconcileBalanceInputsView-tests/fixtures";
 
 afterEach(cleanup);
 

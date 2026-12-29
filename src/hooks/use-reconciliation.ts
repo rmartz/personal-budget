@@ -1,14 +1,12 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { keepAcrossDays } from "@/hooks/keep-across-days";
-import { withBillAmounts } from "@/hooks/use-bill-amount-edits";
 import { useCreditCards } from "@/hooks/use-credit-cards";
 import { useHoldingValues } from "@/hooks/use-holding-values";
 import { useInvestmentAccounts } from "@/hooks/use-investment-accounts";
 import { useInvestmentTrades } from "@/hooks/use-investment-trades";
+import { useLedgersInMonth } from "@/hooks/use-ledgers-in-month";
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { usePrimaryAccountSetting } from "@/hooks/use-primary-account-setting";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
@@ -18,7 +16,6 @@ import {
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
 import { billsByAccount } from "@/lib/reconciliation/bill-groups";
-import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import { cardPayments } from "@/lib/reconciliation/card-payments";
 import { countedBills } from "@/lib/reconciliation/counted-bills";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
@@ -26,10 +23,8 @@ import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { BalanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
-import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
 const NO_AMOUNTS: Record<string, number | undefined> = {};
-const NO_PAYMENTS: LedgerBillPayment[] = [];
 
 /**
  * Combines the user's accounts, credit cards, investment holdings, posture and
@@ -60,13 +55,12 @@ export function useReconciliation(
   // The month's figures count the transactions dated by the browser's today
   // (#1157).
   const postedThrough = usePostedThroughDay();
-  const figuresKey = ["ledger-figures", uid, month, postedThrough];
-  const figuresQuery = useQuery({
-    queryKey: figuresKey,
-    placeholderData: keepAcrossDays(figuresKey),
-    queryFn: () => getLedgerMonthFigures(month, postedThrough),
-    enabled: uid.length > 0,
-  });
+  const figuresQuery = useLedgersInMonth(
+    uid,
+    month,
+    postedThrough,
+    billAmounts,
+  );
 
   const { creditCards: cards, loadedCards } = cardsQuery;
   const accounts = accountsQuery.reconciliationAccounts;
@@ -86,15 +80,7 @@ export function useReconciliation(
   );
   const { posture } = postureQuery;
   const { chosenPrimaryAccountId } = primaryQuery;
-  const ledgers = figuresQuery.data?.ledgers;
-  const storedPayments = figuresQuery.data?.billPayments ?? NO_PAYMENTS;
-  const billPayments = useMemo(
-    () => withBillAmounts(storedPayments, billAmounts),
-    [billAmounts, storedPayments],
-  );
-  // Not react-query's own `isLoading`, which is false while a first load waits
-  // for the network and would make "not loaded" look like "no ledgers".
-  const figuresLoading = uid.length > 0 && figuresQuery.isPending;
+  const { billPayments, ledgers } = figuresQuery;
 
   // A holding with no balance entered counts at its last entered value plus
   // the trades since (#1080), through the browser's today.
@@ -216,8 +202,7 @@ export function useReconciliation(
       valuesQuery.error ??
       postureQuery.error ??
       primaryQuery.error ??
-      // A failed refetch keeps the last figures: see `refreshFailed`.
-      (figuresQuery.isRefetchError ? null : figuresQuery.error) ??
+      figuresQuery.error ??
       undefined,
     /** The ledgers have loaded and there are none. */
     hasNoLedgers: ledgers?.length === 0,
@@ -237,12 +222,12 @@ export function useReconciliation(
       valuesQuery.isLoading ||
       postureQuery.isLoading ||
       primaryQuery.isLoading ||
-      figuresLoading,
+      figuresQuery.isLoading,
     /**
      * A fetch of the ledger figures or cards is under way, or waiting for the
      * network. The rest update live.
      */
-    isRefreshing: figuresQuery.fetchStatus !== "idle" || cardsQuery.isFetching,
+    isRefreshing: figuresQuery.isRefreshing || cardsQuery.isFetching,
     loadedAccounts: accountsQuery.loadedAccounts,
     loadedCards,
     outcome,
@@ -250,6 +235,6 @@ export function useReconciliation(
     /** Every investment trade the user recorded, in any month. */
     trades: tradesQuery.trades,
     /** The ledger figures or cards shown are the last good ones. */
-    refreshFailed: figuresQuery.isRefetchError || cardsQuery.refreshFailed,
+    refreshFailed: figuresQuery.refreshFailed || cardsQuery.refreshFailed,
   };
 }

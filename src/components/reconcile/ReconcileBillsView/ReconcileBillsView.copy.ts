@@ -5,7 +5,7 @@ export const RECONCILE_BILLS_VIEW_COPY = {
     `Bills due ${from} – ${to}`,
   editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
   editLink: "Edit",
-  estimatedHint: "The Bill's estimate, until you enter this payment's amount.",
+  estimatedHint: "The Bill's estimate until you enter this payment's amount.",
   estimatedMarker: "est.",
   heading: "Bills",
   noneDueIn: ({ from, to }: { from: string; to: string }) =>

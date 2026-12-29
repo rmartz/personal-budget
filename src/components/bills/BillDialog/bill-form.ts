@@ -47,7 +47,10 @@ export interface BillForm {
 }
 
 export type BillFormErrors = Partial<
-  Record<"amount" | "firstDue" | "name" | "secondDay" | "setAside", string>
+  Record<
+    "amount" | "firstDue" | "ledger" | "name" | "secondDay" | "setAside",
+    string
+  >
 >;
 
 /** The form for a new Bill, or for editing `bill`. */

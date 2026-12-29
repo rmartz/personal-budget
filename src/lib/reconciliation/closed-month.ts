@@ -68,8 +68,8 @@ export function buildClosedMonth(
         name,
       }),
     ),
-    // A holding counts at its estimate where no balance was entered, as an
-    // expense counts at its expected amount, and is kept marked as such.
+    // A holding counts at its estimate where no balance was entered, as a
+    // Bill counts at its estimate, and is kept marked as such.
     holdings: holdings.map(({ id, name }) => {
       const entered = entries.holdingBalances[id];
       const estimate =

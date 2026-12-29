@@ -1,6 +1,6 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import { LEAVE_WARNING_COPY } from "@/components/reconcile/leave-warning.copy";
@@ -21,12 +21,15 @@ interface BillAmountEdit extends FieldSave {
  * when focus leaves its input, as an edit there would be: a varying Bill's
  * later payments then follow it. It stays laid over the stored payment until
  * the figures have it. A blank or $0 amount is dropped, since a payment
- * always has one, and so is one that changes nothing.
+ * always has one. One typed at the estimate is saved too, which confirms a
+ * payment that has posted (`updateTransaction`).
  */
 export function useBillAmountEdits(uid: string) {
   const queryClient = useQueryClient();
   const [edits, setEdits] = useState<Record<string, BillAmountEdit>>({});
   const lastEdit = useRef(0);
+  // Each payment's writes in turn: sent together, the older could land last.
+  const lastWrite = useRef(new Map<string, Promise<void>>());
 
   // Only the edit that was sent: one typed since stays.
   const settle = useCallback(
@@ -53,30 +56,46 @@ export function useBillAmountEdits(uid: string) {
     }));
   };
 
-  /** Saves the payment's edit, if it has one waiting or refused. */
+  /**
+   * Saves the payment's edit, if it has one waiting or refused. `payment` may
+   * already have the edit laid over it (`withBillAmounts`), so its amount says
+   * nothing about what is stored.
+   */
   const save = async (payment: LedgerBillPayment): Promise<void> => {
     const { date, description, id, ledgerId } = payment;
     const own = edits[id];
     if (own === undefined || own.state === "saving" || own.state === "saved")
       return;
     const { amount, edit } = own;
-    if (amount === undefined || amount <= 0 || amount === payment.amount) {
+    if (amount === undefined || amount <= 0) {
       settle(id, edit, undefined);
       return;
     }
     settle(id, edit, "saving");
-    try {
+    const earlier = lastWrite.current.get(id);
+    const sendInTurn = async () => {
+      await earlier;
       await updateTransactionAndGoalPurchase(uid, ledgerId, id, {
         amount,
         date,
         description,
       });
+    };
+    const write = sendInTurn();
+    // One that fails doesn't hold up the next.
+    lastWrite.current.set(
+      id,
+      write.catch(() => undefined),
+    );
+    try {
+      await write;
     } catch {
       settle(id, edit, "failed");
       return;
     }
     settle(id, edit, "saved");
     await invalidateBills(queryClient, uid);
+    await figuresRead(queryClient, uid);
     settle(id, edit, undefined);
   };
 
@@ -99,6 +118,27 @@ export function useBillAmountEdits(uid: string) {
     saves: edits as Record<string, FieldSave>,
     setAmount,
   };
+}
+
+/**
+ * Settles once every figure on screen has been read since it was invalidated.
+ * A failed refetch keeps the last figures, so the saved amount must stay laid
+ * over them until a later one succeeds.
+ */
+function figuresRead(queryClient: QueryClient, uid: string): Promise<void> {
+  const cache = queryClient.getQueryCache();
+  const areRead = () =>
+    cache
+      .findAll({ queryKey: ["ledger-figures", uid], type: "active" })
+      .every(({ state }) => !state.isInvalidated);
+  if (areRead()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const unsubscribe = cache.subscribe(() => {
+      if (!areRead()) return;
+      unsubscribe();
+      resolve();
+    });
+  });
 }
 
 /** The payments with each entered edit laid over its stored amount. */

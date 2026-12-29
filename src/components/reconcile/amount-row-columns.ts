@@ -2,7 +2,7 @@
  * The columns after the amount on each of Reconcile's input rows, the same
  * width on every row so the amounts line up down the page.
  *
- * The aside holds a fixed expense's Edit or an estimate's "est.". A row never
+ * The aside holds a fixed Bill's Edit or an estimate's "est.". A row never
  * needs both, since a fixed amount is never estimated. It is empty, but still
  * takes its width, on every other row.
  */

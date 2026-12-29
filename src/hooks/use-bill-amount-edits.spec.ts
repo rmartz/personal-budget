@@ -1,5 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, renderHook } from "@testing-library/react";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -43,7 +47,7 @@ function renderEdits() {
     });
   };
   const save = () => act(() => result.current.save(electric));
-  return { edit, invalidate, result, save };
+  return { client, edit, invalidate, result, save, wrapper };
 }
 
 describe("useBillAmountEdits", () => {
@@ -80,13 +84,19 @@ describe("useBillAmountEdits", () => {
   it.each([
     ["a blank amount", undefined],
     ["$0", 0],
-    ["the stored amount", 120],
   ])("drops %s without saving", async (_name, amount) => {
     const { edit, result, save } = renderEdits();
     edit(amount);
     await save();
     expect(updateTransactionAndGoalPurchase).not.toHaveBeenCalled();
     expect(result.current.amounts).toEqual({});
+  });
+
+  it("saves an amount typed at the estimate", async () => {
+    const { edit, save } = renderEdits();
+    edit(120);
+    await save();
+    expect(updateTransactionAndGoalPurchase).toHaveBeenCalledOnce();
   });
 
   it("keeps an edit that failed to save, and saves it on a retry", async () => {
@@ -120,6 +130,72 @@ describe("useBillAmountEdits", () => {
       await saving;
     });
     expect(result.current.amounts).toEqual({ [electric.id]: 140 });
+  });
+
+  it("sends a second amount only once the first is stored", async () => {
+    const first = Promise.withResolvers<undefined>();
+    vi.mocked(updateTransactionAndGoalPurchase).mockReturnValueOnce(
+      first.promise,
+    );
+    const { edit, result } = renderEdits();
+    const saves: Promise<void>[] = [];
+    const startSave = () => {
+      act(() => {
+        saves.push(result.current.save(electric));
+      });
+    };
+    edit(131.5);
+    startSave();
+    // Back to what the first replaces: still sent, after it.
+    edit(120);
+    startSave();
+    await act(() => Promise.resolve());
+    expect(updateTransactionAndGoalPurchase).toHaveBeenCalledOnce();
+    await act(async () => {
+      first.resolve(undefined);
+      await Promise.all(saves);
+    });
+    expect(
+      vi
+        .mocked(updateTransactionAndGoalPurchase)
+        .mock.calls.map(([, , , { amount }]) => amount),
+    ).toEqual([131.5, 120]);
+    expect(result.current.amounts).toEqual({});
+  });
+
+  it("stays over the old figures until they can be read again", async () => {
+    const queryFn = vi.fn().mockResolvedValueOnce("before");
+    const { client, edit, result, wrapper } = renderEdits();
+    renderHook(
+      () =>
+        useQuery({
+          queryFn,
+          queryKey: ["ledger-figures", "uid-1"],
+          retry: false,
+        }),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(client.getQueryData(["ledger-figures", "uid-1"])).toBe("before");
+    });
+    queryFn.mockRejectedValueOnce(new Error("offline"));
+    edit(131.5);
+    let saving = Promise.resolve();
+    act(() => {
+      saving = result.current.save(electric);
+    });
+    await waitFor(() => {
+      expect(client.getQueryState(["ledger-figures", "uid-1"])?.status).toBe(
+        "error",
+      );
+    });
+    expect(result.current.amounts).toEqual({ [electric.id]: 131.5 });
+    queryFn.mockResolvedValueOnce("after");
+    await act(async () => {
+      await client.refetchQueries({ queryKey: ["ledger-figures", "uid-1"] });
+      await saving;
+    });
+    expect(result.current.amounts).toEqual({});
   });
 
   it("saves nothing for a payment not edited", async () => {

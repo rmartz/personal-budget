@@ -1,10 +1,22 @@
-import { dueText } from "@/components/bills/BillListItem/bill-row-text";
-import { BILL_LIST_ITEM_COPY as COPY } from "@/components/bills/BillListItem/BillListItem.copy";
+import { BILL_DUE_LINE_COPY as COPY } from "@/components/bills/BillDueLine/BillDueLine.copy";
 import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
-import type { BillRowFacts } from "@/lib/bills/bill-row";
+import type { BillPayment, BillRowFacts } from "@/lib/bills/bill-row";
+import { formatCalendarDayNoYear } from "@/lib/dates";
+import { formatCurrency } from "@/lib/formatters";
 
 export interface BillDueLineProps {
   facts: Pick<BillRowFacts, "nextPayment" | "overdraws">;
+}
+
+/** "$650 due Mar 3", or "About $60 due Mar 3" for an estimate. */
+function dueText(payment: BillPayment): string {
+  const words = {
+    amount: formatCurrency(payment.amount),
+    day: formatCalendarDayNoYear(payment.dueOn),
+  };
+  return payment.estimated
+    ? COPY.estimatedDueLabel(words)
+    : COPY.dueLabel(words);
 }
 
 /**

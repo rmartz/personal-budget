@@ -9,8 +9,8 @@ export interface AccountReferencesNoteProps {
 }
 
 /**
- * Lists the Bills and cards an account change sets back to any account of
- * the type, before the user confirms it. Shows nothing when there are none.
+ * Lists the Bills and cards an account change moves to the Primary account,
+ * before the user confirms it. Shows nothing when there are none.
  */
 export function AccountReferencesNote({
   change,

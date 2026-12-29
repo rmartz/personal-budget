@@ -1,10 +1,9 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
-import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
-import { RECONCILE_BILLS_VIEW_COPY } from "@/components/reconcile/ReconcileBillsView";
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
@@ -13,86 +12,16 @@ import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/Reconci
 import { RECONCILE_OUTCOME_VIEW_COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { RECONCILE_SAVE_STATUS_VIEW_COPY } from "@/components/reconcile/ReconcileSaveStatusView.copy";
-import {
-  ReconcileView,
-  type ReconcileViewProps,
-} from "@/components/reconcile/ReconcileView";
+import type { ReconcileViewProps } from "@/components/reconcile/ReconcileView";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
-import { Posture } from "@/lib/firebase/schema/investments";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import {
+  complete,
+  incomplete,
+  renderView,
+} from "@/components/reconcile/ReconcileView-tests/fixtures";
 import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
-import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 afterEach(cleanup);
-
-const incomplete: ReconciliationOutcome = {
-  completeness: {
-    isComplete: false,
-    missingAccountIds: ["a1"],
-  },
-  estimatedExpenseIds: [],
-  holdingsNeeded: false,
-  missingCardIds: [],
-  missingHoldingIds: [],
-  result: undefined,
-};
-
-const complete: ReconciliationOutcome = {
-  completeness: {
-    isComplete: true,
-    missingAccountIds: [],
-  },
-  estimatedExpenseIds: [],
-  holdingsNeeded: false,
-  missingCardIds: [],
-  missingHoldingIds: [],
-  result: {
-    cashBalances: { longTerm: 0, reserve: 0, shortTerm: 500 },
-    cashGap: 0,
-    grossInvestmentTarget: 0,
-    holdingAllocations: [],
-    investmentMargin: 0,
-    ledgerCash: 0,
-    recommendedInvestment: 0,
-    tierTargets: { longTerm: 0, reserve: 0, shortTerm: 500 },
-    tierTransfers: [],
-    unallocatedCash: 0,
-  },
-};
-
-function renderView(props: Partial<ReconcileViewProps> = {}) {
-  return render(
-    <ReconcileView
-      accountBalances={{}}
-      accounts={[
-        {
-          id: "a1",
-          name: "Checking",
-          tier: ReconciliationAccountTier.ShortTerm,
-        },
-      ]}
-      cardBalances={{}}
-      cardPayments={[]}
-      cards={[]}
-      bills={{ accountBills: [], onAmountChange: vi.fn(), onSave: vi.fn() }}
-      fieldSaves={{}}
-      onRetrySave={vi.fn()}
-      hasUnreadableHolding={false}
-      holdingBalances={{}}
-      holdings={[]}
-      latestMonth="2026-12"
-      month="2026-05"
-      onAccountBalanceChange={() => undefined}
-      onCardBalancesChange={() => undefined}
-      onHoldingBalanceChange={() => undefined}
-      onMonthChange={() => undefined}
-      outcome={incomplete}
-      posture={Posture.Balanced}
-      saveStatus={{ status: "idle" }}
-      {...props}
-    />,
-  );
-}
 
 describe("ReconcileView", () => {
   it("names the account that pays each card in the card inputs", () => {
@@ -171,35 +100,6 @@ describe("ReconcileView", () => {
     expect(
       screen.getByText(RECONCILE_CARD_INPUTS_VIEW_COPY.heading),
     ).toBeDefined();
-  });
-
-  it("shows the Bills section once an account has a window", () => {
-    renderView({
-      bills: {
-        accountBills: [
-          {
-            accountId: "a1",
-            accountName: "Checking",
-            payments: [],
-            window: { from: "2026-05-15", to: "2026-06-14" },
-          },
-        ],
-        onAmountChange: vi.fn(),
-        onSave: vi.fn(),
-      },
-    });
-    expect(
-      screen.getByRole("heading", { name: RECONCILE_BILLS_VIEW_COPY.heading }),
-    ).toBeDefined();
-  });
-
-  it("leaves the Bills section out with no Bill payments", () => {
-    renderView();
-    expect(
-      screen.queryByRole("heading", {
-        name: RECONCILE_BILLS_VIEW_COPY.heading,
-      }),
-    ).toBeNull();
   });
 
   it("reports a month change", () => {

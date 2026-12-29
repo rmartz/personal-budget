@@ -1,12 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, renderHook, waitFor } from "@testing-library/react";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { useBillAmountEdits } from "@/hooks/use-bill-amount-edits";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
+import { updateTransactionAndGoalPurchase } from "@/services/goal-purchase";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
 const read = vi.hoisted(() => ({ error: undefined, isLoading: false }));
@@ -53,6 +55,9 @@ vi.mock("@/hooks/use-reconciliation-accounts", () => ({
 }));
 vi.mock("@/hooks/use-reconciliation-posture", () => ({
   useReconciliationPosture: () => ({ ...read, posture: Posture.Aggressive }),
+}));
+vi.mock("@/services/goal-purchase", () => ({
+  updateTransactionAndGoalPurchase: vi.fn(),
 }));
 vi.mock("@/services/ledger-figures", () => ({
   getLedgerMonthFigures: vi.fn(),
@@ -133,6 +138,43 @@ describe("useReconciliation — Bill payments (#1291)", () => {
       expect(result.current.outcome.result?.tierTargets.shortTerm).toBe(150);
     });
     expect(result.current.outcome.estimatedExpenseIds).toEqual([]);
+  });
+
+  it("saves an edit from the row that already shows it", async () => {
+    vi.mocked(getLedgerMonthFigures).mockResolvedValue({
+      billPayments: [electric],
+      ledgers: [],
+    });
+    const { result } = renderHook(
+      () => {
+        const edits = useBillAmountEdits("uid-1");
+        const month = useReconciliation(
+          "uid-1",
+          "2026-05",
+          entries,
+          undefined,
+          edits.amounts,
+        );
+        return { edits, row: month.accountBills[0]?.payments[0] };
+      },
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.row?.amount).toBe(120);
+    });
+    act(() => {
+      result.current.edits.setAmount(electric.id, 131.5);
+    });
+    const { edits, row } = result.current;
+    if (row === undefined) throw new Error("The payment has no row");
+    expect(row.amount).toBe(131.5);
+    await act(() => edits.save(row));
+    expect(updateTransactionAndGoalPurchase).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      electric.ledgerId,
+      electric.id,
+      expect.objectContaining({ amount: 131.5 }),
+    );
   });
 
   it("shows a blank account's Bills from today", async () => {

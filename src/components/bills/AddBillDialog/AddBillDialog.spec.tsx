@@ -7,12 +7,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  ADD_BILL_DIALOG_COPY,
-  AddBillDialog,
-} from "@/components/bills/AddBillDialog";
+import { AddBillDialog } from "@/components/bills/AddBillDialog";
 import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
 import { todayCalendarDay } from "@/lib/dates";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const mocks = vi.hoisted(() => ({ addBill: vi.fn(), goalsArgs: vi.fn() }));
 
@@ -35,16 +33,18 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-function renderDialog() {
+const TWO_LEDGERS = [
+  { id: "home", name: "Home" },
+  { id: "pets", name: "Pets" },
+];
+
+function renderDialog(ledgers = TWO_LEDGERS) {
   const onClose = vi.fn();
   render(
     <AddBillDialog
       accounts={[]}
       cards={[]}
-      ledgers={[
-        { id: "home", name: "Home" },
-        { id: "pets", name: "Pets" },
-      ]}
+      ledgers={ledgers}
       onClose={onClose}
       openedAt={new Date("2027-01-10T12:00:00.000Z")}
       uid="uid-1"
@@ -54,7 +54,7 @@ function renderDialog() {
 }
 
 const chooseLedger = (id: string) =>
-  fireEvent.change(screen.getByLabelText(ADD_BILL_DIALOG_COPY.ledgerLabel), {
+  fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.ledgerLabel), {
     target: { value: id },
   });
 
@@ -74,8 +74,8 @@ function submit() {
 }
 
 describe("AddBillDialog", () => {
-  it("starts on the first Ledger", async () => {
-    renderDialog();
+  it("starts on the only Ledger", async () => {
+    renderDialog([{ id: "home", name: "Home" }]);
     submit();
     await waitFor(() => {
       expect(mocks.addBill).toHaveBeenCalledExactlyOnceWith(
@@ -83,6 +83,17 @@ describe("AddBillDialog", () => {
         expect.objectContaining({ name: "Vet Plan", periodAmount: 40 }),
       );
     });
+  });
+
+  it("asks for the Ledger when there are several", () => {
+    renderDialog();
+    submit();
+    expect(
+      screen.getByText(
+        FORM_ERRORS_COPY.requiredField({ field: BILL_DIALOG_COPY.ledgerLabel }),
+      ),
+    ).toBeDefined();
+    expect(mocks.addBill).not.toHaveBeenCalled();
   });
 
   it("adds the Bill to the chosen Ledger", async () => {
@@ -102,6 +113,7 @@ describe("AddBillDialog", () => {
 
   it("closes once the Bill is added", async () => {
     const { onClose } = renderDialog();
+    chooseLedger("pets");
     submit();
     await waitFor(() => {
       expect(onClose).toHaveBeenCalledOnce();

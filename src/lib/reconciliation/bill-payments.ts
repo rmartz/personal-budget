@@ -29,12 +29,14 @@ export interface LedgerBillPayment {
   /** The Bill is the same every time, so /reconcile shows no input for it. */
   isFixed: boolean;
   /**
-   * The Ledger's figures already count it: it is dated by the day they count
-   * through. Until then its money is still in the Ledger's cash.
+   * The month's Ledger figures already count it (`isInMonthFigures`). Until
+   * they do its money is still in the Ledger's cash.
    */
   isPosted: boolean;
   ledgerId: string;
   ledgerName: string;
+  /** The Bill was deleted, so it has no page left to edit it on. */
+  isBillDeleted: boolean;
   /** The Bill's name. */
   name: string;
   /** The Everyday account the Bill names, if any. */
@@ -95,6 +97,7 @@ export function ledgerBillPayments({
         description: tx.description,
         estimated: tx.estimated === true,
         id: tx.id,
+        isBillDeleted: record?.deletedAt !== undefined,
         isFixed: bill?.isFixed === true,
         isPosted: isPosted(tx),
         ledgerId: ledger.id,

@@ -9,8 +9,8 @@ import { toast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import BillsPage from "@/app/(app)/bills/page";
+import { BILL_DELETE_DIALOG_COPY } from "@/components/bills/BillDeleteDialog";
 import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
-import { BILL_LIST_ITEM_COPY } from "@/components/bills/BillListItem";
 import { BILLS_VIEW_COPY as COPY } from "@/components/bills/BillsView";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
@@ -121,7 +121,7 @@ describe("BillsPage", () => {
   function confirmDelete() {
     render(<BillsPage />);
     click(COPY.deleteAriaLabel({ name: "Car Insurance" }));
-    click(BILL_LIST_ITEM_COPY.deleteConfirmButton);
+    click(BILL_DELETE_DIALOG_COPY.confirmButton);
   }
 
   it("deletes the chosen Bill once confirmed", async () => {

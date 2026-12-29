@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { BILL_LIST_ITEM_COPY } from "@/components/bills/BillListItem";
+import { BILL_DUE_LINE_COPY } from "@/components/bills/BillDueLine";
 import {
   BILL_SUMMARY_COPY as COPY,
   BillSummary,
@@ -41,7 +41,7 @@ describe("BillSummary", () => {
     renderSummary();
     expect(
       screen.getByText(
-        BILL_LIST_ITEM_COPY.dueLabel({ amount: "$600.00", day: "Mar 3" }),
+        BILL_DUE_LINE_COPY.dueLabel({ amount: "$600.00", day: "Mar 3" }),
       ),
     ).toBeDefined();
   });

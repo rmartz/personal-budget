@@ -56,6 +56,20 @@ export interface LedgerMonthFigures {
 }
 
 /**
+ * Whether a month's figures count a transaction of `date`: any dated before
+ * the month, posted or not, and the month's own once posted. What the figures
+ * leave out is still in the Ledger's cash, so whatever says a payment has
+ * left it asks this too (`LedgerBillPayment.isPosted`, #1291).
+ */
+export function isInMonthFigures(
+  date: CalendarDay,
+  bounds: MonthBounds,
+  postedThrough: CalendarDay,
+): boolean {
+  return date < bounds.start || (date < bounds.end && date <= postedThrough);
+}
+
+/**
  * A ledger's cash and investment portions at the end of a month, and that
  * month's investment target. Each transaction counts on its picked calendar
  * day. Transactions before the month give the starting balances; the month's
@@ -67,13 +81,11 @@ export function calculateLedgerMonthFigures({
   postedThrough,
   transactions,
 }: LedgerMonthFiguresInput): LedgerMonthFigures {
-  const before = transactions.filter((tx) => tx.date < bounds.start);
-  const during = transactions.filter(
-    (tx) =>
-      tx.date >= bounds.start &&
-      tx.date < bounds.end &&
-      tx.date <= postedThrough,
+  const counted = transactions.filter(({ date }) =>
+    isInMonthFigures(date, bounds, postedThrough),
   );
+  const before = counted.filter((tx) => tx.date < bounds.start);
+  const during = counted.filter((tx) => tx.date >= bounds.start);
   const start = calculateLedgerBalance({
     ledger,
     transactions: before,

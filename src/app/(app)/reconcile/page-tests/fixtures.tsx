@@ -5,7 +5,7 @@ import { vi } from "vitest";
 
 import ReconcilePage from "@/app/(app)/reconcile/[[...month]]/page";
 import { reconcileHref } from "@/components/reconcile/reconcile-href";
-import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";

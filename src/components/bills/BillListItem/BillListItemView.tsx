@@ -3,14 +3,12 @@
 import { Pencil, Receipt } from "lucide-react";
 import { useMemo } from "react";
 
-import {
-  monthlyText,
-  repeatText,
-} from "@/components/bills/BillListItem/bill-row-text";
-import { BillDeleteDialog } from "@/components/bills/BillListItem/BillDeleteDialog";
-import { BillDueLine } from "@/components/bills/BillListItem/BillDueLine";
+import { BillDeleteDialog } from "@/components/bills/BillDeleteDialog";
+import { BillDueLine } from "@/components/bills/BillDueLine";
+import { monthlyText } from "@/components/bills/BillListItem/bill-row-text";
 import { BILL_LIST_ITEM_COPY as COPY } from "@/components/bills/BillListItem/BillListItem.copy";
-import { EditBillDialog } from "@/components/bills/BillListItem/EditBillDialog";
+import { EditBillDialog } from "@/components/bills/EditBillDialog";
+import { repeatText } from "@/components/bills/repeat-text";
 import {
   HOVER_ROW_ACTIONS_CELL,
   HOVER_ROW_ACTIONS_PANEL,

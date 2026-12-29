@@ -11,6 +11,8 @@ export const BILL_DIALOG_COPY = {
   firstDueLabel: "First due",
   fixedHint: "Its payments are never marked as estimates.",
   fixedLabel: "Same every time",
+  ledgerLabel: "Ledger",
+  ledgerPlaceholder: "Choose a Ledger",
   nameLabel: "Name",
   namePlaceholder: "e.g. Car Insurance",
   newDescription:
