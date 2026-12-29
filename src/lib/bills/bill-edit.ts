@@ -5,12 +5,7 @@ import {
   withPathWrites,
 } from "@/lib/bills/bill-input";
 import { isPaymentOf } from "@/lib/bills/bill-row";
-import { duePaymentWrites } from "@/lib/bills/due-payments";
-import {
-  type CalendarDay,
-  calendarDayFromNumber,
-  calendarDayNumber,
-} from "@/lib/dates";
+import type { CalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
   type BudgetLedgerTransaction,
@@ -88,9 +83,10 @@ function withBillEdit(
  * recorded in its `priorSettings` (`rewriteLedgerGoals`). Its payments that
  * haven't posted and that the user hasn't edited follow the edit: on the
  * same schedule they take the new amount and name in place, so a skipped
- * payment stays skipped; on a new schedule they are removed and the new
- * schedule's are written from tomorrow. Posted and edited payments never
- * change. `undefined` when the Bill is gone.
+ * payment stays skipped; on a new schedule they are removed, and its
+ * `nextDueOn` moves to the new schedule's first due day from today, for the
+ * server to write them from (`writeDueBills`, the one writer of payments).
+ * Posted and edited payments never change. `undefined` when the Bill is gone.
  */
 export function editBillIn(
   data: StoredUserData,
@@ -98,7 +94,11 @@ export function editBillIn(
   id: string,
   input: BillInput,
   today: CalendarDay,
-  now: Date,
+  /**
+   * Leave the payments due on or before this day as they are: set to a
+   * payment just edited, whose later payments alone follow it.
+   */
+  followingFrom: CalendarDay = today,
 ): StoredUserData | undefined {
   const storedGoals = data.budgetLedgerSavingsGoals?.[ledgerId] ?? {};
   if (storedGoals[id] === undefined) return undefined;
@@ -110,12 +110,10 @@ export function editBillIn(
   }
   const rescheduled = !sameSchedule(before.cadence, input.cadence);
   const nextDueOn = rescheduled
-    ? nextDueDay(
-        input.cadence,
-        calendarDayFromNumber(calendarDayNumber(today) + 1),
-      )
+    ? // From today: a payment due today on the new schedule is still written,
+      // under the one key a payment due today can have.
+      nextDueDay(input.cadence, today)
     : before.bill.nextDueOn;
-  const after = withBillEdit(before, input, nextDueOn);
   const goals = rewriteLedgerGoals(
     storedGoals,
     ledgerId,
@@ -127,8 +125,8 @@ export function editBillIn(
   );
   if (goals === undefined) return undefined;
   const { transactions } = ledgerTransactionsIn(data, ledgerId);
-  const followers = transactions.filter((tx) =>
-    isRewritable(tx, before, today),
+  const followers = transactions.filter(
+    (tx) => isRewritable(tx, before, today) && tx.date > followingFrom,
   );
   const paymentWrites = Object.fromEntries(
     followers.map((tx) => {
@@ -146,21 +144,10 @@ export function editBillIn(
       ];
     }),
   );
-  const edited = withPathWrites(
+  return withPathWrites(
     withPathWrites(data, {
       [`budgetLedgerSavingsGoals/${ledgerId}`]: goals,
     }),
     paymentWrites,
-  );
-  const left = ledgerTransactionsIn(edited, ledgerId);
-  return withPathWrites(
-    edited,
-    duePaymentWrites(
-      [after],
-      new Map([[ledgerId, left.transactions]]),
-      new Map([[ledgerId, left.ids]]),
-      today,
-      now,
-    ),
   );
 }

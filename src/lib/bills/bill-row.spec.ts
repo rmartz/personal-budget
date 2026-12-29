@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { billRowFacts } from "@/lib/bills/bill-row";
+import { fundingHint } from "@/lib/bills/bill-funding";
+import { billRowFacts, hintMonth } from "@/lib/bills/bill-row";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import {
   makeDeposit,
@@ -76,6 +77,37 @@ describe("billRowFacts (#1291)", () => {
       TODAY,
     );
     expect(facts.heldAmount).toBe(300);
-    expect(facts.heldNextMonthAmount).toBe(-200);
+  });
+
+  it("starts the month from what it held before this month's allowance", () => {
+    const facts = billRowFacts(
+      makeFundedBill({
+        collected: [{ amount: 500, month: "2027-01" }],
+        fundedAmount: 800,
+      }),
+      LEDGER,
+      [payment("2027-01-05")],
+      TODAY,
+    );
+    expect(facts.heldAtMonthStartAmount).toBe(300);
+  });
+
+  // The UAT case: added with $300 set aside, before this month's deposit.
+  it("projects a new Bill's allowance not yet collected as still to come", () => {
+    const insurance = makeFundedBill({
+      bill: { nextDueOn: "2027-03-03" },
+      cadence: { anchorOn: "2027-03-03", every: 6, unit: "month" },
+      fundedAmount: 300,
+      periodAmount: 600,
+    });
+    const facts = billRowFacts(insurance, LEDGER, [], TODAY);
+    expect(
+      fundingHint(
+        insurance.cadence!,
+        600,
+        facts.heldAtMonthStartAmount,
+        hintMonth(TODAY),
+      ),
+    ).toEqual({ amount: 100 });
   });
 });

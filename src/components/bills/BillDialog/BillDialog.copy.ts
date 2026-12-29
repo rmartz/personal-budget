@@ -1,7 +1,6 @@
 import type { BillRepeat } from "@/lib/bills/bill-repeat";
 
 export const BILL_DIALOG_COPY = {
-  aboutMonthly: ({ amount }: { amount: string }) => `About ${amount} a month`,
   amountInvalid: "Enter an amount above zero.",
   amountLabel: "Amount",
   cancelButton: "Cancel",
@@ -34,14 +33,5 @@ export const BILL_DIALOG_COPY = {
   setAsideAboveFree: ({ amount }: { amount: string }) =>
     `Only ${amount} of the Ledger's money is free.`,
   setAsideLabel: "Already set aside",
-  setAsideSpread: ({
-    amount,
-    month,
-    then,
-  }: {
-    amount: string;
-    month: string;
-    then: string;
-  }) => `${amount} a month until ${month}, then ${then}`,
   submitError: "The Bill couldn't be saved. Try again.",
 } as const;

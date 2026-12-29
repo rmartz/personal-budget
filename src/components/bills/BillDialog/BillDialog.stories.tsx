@@ -57,7 +57,7 @@ export const Edit: Story = {
       periodAmount: 60,
     },
     freeMoney: undefined,
-    heldNextMonth: 40,
+    heldAtMonthStart: 40,
   },
 };
 
@@ -75,6 +75,6 @@ export const EditTwiceAMonth: Story = {
       periodAmount: 400,
     },
     freeMoney: undefined,
-    heldNextMonth: 0,
+    heldAtMonthStart: 0,
   },
 };

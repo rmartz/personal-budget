@@ -4,7 +4,9 @@ import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDial
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { defaultSecondDay } from "@/lib/bills/bill-repeat";
 import { BILL_REPEATS, type BillRepeat } from "@/lib/bills/bill-repeat";
+import { isCalendarDay } from "@/lib/dates";
 
 export interface BillScheduleFieldsProps {
   idPrefix: string;
@@ -67,6 +69,12 @@ export function BillScheduleFields({
           label={COPY.secondDayLabel}
           inputMode="numeric"
           value={secondDay}
+          // What a blank second day saves: half a month after the first.
+          placeholder={
+            isCalendarDay(firstDue)
+              ? String(defaultSecondDay(firstDue))
+              : undefined
+          }
           error={secondDayError}
           onValueChange={onSecondDayChange}
         />

@@ -3,7 +3,12 @@
  * what the dialog saves. Pure, so the rules are tested apart from the form.
  */
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
-import { amountFromText } from "@/components/currency-input";
+import { amountFromText, textFromAmount } from "@/components/currency-input";
+import {
+  defaultSetAside,
+  type FundingHint,
+  fundingHint,
+} from "@/lib/bills/bill-funding";
 import type { BillInput } from "@/lib/bills/bill-input";
 import {
   type BillRepeat,
@@ -153,4 +158,46 @@ export function billInputOf(
     ...(cardId !== undefined ? { cardId } : {}),
     ...(payingAccountId !== undefined ? { payingAccountId } : {}),
   };
+}
+
+/** What the dialog shows beside the form, worked out from it. */
+export interface FormFiguresContext {
+  isEdit: boolean;
+  /** The user has typed in "Already set aside", so it no longer follows its default. */
+  setAsideTouched: boolean;
+  freeMoney: number | undefined;
+  heldAtMonthStart: number | undefined;
+  /** This month, as `YYYY-MM`. */
+  month: string;
+}
+
+/**
+ * "Already set aside" as shown: its default (the prorated amount capped at
+ * the free money, design section 1a) on a new Bill until the user types in
+ * it, else what was typed. And the funding hint: from what a new Bill would
+ * start with, or from what an edited one held when this month began.
+ */
+export function formFigures(
+  form: BillForm,
+  {
+    freeMoney,
+    heldAtMonthStart,
+    isEdit,
+    month,
+    setAsideTouched,
+  }: FormFiguresContext,
+): { hint?: FundingHint; setAside: string } {
+  const cadence = formCadence(form);
+  const amount = formAmount(form);
+  if (cadence === undefined || amount === undefined) {
+    return { setAside: form.setAside };
+  }
+  const setAside =
+    isEdit || setAsideTouched || freeMoney === undefined
+      ? form.setAside
+      : textFromAmount(defaultSetAside(cadence, amount, month, freeMoney));
+  const held = isEdit
+    ? (heldAtMonthStart ?? 0)
+    : (amountFromText(setAside) ?? 0);
+  return { hint: fundingHint(cadence, amount, held, month), setAside };
 }

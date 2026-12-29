@@ -1,40 +1,32 @@
-import { getDatabase, push, ref } from "firebase/database";
-
-import { createBillIn } from "@/lib/bills/bill-create";
+import { newBillRecord } from "@/lib/bills/bill-create";
 import { editBillIn } from "@/lib/bills/bill-edit";
 import {
   type BillInput,
   billInputAfterPaymentEdit,
   type NewBillInput,
 } from "@/lib/bills/bill-input";
-import { todayCalendarDay } from "@/lib/dates";
-import { getClientApp } from "@/lib/firebase/client";
+import { type CalendarDay, todayCalendarDay } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { writeDueBillPayments } from "@/services/due-bills";
+import { createSavingsGoal } from "@/services/savings-goals";
 import { runUserDataTransaction } from "@/services/user-data-transaction";
 
 /**
- * Creates a Bill on a ledger (#1291), with its payments through the end of
- * next month, in one transaction over the user's data (`createBillIn`).
+ * Creates a Bill on a ledger (#1291) through `createSavingsGoal`, which
+ * then has the server write its payments through the end of next month
+ * (`writeDueBills`, the one writer of payments).
  */
 export async function createBill(
   uid: string,
   ledgerId: string,
   input: NewBillInput,
 ): Promise<void> {
-  const id = push(
-    ref(
-      getDatabase(getClientApp()),
-      `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}`,
-    ),
-  ).key;
-  if (!id) throw new Error("Failed to generate a Bill key");
-  const today = todayCalendarDay();
-  const now = new Date();
-  const result = await runUserDataTransaction(uid, (current) =>
-    createBillIn(current, ledgerId, id, input, today, now),
+  await createSavingsGoal(
+    uid,
+    ledgerId,
+    newBillRecord(input, todayCalendarDay()),
   );
-  if (!result.committed) throw new Error("Failed to save the Bill");
 }
 
 /**
@@ -46,21 +38,30 @@ export async function updateBill(
   ledgerId: string,
   id: string,
   input: BillInput,
+  followingFrom?: CalendarDay,
 ): Promise<void> {
   const today = todayCalendarDay();
-  const now = new Date();
   const result = await runUserDataTransaction(uid, (current) =>
-    editBillIn(current, ledgerId, id, input, today, now),
+    editBillIn(current, ledgerId, id, input, today, followingFrom),
   );
   if (!result.committed || !result.snapshot.exists()) {
     throw new Error(`Bill ${id} no longer exists`);
+  }
+  // A new schedule's payments are written now; if that fails, the next read
+  // writes them, so the edit still stands.
+  try {
+    await writeDueBillPayments();
+  } catch (error) {
+    console.error(`Couldn't write the Bill's payments: ${String(error)}`);
   }
 }
 
 /**
  * After a Bill's payment `tx` is edited to `amount`: a varying Bill takes
- * the new actual as its amount (`billInputAfterPaymentEdit`), which also
- * rewrites its later payments not yet edited. Nothing for any other edit.
+ * the new actual as its amount (`billInputAfterPaymentEdit`), and its
+ * payments after `tx` that the user hasn't edited follow it. Nothing for any
+ * other edit. The payment's edit has saved by now, so a failure here is
+ * logged, not thrown: the Bill keeps its old amount until it is edited.
  */
 export async function followPaymentEdit(
   uid: string,
@@ -74,7 +75,10 @@ export async function followPaymentEdit(
     bill === undefined
       ? undefined
       : billInputAfterPaymentEdit(bill, tx, amount);
-  if (bill !== undefined && input !== undefined) {
-    await updateBill(uid, ledgerId, bill.id, input);
+  if (bill === undefined || input === undefined) return;
+  try {
+    await updateBill(uid, ledgerId, bill.id, input, tx.date);
+  } catch (error) {
+    console.error(`Couldn't update the Bill's amount: ${String(error)}`);
   }
 }

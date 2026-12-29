@@ -7,36 +7,28 @@ import {
   billFormErrors,
   billFormOf,
   billInputOf,
-  formAmount,
-  formCadence,
+  formFigures,
 } from "@/components/bills/BillDialog/bill-form";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
+import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
+import { BillFixedField } from "@/components/bills/BillDialog/BillFixedField";
+import { BillNameAmountFields } from "@/components/bills/BillDialog/BillNameAmountFields";
 import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
-import { amountFromText, textFromAmount } from "@/components/currency-input";
 import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { defaultSetAside, fundingHint } from "@/lib/bills/bill-funding";
 import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
-import {
-  calendarDayMonth,
-  formatIsoMonthName,
-  shiftIsoMonth,
-  todayCalendarDay,
-} from "@/lib/dates";
+import { calendarDayMonth, todayCalendarDay } from "@/lib/dates";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import { formatCurrency, formatWholeCurrency } from "@/lib/formatters";
+import { formatCurrency } from "@/lib/formatters";
 
 export interface BillDialogProps {
   open: boolean;
@@ -44,10 +36,11 @@ export interface BillDialogProps {
   /** The Bill being edited; leave it out to add one. */
   bill?: BillInput;
   /**
-   * When editing: what the Bill will hold when next month begins
-   * (`billRowFacts`), which its "About … a month" projects from.
+   * When editing: what the Bill held when this month began, before this
+   * month's allowance (`billRowFacts`), which its "About … a month"
+   * projects from.
    */
-  heldNextMonth?: number;
+  heldAtMonthStart?: number;
   /**
    * When adding: the Ledger's free money, which "Already set aside" defaults
    * from and can't pass. Leave it out while the Ledger is still being read.
@@ -70,7 +63,7 @@ export function BillDialog({
   open,
   onOpenChange,
   bill,
-  heldNextMonth,
+  heldAtMonthStart,
   freeMoney,
   accounts,
   cards,
@@ -100,28 +93,14 @@ export function BillDialog({
 
   const today = todayCalendarDay();
   const month = calendarDayMonth(today);
-  const cadence = formCadence(form);
-  const amount = formAmount(form);
-  const defaultText =
-    isEdit ||
-    setAsideTouched ||
-    cadence === undefined ||
-    amount === undefined ||
-    freeMoney === undefined
-      ? form.setAside
-      : textFromAmount(defaultSetAside(cadence, amount, month, freeMoney));
+  const { hint, setAside: defaultText } = formFigures(form, {
+    freeMoney,
+    heldAtMonthStart,
+    isEdit,
+    month,
+    setAsideTouched,
+  });
   const shown = { ...form, setAside: defaultText };
-  const hint =
-    cadence === undefined || amount === undefined
-      ? undefined
-      : isEdit
-        ? fundingHint(
-            cadence,
-            amount,
-            heldNextMonth ?? 0,
-            shiftIsoMonth(month, 1),
-          )
-        : fundingHint(cadence, amount, amountFromText(defaultText) ?? 0, month);
 
   const update = (change: Partial<BillForm>) => {
     setForm((current) => ({ ...current, ...change }));
@@ -175,56 +154,27 @@ export function BillDialog({
             void handleSubmit();
           }}
         >
-          <GoalFormField
-            id={`${baseId}-name`}
-            label={COPY.nameLabel}
-            placeholder={COPY.namePlaceholder}
-            value={form.name}
-            error={errors.name}
-            onValueChange={(name) => {
+          <BillNameAmountFields
+            idPrefix={baseId}
+            name={form.name}
+            amount={form.amount}
+            nameError={errors.name}
+            amountError={errors.amount}
+            hint={hint}
+            onNameChange={(name) => {
               update({ name });
             }}
-          />
-          <GoalFormField
-            id={`${baseId}-amount`}
-            label={COPY.amountLabel}
-            currency
-            value={form.amount}
-            error={errors.amount}
-            note={
-              hint !== undefined && (
-                <p role="status" className="text-xs text-muted-foreground">
-                  {COPY.aboutMonthly({
-                    amount: formatWholeCurrency(hint.amount),
-                  })}
-                </p>
-              )
-            }
-            onValueChange={(value) => {
-              update({ amount: value });
+            onAmountChange={(amount) => {
+              update({ amount });
             }}
           />
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <input
-                id={`${baseId}-fixed`}
-                type="checkbox"
-                checked={form.isFixed}
-                aria-describedby={`${baseId}-fixed-hint`}
-                className="size-4 accent-primary"
-                onChange={(e) => {
-                  update({ isFixed: e.target.checked });
-                }}
-              />
-              <Label htmlFor={`${baseId}-fixed`}>{COPY.fixedLabel}</Label>
-            </div>
-            <p
-              id={`${baseId}-fixed-hint`}
-              className="text-xs text-muted-foreground"
-            >
-              {COPY.fixedHint}
-            </p>
-          </div>
+          <BillFixedField
+            id={`${baseId}-fixed`}
+            isFixed={form.isFixed}
+            onIsFixedChange={(isFixed) => {
+              update({ isFixed });
+            }}
+          />
           <BillScheduleFields
             idPrefix={baseId}
             repeat={form.repeat}
@@ -248,20 +198,9 @@ export function BillDialog({
               label={COPY.setAsideLabel}
               optional
               currency
+              emptyIsZero
               value={defaultText}
               error={errors.setAside}
-              note={
-                hint?.untilMonth !== undefined &&
-                hint.thenAmount !== undefined && (
-                  <p role="status" className="text-xs text-muted-foreground">
-                    {COPY.setAsideSpread({
-                      amount: formatCurrency(hint.amount),
-                      month: formatIsoMonthName(hint.untilMonth),
-                      then: formatCurrency(hint.thenAmount),
-                    })}
-                  </p>
-                )
-              }
               onValueChange={(setAside) => {
                 setSetAsideTouched(true);
                 update({ setAside });
@@ -283,25 +222,13 @@ export function BillDialog({
               </p>
             )}
           </NoteSlot>
-          <DialogFooter className="mt-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSubmitting}
-              onClick={() => {
-                handleOpenChange(false);
-              }}
-            >
-              {COPY.cancelButton}
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting
-                ? COPY.savingButton
-                : isEdit
-                  ? COPY.saveButton
-                  : COPY.createButton}
-            </Button>
-          </DialogFooter>
+          <BillDialogFooter
+            isEdit={isEdit}
+            isSubmitting={isSubmitting}
+            onCancel={() => {
+              handleOpenChange(false);
+            }}
+          />
         </form>
       </DialogContent>
     </Dialog>

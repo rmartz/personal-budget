@@ -43,7 +43,7 @@ const meta = {
     bill,
     facts: {
       heldAmount: 400,
-      heldNextMonthAmount: 400,
+      heldAtMonthStartAmount: 400,
       nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
       overdraws: false,
     },
@@ -71,7 +71,7 @@ export const CatchingUp: Story = {
   args: {
     facts: {
       heldAmount: 120,
-      heldNextMonthAmount: 120,
+      heldAtMonthStartAmount: 120,
       nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
       overdraws: false,
     },
@@ -90,7 +90,7 @@ export const EveryTwoWeeks: Story = {
     },
     facts: {
       heldAmount: 60,
-      heldNextMonthAmount: 0,
+      heldAtMonthStartAmount: 0,
       nextPayment: { amount: 60, dueOn: "2027-01-22", estimated: true },
       overdraws: false,
     },
@@ -102,7 +102,7 @@ export const WouldOverdraw: Story = {
   args: {
     facts: {
       heldAmount: 400,
-      heldNextMonthAmount: 400,
+      heldAtMonthStartAmount: 400,
       nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
       overdraws: true,
     },

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BILL_DIALOG_COPY, BillDialog } from "@/components/bills/BillDialog";
+import { BILL_FUNDING_COPY } from "@/components/bills/copy";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
@@ -64,8 +65,13 @@ describe("BillDialog (#1291)", () => {
         setAside: 300,
       });
     });
+  });
+
+  it("says what the Bill then collects a month", () => {
+    renderDialog({ freeMoney: 1000 });
+    fillInsurance();
     expect(
-      screen.getByText(BILL_DIALOG_COPY.aboutMonthly({ amount: "$100" })),
+      screen.getByText(BILL_FUNDING_COPY.aboutMonthly({ amount: "$100" })),
     ).toBeDefined();
   });
 
@@ -74,10 +80,10 @@ describe("BillDialog (#1291)", () => {
     fillInsurance();
     expect(
       screen.getByText(
-        BILL_DIALOG_COPY.setAsideSpread({
-          amount: "$160.00",
+        BILL_FUNDING_COPY.aboutMonthlyUntil({
+          amount: "$160",
           month: "March",
-          then: "$100.00",
+          then: "$100",
         }),
       ),
     ).toBeDefined();
@@ -146,7 +152,7 @@ describe("BillDialog (#1291)", () => {
         name: "Rent",
         periodAmount: 1800,
       },
-      heldNextMonth: 0,
+      heldAtMonthStart: 0,
     });
     expect(screen.queryByLabelText(SET_ASIDE_LABEL)).toBeNull();
     fill(BILL_DIALOG_COPY.amountLabel, "1850");

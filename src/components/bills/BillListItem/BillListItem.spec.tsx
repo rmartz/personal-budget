@@ -6,6 +6,7 @@ import {
   BILL_LIST_ITEM_COPY,
   BillListItem,
 } from "@/components/bills/BillListItem";
+import { BILL_FUNDING_COPY } from "@/components/bills/copy";
 import { renderWideLayout } from "@/components/savings-goals/goals-table-tests/render-wide-layout";
 import { SWIPE_REVEAL_COPY } from "@/components/swipe-reveal/SwipeReveal";
 import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
@@ -39,7 +40,7 @@ function makeBill(overrides: Partial<FundedBudget> = {}): FundedBudget {
 function makeFacts(overrides: Partial<BillRowFacts> = {}): BillRowFacts {
   return {
     heldAmount: 400,
-    heldNextMonthAmount: 400,
+    heldAtMonthStartAmount: 400,
     nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
     overdraws: false,
     ...overrides,
@@ -80,7 +81,7 @@ describe("BillListItem", () => {
     ).toBeDefined();
     // $200 still to collect over February and March.
     expect(
-      screen.getByText(BILL_LIST_ITEM_COPY.monthlyHint({ amount: "$100.00" })),
+      screen.getByText(BILL_FUNDING_COPY.aboutMonthly({ amount: "$100" })),
     ).toBeDefined();
   });
 
@@ -100,10 +101,12 @@ describe("BillListItem", () => {
     ).toBeDefined();
   });
 
-  it("warns only when the payment would overdraw the Ledger", () => {
+  it("stays neutral when the payment leaves the Ledger's cash above zero", () => {
     renderRow(makeFacts());
     expect(document.querySelector("[data-icon='warning']")).toBeNull();
-    cleanup();
+  });
+
+  it("warns when the payment would take the Ledger's cash below zero", () => {
     renderRow(makeFacts({ overdraws: true }));
     expect(document.querySelector("[data-icon='warning']")).not.toBeNull();
   });
