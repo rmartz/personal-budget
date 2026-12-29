@@ -25,11 +25,11 @@ export interface ReconcileFieldSaveViewProps {
 
 /**
  * The mark beside one input: a ring of dots that pulse while its edit waits to
- * be sent and chase round while it saves, "Saved" for a
- * moment once stored, or, if it couldn't be, an error mark that retries it
- * when pressed. It keeps its width
- * when empty, so the input never shifts. It is not a live region: the status
- * under Inputs announces a save, and a failure's toast announces that.
+ * be sent and chase round while it saves, "Saved" for a moment once stored,
+ * or, if it couldn't be, an error mark that retries it when pressed. It keeps
+ * its width when empty, so the input never shifts. It is not a live region:
+ * the status under Inputs announces a save, and a failure's toast announces
+ * that.
  */
 export function ReconcileFieldSaveView({
   id,

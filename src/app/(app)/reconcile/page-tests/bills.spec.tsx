@@ -1,7 +1,14 @@
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  checkingInput,
   reconciliationState,
   renderPage,
   storedMonth,
@@ -75,6 +82,20 @@ const electricInput = () =>
   );
 
 describe("ReconcilePage — Bill payments", () => {
+  it("pauses the figures while focus is among the Bills", () => {
+    const areFiguresPaused = () => mockUseReconciliation.mock.lastCall?.[4];
+    renderPage();
+    expect(areFiguresPaused()).toBe(false);
+    act(() => {
+      electricInput().focus();
+    });
+    expect(areFiguresPaused()).toBe(true);
+    act(() => {
+      checkingInput().focus();
+    });
+    expect(areFiguresPaused()).toBe(false);
+  });
+
   it("marks a saved amount as saved, and announces it", async () => {
     renderPage();
     fireEvent.change(electricInput(), { target: { value: "131.5" } });

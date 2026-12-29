@@ -27,7 +27,8 @@ export function saveStatus(
 
 /**
  * What the month's status announces with its Bill amounts' saves (#1291)
- * counted in, by the same rules: one that failed is left to its toast.
+ * counted in. A Bill's failure is left to its toast. A balance's failure
+ * arrives as `idle`, so a Bill saved after it is still announced.
  */
 export function saveStatusWithBills(
   status: SaveStatus,

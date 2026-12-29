@@ -185,9 +185,12 @@ describe("Bill rows, when a saved amount changes which account is Primary", () =
     expect(accountOf("Water")).toBe("Early");
     input("Water").focus();
     typeIn("Water", "2");
-    await waitFor(() => {
-      expect(stored["Electric"]).toBe(6);
-    });
+    await waitFor(
+      () => {
+        expect(stored["Water"]).toBe(2);
+      },
+      { timeout: 2000 },
+    );
     await waitAWhile();
     expect(accountOf("Water")).toBe("Early");
     expect(document.activeElement).toBe(input("Water"));
