@@ -214,14 +214,14 @@ The owner's steps to move production to Bills on Ledgers (#1291). They are for t
 2. On /profile, choose **Export my data** and keep the file as the backup, outside any checkout: this repository is public. If the export is refused as too large, stop and don't merge: there would be no backup.
 3. Merge the PR and wait for the production deploy. Then reload the app on every tab and device.
 4. Check that each Ledger's balances match step 1. Bills is empty.
-5. On Reconcile, type this month's balances again, even where the amount is the same: every account, then any card or holding that is blank. (Pasting an unchanged amount saves nothing.) The Bills added next are counted from that day.
+5. On Reconcile, type every account's balance as the bank shows it now, even where the amount hasn't changed, then any card or holding that is blank. (Pasting an unchanged amount saves nothing.) The Bills added next are counted from that day.
 6. On Bills, choose **Add bill** for every Bill, on the Ledger that pays it. Give the next due day you haven't paid yet. **Already set aside** can be at most the Ledger's free money, so accept less where there isn't enough.
-7. Once every Bill is added, record a deposit on each Ledger that has Bills: the total of its payments that Reconcile lists and that are still to come, less what you set aside in step 6. This can be more than Reconcile shows as unallocated, because it already keeps that cash in Everyday. Afterwards no Bill due in that time shows amber.
+7. Once every Bill is added, record a deposit on each Ledger that has Bills: the total of its payments that Reconcile lists, one due today included, plus its Bills charged to a card that are due in the next month (Bills shows them; Reconcile doesn't), less what you set aside in step 6. If the Ledger has a cash cap, first raise it to hold its cash and this deposit: cash above the cap counts as invested, and Reconcile would say to buy with it. The deposit can be more than Reconcile shows as unallocated, because it already keeps that cash in Everyday. Afterwards no Ledger is negative, and no Bill due in that time shows amber.
 8. Check Reconcile: each account lists its Bill payments.
 
 **Between the deploy and step 6** the app works, but knows no Bills. Bills is empty, and Reconcile's Everyday target leaves them out, so their cash shows as unallocated. Ledgers are unchanged, and closed months still list their Bills.
 
-**Why the deposit comes last.** A deposit fills the Ledger's open Goals and Budgets when it is recorded, so one made before the Bill leaves nothing for it. A deposit made after fills a Bill's current and next month before the Goals take the rest. In December, the Budgets' December comes before Bills first due in January, so a Bill can show less set aside than you deposited while its Ledger still covers it. And a quarterly or yearly Bill that starts short catches up by collecting more each month.
+**Why the deposit comes last.** A deposit fills the Ledger's open Goals and Budgets when it is recorded, so one made before the Bill leaves nothing for it. A deposit made after fills a Bill's current and next month before the Goals take the rest. The Budgets' current month comes before Bills first due next month, so a Bill can show less set aside than you deposited while its Ledger still covers it. And a quarterly or yearly Bill that starts short catches up by collecting more each month.
 
 **If the data reads wrong** and can't be fixed quickly, revert the PR. The old release still finds the old Bills. To drop what was added since, restore the backup once that release is live.
 
@@ -229,7 +229,7 @@ The owner's steps to move production to Bills on Ledgers (#1291). They are for t
 
 ### Bills Cutover Cleanup
 
-Optional, on any later day, once the new Bills read right and the PR won't be reverted. In the Firebase console, open the production project's Realtime Database and delete these paths, where `{uid}` is the owner's user id:
+Optional, on any later day, once the new Bills read right and the PR won't be reverted. First choose **Export my data** again: if you delete the wrong thing, that file is the one to restore. Then, in the Firebase console, open the production project's Realtime Database and delete these paths, where `{uid}` is the owner's user id:
 
 - `users/{uid}/reconciliationExpenses`
 - `users/{uid}/reconciliations/{month}/expenseAmounts`, in each month that has it
