@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect } from "storybook/test";
 
 import { GoalCard } from "@/components/goals/GoalCard";
 
@@ -24,6 +25,61 @@ const baseGoal = {
 export const PartiallyFunded: Story = {
   args: {
     goal: { ...baseGoal, fundedAmount: 3500 },
+    rank: 1,
+    ledgerName: "Primary",
+  },
+};
+
+/** When it is expected to be funded, in place of its status (#1067). */
+export const WithEta: Story = {
+  args: {
+    goal: { ...baseGoal, fundedAmount: 3500 },
+    eta: { kind: "eta", date: new Date(2027, 2, 1) },
+    rank: 1,
+    ledgerName: "Primary",
+  },
+};
+
+/** What a point on the card hits, as a click or tap there would. */
+function hitAt(element: Element): Element | null {
+  const box = element.getBoundingClientRect();
+  return document.elementFromPoint(
+    box.left + box.width / 2,
+    box.top + box.height / 2,
+  );
+}
+
+/**
+ * The card opens its goal from anywhere but its tooltips: a click on its bar
+ * reaches the stretched link, and one on the ETA date reaches its tooltip (#1067).
+ */
+export const OpensFromItsBar: Story = {
+  args: {
+    goal: { ...baseGoal, fundedAmount: 3500 },
+    eta: { kind: "eta", date: new Date(2027, 2, 1) },
+    rank: 1,
+    ledgerName: "Primary",
+  },
+  play: async ({ canvasElement }) => {
+    const bar = canvasElement.querySelector("[role='progressbar']");
+    const trigger = canvasElement.querySelector(
+      "[data-goal-eta] [data-slot='tooltip-trigger']",
+    );
+    await expect(bar).not.toBeNull();
+    await expect(trigger).not.toBeNull();
+    if (bar === null || trigger === null) return;
+    await expect(hitAt(bar)?.closest("a")).not.toBeNull();
+    await expect(hitAt(trigger)?.closest("[data-slot='tooltip-trigger']")).toBe(
+      trigger,
+    );
+  },
+};
+
+/** The Ledger's Budgets take every deposit: no date, and why (#1067). */
+export const NoRateLeft: Story = {
+  args: {
+    goal: { ...baseGoal, fundedAmount: 3500 },
+    eta: { kind: "no-rate" },
     rank: 1,
     ledgerName: "Primary",
   },

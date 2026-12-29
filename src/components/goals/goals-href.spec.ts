@@ -8,6 +8,7 @@ import {
   parseGoalsStatus,
   withGoalsStatus,
 } from "@/components/goals/goals-href";
+import { GOALS_SORT_PARAM } from "@/components/goals/goals-sort";
 
 describe("goalsHref", () => {
   it("links to every goal without a ledger", () => {
@@ -17,6 +18,17 @@ describe("goalsHref", () => {
   it("puts the ledger in the parameter the Goals page reads", () => {
     const url = new URL(goalsHref("rainy day/2"), "https://example.test");
     expect(url.searchParams.get(GOALS_LEDGER_PARAM)).toBe("rainy day/2");
+  });
+});
+
+describe("goalsHref — sort (#1067)", () => {
+  it("keeps By ETA in the sort parameter", () => {
+    const url = new URL(goalsHref(undefined, "open", "eta"), "https://x.test");
+    expect(url.searchParams.get(GOALS_SORT_PARAM)).toBe("eta");
+  });
+
+  it("leaves the default sort out of the URL", () => {
+    expect(goalsHref(undefined, "open", "priority")).toBe("/goals");
   });
 });
 

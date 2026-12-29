@@ -17,6 +17,7 @@ import type {
   FundedGoal,
 } from "@/lib/firebase/schema/savings-goals";
 import { groupRanks, reorderedPriorities } from "@/lib/goal-reorder";
+import type { GoalEtas } from "@/lib/ledger-goal-etas";
 import type { BudgetInput } from "@/services/budgets";
 
 /** A ledger's budgets, listed ahead of its goals (#1064). */
@@ -37,6 +38,8 @@ export interface SavingsGoalListBudgets {
 export interface SavingsGoalListViewProps {
   /** Never a budget: those come in `budgets`. */
   goals: FundedGoal[];
+  /** Each open goal's expected funding date (`ledgerGoalEtas`, #1067). */
+  goalEtas?: GoalEtas;
   /** The goals' ledger: targets above its cash cap show a warning. */
   ledger?: CashCapLedger;
   /**
@@ -97,6 +100,7 @@ function withPendingMove<T extends { id: string; priority: number }>(
 
 export function SavingsGoalListView({
   goals,
+  goalEtas,
   ledger,
   budgets,
   limit,
@@ -186,6 +190,7 @@ export function SavingsGoalListView({
               }}
               renderRow={(goal, drag) => (
                 <SavingsGoalListItem
+                  eta={goalEtas?.get(goal.id)}
                   goal={goal}
                   ledger={ledger}
                   rank={ranks.get(goal.id) ?? 0}
