@@ -32,9 +32,9 @@ function hasLaterActual(
  * The user's data with Bill payment `tx` edited (#1291, design section 2):
  * each of `fields` set on it, or removed for `null`. When it is a varying
  * Bill's payment, its amount changes and no later payment holds an actual
- * yet, the Bill takes the new amount as its own from `today` on, and its payments after `tx` that the user hasn't
- * edited follow it (`billInputAfterPaymentEdit`, `editBillIn`), in the same
- * write. `undefined` when the payment is no longer stored.
+ * yet, the Bill takes the new amount as its own from `today` on, and its
+ * payments after `tx` that the user hasn't edited follow it
+ * (`billInputAfterPaymentEdit`, `editBillIn`), in the same write. `undefined` when the payment is no longer stored.
  */
 export function paymentEditIn(
   data: StoredUserData,

@@ -6,10 +6,7 @@ import {
   calendarDayNumber,
 } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
-import {
-  type BudgetLedgerTransaction,
-  budgetLedgerTransactionToFirebase,
-} from "@/lib/firebase/schema/budget-ledger-transactions";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
@@ -82,17 +79,6 @@ export function editedUpcomingPayments(
   );
 }
 
-/** A payment as it would be stored, without its estimate mark. */
-function withoutEstimate(
-  tx: Omit<BudgetLedgerTransaction, "id">,
-): Omit<BudgetLedgerTransaction, "id" | "ledgerId"> {
-  const copy: Partial<BudgetLedgerTransaction> &
-    Omit<BudgetLedgerTransaction, "id" | "ledgerId"> = { ...tx };
-  delete copy.estimated;
-  delete copy.ledgerId;
-  return copy;
-}
-
 /** `bill` with `input` applied, due next on `nextDueOn`. */
 function withBillEdit(
   bill: BudgetLedgerSavingsGoal,
@@ -115,9 +101,8 @@ function withBillEdit(
  * haven't posted follow the edit: on the same schedule those the user
  * hasn't edited take the new amount and name in place, so a skipped
  * payment stays skipped; on a new schedule all of them are removed, edited
- * ones too, and its
- * `nextDueOn` moves to the new schedule's first due day from today, for the
- * server to write them from (`writeDueBills`, the one writer of payments).
+ * ones too, and its `nextDueOn` moves to the new schedule's first due day
+ * from today, for the server to write them from (`writeDueBills`, the one writer of payments).
  * Posted payments never change. `undefined` when the Bill is gone.
  */
 export function editBillIn(
@@ -166,20 +151,18 @@ export function editBillIn(
         ? isPaymentOf(tx, before.id) && tx.date > today
         : isRewritable(tx, before, today)),
   );
+  // Only the fields an edit changes, so a stored field this version doesn't
+  // know is kept, as `paymentEditIn` does.
   const paymentWrites = Object.fromEntries(
-    followers.map((tx) => {
-      const { id: txId, ...stored } = tx;
-      return [
-        `budgetLedgerTransactions/${ledgerId}/${txId}`,
-        rescheduled
-          ? null
-          : budgetLedgerTransactionToFirebase({
-              ...withoutEstimate(stored),
-              amount: input.periodAmount,
-              description: input.name,
-              ...(input.isFixed ? {} : { estimated: true }),
-            }),
-      ];
+    followers.flatMap((tx): [string, unknown][] => {
+      const path = `budgetLedgerTransactions/${ledgerId}/${tx.id}`;
+      return rescheduled
+        ? [[path, null]]
+        : [
+            [`${path}/amount`, input.periodAmount],
+            [`${path}/description`, input.name],
+            [`${path}/estimated`, input.isFixed ? null : true],
+          ];
     }),
   );
   return withPathWrites(

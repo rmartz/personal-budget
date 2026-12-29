@@ -39,6 +39,23 @@ describe("GoalFormField", () => {
     expect(screen.getByLabelText(optionalLabelText("Cap"))).toBeDefined();
   });
 
+  it("passes emptyIsZero on, so a blank amount shows the 0.00 placeholder", () => {
+    render(
+      <GoalFormField
+        id="bill-set-aside"
+        label="Set aside"
+        currency
+        emptyIsZero
+        value=""
+        error={undefined}
+        onValueChange={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByLabelText<HTMLInputElement>("Set aside").placeholder,
+    ).toBe("0.00");
+  });
+
   it("shows a currency field's text as a formatted amount", () => {
     render(
       <GoalFormField

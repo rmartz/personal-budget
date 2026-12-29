@@ -73,6 +73,16 @@ describe("billRowFacts (#1291)", () => {
     expect(covered.overdraws).toBe(false);
   });
 
+  it("isn't amber when the Ledger is short before the payment", () => {
+    const short = billRowFacts(
+      makeFundedBill(),
+      LEDGER,
+      [makeExpense("2027-01-05", 100), payment("2027-01-20")],
+      TODAY,
+    );
+    expect(short.overdraws).toBe(false);
+  });
+
   it("holds what it collected, less its posted payments", () => {
     const facts = billRowFacts(
       makeFundedBill({ fundedAmount: 800 }),

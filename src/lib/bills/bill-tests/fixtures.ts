@@ -20,7 +20,7 @@ export const phone: BillInput = {
 };
 
 /** A saved Bill, with the payments the server writes for it. */
-export function created(input: BillInput = phone): StoredUserData {
+export function makeSavedBillData(input: BillInput = phone): StoredUserData {
   const bill: BudgetLedgerSavingsGoal = {
     ...newBillRecord({ ...input, setAside: 0 }, TODAY),
     closedPeriods: [],

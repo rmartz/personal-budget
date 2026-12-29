@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  created,
   LEDGER,
+  makeSavedBillData,
   payments,
   phone,
   record,
@@ -19,7 +19,7 @@ function payment(data: StoredUserData, id: string): BudgetLedgerTransaction {
   return firebaseToBudgetLedgerTransaction(id, LEDGER, payments(data)[id]);
 }
 
-function editTo(amount: number, data = created()): StoredUserData {
+function editTo(amount: number, data = makeSavedBillData()): StoredUserData {
   return (
     paymentEditIn(
       data,
@@ -71,12 +71,12 @@ describe("paymentEditIn (#1291)", () => {
   });
 
   it("leaves a fixed Bill's amount alone", () => {
-    const fixed = created({ ...phone, isFixed: true });
+    const fixed = makeSavedBillData({ ...phone, isFixed: true });
     expect(record(editTo(72, fixed))).toMatchObject({ periodAmount: 60 });
   });
 
   it("is undefined for a payment that has gone", () => {
-    const data = created();
+    const data = makeSavedBillData();
     const gone = payment(data, "phone_2027-01-15");
     const without = {
       ...data,

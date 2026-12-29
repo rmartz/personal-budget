@@ -5,14 +5,20 @@ import {
   duePaymentWrites,
   writesPayments,
 } from "@/lib/bills/due-payments";
-import { type CalendarDay, serverPostedThroughDay } from "@/lib/dates";
+import {
+  type CalendarDay,
+  isCalendarDay,
+  serverPostedThroughDay,
+} from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
+import { readOrReport } from "@/lib/firebase/read-or-report";
 import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   parseCollection,
   storedCollection,
 } from "@/lib/firebase/schema/parse-collection";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { dueDaysBetween } from "@/lib/schedule";
 
 /**
  * Writes each Bill's payments as Ledger Expenses ahead of their due days,
@@ -22,8 +28,9 @@ import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings
  * nothing has to run on the due day. With no daily job (#844), this is what
  * keeps payments written: it runs before every read of Ledger data and after
  * a Bill is saved. Safe to run any number of times, at once too: a payment
- * already written is left alone (`applyDueWrites`), and a deleted one (a
- * skipped payment) isn't written again, because `nextDueOn` has moved on.
+ * already written is left alone (`applyDueWrites`), a deleted one (a
+ * skipped payment) isn't written again, because `nextDueOn` has moved on,
+ * and a run that read a Bill before its schedule changed undoes nothing.
  * When nothing is due it reads only the Ledgers' records.
  */
 export async function writeDueBills(
@@ -79,20 +86,45 @@ export async function writeDueBills(
     today,
     now,
   );
-  await applyDueWrites(root, writes);
+  await applyDueWrites(
+    root,
+    writes,
+    new Map(
+      bills.map((bill) => [
+        `budgetLedgerSavingsGoals/${bill.ledgerId}/${bill.id}/bill/nextDueOn`,
+        bill.bill?.nextDueOn,
+      ]),
+    ),
+  );
 }
 
 const isNextDuePath = (path: string) => path.endsWith("/bill/nextDueOn");
 
+/** The Bill record a written payment at `path` (with `value`) belongs to. */
+function billPathOf(path: string, value: unknown): string | undefined {
+  const ledgerId = path.split("/")[1];
+  const goalId =
+    typeof value === "object" && value !== null
+      ? (value as { goalId?: unknown }).goalId
+      : undefined;
+  return ledgerId === undefined || typeof goalId !== "string"
+    ? undefined
+    : `budgetLedgerSavingsGoals/${ledgerId}/${goalId}`;
+}
+
 /**
  * Applies `duePaymentWrites` so that concurrent runs (parallel reads, a Bill
- * save) can neither duplicate nor overwrite anything: each payment is created
- * only if its key holds nothing, and only after every payment is in does each
- * `nextDueOn` move, and only forward, and never on a Bill deleted meanwhile.
- * A run that fails part way leaves `nextDueOn` where it was, so the next run
- * writes what is missing. One window is left: a Bill deleted between the read
- * and the writes can still get the payments of that run, which name it as a
- * deleted record's spending.
+ * save or edit) can neither duplicate nor overwrite anything: each payment is
+ * created only if its key holds nothing, and only after every payment is in
+ * does each `nextDueOn` move, and only from the value this run read
+ * (`readNextDue`), never on a Bill deleted meanwhile. A run that fails part
+ * way leaves `nextDueOn` where it was, so the next run writes what is
+ * missing. When `nextDueOn` changed after this run read it (an edit gave the
+ * Bill a new schedule, say), the payments it just created that the Bill's
+ * schedule now has no due day for are removed again (`removeOffSchedule`).
+ * One window is left: a Bill deleted between the read and the writes can
+ * still get the payments of that run, which name it as a deleted record's
+ * spending.
  *
  * The Admin SDK runs each update first on its cache, where an unwatched path
  * reads as null whatever is stored, and runs it again with what is stored
@@ -103,35 +135,76 @@ const isNextDuePath = (path: string) => path.endsWith("/bill/nextDueOn");
 async function applyDueWrites(
   root: Reference,
   writes: Record<string, unknown>,
+  readNextDue: ReadonlyMap<string, string | undefined>,
 ): Promise<void> {
   const entries = Object.entries(writes);
-  const create = (path: string, value: unknown) =>
-    root
-      .child(path)
-      .transaction((current: unknown) =>
-        current === null ? value : undefined,
-      );
-  const moveForward = (path: string, value: unknown) =>
-    root
-      .child(path)
-      .transaction((current: unknown) =>
-        current === null
-          ? null
-          : typeof current === "string" &&
-              typeof value === "string" &&
-              current < value
-            ? value
-            : undefined,
-      );
+  // Each Bill's payments this run created, by the Bill's record path.
+  const created = new Map<string, { dueOn: unknown; path: string }[]>();
   await Promise.all(
     entries
       .filter(([path]) => !isNextDuePath(path))
-      .map(([path, value]) => create(path, value)),
+      .map(async ([path, value]) => {
+        const result = await root
+          .child(path)
+          .transaction((current: unknown) =>
+            current === null ? value : undefined,
+          );
+        const billPath = billPathOf(path, value);
+        if (!result.committed || billPath === undefined) return;
+        const dueOn = (value as { billDueOn?: unknown }).billDueOn;
+        created.set(billPath, [
+          ...(created.get(billPath) ?? []),
+          { dueOn, path },
+        ]);
+      }),
   );
   await Promise.all(
     entries
       .filter(([path]) => isNextDuePath(path))
-      .map(([path, value]) => moveForward(path, value)),
+      .map(async ([path, value]) => {
+        const read = readNextDue.get(path);
+        const result = await root
+          .child(path)
+          .transaction((current: unknown) =>
+            current === null ? null : current === read ? value : undefined,
+          );
+        const billPath = path.slice(0, -"/bill/nextDueOn".length);
+        if (!result.committed) {
+          await removeOffSchedule(root, billPath, created.get(billPath) ?? []);
+        }
+      }),
+  );
+}
+
+/**
+ * Removes the payments a run created for the Bill at `billPath` whose due
+ * day its schedule, as stored now, no longer has: a run that read the Bill
+ * before an edit gave it a new schedule wrote them for the old one.
+ */
+async function removeOffSchedule(
+  root: Reference,
+  billPath: string,
+  payments: readonly { dueOn: unknown; path: string }[],
+): Promise<void> {
+  if (payments.length === 0) return;
+  const [, ledgerId, id] = billPath.split("/");
+  if (ledgerId === undefined || id === undefined) return;
+  const snapshot = await root.child(billPath).get();
+  if (!snapshot.exists()) return;
+  const bill = readOrReport(id, () =>
+    firebaseToBudgetLedgerSavingsGoal(id, ledgerId, snapshot.val()),
+  );
+  const cadence = bill?.cadence;
+  if (cadence === undefined) return;
+  await Promise.all(
+    payments
+      .filter(
+        ({ dueOn }) =>
+          typeof dueOn !== "string" ||
+          !isCalendarDay(dueOn) ||
+          !dueDaysBetween(cadence, dueOn, dueOn).includes(dueOn),
+      )
+      .map(({ path }) => root.child(path).remove()),
   );
 }
 

@@ -1,12 +1,8 @@
 import { newBillRecord } from "@/lib/bills/bill-create";
 import { editBillIn } from "@/lib/bills/bill-edit";
-import {
-  type BillInput,
-  billPartOf,
-  type NewBillInput,
-} from "@/lib/bills/bill-input";
+import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
 import { todayCalendarDay } from "@/lib/dates";
-import { writeSavedBillPayments } from "@/services/due-bills";
+import { writeBillPaymentsAfterSave } from "@/services/due-bills";
 import { createSavingsGoal } from "@/services/savings-goals";
 import { runUserDataTransaction } from "@/services/user-data-transaction";
 
@@ -48,5 +44,5 @@ export async function updateBill(
   }
   // A new schedule's payments are written now; if that fails, the next read
   // writes them, so the edit still stands.
-  await writeSavedBillPayments({ bill: billPartOf(input, today) });
+  await writeBillPaymentsAfterSave();
 }

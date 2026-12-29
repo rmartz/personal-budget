@@ -1,14 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/services/savings-goals", () => ({ createSavingsGoal: vi.fn() }));
-vi.mock("@/services/due-bills", () => ({ writeSavedBillPayments: vi.fn() }));
+vi.mock("@/services/due-bills", () => ({
+  writeBillPaymentsAfterSave: vi.fn(),
+}));
 vi.mock("@/services/user-data-transaction", () => ({
   runUserDataTransaction: vi.fn(),
 }));
 
 import type { BillInput } from "@/lib/bills/bill-input";
 import { createBill, updateBill } from "@/services/bills";
-import { writeSavedBillPayments } from "@/services/due-bills";
+import { writeBillPaymentsAfterSave } from "@/services/due-bills";
 import { createSavingsGoal } from "@/services/savings-goals";
 import { runUserDataTransaction } from "@/services/user-data-transaction";
 
@@ -50,6 +52,6 @@ describe("updateBill (#1291)", () => {
   it("has the server write the Bill's payments after the edit", async () => {
     committed(true);
     await updateBill("uid", "ledger", "phone", phone);
-    expect(writeSavedBillPayments).toHaveBeenCalledOnce();
+    expect(writeBillPaymentsAfterSave).toHaveBeenCalledOnce();
   });
 });

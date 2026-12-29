@@ -31,6 +31,17 @@ export const Optional: Story = {
   args: { currency: true, label: "Cap", optional: true, value: "" },
 };
 
+/** A blank amount that counts as $0 shows a greyed 0.00. */
+export const EmptyIsZero: Story = {
+  args: {
+    currency: true,
+    emptyIsZero: true,
+    label: "Already set aside",
+    optional: true,
+    value: "",
+  },
+};
+
 export const WithError: Story = {
   args: { value: "", error: "Target amount must be a positive number." },
 };

@@ -102,7 +102,9 @@ dialog says first, and moves `nextDueOn` to the new schedule's first due day fro
 way it then calls the same endpoint. Deleting a Bill deletes its payments dated after today.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
-`nextDueOn` moves only after the payments, only forward, and never onto a Bill deleted
-meanwhile (the one gap: a Bill deleted mid-run can still get that run's payments). Due days
-before a Bill was created, or while it was closed, are passed over. Each payment's `goalId`
-names its Bill, so the replay counts it as the Bill's spending.
+`nextDueOn` moves only after the payments, only from the value the run read, and never onto a
+Bill deleted meanwhile. A run that read a Bill before an edit gave it a new schedule removes the
+payments it just wrote that the new schedule has no due day for (the one gap: a Bill deleted
+mid-run can still get that run's payments). Due days before a Bill was created, or while it was
+closed, are passed over. Each payment's `goalId` names its Bill, so the replay counts it as the
+Bill's spending.

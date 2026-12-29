@@ -55,10 +55,19 @@ export function closeGoalAmong(
         ),
   );
 
+  // Its rank among the open records, from 1, kept as its priority so undoing
+  // the closing puts it back there (`undoClosing`): a Bill's priority may be
+  // 0 or below (`firstOpenPriority`), so its stored number may not be one.
+  const rank =
+    goals
+      .filter(isGoalOpen)
+      .sort((a, b) => a.priority - b.priority)
+      .findIndex((g) => g.id === goalId) + 1;
   return [
     ...goals.filter((g) => g.id !== goalId && !isGoalOpen(g)),
     {
       ...goal,
+      priority: rank,
       closedAt: closingDay,
       ...(closedByPurchase !== undefined ? { closedByPurchase } : {}),
     },

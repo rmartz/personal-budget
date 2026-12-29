@@ -68,6 +68,21 @@ describe("assertCanSpendFromBudget", () => {
     ).rejects.toThrow("not open");
   });
 
+  it("refuses new spending from a Bill", async () => {
+    stored({
+      ...budget,
+      bill: { isFixed: true, nextDueOn: "2026-04-01" },
+      cadence: { anchorOn: "2026-04-01", every: 1, unit: "month" },
+      monthlyAmount: undefined,
+      periodAmount: 60,
+    });
+    await expect(
+      assertCanSpendFromBudget("uid", "ledger", "eating-out", "2026-03-20", {
+        newlyAssigned: true,
+      }),
+    ).rejects.toThrow("only its own payments");
+  });
+
   it("refuses new spending for a deleted budget", async () => {
     stored({ ...budget, closedAt: "2026-04-01", deletedAt: "2026-04-01" });
     await expect(

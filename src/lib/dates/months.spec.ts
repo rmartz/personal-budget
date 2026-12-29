@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatIsoMonthLong,
+  formatIsoMonthName,
   formatLocalIsoMonth,
   hasIsoMonthEndedEverywhere,
   isIsoMonth,
@@ -82,5 +83,17 @@ describe("latestIsoMonthAnywhere", () => {
     expect(latestIsoMonthAnywhere(new Date("2026-11-30T09:59:59.999Z"))).toBe(
       "2026-11",
     );
+  });
+});
+
+describe("formatIsoMonthName", () => {
+  it("names a month alone", () => {
+    expect(formatIsoMonthName("2027-03")).toBe("March");
+  });
+
+  it("reads January and December by the month's own number", () => {
+    expect(
+      ["2027-01", "2026-12"].map((month) => formatIsoMonthName(month)),
+    ).toEqual(["January", "December"]);
   });
 });

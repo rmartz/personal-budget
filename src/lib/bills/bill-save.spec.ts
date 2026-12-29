@@ -4,8 +4,8 @@ import { newBillRecord } from "@/lib/bills/bill-create";
 import { editBillIn, editedUpcomingPayments } from "@/lib/bills/bill-edit";
 import type { BillInput } from "@/lib/bills/bill-input";
 import {
-  created,
   LEDGER,
+  makeSavedBillData,
   payments,
   phone,
   record,
@@ -42,7 +42,7 @@ describe("editBillIn (#1291)", () => {
     editBillIn(data, LEDGER, "phone", input, TODAY);
 
   it("moves unedited payments to a new amount in place", () => {
-    const data = edit(created(), {
+    const data = edit(makeSavedBillData(), {
       ...phone,
       name: "Mobile",
       periodAmount: 65,
@@ -56,7 +56,7 @@ describe("editBillIn (#1291)", () => {
 
   /** A saved Bill whose Jan 15 payment the user edited to $72. */
   function withEditedPayment(): StoredUserData {
-    const data = created();
+    const data = makeSavedBillData();
     const stored = payments(data);
     stored["phone_2027-01-15"] = {
       ...stored["phone_2027-01-15"],
@@ -94,15 +94,27 @@ describe("editBillIn (#1291)", () => {
     ).toEqual(["phone_2027-01-15"]);
   });
 
+  it("keeps a payment's fields it doesn't change", () => {
+    const data = makeSavedBillData();
+    payments(data)["phone_2027-01-15"] = {
+      ...payments(data)["phone_2027-01-15"],
+      laterField: "kept",
+    };
+    const edited = edit(data, { ...phone, periodAmount: 65 });
+    expect(payments(edited ?? {})["phone_2027-01-15"]).toMatchObject({
+      laterField: "kept",
+    });
+  });
+
   it("keeps a skipped payment skipped on the same schedule", () => {
-    const data = created();
+    const data = makeSavedBillData();
     delete payments(data)["phone_2027-01-15"];
     const edited = edit(data, { ...phone, periodAmount: 65 });
     expect(payments(edited ?? {})).not.toHaveProperty("phone_2027-01-15");
   });
 
   it("removes the unposted payments on a new schedule", () => {
-    const edited = edit(created(), {
+    const edited = edit(makeSavedBillData(), {
       ...phone,
       cadence: { anchorOn: "2027-01-10", every: 1, unit: "month" },
     });
@@ -110,7 +122,7 @@ describe("editBillIn (#1291)", () => {
   });
 
   it("moves its next due day to the new schedule, for the server to write", () => {
-    const edited = edit(created(), {
+    const edited = edit(makeSavedBillData(), {
       ...phone,
       cadence: { anchorOn: "2027-01-10", every: 1, unit: "month" },
     });
@@ -121,7 +133,7 @@ describe("editBillIn (#1291)", () => {
 
   // A new schedule would move nextDueOn back and write skipped ones again.
   it("keeps the schedule when the anchor moves by whole periods", () => {
-    const before = created();
+    const before = makeSavedBillData();
     const edited = edit(before, {
       ...phone,
       cadence: { ...phone.cadence, anchorOn: "2026-12-18" },
@@ -130,7 +142,7 @@ describe("editBillIn (#1291)", () => {
   });
 
   it("keeps a payment due today on the new schedule", () => {
-    const edited = edit(created(), {
+    const edited = edit(makeSavedBillData(), {
       ...phone,
       cadence: { anchorOn: TODAY, every: 1, unit: "month" },
     });
@@ -141,7 +153,7 @@ describe("editBillIn (#1291)", () => {
 
   it("leaves the payments up to an edited one as they are", () => {
     const edited = editBillIn(
-      created(),
+      makeSavedBillData(),
       LEDGER,
       "phone",
       { ...phone, periodAmount: 72 },
@@ -155,7 +167,7 @@ describe("editBillIn (#1291)", () => {
 
   it("moves the payments after an edited one to its amount", () => {
     const edited = editBillIn(
-      created(),
+      makeSavedBillData(),
       LEDGER,
       "phone",
       { ...phone, periodAmount: 72 },

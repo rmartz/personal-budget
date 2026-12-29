@@ -15,16 +15,22 @@ export async function writeDueBillPayments(): Promise<void> {
 }
 
 /**
- * Writes a just-saved record's payments if it is a Bill. If that fails, the
- * next read writes them, so the save still stands. Called when a Bill is
- * created. A flow that reopens a Bill, or edits it so that `nextDueOn` moves
- * earlier, should call it too; without it, that Bill gets its payments at the
- * next read.
+ * Writes a just-saved record's payments if it is a Bill
+ * (`writeBillPaymentsAfterSave`). Called when a record is created.
  */
 export async function writeSavedBillPayments(
   goal: Pick<BudgetLedgerSavingsGoal, "bill">,
 ): Promise<void> {
-  if (goal.bill === undefined) return;
+  if (goal.bill !== undefined) await writeBillPaymentsAfterSave();
+}
+
+/**
+ * Writes the Bills' due payments after a Bill is saved. If that fails, the
+ * next read writes them, so the save still stands. A flow that edits a Bill,
+ * or moves its `nextDueOn` earlier, calls it; without it, that Bill gets its
+ * payments at the next read.
+ */
+export async function writeBillPaymentsAfterSave(): Promise<void> {
   try {
     await writeDueBillPayments();
   } catch (error) {

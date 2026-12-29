@@ -4,8 +4,11 @@ import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDial
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
-import { defaultSecondDay } from "@/lib/bills/bill-repeat";
-import { BILL_REPEATS, type BillRepeat } from "@/lib/bills/bill-repeat";
+import {
+  BILL_REPEATS,
+  type BillRepeat,
+  defaultSecondDay,
+} from "@/lib/bills/bill-repeat";
 import { isCalendarDay } from "@/lib/dates";
 
 export interface BillScheduleFieldsProps {
@@ -18,8 +21,6 @@ export interface BillScheduleFieldsProps {
   onRepeatChange: (repeat: BillRepeat) => void;
   onFirstDueChange: (firstDue: string) => void;
   onSecondDayChange: (secondDay: string) => void;
-  /** Said under the fields, such as what a new schedule replaces. */
-  note?: string;
 }
 
 /**
@@ -36,7 +37,6 @@ export function BillScheduleFields({
   onRepeatChange,
   onFirstDueChange,
   onSecondDayChange,
-  note,
 }: BillScheduleFieldsProps) {
   const repeatId = `${idPrefix}-repeat`;
   return (
@@ -82,11 +82,6 @@ export function BillScheduleFields({
           error={secondDayError}
           onValueChange={onSecondDayChange}
         />
-      )}
-      {note !== undefined && (
-        <p role="status" className="text-xs text-muted-foreground">
-          {note}
-        </p>
       )}
     </>
   );

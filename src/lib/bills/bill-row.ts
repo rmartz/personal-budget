@@ -5,8 +5,11 @@
  */
 import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
-import { passedOverCents } from "@/lib/budgets/cadence-allowance";
-import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
+import {
+  heldBeforeAllowanceCents,
+  passedOverCents,
+} from "@/lib/budgets/cadence-allowance";
+import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type {
   BudgetLedgerSavingsGoal,
@@ -73,7 +76,7 @@ function nextPaymentOf(
   bill: BudgetLedgerSavingsGoal,
   transactions: readonly BudgetLedgerTransaction[],
   postedThrough: CalendarDay,
-): BillPayment & { written: boolean } {
+): BillPayment & { writtenId: string | undefined } {
   const [written] = transactions
     .filter((tx) => isPaymentOf(tx, bill.id) && tx.date > postedThrough)
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -82,31 +85,36 @@ function nextPaymentOf(
         amount: bill.periodAmount ?? 0,
         dueOn: bill.bill?.nextDueOn ?? postedThrough,
         estimated: bill.bill?.isFixed !== true,
-        written: false,
+        writtenId: undefined,
       }
     : {
         amount: written.amount,
         dueOn: written.date,
         estimated: written.estimated === true,
-        written: true,
+        writtenId: written.id,
       };
 }
 
 /**
- * Whether the Ledger's cash is below zero at the end of `day`, counting
- * every transaction dated through it.
+ * Whether payment `paymentId`, due on `day`, takes the Ledger's cash below
+ * zero: at the end of that day, counting every transaction dated through it,
+ * the cash is below zero with the payment and not without it. A Ledger
+ * already short for other reasons doesn't make every Bill amber.
  */
-function cashBelowZeroOn(
+function paymentOverdraws(
   ledger: LedgerCashCaps,
   transactions: readonly BudgetLedgerTransaction[],
+  paymentId: string,
   day: CalendarDay,
 ): boolean {
   const through = transactions.filter((tx) => tx.date <= day);
-  return (
+  const cashCents = (included: BudgetLedgerTransaction[]) =>
     dollarsToWholeCents(
-      calculateLedgerBalance({ ledger, transactions: [...through] })
-        .cashBalance,
-    ) < 0
+      calculateLedgerBalance({ ledger, transactions: included }).cashBalance,
+    );
+  return (
+    cashCents(through) < 0 &&
+    cashCents(through.filter((tx) => tx.id !== paymentId)) >= 0
   );
 }
 
@@ -126,25 +134,35 @@ export function billRowFacts(
     budgetSpentAmounts(posted)[bill.id] ?? 0,
   );
   const heldCents = dollarsToWholeCents(bill.fundedAmount) - spentCents;
-  // Earlier months' collections; an opening counts from the first month.
-  const thisMonthOnCents = (bill.collected ?? [])
-    .filter((collection) => collection.month >= month)
-    .reduce((sum, c) => sum + dollarsToWholeCents(c.amount), 0);
+  const collectedFor = (forMonth: string) =>
+    (bill.collected ?? [])
+      .filter((collection) => collection.month === forMonth)
+      .reduce((sum, c) => sum + dollarsToWholeCents(c.amount), 0);
+  const nextMonth = shiftIsoMonth(month, 1);
   const spentBeforeCents = dollarsToWholeCents(
     budgetSpentAmounts(
       posted.filter((tx) => calendarDayMonth(tx.date) < month),
     )[bill.id] ?? 0,
   );
-  const { written, ...nextPayment } = nextPaymentOf(
+  // What the replay projects from (`cadenceAllowance`), worked out by the
+  // same helper, so the row and the dialog hint never drift from it.
+  const heldBeforeCents = heldBeforeAllowanceCents(
+    bill.id,
+    {
+      funded: new Map([[bill.id, dollarsToWholeCents(bill.fundedAmount)]]),
+      spent: new Map(),
+    },
+    spentBeforeCents,
+    collectedFor(month),
+    collectedFor(nextMonth),
+  );
+  const { writtenId, ...nextPayment } = nextPaymentOf(
     bill,
     transactions,
     postedThrough,
   );
   return {
-    collectingAmount:
-      (bill.collected ?? [])
-        .filter((collection) => collection.month > month)
-        .reduce((sum, c) => sum + dollarsToWholeCents(c.amount), 0) / 100,
+    collectingAmount: collectedFor(nextMonth) / 100,
     editedUpcomingCount: editedUpcomingPayments(
       bill,
       transactions,
@@ -152,16 +170,12 @@ export function billRowFacts(
     ).length,
     heldAmount: heldCents / 100,
     projectedFromAmount:
-      (dollarsToWholeCents(bill.fundedAmount) -
-        thisMonthOnCents -
-        spentBeforeCents +
-        passedOverCents(bill, postedThrough)) /
-      100,
+      (heldBeforeCents + passedOverCents(bill, postedThrough)) / 100,
     nextPayment,
     overdraws:
-      written &&
+      writtenId !== undefined &&
       ledger !== undefined &&
-      cashBelowZeroOn(ledger, transactions, nextPayment.dueOn),
+      paymentOverdraws(ledger, transactions, writtenId, nextPayment.dueOn),
   };
 }
 

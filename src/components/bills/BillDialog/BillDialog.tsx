@@ -1,20 +1,13 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId } from "react";
 
-import {
-  type BillForm,
-  billFormErrors,
-  billFormOf,
-  billInputOf,
-  formFigures,
-  replacedEditedCount,
-} from "@/components/bills/BillDialog/bill-form";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
 import { BillFixedField } from "@/components/bills/BillDialog/BillFixedField";
 import { BillNameAmountFields } from "@/components/bills/BillDialog/BillNameAmountFields";
 import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
+import { useBillForm } from "@/components/bills/BillDialog/use-bill-form";
 import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
@@ -26,10 +19,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
-import { calendarDayMonth, todayCalendarDay } from "@/lib/dates";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import { formatCurrency } from "@/lib/formatters";
 
 export interface BillDialogProps {
   open: boolean;
@@ -74,77 +65,27 @@ export function BillDialog({
 }: BillDialogProps) {
   const isEdit = bill !== undefined;
   const baseId = useId();
-  const [form, setForm] = useState<BillForm>(() => billFormOf(bill));
-  // "Already set aside" follows its default until the user types in it.
-  const [setAsideTouched, setSetAsideTouched] = useState(false);
-  const [errors, setErrors] = useState<ReturnType<typeof billFormErrors>>({});
-  const [submitError, setSubmitError] = useState<string | undefined>();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const reset = () => {
-    setForm(billFormOf(bill));
-    setSetAsideTouched(false);
-    setErrors({});
-    setSubmitError(undefined);
-  };
-  // Each opening starts from the Bill as it is now.
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) reset();
-  }
-
-  const today = todayCalendarDay();
-  const month = calendarDayMonth(today);
-  const { hint, setAside: defaultText } = formFigures(form, {
-    freeMoney,
-    projectedFrom,
-    isEdit,
-    month,
-    setAsideTouched,
-  });
-  const shown = { ...form, setAside: defaultText };
-  const replaces = replacedEditedCount(
+  const {
+    errors,
     form,
-    bill?.cadence,
+    handleOpenChange,
+    handleSubmit,
+    hint,
+    isSubmitting,
+    replaces,
+    setAside,
+    submitError,
+    touchSetAside,
+    update,
+  } = useBillForm({
+    bill,
     editedUpcomingCount,
-    today,
-  );
-
-  const update = (change: Partial<BillForm>) => {
-    setForm((current) => ({ ...current, ...change }));
-    setErrors({});
-  };
-
-  const handleOpenChange = (next: boolean) => {
-    if (!next && isSubmitting) return;
-    if (!next) reset();
-    onOpenChange(next);
-  };
-
-  const handleSubmit = async () => {
-    if (isSubmitting) return;
-    const found = billFormErrors(
-      shown,
-      isEdit,
-      today,
-      freeMoney,
-      formatCurrency,
-    );
-    setErrors(found);
-    const input = billInputOf(shown);
-    if (Object.keys(found).length > 0 || input === undefined) return;
-    setSubmitError(undefined);
-    setIsSubmitting(true);
-    try {
-      await onSubmit(isEdit ? { ...input, setAside: 0 } : input);
-      onOpenChange(false);
-    } catch {
-      setSubmitError(COPY.submitError);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+    freeMoney,
+    onOpenChange,
+    onSubmit,
+    open,
+    projectedFrom,
+  });
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -186,11 +127,6 @@ export function BillDialog({
           />
           <BillScheduleFields
             idPrefix={baseId}
-            note={
-              replaces > 0
-                ? COPY.replacesEdited({ count: replaces })
-                : undefined
-            }
             repeat={form.repeat}
             firstDue={form.firstDue}
             secondDay={form.secondDay}
@@ -213,11 +149,11 @@ export function BillDialog({
               optional
               currency
               emptyIsZero
-              value={defaultText}
+              value={setAside}
               error={errors.setAside}
-              onValueChange={(setAside) => {
-                setSetAsideTouched(true);
-                update({ setAside });
+              onValueChange={(text) => {
+                touchSetAside();
+                update({ setAside: text });
               }}
             />
           )}
@@ -229,7 +165,13 @@ export function BillDialog({
               update({ paidFrom });
             }}
           />
+          {/* After every field, so it never moves one being filled in. */}
           <NoteSlot>
+            {replaces > 0 && (
+              <p role="status" className="text-xs text-muted-foreground">
+                {COPY.replacesEdited({ count: replaces })}
+              </p>
+            )}
             {submitError !== undefined && (
               <p role="alert" className="text-xs text-destructive">
                 {submitError}
