@@ -7,6 +7,7 @@ import {
   mockBill,
   mockBills,
   mockBudget,
+  mockGoal,
   mockTransactions,
 } from "@/components/ledger-detail/LedgerDetailView-stories/fixtures";
 import {
@@ -109,6 +110,25 @@ export const NarrowestWideTable: Story = {
         collected: [{ amount: 12345.67, month: "2100-01" }],
         fundedAmount: 12345.67,
         periodAmount: 12345.67,
+      },
+    ],
+    // One goal overspent, and one with the longest date: their labels stay on
+    // one line.
+    goalEtas: new Map([
+      ["goal-eta", { date: new Date(2027, 8, 1), kind: "eta" }],
+    ]),
+    savingsGoals: [
+      {
+        ...mockGoal,
+        fundedAmount: 12345.67,
+        purchases: [{ amount: 12345.67, date: "2026-03-09", id: "p1" }],
+        targetAmount: 10000.89,
+      },
+      {
+        ...mockGoal,
+        fundedAmount: 12345.67,
+        id: "goal-eta",
+        targetAmount: 23456.78,
       },
     ],
   },

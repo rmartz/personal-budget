@@ -39,18 +39,20 @@ export const mockTransactions: BudgetLedgerTransaction[] = [
   },
 ];
 
+export const mockGoal: FundedGoal = {
+  id: "goal-1",
+  ledgerId: "ledger-1",
+  name: "Emergency Fund",
+  targetAmount: 10000,
+  fundedAmount: 3200,
+  owedAmount: 0,
+  priority: 1,
+  purchases: [],
+  closedPeriods: [],
+};
+
 const mockGoals: FundedGoal[] = [
-  {
-    id: "goal-1",
-    ledgerId: "ledger-1",
-    name: "Emergency Fund",
-    targetAmount: 10000,
-    fundedAmount: 3200,
-    owedAmount: 0,
-    priority: 1,
-    purchases: [],
-    closedPeriods: [],
-  },
+  mockGoal,
   {
     id: "goal-2",
     ledgerId: "ledger-1",
