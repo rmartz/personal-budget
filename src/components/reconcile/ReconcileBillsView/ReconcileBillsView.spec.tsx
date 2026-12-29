@@ -58,6 +58,13 @@ const electricInput = () =>
   );
 
 describe("ReconcileBillsView", () => {
+  it("saves an amount whose row leaves the page while it is typed", () => {
+    const { onSave } = renderView();
+    onSave.mockClear();
+    cleanup();
+    expect(onSave).toHaveBeenCalledExactlyOnceWith(electric);
+  });
+
   it("gives the days an account covers", () => {
     renderView();
     expect(screen.getByText(COPY.dueIn(days))).toBeDefined();

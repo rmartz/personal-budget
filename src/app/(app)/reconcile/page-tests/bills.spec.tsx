@@ -11,7 +11,7 @@ import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
-import { updateTransactionAndGoalPurchase } from "@/services/goal-purchase";
+import { updatePaymentAmount } from "@/services/payment-amount";
 import { patchReconciliation } from "@/services/reconciliations";
 
 const mockUseReconciliation = vi.fn();
@@ -29,8 +29,8 @@ vi.mock("@/hooks/use-reconciliation", () => ({
 vi.mock("@/hooks/use-stored-reconciliation", () => ({
   useStoredReconciliation: () => storedState(storedMonth),
 }));
-vi.mock("@/services/goal-purchase", () => ({
-  updateTransactionAndGoalPurchase: vi.fn(() => Promise.resolve()),
+vi.mock("@/services/payment-amount", () => ({
+  updatePaymentAmount: vi.fn(() => Promise.resolve(true)),
 }));
 vi.mock("@/services/reconciliations", () => ({
   getReconciliation: vi.fn(() => Promise.resolve(null)),
@@ -43,7 +43,6 @@ vi.mock("@/services/reconciliations", () => ({
 const electric = makeBillPayment({
   amount: 120,
   date: "2026-12-20",
-  description: "Electric",
   estimated: true,
   id: "electric_2026-12-20",
   name: "Electric",
@@ -87,14 +86,28 @@ describe("ReconcilePage — Bill payments", () => {
     fireEvent.change(electricInput(), { target: { value: "131.5" } });
     fireEvent.blur(electricInput());
     await waitFor(() => {
-      expect(updateTransactionAndGoalPurchase).toHaveBeenCalledExactlyOnceWith(
+      expect(updatePaymentAmount).toHaveBeenCalledExactlyOnceWith(
         "uid-1",
         "home",
         electric.id,
-        { amount: 131.5, date: "2026-12-20", description: "Electric" },
+        131.5,
       );
     });
     expect(patchReconciliation).not.toHaveBeenCalled();
+  });
+
+  it("saves an amount still being typed when the page is left", async () => {
+    renderPage();
+    fireEvent.change(electricInput(), { target: { value: "131.5" } });
+    cleanup();
+    await waitFor(() => {
+      expect(updatePaymentAmount).toHaveBeenCalledExactlyOnceWith(
+        "uid-1",
+        "home",
+        electric.id,
+        131.5,
+      );
+    });
   });
 
   it("adds a Bill to a Ledger the user chooses", () => {

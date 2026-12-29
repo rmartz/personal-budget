@@ -63,7 +63,8 @@ export type CountedBillsInputs = Pick<
  * the unassigned payments first count through the window of the largest
  * balance, and then through the window of the account that makes the highest
  * target. Each counted payment names its account, so the targets can't put it
- * anywhere else.
+ * anywhere else. An amount still being typed counts, but doesn't move the
+ * payments: the row it is typed in would leave its account mid-edit.
  */
 export function countedBills(inputs: CountedBillsInputs): CountedBills {
   const { accounts, cashEnteredOn } = inputs;
@@ -134,7 +135,12 @@ function billPrimaryId(
   if (chosen !== undefined || everyday.length === 0) return first?.id;
 
   const expenses = [
-    ...inWindow(placedOn(inputs, first?.id), windows).map(billExpense),
+    ...inWindow(placedOn(inputs, first?.id), windows).map((payment) =>
+      billExpense({
+        ...payment,
+        amount: payment.storedAmount ?? payment.amount,
+      }),
+    ),
     ...cardExpenses(inputs.cards, inputs.cardBalances),
   ];
   const { slots } = tierSlots({

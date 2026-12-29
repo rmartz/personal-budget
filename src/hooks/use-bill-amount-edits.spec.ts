@@ -12,22 +12,21 @@ import {
   withBillAmounts,
 } from "@/hooks/use-bill-amount-edits";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
-import { updateTransactionAndGoalPurchase } from "@/services/goal-purchase";
+import { updatePaymentAmount } from "@/services/payment-amount";
 
-vi.mock("@/services/goal-purchase", () => ({
-  updateTransactionAndGoalPurchase: vi.fn(),
+vi.mock("@/services/payment-amount", () => ({
+  updatePaymentAmount: vi.fn(),
 }));
 
 const electric = makeBillPayment({
   amount: 120,
   date: "2027-01-20",
-  description: "Electric",
   estimated: true,
   id: "electric_2027-01-20",
 });
 
 beforeEach(() => {
-  vi.mocked(updateTransactionAndGoalPurchase).mockResolvedValue(undefined);
+  vi.mocked(updatePaymentAmount).mockResolvedValue(true);
 });
 
 afterEach(() => {
@@ -56,18 +55,18 @@ describe("useBillAmountEdits", () => {
     edit(131.5);
     expect(result.current.amounts).toEqual({ [electric.id]: 131.5 });
     expect(result.current.saves[electric.id]?.state).toBe("pending");
-    expect(updateTransactionAndGoalPurchase).not.toHaveBeenCalled();
+    expect(updatePaymentAmount).not.toHaveBeenCalled();
   });
 
   it("saves the payment in its Ledger, changing only its amount", async () => {
     const { edit, save } = renderEdits();
     edit(131.5);
     await save();
-    expect(updateTransactionAndGoalPurchase).toHaveBeenCalledExactlyOnceWith(
+    expect(updatePaymentAmount).toHaveBeenCalledExactlyOnceWith(
       "uid-1",
       "home",
       electric.id,
-      { amount: 131.5, date: "2027-01-20", description: "Electric" },
+      131.5,
     );
   });
 
@@ -88,7 +87,7 @@ describe("useBillAmountEdits", () => {
     const { edit, result, save } = renderEdits();
     edit(amount);
     await save();
-    expect(updateTransactionAndGoalPurchase).not.toHaveBeenCalled();
+    expect(updatePaymentAmount).not.toHaveBeenCalled();
     expect(result.current.amounts).toEqual({});
   });
 
@@ -96,28 +95,24 @@ describe("useBillAmountEdits", () => {
     const { edit, save } = renderEdits();
     edit(120);
     await save();
-    expect(updateTransactionAndGoalPurchase).toHaveBeenCalledOnce();
+    expect(updatePaymentAmount).toHaveBeenCalledOnce();
   });
 
   it("keeps an edit that failed to save, and saves it on a retry", async () => {
-    vi.mocked(updateTransactionAndGoalPurchase).mockRejectedValueOnce(
-      new Error("offline"),
-    );
+    vi.mocked(updatePaymentAmount).mockRejectedValueOnce(new Error("offline"));
     const { edit, result, save } = renderEdits();
     edit(131.5);
     await save();
     expect(result.current.saves[electric.id]?.state).toBe("failed");
     expect(result.current.amounts).toEqual({ [electric.id]: 131.5 });
     await save();
-    expect(updateTransactionAndGoalPurchase).toHaveBeenCalledTimes(2);
+    expect(updatePaymentAmount).toHaveBeenCalledTimes(2);
     expect(result.current.amounts).toEqual({});
   });
 
   it("keeps an amount typed while an earlier one saves", async () => {
-    const first = Promise.withResolvers<undefined>();
-    vi.mocked(updateTransactionAndGoalPurchase).mockReturnValueOnce(
-      first.promise,
-    );
+    const first = Promise.withResolvers<boolean>();
+    vi.mocked(updatePaymentAmount).mockReturnValueOnce(first.promise);
     const { edit, result } = renderEdits();
     edit(131.5);
     let saving = Promise.resolve();
@@ -126,17 +121,15 @@ describe("useBillAmountEdits", () => {
     });
     edit(140);
     await act(async () => {
-      first.resolve(undefined);
+      first.resolve(true);
       await saving;
     });
     expect(result.current.amounts).toEqual({ [electric.id]: 140 });
   });
 
   it("sends a second amount only once the first is stored", async () => {
-    const first = Promise.withResolvers<undefined>();
-    vi.mocked(updateTransactionAndGoalPurchase).mockReturnValueOnce(
-      first.promise,
-    );
+    const first = Promise.withResolvers<boolean>();
+    vi.mocked(updatePaymentAmount).mockReturnValueOnce(first.promise);
     const { edit, result } = renderEdits();
     const saves: Promise<void>[] = [];
     const startSave = () => {
@@ -150,15 +143,13 @@ describe("useBillAmountEdits", () => {
     edit(120);
     startSave();
     await act(() => Promise.resolve());
-    expect(updateTransactionAndGoalPurchase).toHaveBeenCalledOnce();
+    expect(updatePaymentAmount).toHaveBeenCalledOnce();
     await act(async () => {
-      first.resolve(undefined);
+      first.resolve(true);
       await Promise.all(saves);
     });
     expect(
-      vi
-        .mocked(updateTransactionAndGoalPurchase)
-        .mock.calls.map(([, , , { amount }]) => amount),
+      vi.mocked(updatePaymentAmount).mock.calls.map(([, , , amount]) => amount),
     ).toEqual([131.5, 120]);
     expect(result.current.amounts).toEqual({});
   });
@@ -198,17 +189,25 @@ describe("useBillAmountEdits", () => {
     expect(result.current.amounts).toEqual({});
   });
 
+  it("drops the edit of a payment that has gone", async () => {
+    vi.mocked(updatePaymentAmount).mockResolvedValueOnce(false);
+    const { edit, result, save } = renderEdits();
+    edit(131.5);
+    await save();
+    expect(result.current.amounts).toEqual({});
+  });
+
   it("saves nothing for a payment not edited", async () => {
     const { save } = renderEdits();
     await save();
-    expect(updateTransactionAndGoalPurchase).not.toHaveBeenCalled();
+    expect(updatePaymentAmount).not.toHaveBeenCalled();
   });
 });
 
 describe("withBillAmounts", () => {
   it("lays an entered amount over the payment, no longer an estimate", () => {
     expect(withBillAmounts([electric], { [electric.id]: 131.5 })).toEqual([
-      { ...electric, amount: 131.5, estimated: false },
+      { ...electric, amount: 131.5, estimated: false, storedAmount: 120 },
     ]);
   });
 

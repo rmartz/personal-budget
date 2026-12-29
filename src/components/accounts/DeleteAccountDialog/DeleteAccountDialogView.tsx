@@ -45,7 +45,7 @@ export function DeleteAccountDialogView({
             {DELETE_ACCOUNT_DIALOG_COPY.message(accountName)}
           </p>
           <div className="mt-3">
-            <AccountReferencesNote change="delete" references={references} />
+            <AccountReferencesNote references={references} />
           </div>
 
           {deleteError !== undefined && (

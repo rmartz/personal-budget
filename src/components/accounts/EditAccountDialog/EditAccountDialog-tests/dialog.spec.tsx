@@ -214,7 +214,7 @@ describe("EditAccountDialog — changing the type", () => {
     renderContainer({ bills: undefined });
     changeType(ReconciliationAccountTier.LongTerm);
     expect(
-      screen.getByText(ACCOUNT_REFERENCES_NOTE_COPY.tierChangeNotLoaded),
+      screen.getByText(ACCOUNT_REFERENCES_NOTE_COPY.notLoaded),
     ).toBeDefined();
   });
 });

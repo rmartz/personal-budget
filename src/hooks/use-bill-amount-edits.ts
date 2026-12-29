@@ -8,7 +8,7 @@ import { invalidateBills } from "@/hooks/use-bills";
 import { useWarnBeforeLeaving } from "@/hooks/use-warn-before-leaving";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
-import { updateTransactionAndGoalPurchase } from "@/services/goal-purchase";
+import { updatePaymentAmount } from "@/services/payment-amount";
 
 interface BillAmountEdit extends FieldSave {
   /** Undefined while the input is blank, which counts as not edited. */
@@ -18,8 +18,8 @@ interface BillAmountEdit extends FieldSave {
 /**
  * Edits of the varying Bills' payments on /reconcile (#1291), by payment id.
  * Each shows and counts at once, and is saved to the payment in its Ledger
- * when focus leaves its input, as an edit there would be: a varying Bill's
- * later payments then follow it. It stays laid over the stored payment until
+ * when focus leaves its input or its row goes away, as an edit there would
+ * be: a varying Bill's later payments then follow it. It stays laid over the stored payment until
  * the figures have it. A blank or $0 amount is dropped, since a payment
  * always has one. One typed at the estimate is saved too, which confirms a
  * payment that has posted (`updateTransaction`).
@@ -62,7 +62,7 @@ export function useBillAmountEdits(uid: string) {
    * nothing about what is stored.
    */
   const save = async (payment: LedgerBillPayment): Promise<void> => {
-    const { date, description, id, ledgerId } = payment;
+    const { id, ledgerId } = payment;
     const own = edits[id];
     if (own === undefined || own.state === "saving" || own.state === "saved")
       return;
@@ -75,11 +75,9 @@ export function useBillAmountEdits(uid: string) {
     const earlier = lastWrite.current.get(id);
     const sendInTurn = async () => {
       await earlier;
-      await updateTransactionAndGoalPurchase(uid, ledgerId, id, {
-        amount,
-        date,
-        description,
-      });
+      // A payment that has gone has nothing left to save the amount on: the
+      // figures read next leave it out.
+      await updatePaymentAmount(uid, ledgerId, id, amount);
     };
     const write = sendInTurn();
     // One that fails doesn't hold up the next.
@@ -141,7 +139,10 @@ function figuresRead(queryClient: QueryClient, uid: string): Promise<void> {
   });
 }
 
-/** The payments with each entered edit laid over its stored amount. */
+/**
+ * The payments with each entered edit laid over its stored amount, which stays
+ * in `storedAmount`.
+ */
 export function withBillAmounts(
   payments: LedgerBillPayment[],
   amounts: Record<string, number | undefined>,
@@ -150,6 +151,11 @@ export function withBillAmounts(
     const amount = amounts[payment.id];
     return amount === undefined || amount <= 0 || amount === payment.amount
       ? payment
-      : { ...payment, amount, estimated: false };
+      : {
+          ...payment,
+          amount,
+          estimated: false,
+          storedAmount: payment.amount,
+        };
   });
 }

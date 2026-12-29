@@ -8,8 +8,8 @@ import { useReconciliation } from "@/hooks/use-reconciliation";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
-import { updateTransactionAndGoalPurchase } from "@/services/goal-purchase";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
+import { updatePaymentAmount } from "@/services/payment-amount";
 
 const read = vi.hoisted(() => ({ error: undefined, isLoading: false }));
 
@@ -56,8 +56,8 @@ vi.mock("@/hooks/use-reconciliation-accounts", () => ({
 vi.mock("@/hooks/use-reconciliation-posture", () => ({
   useReconciliationPosture: () => ({ ...read, posture: Posture.Aggressive }),
 }));
-vi.mock("@/services/goal-purchase", () => ({
-  updateTransactionAndGoalPurchase: vi.fn(),
+vi.mock("@/services/payment-amount", () => ({
+  updatePaymentAmount: vi.fn(),
 }));
 vi.mock("@/services/ledger-figures", () => ({
   getLedgerMonthFigures: vi.fn(),
@@ -169,11 +169,11 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     if (row === undefined) throw new Error("The payment has no row");
     expect(row.amount).toBe(131.5);
     await act(() => edits.save(row));
-    expect(updateTransactionAndGoalPurchase).toHaveBeenCalledExactlyOnceWith(
+    expect(updatePaymentAmount).toHaveBeenCalledExactlyOnceWith(
       "uid-1",
       electric.ledgerId,
       electric.id,
-      expect.objectContaining({ amount: 131.5 }),
+      131.5,
     );
   });
 

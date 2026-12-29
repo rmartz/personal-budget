@@ -55,7 +55,6 @@ export function makeBillPayment(
     amount: 1600,
     billId: "rent",
     date: "2026-12-01",
-    description: "Rent",
     estimated: false,
     id: "rent_2026-12-01",
     isBillDeleted: false,

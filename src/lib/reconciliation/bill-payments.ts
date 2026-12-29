@@ -20,8 +20,6 @@ export interface LedgerBillPayment {
   billId: string;
   /** The day it posts, which the user can change. */
   date: CalendarDay;
-  /** The payment's own description, which an edit of it must send back. */
-  description: string;
   /** Its amount is the Bill's estimate: a varying Bill's, not yet edited. */
   estimated: boolean;
   /** The payment's transaction id. */
@@ -41,6 +39,8 @@ export interface LedgerBillPayment {
   name: string;
   /** The Everyday account the Bill names, if any. */
   payingAccountId?: string;
+  /** What is stored, while `amount` is an edit that isn't yet. */
+  storedAmount?: number;
 }
 
 export interface LedgerBillPaymentsInput {
@@ -94,7 +94,6 @@ export function ledgerBillPayments({
         amount: tx.amount,
         billId,
         date: tx.date,
-        description: tx.description,
         estimated: tx.estimated === true,
         id: tx.id,
         isBillDeleted: record?.deletedAt !== undefined,

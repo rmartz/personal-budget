@@ -34,14 +34,16 @@ describe("accountReferences", () => {
   it("names everything that names the account on delete", () => {
     expect(accountReferences("acct", ROLES_ON_DELETE, bills, cards)).toEqual({
       bills: ["Rent"],
-      cards: ["Rewards", "Travel"],
+      cards: ["Rewards"],
+      reserveCards: ["Travel"],
     });
   });
 
   it("names only the reserves it holds", () => {
     expect(accountReferences("acct", ["reserve"], bills, cards)).toEqual({
       bills: [],
-      cards: ["Travel"],
+      cards: [],
+      reserveCards: ["Travel"],
     });
   });
 
@@ -49,6 +51,7 @@ describe("accountReferences", () => {
     expect(accountReferences("acct", [], bills, cards)).toEqual({
       bills: [],
       cards: [],
+      reserveCards: [],
     });
   });
 });

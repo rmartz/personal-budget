@@ -41,8 +41,12 @@ export const ROLES_ON_DELETE: readonly AccountRole[] = ALL_ROLES;
 
 /** The names of the Bills and cards that name an account. */
 export interface AccountReferences {
+  /** Bills it pays. */
   bills: string[];
+  /** Cards it pays. */
   cards: string[];
+  /** Cards whose pending charges it holds. */
+  reserveCards: string[];
 }
 
 /** The Bills and cards that name the account for one of `roles`. */
@@ -63,12 +67,15 @@ export function accountReferences(
           .filter((bill) => bill.payingAccountId === accountId)
           .map(({ name }) => name)
       : [],
-    cards: cards
-      .filter(
-        (card) =>
-          (paying && card.payingAccountId === accountId) ||
-          (reserve && card.reserveAccountId === accountId),
-      )
-      .map(({ name }) => name),
+    cards: paying
+      ? cards
+          .filter((card) => card.payingAccountId === accountId)
+          .map(({ name }) => name)
+      : [],
+    reserveCards: reserve
+      ? cards
+          .filter((card) => card.reserveAccountId === accountId)
+          .map(({ name }) => name)
+      : [],
   };
 }

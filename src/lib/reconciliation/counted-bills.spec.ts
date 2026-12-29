@@ -156,6 +156,21 @@ describe("countedBills — with no Primary chosen", () => {
     ).toEqual(["early: water"]);
   });
 
+  it("keeps a payment on its account while its amount is typed", () => {
+    // $600 makes Early's target the highest; $6 alone would make it Late's.
+    const typing = (amounts: { amount: number; storedAmount?: number }) =>
+      placed({
+        accounts: [account("early"), account("late", ShortTerm, 500)],
+        billPayments: [{ ...payment("electric", "2027-01-20"), ...amounts }],
+        chosenPrimaryAccountId: undefined,
+      });
+    expect(typing({ amount: 600 })).toEqual(["early: electric"]);
+    expect(typing({ amount: 6 })).toEqual(["late: electric"]);
+    expect(typing({ amount: 6, storedAmount: 600 })).toEqual([
+      "early: electric",
+    ]);
+  });
+
   it("counts on another account when there is no Everyday one", () => {
     expect(
       placed({

@@ -119,10 +119,7 @@ export function EditAccountDialogView({
                   ))}
                 </Select>
                 {tierChange !== undefined && (
-                  <AccountReferencesNote
-                    change="tierChange"
-                    references={tierChange.references}
-                  />
+                  <AccountReferencesNote references={tierChange.references} />
                 )}
               </div>
 

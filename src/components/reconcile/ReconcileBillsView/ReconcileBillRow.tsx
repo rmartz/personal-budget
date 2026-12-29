@@ -13,6 +13,7 @@ import {
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { Label } from "@/components/ui/label";
+import { useSaveOnLeave } from "@/hooks/use-save-on-leave";
 import { formatCalendarDayNoYear } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
@@ -41,6 +42,7 @@ export function ReconcileBillRow({
   save,
 }: ReconcileBillRowProps) {
   const inputId = useId();
+  useSaveOnLeave(onSave);
   const { billId, date, estimated, isBillDeleted, isFixed, ledgerName, name } =
     payment;
   const day = formatCalendarDayNoYear(date);

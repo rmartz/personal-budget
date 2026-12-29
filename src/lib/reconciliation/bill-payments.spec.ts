@@ -76,7 +76,6 @@ describe("ledgerBillPayments", () => {
         amount: 120,
         billId: "electric",
         date: "2027-01-20",
-        description: "Electric payment",
         estimated: true,
         id: "electric_2027-01-20",
         isBillDeleted: false,
