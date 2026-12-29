@@ -130,7 +130,7 @@ describe("DashboardPage", () => {
       { annuities: [], error: new Error("offline") },
     ],
     [
-      APP_SHELL_COPY.linkExpenses,
+      APP_SHELL_COPY.linkBills,
       mocks.expenses,
       { error: new Error("offline"), reconciliationExpenses: [] },
     ],

@@ -7,7 +7,8 @@ export const DASHBOARD_VIEW_COPY = {
     `${cash} cash · ${invested} invested`,
   cashGap: (amount: string) => `${amount} cash gap`,
   closedWithoutResult: (month: string) => `${month} closed without a result`,
-  expenseCount: (count: number) => `${String(count)} recurring`,
+  expenseCount: (count: number) =>
+    count === 1 ? "1 Bill" : `${String(count)} Bills`,
   lastResult: {
     cashGap: (month: string, amount: string) =>
       `${month} closed with a ${amount} cash gap`,
@@ -38,7 +39,7 @@ export const DASHBOARD_VIEW_COPY = {
   moveToCash: (amount: string) => `${amount} to cash`,
   moveToInvestments: (amount: string) => `${amount} to investments`,
   noAccounts: "No accounts yet",
-  noExpenses: "No recurring expenses yet",
+  noExpenses: "No Bills yet",
   noLedgers: "No ledgers yet",
   noOpenGoals: "No open goals",
   noTransactions: "No transactions yet",

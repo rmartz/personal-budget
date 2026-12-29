@@ -7,6 +7,6 @@ export const EDIT_EXPENSE_DIALOG_COPY = {
   namePlaceholder: "e.g. Rent",
   savingButton: "Saving…",
   submitButton: "Save",
-  submitError: "Failed to save expense. Please try again.",
-  title: "Edit Expense",
+  submitError: "Failed to save Bill. Please try again.",
+  title: "Edit Bill",
 } as const;

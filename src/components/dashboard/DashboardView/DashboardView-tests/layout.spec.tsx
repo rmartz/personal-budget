@@ -40,7 +40,7 @@ describe("DashboardView", () => {
       "/reconcile",
       "/investments",
       "/accounts",
-      "/expenses",
+      "/bills",
       "/annuities",
     ]);
   });
@@ -125,7 +125,7 @@ describe("DashboardView setup areas", () => {
   it("names its areas as the navigation does", () => {
     renderView();
     expect(
-      screen.getByRole("link", { name: APP_SHELL_COPY.linkExpenses }),
+      screen.getByRole("link", { name: APP_SHELL_COPY.linkBills }),
     ).toBeDefined();
   });
 });

@@ -54,7 +54,7 @@ describe("AppShellNavView — link order", () => {
       APP_SHELL_COPY.linkDashboard,
       APP_SHELL_COPY.linkAccounts,
       APP_SHELL_COPY.linkLedgers,
-      APP_SHELL_COPY.linkExpenses,
+      APP_SHELL_COPY.linkBills,
       APP_SHELL_COPY.linkInvestments,
       APP_SHELL_COPY.linkAnnuities,
       APP_SHELL_COPY.linkGoals,
@@ -85,7 +85,7 @@ describe("AppShellNavView — link order", () => {
     renderNav(true);
     expect(moreLabels()).toEqual([
       APP_SHELL_COPY.linkAccounts,
-      APP_SHELL_COPY.linkExpenses,
+      APP_SHELL_COPY.linkBills,
       APP_SHELL_COPY.linkInvestments,
       APP_SHELL_COPY.linkAnnuities,
     ]);

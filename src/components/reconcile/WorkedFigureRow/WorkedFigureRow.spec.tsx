@@ -10,7 +10,7 @@ function renderRow(subtracted: boolean) {
   const { container } = render(
     <dl>
       <WorkedFigureRow
-        label="Expenses"
+        label="Bills"
         subtracted={subtracted}
         value="$3,485.00"
       />

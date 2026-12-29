@@ -38,7 +38,7 @@ export function ExpenseDetailView({
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
       <PageBreadcrumb
-        ancestors={[{ href: "/expenses", label: COPY.breadcrumbParent }]}
+        ancestors={[{ href: "/bills", label: COPY.breadcrumbParent }]}
         current={expense?.name}
       />
 

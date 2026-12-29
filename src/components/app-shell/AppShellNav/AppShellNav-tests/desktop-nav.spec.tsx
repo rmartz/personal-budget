@@ -115,15 +115,15 @@ describe("AppShellNavView — desktop top nav", () => {
     expect(link).toBeDefined();
   });
 
-  it("renders an Expenses link pointing to /expenses", () => {
+  it("renders a Bills link pointing to /bills", () => {
     render(
       <AppShellNavView nav={makeNavState()} pathname="/reconcile">
         content
       </AppShellNavView>,
     );
     const link = screen
-      .getAllByRole("link", { name: APP_SHELL_COPY.linkExpenses })
-      .find((el) => el.getAttribute("href") === "/expenses");
+      .getAllByRole("link", { name: APP_SHELL_COPY.linkBills })
+      .find((el) => el.getAttribute("href") === "/bills");
     expect(link).toBeDefined();
   });
 });
