@@ -72,7 +72,8 @@ export default function ReconcilePage() {
           accountBills: reconciliation.accountBills,
           editedAmounts: billEdits.amounts,
           onAmountChange: billEdits.setAmount,
-          onSave: (payment) => void billEdits.save(payment.id),
+          onLeave: billEdits.leave,
+          onRetry: billEdits.retry,
           saves: billEdits.saves,
         }}
         cardBalances={shown.cardBalances}

@@ -33,7 +33,8 @@ function renderView(
   props: Partial<ReconcileBillsViewProps> = {},
 ) {
   const onAmountChange = vi.fn();
-  const onSave = vi.fn();
+  const onLeave = vi.fn();
+  const onRetry = vi.fn();
   render(
     <ReconcileBillsView
       accountBills={[
@@ -45,11 +46,12 @@ function renderView(
         },
       ]}
       onAmountChange={onAmountChange}
-      onSave={onSave}
+      onLeave={onLeave}
+      onRetry={onRetry}
       {...props}
     />,
   );
-  return { onAmountChange, onSave };
+  return { onAmountChange, onLeave, onRetry };
 }
 
 const electricInput = () =>
@@ -112,10 +114,10 @@ describe("ReconcileBillsView", () => {
     expect(onAmountChange).toHaveBeenCalledWith(electric, 131.5);
   });
 
-  it("saves a payment when focus leaves its input", () => {
-    const { onSave } = renderView();
+  it("reports focus leaving a payment's input", () => {
+    const { onLeave } = renderView();
     fireEvent.blur(electricInput());
-    expect(onSave).toHaveBeenCalledExactlyOnceWith(electric);
+    expect(onLeave).toHaveBeenCalledExactlyOnceWith(electric.id);
   });
 
   it("shows an edited amount over the stored one", () => {
@@ -128,20 +130,8 @@ describe("ReconcileBillsView", () => {
     expect(electricInput().value).toBe("");
   });
 
-  it("locks an input only while its amount saves", () => {
-    renderView([electric], {
-      saves: { [electric.id]: { edit: 1, state: "saving" } },
-    });
-    expect(electricInput().readOnly).toBe(true);
-    cleanup();
-    renderView([electric], {
-      saves: { [electric.id]: { edit: 1, state: "saved" } },
-    });
-    expect(electricInput().readOnly).toBe(false);
-  });
-
   it("offers to save a failed edit again", () => {
-    const { onSave } = renderView([electric], {
+    const { onRetry } = renderView([electric], {
       saves: { [electric.id]: { edit: 1, state: "failed" } },
     });
     fireEvent.click(
@@ -149,6 +139,6 @@ describe("ReconcileBillsView", () => {
         name: RECONCILE_FIELD_SAVE_VIEW_COPY.retry("Electric"),
       }),
     );
-    expect(onSave).toHaveBeenCalledExactlyOnceWith(electric);
+    expect(onRetry).toHaveBeenCalledExactlyOnceWith(electric.id);
   });
 });

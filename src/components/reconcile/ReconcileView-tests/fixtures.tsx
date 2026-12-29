@@ -58,7 +58,12 @@ export function renderView(props: Partial<ReconcileViewProps> = {}) {
       cardBalances={{}}
       cardPayments={[]}
       cards={[]}
-      bills={{ accountBills: [], onAmountChange: vi.fn(), onSave: vi.fn() }}
+      bills={{
+        accountBills: [],
+        onAmountChange: vi.fn(),
+        onLeave: vi.fn(),
+        onRetry: vi.fn(),
+      }}
       fieldSaves={{}}
       onRetrySave={vi.fn()}
       hasUnreadableHolding={false}

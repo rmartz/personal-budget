@@ -60,7 +60,8 @@ const bills = {
     },
   ],
   onAmountChange: () => undefined,
-  onSave: () => undefined,
+  onLeave: () => undefined,
+  onRetry: () => undefined,
 };
 
 export const MissingInputs: Story = {

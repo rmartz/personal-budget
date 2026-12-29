@@ -1,15 +1,14 @@
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-} from "@tanstack/react-query";
-import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, renderHook } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { showSaveFailureToast } from "@/components/reconcile/save-failure-toast";
 import { SAVE_FAILURE_TOAST_COPY } from "@/components/reconcile/save-failure-toast.copy";
-import { useBillAmountEdits } from "@/hooks/use-bill-amount-edits";
+import {
+  BILL_AMOUNT_SAVE_DELAY_MS,
+  useBillAmountEdits,
+} from "@/hooks/use-bill-amount-edits";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import { updatePaymentAmount } from "@/services/payment-amount";
 
@@ -27,206 +26,281 @@ const electric = makeBillPayment({
   estimated: true,
   id: "electric_2027-01-20",
 });
+const { id } = electric;
 
 beforeEach(() => {
+  vi.useFakeTimers();
   vi.mocked(updatePaymentAmount).mockResolvedValue(true);
 });
 
 afterEach(() => {
   cleanup();
   vi.resetAllMocks();
+  vi.useRealTimers();
 });
+
+const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+/** Lets what is under way finish, without reaching the next pause. */
+const settle = () => wait(10);
+const pause = () => wait(BILL_AMOUNT_SAVE_DELAY_MS);
+const sentAmounts = () =>
+  vi.mocked(updatePaymentAmount).mock.calls.map(([, , , amount]) => amount);
+
+/** The next save stays under way until it is resolved or rejected. */
+function holdNextSave() {
+  const saving = Promise.withResolvers<boolean>();
+  vi.mocked(updatePaymentAmount).mockReturnValueOnce(saving.promise);
+  return saving;
+}
 
 function renderEdits() {
   const client = new QueryClient();
   const invalidate = vi.spyOn(client, "invalidateQueries");
-  const wrapper = ({ children }: { children: ReactNode }) =>
-    createElement(QueryClientProvider, { client }, children);
   const { rerender, result, unmount } = renderHook(
     ({ month }) => useBillAmountEdits("uid-1", month),
-    { initialProps: { month: "2027-01" }, wrapper },
+    {
+      initialProps: { month: "2027-01" },
+      wrapper: ({ children }: { children: ReactNode }) =>
+        createElement(QueryClientProvider, { client }, children),
+    },
   );
-  const edit = (amount: number | undefined) => {
-    act(() => {
-      result.current.setAmount(electric, amount);
-    });
-  };
-  const save = () => act(() => result.current.save(electric.id));
-  // Begins a save without waiting for it: `act` calls can't overlap.
-  const startSave = () => {
-    let saving = Promise.resolve();
-    act(() => {
-      saving = result.current.save(electric.id);
-    });
-    return saving;
-  };
   return {
-    client,
-    edit,
+    blur: () => {
+      act(() => {
+        result.current.leave(id);
+      });
+    },
     invalidate,
     rerender,
-    result,
-    save,
-    startSave,
+    retry: () => {
+      act(() => {
+        result.current.retry(id);
+      });
+    },
+    shown: () => result.current.amounts,
+    state: () => result.current.saves[id]?.state,
+    type: (amount: number | undefined) => {
+      act(() => {
+        result.current.setAmount(electric, amount);
+      });
+    },
     unmount,
-    wrapper,
   };
 }
 
-describe("useBillAmountEdits", () => {
-  it("shows an edit at once, unsaved", () => {
-    const { edit, result } = renderEdits();
-    edit(131.5);
-    expect(result.current.amounts).toEqual({ [electric.id]: 131.5 });
-    expect(result.current.saves[electric.id]?.state).toBe("pending");
+describe("useBillAmountEdits — when it saves", () => {
+  it("saves an amount in its Ledger once typing pauses", async () => {
+    const { state, type } = renderEdits();
+    type(13);
+    await wait(BILL_AMOUNT_SAVE_DELAY_MS - 1);
+    type(131.5);
+    await wait(BILL_AMOUNT_SAVE_DELAY_MS - 1);
+    expect(state()).toBe("pending");
     expect(updatePaymentAmount).not.toHaveBeenCalled();
-  });
-
-  it("saves the payment in its Ledger, changing only its amount", async () => {
-    const { edit, save } = renderEdits();
-    edit(131.5);
-    await save();
+    await wait(1);
     expect(updatePaymentAmount).toHaveBeenCalledExactlyOnceWith(
       "uid-1",
       "home",
-      electric.id,
+      id,
       131.5,
     );
   });
 
-  it("drops the edit once the figures have been read again", async () => {
-    const { edit, invalidate, result, save } = renderEdits();
-    edit(131.5);
-    await save();
-    expect(invalidate).toHaveBeenCalledWith({
-      queryKey: ["ledger-figures", "uid-1"],
-    });
-    expect(result.current.amounts).toEqual({});
+  it("saves at once on blur, and not again after the pause", async () => {
+    const { blur, type } = renderEdits();
+    type(131.5);
+    blur();
+    expect(sentAmounts()).toEqual([131.5]);
+    await pause();
+    expect(sentAmounts()).toEqual([131.5]);
+  });
+
+  it("doesn't save again on blur what a pause saved", async () => {
+    const { blur, type } = renderEdits();
+    type(131.5);
+    await pause();
+    type(132);
+    type(131.5);
+    blur();
+    await pause();
+    expect(sentAmounts()).toEqual([131.5]);
+  });
+
+  it("saves an amount typed at the estimate", () => {
+    const { blur, type } = renderEdits();
+    type(120);
+    blur();
+    expect(sentAmounts()).toEqual([120]);
   });
 
   it.each([
     ["a blank amount", undefined],
     ["$0", 0],
-  ])("drops %s without saving", async (_name, amount) => {
-    const { edit, result, save } = renderEdits();
-    edit(amount);
-    await save();
+  ])("never saves %s, and drops it on blur", async (_name, amount) => {
+    const { blur, shown, type } = renderEdits();
+    type(amount);
+    await pause();
+    expect(shown()).toEqual({ [id]: amount });
+    blur();
+    expect(shown()).toEqual({});
     expect(updatePaymentAmount).not.toHaveBeenCalled();
-    expect(result.current.amounts).toEqual({});
   });
 
-  it("saves an amount typed at the estimate", async () => {
-    const { edit, save } = renderEdits();
-    edit(120);
-    await save();
-    expect(updatePaymentAmount).toHaveBeenCalledOnce();
+  it("saves an amount still being typed when its month is left", () => {
+    const { rerender, type } = renderEdits();
+    type(131.5);
+    rerender({ month: "2027-02" });
+    expect(sentAmounts()).toEqual([131.5]);
   });
 
-  it("keeps an edit that failed to save, and saves it on a retry", async () => {
-    vi.mocked(updatePaymentAmount).mockRejectedValueOnce(new Error("offline"));
-    const { edit, result, save } = renderEdits();
-    edit(131.5);
-    await save();
-    expect(result.current.saves[electric.id]?.state).toBe("failed");
-    expect(result.current.amounts).toEqual({ [electric.id]: 131.5 });
-    await save();
-    expect(updatePaymentAmount).toHaveBeenCalledTimes(2);
-    expect(result.current.amounts).toEqual({});
+  it("saves the last amount typed when the page is left mid-save", async () => {
+    const first = holdNextSave();
+    const { type, unmount } = renderEdits();
+    type(131.5);
+    await pause();
+    type(140);
+    unmount();
+    expect(sentAmounts()).toEqual([131.5]);
+    first.resolve(true);
+    await settle();
+    expect(sentAmounts()).toEqual([131.5, 140]);
+  });
+});
+
+describe("useBillAmountEdits — typing while it saves", () => {
+  it("saves only the latest amount once the first is stored", async () => {
+    const first = holdNextSave();
+    const { blur, shown, type } = renderEdits();
+    type(131.5);
+    await pause();
+    type(14);
+    await pause();
+    type(140);
+    blur();
+    expect(sentAmounts()).toEqual([131.5]);
+    first.resolve(true);
+    await settle();
+    expect(sentAmounts()).toEqual([131.5, 140]);
+    expect(shown()).toEqual({});
   });
 
-  it("takes no new amount while one saves", async () => {
-    const first = Promise.withResolvers<boolean>();
-    vi.mocked(updatePaymentAmount).mockReturnValueOnce(first.promise);
-    const { edit, result, startSave } = renderEdits();
-    edit(131.5);
-    const saving = startSave();
-    edit(140);
-    edit(undefined);
-    expect(result.current.amounts).toEqual({ [electric.id]: 131.5 });
-    void startSave();
-    expect(updatePaymentAmount).toHaveBeenCalledOnce();
-    await act(async () => {
-      first.resolve(true);
-      await saving;
+  it("waits for the pause when typing is still going on", async () => {
+    const first = holdNextSave();
+    const { shown, type } = renderEdits();
+    type(131.5);
+    await pause();
+    type(14);
+    first.resolve(true);
+    await settle();
+    expect(sentAmounts()).toEqual([131.5]);
+    expect(shown()).toEqual({ [id]: 14 });
+    await pause();
+    expect(sentAmounts()).toEqual([131.5, 14]);
+  });
+
+  it("saves a newer amount after a save that failed", async () => {
+    const first = holdNextSave();
+    const { blur, type } = renderEdits();
+    type(131.5);
+    await pause();
+    type(140);
+    blur();
+    first.reject(new Error("offline"));
+    await settle();
+    expect(sentAmounts()).toEqual([131.5, 140]);
+    expect(showSaveFailureToast).not.toHaveBeenCalled();
+  });
+
+  it("shows that a save failed though its input was cleared", async () => {
+    const first = holdNextSave();
+    const { blur, shown, state, type } = renderEdits();
+    type(131.5);
+    await pause();
+    type(undefined);
+    first.reject(new Error("offline"));
+    await settle();
+    expect(state()).toBe("failed");
+    expect(showSaveFailureToast).toHaveBeenCalledOnce();
+    expect(shown()).toEqual({ [id]: undefined });
+    blur();
+    expect(shown()).toEqual({ [id]: 131.5 });
+  });
+
+  it("puts back the amount being saved when a cleared input is left", async () => {
+    const first = holdNextSave();
+    const { blur, shown, type } = renderEdits();
+    type(131.5);
+    await pause();
+    type(undefined);
+    blur();
+    expect(shown()).toEqual({ [id]: 131.5 });
+    first.resolve(true);
+    await settle();
+    expect(shown()).toEqual({});
+  });
+});
+
+describe("useBillAmountEdits — once saved", () => {
+  it("reads the figures only once focus has left the input", async () => {
+    const { blur, invalidate, shown, state, type } = renderEdits();
+    type(131.5);
+    await pause();
+    expect(state()).toBe("saved");
+    expect(invalidate).not.toHaveBeenCalled();
+    blur();
+    await settle();
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: ["ledger-figures", "uid-1"],
     });
+    expect(shown()).toEqual({});
   });
 
-  it("keeps an amount typed after a save, before the figures are read", async () => {
+  it("keeps an amount typed while the figures are read", async () => {
     const reading = Promise.withResolvers<undefined>();
-    const { edit, invalidate, result, startSave } = renderEdits();
+    const { blur, invalidate, shown, type } = renderEdits();
     invalidate.mockReturnValue(reading.promise);
-    edit(131.5);
-    const saving = startSave();
-    await waitFor(() => {
-      expect(result.current.saves[electric.id]?.state).toBe("saved");
-    });
-    edit(140);
-    await act(async () => {
-      reading.resolve(undefined);
-      await saving;
-    });
-    expect(result.current.amounts).toEqual({ [electric.id]: 140 });
+    type(131.5);
+    blur();
+    await settle();
+    type(140);
+    reading.resolve(undefined);
+    await settle();
+    expect(shown()).toEqual({ [id]: 140 });
   });
 
-  it("keeps the saved amount in its input until the figures can be read", async () => {
-    const queryFn = vi.fn().mockResolvedValueOnce("before");
-    const { client, edit, result, wrapper } = renderEdits();
-    renderHook(
-      () =>
-        useQuery({
-          queryFn,
-          queryKey: ["ledger-figures", "uid-1"],
-          retry: false,
-        }),
-      { wrapper },
-    );
-    await waitFor(() => {
-      expect(client.getQueryData(["ledger-figures", "uid-1"])).toBe("before");
-    });
-    queryFn.mockRejectedValueOnce(new Error("offline"));
-    edit(131.5);
-    let saving = Promise.resolve();
-    act(() => {
-      saving = result.current.save(electric.id);
-    });
-    await waitFor(() => {
-      expect(client.getQueryState(["ledger-figures", "uid-1"])?.status).toBe(
-        "error",
-      );
-    });
-    expect(result.current.amounts).toEqual({ [electric.id]: 131.5 });
-    queryFn.mockResolvedValueOnce("after");
-    await act(async () => {
-      await client.refetchQueries({ queryKey: ["ledger-figures", "uid-1"] });
-      await saving;
-    });
-    expect(result.current.amounts).toEqual({});
+  it("drops the edit of a payment that has gone", async () => {
+    vi.mocked(updatePaymentAmount).mockResolvedValueOnce(false);
+    const { blur, shown, type } = renderEdits();
+    type(131.5);
+    blur();
+    await settle();
+    expect(shown()).toEqual({});
   });
+});
 
-  it("reads the figures again when their first read was under way", async () => {
-    const early = Promise.withResolvers<string>();
-    const queryFn = vi
-      .fn()
-      .mockReturnValueOnce(early.promise)
-      .mockResolvedValueOnce("after");
-    const { client, edit, result, save, wrapper } = renderEdits();
-    renderHook(
-      () => useQuery({ queryFn, queryKey: ["ledger-figures", "uid-1"] }),
-      { wrapper },
-    );
-    edit(131.5);
-    await save();
-    early.resolve("before");
-    await act(() => early.promise);
-    expect(client.getQueryData(["ledger-figures", "uid-1"])).toBe("after");
-    expect(result.current.amounts).toEqual({});
-  });
-
-  it("says that a save failed, with a retry that needs no row", async () => {
+describe("useBillAmountEdits — a save that fails", () => {
+  beforeEach(() => {
     vi.mocked(updatePaymentAmount).mockRejectedValueOnce(new Error("offline"));
-    const { edit, result, save } = renderEdits();
-    edit(131.5);
-    await save();
+  });
+
+  it("keeps the amount, and saves it on a retry", async () => {
+    const { blur, retry, shown, state, type } = renderEdits();
+    type(131.5);
+    blur();
+    await settle();
+    expect(state()).toBe("failed");
+    expect(shown()).toEqual({ [id]: 131.5 });
+    retry();
+    await settle();
+    expect(sentAmounts()).toEqual([131.5, 131.5]);
+    expect(shown()).toEqual({});
+  });
+
+  it("says so in a toast, with a retry that needs no row", async () => {
+    const { blur, shown, type } = renderEdits();
+    type(131.5);
+    blur();
+    await settle();
     expect(showSaveFailureToast).toHaveBeenCalledExactlyOnceWith(
       SAVE_FAILURE_TOAST_COPY.billPaymentFailed({
         day: "Jan 20",
@@ -235,44 +309,18 @@ describe("useBillAmountEdits", () => {
       expect.any(Function),
     );
     act(() => {
-      vi.mocked(showSaveFailureToast).mock.lastCall?.[1]?.();
+      vi.mocked(showSaveFailureToast).mock.lastCall?.[1]();
     });
-    await waitFor(() => {
-      expect(result.current.amounts).toEqual({});
-    });
-    expect(updatePaymentAmount).toHaveBeenCalledTimes(2);
+    await settle();
+    expect(shown()).toEqual({});
   });
 
-  it("saves an amount still being typed when its month is left", async () => {
-    const { edit, rerender, result } = renderEdits();
-    edit(131.5);
-    rerender({ month: "2027-02" });
-    await waitFor(() => {
-      expect(result.current.amounts).toEqual({});
-    });
-    expect(updatePaymentAmount).toHaveBeenCalledOnce();
-  });
-
-  it("doesn't send a failed amount again as the page is left", async () => {
-    vi.mocked(updatePaymentAmount).mockRejectedValueOnce(new Error("offline"));
-    const { edit, save, unmount } = renderEdits();
-    edit(131.5);
-    await save();
+  it("isn't sent again as the page is left", async () => {
+    const { blur, type, unmount } = renderEdits();
+    type(131.5);
+    blur();
+    await settle();
     unmount();
     expect(updatePaymentAmount).toHaveBeenCalledOnce();
-  });
-
-  it("drops the edit of a payment that has gone", async () => {
-    vi.mocked(updatePaymentAmount).mockResolvedValueOnce(false);
-    const { edit, result, save } = renderEdits();
-    edit(131.5);
-    await save();
-    expect(result.current.amounts).toEqual({});
-  });
-
-  it("saves nothing for a payment not edited", async () => {
-    const { save } = renderEdits();
-    await save();
-    expect(updatePaymentAmount).not.toHaveBeenCalled();
   });
 });

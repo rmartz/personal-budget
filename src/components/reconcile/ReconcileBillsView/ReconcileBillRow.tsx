@@ -23,27 +23,26 @@ export interface ReconcileBillRowProps {
   /** What its input shows; undefined when blank. */
   amount: number | undefined;
   onAmountChange: (amount: number | undefined) => void;
-  onSave: () => void;
+  onLeave: () => void;
+  onRetry: () => void;
   payment: LedgerBillPayment;
   save?: FieldSave;
 }
 
 /**
  * One counted Bill payment: its date, Ledger and amount. A varying Bill's
- * amount can be entered here, which edits the payment in its Ledger. Its input
- * is locked while that saves: read-only rather than disabled, so it keeps
- * keyboard focus. A Bill that is the same every time shows its amount, with a
- * link to the Bill.
+ * amount can be entered here, which edits the payment in its Ledger. A Bill
+ * that is the same every time shows its amount, with a link to the Bill.
  */
 export function ReconcileBillRow({
   amount,
   onAmountChange,
-  onSave,
+  onLeave,
+  onRetry,
   payment,
   save,
 }: ReconcileBillRowProps) {
   const inputId = useId();
-  const isSaving = save?.state === "saving";
   const { billId, date, estimated, isBillDeleted, isFixed, ledgerName, name } =
     payment;
   const day = formatCalendarDayNoYear(date);
@@ -88,16 +87,11 @@ export function ReconcileBillRow({
         id={inputId}
         aria-label={COPY.amountAriaLabel({ day, name })}
         aria-describedby={`${inputId}-save`}
-        className={cn(
-          AMOUNT_WIDTH_CLASS,
-          "text-right",
-          isSaving && "opacity-50",
-        )}
+        className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
         nonNegative
-        readOnly={isSaving}
         amount={amount}
         onAmountChange={onAmountChange}
-        onBlur={onSave}
+        onBlur={onLeave}
       />
       <span className={AMOUNT_ASIDE_CLASS}>
         {estimated && (
@@ -112,7 +106,7 @@ export function ReconcileBillRow({
       <ReconcileFieldSaveView
         id={`${inputId}-save`}
         label={name}
-        onRetry={onSave}
+        onRetry={onRetry}
         save={save}
       />
     </li>

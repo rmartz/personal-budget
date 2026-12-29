@@ -10,6 +10,7 @@ const WARNING = "Still saving. Leave?";
 
 const confirmSpy = vi.fn<(message?: string) => boolean>();
 const followed = vi.fn();
+const saveNow = vi.fn();
 let link: HTMLAnchorElement;
 
 beforeEach(() => {
@@ -37,7 +38,7 @@ afterEach(() => {
 function renderSaving() {
   return renderHook(
     (state: { hasFailed: boolean; isSaving: boolean }) => {
-      useHoldLinksWhileSaving({ ...state, warning: WARNING });
+      useHoldLinksWhileSaving({ ...state, saveNow, warning: WARNING });
     },
     { initialProps: { hasFailed: false, isSaving: true } },
   );
@@ -58,6 +59,13 @@ describe("useHoldLinksWhileSaving", () => {
     expect(followed).toHaveBeenCalledOnce();
     waitOutTheHold();
     expect(confirmSpy).not.toHaveBeenCalled();
+  });
+
+  it("saves what waits for a pause in typing at once", () => {
+    renderSaving();
+    expect(saveNow).not.toHaveBeenCalled();
+    link.click();
+    expect(saveNow).toHaveBeenCalledOnce();
   });
 
   it("stays when the save fails", () => {

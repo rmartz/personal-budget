@@ -9,7 +9,7 @@ import {
 } from "@/app/(app)/reconcile/page-tests/fixtures";
 import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView";
-import { RECONCILE_FIELD_SAVE_VIEW_COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
+import { RECONCILE_FIELD_SAVE_VIEW_COPY as FIELD_COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import { updatePaymentAmount } from "@/services/payment-amount";
@@ -74,33 +74,38 @@ const electricInput = () =>
   );
 
 describe("ReconcilePage — Bill payments", () => {
-  it("locks the input while its amount saves, keeping focus", async () => {
+  it("leaves the text, caret and focus alone when a save finishes", async () => {
     const saving = Promise.withResolvers<boolean>();
     vi.mocked(updatePaymentAmount).mockReturnValueOnce(saving.promise);
     renderPage();
-    fireEvent.change(electricInput(), { target: { value: "131.5" } });
-    fireEvent.blur(electricInput());
-    expect(electricInput().readOnly).toBe(true);
-    electricInput().focus();
-    expect(document.activeElement).toBe(electricInput());
+    const input = electricInput();
+    input.focus();
+    // An unfinished amount, which a reformat would change.
+    fireEvent.change(input, { target: { value: "131.5" } });
+    input.setSelectionRange(2, 2);
+    await waitFor(
+      () => {
+        expect(updatePaymentAmount).toHaveBeenCalledOnce();
+      },
+      { timeout: 2000 },
+    );
     saving.resolve(true);
-    await waitFor(() => {
-      expect(electricInput().readOnly).toBe(false);
-    });
-    expect(document.activeElement).toBe(electricInput());
+    expect(await screen.findByText(FIELD_COPY.saved)).toBeDefined();
+    expect(document.activeElement).toBe(input);
+    expect(input.value).toBe("131.5");
+    expect(input.selectionStart).toBe(2);
   });
 
-  it("unlocks the input with what was typed when the save fails", async () => {
+  it("keeps what was typed when the save fails", async () => {
     vi.mocked(updatePaymentAmount).mockRejectedValueOnce(new Error("offline"));
     renderPage();
     fireEvent.change(electricInput(), { target: { value: "131.5" } });
     fireEvent.blur(electricInput());
     expect(
       await screen.findByRole("button", {
-        name: RECONCILE_FIELD_SAVE_VIEW_COPY.retry("Electric"),
+        name: FIELD_COPY.retry("Electric"),
       }),
     ).toBeDefined();
-    expect(electricInput().readOnly).toBe(false);
     expect(electricInput().value).toBe("131.50");
   });
 

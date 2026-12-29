@@ -146,8 +146,12 @@ describe("useReconciliation — Bill payments (#1291)", () => {
       billPayments: [{ ...electric, amount: 131.5, estimated: false }],
       ledgers: [],
     });
-    await act(() => result.current.edits.save(electric.id));
-    expect(everyday()).toBe(131.5);
+    act(() => {
+      result.current.edits.leave(electric.id);
+    });
+    await waitFor(() => {
+      expect(everyday()).toBe(131.5);
+    });
     expect(result.current.edits.amounts).toEqual({});
   });
 

@@ -10,6 +10,8 @@ export const LINK_HOLD_MS = 1000;
 interface HoldLinksOptions {
   hasFailed: boolean;
   isSaving: boolean;
+  /** Saves what is still waiting for a pause in typing. */
+  saveNow: () => void;
   warning: string;
 }
 
@@ -24,9 +26,14 @@ interface HoldLinksOptions {
 export function useHoldLinksWhileSaving({
   hasFailed,
   isSaving,
+  saveNow,
   warning,
 }: HoldLinksOptions) {
   const held = useRef<HTMLAnchorElement>(undefined);
+  const latestSaveNow = useRef(saveNow);
+  useEffect(() => {
+    latestSaveNow.current = saveNow;
+  }, [saveNow]);
 
   useEffect(() => {
     if (!isSaving) return;
@@ -49,6 +56,7 @@ export function useHoldLinksWhileSaving({
       event.stopPropagation();
       held.current = link;
       timer ??= setTimeout(ask, LINK_HOLD_MS);
+      latestSaveNow.current();
     };
     document.addEventListener("click", onClick, true);
     return () => {

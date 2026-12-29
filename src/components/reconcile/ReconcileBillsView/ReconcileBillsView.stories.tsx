@@ -49,7 +49,8 @@ const meta: Meta<typeof ReconcileBillsView> = {
       },
     ],
     onAmountChange: fn(),
-    onSave: fn(),
+    onLeave: fn(),
+    onRetry: fn(),
   },
   component: ReconcileBillsView,
   decorators: [
