@@ -267,6 +267,39 @@ export const WithGoalPurchase: Story = {
   },
 };
 
+/** A Bill's payment (#1291): named as the Bill's, and skipped, not deleted. */
+export const WithBillPayment: Story = {
+  args: {
+    isLoading: false,
+    goalNames: { phone: "Phone" },
+    budgetIds: new Set(["phone"]),
+    transactions: [
+      {
+        id: "tx-1",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Deposit,
+        date: "2024-01-01",
+        amount: 2500,
+        description: "January paycheck",
+        createdAt: new Date("2024-01-01T12:00:00.000Z"),
+        order: "V",
+      },
+      {
+        id: "phone_2024-01-15",
+        ledgerId: "ledger-1",
+        type: BudgetLedgerTransactionType.Expense,
+        date: "2024-01-15",
+        amount: 60,
+        description: "Phone",
+        goalId: "phone",
+        billDueOn: "2024-01-15",
+        createdAt: new Date("2024-01-15T12:00:00.000Z"),
+        order: "V",
+      },
+    ],
+  },
+};
+
 export const WithGoalTransfer: Story = {
   args: {
     isLoading: false,

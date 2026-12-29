@@ -60,7 +60,7 @@ describe("LedgerTransactionListView — budget spending", () => {
     renderList([{ ...gas, billDueOn: "2026-03-09" }]);
     fireEvent.click(
       screen.getByRole("button", {
-        name: COPY.deleteAriaLabel({ description: "Gas" }),
+        name: COPY.skipAriaLabel({ description: "Gas" }),
       }),
     );
     expect(
@@ -76,5 +76,17 @@ describe("LedgerTransactionListView — budget spending", () => {
       }),
     );
     expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
+  });
+
+  it("names a Bill's payment as the Bill's (#1291)", () => {
+    renderList([{ ...gas, billDueOn: "2026-03-09" }]);
+    expect(
+      screen.getByText(COPY.billLinkLabel({ name: "Fuel" })),
+    ).toBeDefined();
+  });
+
+  it("names other budget spending as the budget's", () => {
+    renderList();
+    expect(screen.getByText(COPY.budgetLinkLabel("Fuel"))).toBeDefined();
   });
 });

@@ -1,3 +1,4 @@
+import { billPaymentToSkip } from "@/components/ledger-transactions/bill-payment";
 import type { DeleteTransactionDialogProps } from "@/components/ledger-transactions/DeleteTransactionDialog";
 import type { LedgerTransactionRowData } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { computeRunningBalances } from "@/components/ledger-transactions/running-balances";
@@ -69,15 +70,8 @@ export function deleteDialogPropsOf(
   | "isGoalDeleted"
 > {
   const link = row?.goalLink;
-  // A live Bill's payment: deleting it skips the payment (#1291). A deleted
-  // Bill's has no next payment to carry on with.
-  if (
-    link !== undefined &&
-    row?.billDueOn !== undefined &&
-    !link.isGoalDeleted
-  ) {
-    return { billName: link.goalName };
-  }
+  const billName = billPaymentToSkip(row);
+  if (billName !== undefined) return { billName };
   if (link === undefined || link.isBudget === true) return {};
   const closedGoal = closedGoals?.[link.goalId];
   if (link.isEarmark === true) {

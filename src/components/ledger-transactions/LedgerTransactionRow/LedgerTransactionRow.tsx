@@ -179,6 +179,7 @@ export function LedgerTransactionRow({
           </p>
         )}
         <LedgerTransactionGoalNote
+          isBillPayment={tx.billDueOn !== undefined}
           isGoalTransfer={tx.isGoalTransfer}
           isOneOff={isOneOffDeposit(tx)}
           goalLink={tx.goalLink}
