@@ -200,7 +200,7 @@ export function SavingsGoalListItemView({
         className={cn(GOALS_ACTIONS_CELL, "px-1 py-3", HOVER_ROW_ACTIONS_CELL)}
         data-goals-actions-cell
       >
-        <div className="flex items-center">
+        <div className="flex items-center justify-end">
           <div
             className={cn("flex items-center gap-1", GOALS_ACTIONS_PANEL)}
             data-goal-actions
