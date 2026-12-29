@@ -87,18 +87,16 @@ no daily job (that is #844, after the MVP), so reads keep payments written. Thes
 first, through `writeDueBillsBeforeRead`:
 
 - every server read that closes ended months (`closeEndedMonths`);
-- every MCP tool call (`defineTool`);
-- the GETs of `/api/ledgers`, `/api/ledgers/[id]`, `/api/ledger-figures` and
-  `/api/investments`.
+- every API GET (`withIdentity`, which every route goes through);
+- every MCP tool call (`defineTool`, which every tool goes through).
 
-`src/server/data/due-bills-coverage.spec.ts` fails for an API GET that neither calls it nor
-is listed as reading no Ledger data. A client page that reads Ledger data through a live
-subscription is covered by the GET it also loads from. Saving a new Bill calls
+So no server read can miss it. A client page that reads Ledger data through a live subscription
+is covered by the GET it also loads from. Saving a new Bill calls
 `POST /api/bills/due-payments`, so its payments show straight away. When nothing is due, it
-costs one read of the Ledgers' records.
+costs one read of the Ledgers' records (a write such as a closing month runs it too).
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only forward, and never onto a Bill deleted
 meanwhile (the one gap: a Bill deleted mid-run can still get that run's payments). Due days
-before a Bill was created, or while it was closed, are passed over. Each
-payment's `goalId` names its Bill, so the replay counts it as the Bill's spending.
+before a Bill was created, or while it was closed, are passed over. Each payment's `goalId`
+names its Bill, so the replay counts it as the Bill's spending.

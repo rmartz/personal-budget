@@ -17,9 +17,9 @@ export async function writeDueBillPayments(): Promise<void> {
 /**
  * Writes a just-saved record's payments if it is a Bill. If that fails, the
  * next read writes them, so the save still stands. Called when a Bill is
- * created. A Bill reopened, or edited so that `nextDueOn` moves earlier,
- * should call it too once its UI lands (PR 4 of #1291); until then such a
- * Bill gets its payments at the next read.
+ * created. A flow that reopens a Bill, or edits it so that `nextDueOn` moves
+ * earlier, calls it too; without it, that Bill gets its payments at the next
+ * read.
  */
 export async function writeSavedBillPayments(
   goal: Pick<BudgetLedgerSavingsGoal, "bill">,

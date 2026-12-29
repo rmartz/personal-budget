@@ -136,10 +136,10 @@ async function applyDueWrites(
 }
 
 /**
- * `writeDueBills` before a server read of Ledger data (#1291): in
- * `closeEndedMonths`, every MCP tool call (`defineTool`) and each Ledger
- * GET. It never fails the read it runs before: an error is logged and the
- * read goes on.
+ * `writeDueBills` before a server read of Ledger data (#1291): in every API
+ * GET (`withIdentity`), every MCP tool call (`defineTool`) and
+ * `closeEndedMonths`. It never fails the read it runs before: an error is
+ * logged and the read goes on.
  */
 export async function writeDueBillsBeforeRead(
   uid: string,

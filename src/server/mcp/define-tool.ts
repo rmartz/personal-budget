@@ -72,8 +72,8 @@ export function defineTool<Shape extends z.ZodRawShape>(
         }
         // Bill payments are written before any tool reads Ledger data: with
         // no daily job, reads are what keep them written (#1291). This runs
-        // before the handler, so a tool that saves a Bill (none does yet)
-        // calls `writeDueBills` itself after saving.
+        // before the handler, so a tool that saves a Bill calls
+        // `writeDueBills` itself after saving.
         await writeDueBillsBeforeRead(uid, new Date());
         // Records the tool couldn't read are reported once, naming the user.
         // A failure is answered inside the scope, so it names them too: "not
