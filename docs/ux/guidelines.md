@@ -91,7 +91,11 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 - **Amounts look the same on every page.** A negative amount has a true minus sign (−), never a hyphen; [Code Conventions](../../src/AGENTS.md#code-conventions) says how to format one. Every figure is in the normal font with tabular numerals, so the digits of a column line up: `body` sets them for the whole app (`src/app/globals.css`), and a figure takes no font or numeral class of its own.
 - **Colour:**
   - Red only for a negative Ledger balance.
-  - Amber for warnings: an over-target Goal, a new or edited expense, a deposit's edit or delete, or a deleted move back to cash that would take a Ledger's cash below zero on any day from today on (`cashTakenBelowZero`), a Bill's next payment that would take its Ledger's cash below zero, or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
+  - Amber for warnings:
+    - an over-target Goal;
+    - a change that would take a Ledger's cash below zero, today or on a later day a scheduled transaction settles on: a new or edited expense, a new Goal purchase, a deposit's edit or delete, or a deleted move back to cash. An expense doesn't warn of a later day that was already below zero without it (`spendOutcome`);
+    - a Bill's next payment that would take its Ledger's cash below zero;
+    - Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
   - Muted grey, never amber, for a spend that goes over a Budget or draws on a Ledger's Investments: a neutral note that gives the next step (`SpendOutcomeNote`). A Bill behind its pace stays neutral too.
   - No green yet. A positive signal is planned in [#1182](https://github.com/rmartz/personal-budget/issues/1182).
 - **Warn rather than refuse.**

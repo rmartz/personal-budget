@@ -1,11 +1,15 @@
 import { editBillIn, paymentsFollowing } from "@/lib/bills/bill-edit";
-import { billInputAfterPaymentEdit } from "@/lib/bills/bill-input";
+import {
+  type BillInput,
+  billInputAfterPaymentEdit,
+} from "@/lib/bills/bill-input";
 import { type CalendarDay, isCalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
+  isGoalDeleted,
 } from "@/lib/firebase/schema/savings-goals";
 import type { StoredUserData } from "@/lib/user-data";
 import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
@@ -34,9 +38,8 @@ function hasLaterActual(
 /**
  * Whether editing the amount of Bill payment `tx` can change its Bill's
  * amount, so its later payments follow: a varying Bill's own payment with
- * no later actual. The one test both the save (`paymentEditIn`) and the
- * Edit dialog's note read; the save also needs a new amount
- * (`billInputAfterPaymentEdit`).
+ * no later actual. The Edit dialog's note reads it as is; the save and the
+ * dialog's below-zero warning also need a new amount (`billInputFollowing`).
  */
 export function laterPaymentsFollow(
   tx: BudgetLedgerTransaction,
@@ -54,6 +57,25 @@ export function laterPaymentsFollow(
 }
 
 /**
+ * What `bill` becomes when its payment `tx` is edited to `amount` and its
+ * later payments follow, or undefined when they don't. The one test both the
+ * save (`paymentEditIn`) and its preview (`transactionsAfterPaymentEdit`)
+ * read. A deleted Bill never changes.
+ */
+function billInputFollowing(
+  tx: BudgetLedgerTransaction,
+  bill: BudgetLedgerSavingsGoal | undefined,
+  transactions: readonly BudgetLedgerTransaction[],
+  amount: number,
+): BillInput | undefined {
+  return bill !== undefined &&
+    !isGoalDeleted(bill) &&
+    laterPaymentsFollow(tx, bill, transactions)
+    ? billInputAfterPaymentEdit(bill, tx, amount)
+    : undefined;
+}
+
+/**
  * `transactions`, a ledger's, as saving Bill payment `tx` with `change`
  * leaves the others (`paymentEditIn`): the later payments that follow it are
  * at its new amount. `tx` itself is left as given. Unchanged when `bill`
@@ -68,8 +90,7 @@ export function transactionsAfterPaymentEdit(
 ): BudgetLedgerTransaction[] {
   if (
     bill === undefined ||
-    !laterPaymentsFollow(tx, bill, transactions) ||
-    billInputAfterPaymentEdit(bill, tx, change.amount) === undefined
+    billInputFollowing(tx, bill, transactions, change.amount) === undefined
   ) {
     return transactions;
   }
@@ -113,15 +134,14 @@ export function paymentEditIn(
         );
   const amount = fields["amount"];
   const input =
-    bill === undefined ||
-    typeof amount !== "number" ||
-    !laterPaymentsFollow(
-      tx,
-      bill,
-      ledgerTransactionsIn(data, ledgerId).transactions,
-    )
+    typeof amount !== "number"
       ? undefined
-      : billInputAfterPaymentEdit(bill, tx, amount);
+      : billInputFollowing(
+          tx,
+          bill,
+          ledgerTransactionsIn(data, ledgerId).transactions,
+          amount,
+        );
   const withBill =
     bill === undefined || input === undefined
       ? data

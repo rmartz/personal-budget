@@ -35,7 +35,7 @@ function belowZero(amount: number, date: CalendarDay, ledger: SpendLedger) {
 }
 
 describe("spendOutcome on later days (#1298)", () => {
-  it("warns of a later scheduled spend it leaves short", () => {
+  it("warns of a later day it takes below zero", () => {
     const ledger = ledgerWith([expense(250, "2027-01-10")]);
     expect(belowZero(100, TODAY, ledger)).toBe(50);
   });
@@ -43,10 +43,10 @@ describe("spendOutcome on later days (#1298)", () => {
   it("gives the deepest day it takes below zero", () => {
     const ledger = ledgerWith([
       expense(250, "2027-01-10"),
-      expense(80, "2027-01-20"),
+      expense(40, "2027-01-20"),
       deposit(500, "2027-01-25"),
     ]);
-    expect(belowZero(100, TODAY, ledger)).toBe(130);
+    expect(belowZero(100, TODAY, ledger)).toBe(90);
   });
 
   it("says nothing when the later spend is still covered", () => {
@@ -54,30 +54,70 @@ describe("spendOutcome on later days (#1298)", () => {
     expect(belowZero(100, TODAY, ledger)).toBe(0);
   });
 
-  it("says nothing of a shortfall before its own day", () => {
+  it("says nothing of a later day that is already short", () => {
+    // $500 short from Jan 10 without it.
+    const ledger = ledgerWith([expense(800, "2027-01-10")]);
+    expect(belowZero(5, TODAY, ledger)).toBe(0);
+  });
+
+  it("leaves a day already short out of a newly short one's figure", () => {
+    // $10 left on Jan 10, then $490 short on Jan 20.
     const ledger = ledgerWith([
-      expense(400, "2027-01-10"),
-      deposit(500, "2027-01-15"),
+      expense(290, "2027-01-10"),
+      expense(500, "2027-01-20"),
     ]);
-    expect(belowZero(100, "2027-01-20", ledger)).toBe(0);
+    expect(belowZero(15, TODAY, ledger)).toBe(5);
+  });
+
+  it("warns when its own day is already short", () => {
+    const ledger = ledgerWith([expense(400, "2027-01-10")]);
+    expect(belowZero(5, "2027-01-10", ledger)).toBe(105);
+  });
+
+  it("warns when today is already short, for a back-dated spend", () => {
+    const short = {
+      ...ledgerWith([]),
+      posted: [deposit(300, "2026-12-01"), expense(400, "2026-12-20")],
+    };
+    expect(belowZero(5, "2026-12-10", short)).toBe(105);
   });
 });
 
 describe("spendOutcome for an edited expense (#1298)", () => {
-  // A $150 expense on Jan 5 already leaves the $250 one short by $100.
+  // A $150 expense on Jan 5 leaves $150, and $30 once Jan 10's is spent.
   const edited = { expense: expense(150, "2027-01-05") };
-  const ledger = ledgerWith([expense(250, "2027-01-10")], edited);
+  const ledger = ledgerWith([expense(120, "2027-01-10")], edited);
 
-  it("warns when a larger amount takes a later day lower", () => {
-    expect(belowZero(160, "2027-01-05", ledger)).toBe(110);
+  it("warns when a larger amount takes a later day below zero", () => {
+    expect(belowZero(200, "2027-01-05", ledger)).toBe(20);
   });
 
-  it("says nothing when a smaller amount leaves a day less short", () => {
-    expect(belowZero(140, "2027-01-05", ledger)).toBe(0);
+  it("warns when a posted expense's larger amount leaves a later day short", () => {
+    const posted = ledgerWith([expense(120, "2027-01-10")], {
+      expense: expense(150, "2026-12-10"),
+    });
+    expect(belowZero(200, "2026-12-10", posted)).toBe(20);
   });
 
-  it("says nothing when it moves with every day as low as it was", () => {
-    expect(belowZero(150, "2027-01-08", ledger)).toBe(0);
+  it("says nothing of a later day the saved expense already left short", () => {
+    const short = ledgerWith([expense(250, "2027-01-10")], edited);
+    expect(belowZero(160, "2027-01-05", short)).toBe(0);
+  });
+
+  it("says nothing at all when a smaller amount leaves its day less short", () => {
+    // A $100 cap: $100 cash and $200 invested, all spent and $50 more.
+    const short = {
+      ...ledgerWith([], { expense: expense(350, "2027-01-05") }),
+      ledger: { cashCap: 100 },
+    };
+    expect(
+      spendOutcome({ amount: 340, date: "2027-01-05", ledger: short }),
+    ).toEqual({ belowZero: 0, budgetOver: 0, fromInvested: 0 });
+  });
+
+  it("says nothing when it moves to a day already as low", () => {
+    const short = ledgerWith([expense(250, "2027-01-10")], edited);
+    expect(belowZero(150, "2027-01-12", short)).toBe(0);
   });
 });
 

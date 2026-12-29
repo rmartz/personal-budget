@@ -6,12 +6,14 @@ import {
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
-  cashTakenBelowZero,
   type CheckedLedger,
+  daysTakenBelowZero,
+  deepestBelowZero,
 } from "@/lib/ledgers/cash-below-zero";
 import { orderKeyBetween } from "@/lib/ledgers/order-key";
 import {
   calculateLedgerBalance,
+  isOverspent,
   type LedgerBalanceResult,
 } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
@@ -52,12 +54,15 @@ export interface SpendOutcomeInput {
 export interface SpendOutcome {
   /**
    * How far below zero the spend takes the Ledger's cash, on the deepest day
-   * from today on that it does (`cashTakenBelowZero`); zero otherwise.
+   * that counts (`spendBelowZero`); zero otherwise.
    */
   belowZero: number;
   /** How far over its Budget the spend takes it, counting any overspend. */
   budgetOver: number;
-  /** How much less the Ledger ends up holding invested because of it. */
+  /**
+   * How much less the Ledger ends up holding invested because of it; zero
+   * when cash ends below zero, since Investments didn't cover it.
+   */
   fromInvested: number;
 }
 
@@ -82,17 +87,22 @@ function settledBy(
 }
 
 /**
- * How far below zero `spend` takes the ledger's cash, compared with the
- * ledger as it stands: for an edit, with the expense as it was, so one that
- * leaves every day as low as it was says nothing. An edited Bill payment
- * brings the later payments that follow it to its amount, as its save does.
+ * How far below zero `spend` takes the ledger's cash (#1298), on the deepest
+ * day that counts. Its own day, or today if later, counts whenever the spend
+ * takes it lower. A later day counts only if the spend takes it from zero or
+ * above to below zero: with Bills written ahead, a ledger can often be short
+ * before its next deposit, which no small expense should be blamed for. An
+ * edit is compared with the ledger as it stands, the saved expense included,
+ * and an edited Bill payment brings the later payments that follow it to its
+ * amount, as its save does.
  */
 function spendBelowZero(
   { edited, ledger, posted, postedThrough, scheduled }: SpendLedger,
   spend: BudgetLedgerTransaction,
 ): number {
   const others = [...posted, ...scheduled];
-  return cashTakenBelowZero({
+  const ownDay = spend.date > postedThrough ? spend.date : postedThrough;
+  const days = daysTakenBelowZero({
     after: [
       ...(edited === undefined
         ? others
@@ -109,11 +119,15 @@ function spendBelowZero(
     ledger,
     postedThrough,
   });
+  return deepestBelowZero(
+    days.filter(({ before, day }) => day === ownDay || before >= 0),
+  );
 }
 
 /**
  * What a spend does before it is saved (#1217). Cash is checked on every day
- * from today on, so a later scheduled spend it leaves short counts (#1298).
+ * from today on, so a later scheduled spend it leaves short counts
+ * (`spendBelowZero`).
  * What it takes from Investments is the spend's own: the ledger is replayed
  * without it and with it on its day (`calculateLedgerBalance`), through that
  * day or today if later, so a same-day deposit, a cash cap or a back- or
@@ -151,12 +165,13 @@ export function spendOutcome({
   return {
     belowZero: spendBelowZero(ledger, spend),
     budgetOver,
-    fromInvested:
-      Math.max(
-        0,
-        dollarsToWholeCents(before.investmentBalance) -
-          dollarsToWholeCents(after.investmentBalance),
-      ) / 100,
+    fromInvested: isOverspent(after.cashBalance)
+      ? 0
+      : Math.max(
+          0,
+          dollarsToWholeCents(before.investmentBalance) -
+            dollarsToWholeCents(after.investmentBalance),
+        ) / 100,
   };
 }
 

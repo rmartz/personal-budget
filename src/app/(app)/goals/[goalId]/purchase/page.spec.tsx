@@ -22,6 +22,7 @@ vi.mock("@/hooks/use-funded-savings-goal", () => ({
     isLoading: found.isLoading,
     ledgerGoals: [],
     posted: [],
+    postedThrough: "2026-12-23",
     scheduled: [],
   }),
 }));

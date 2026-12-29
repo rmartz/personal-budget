@@ -16,13 +16,22 @@ export interface CheckedLedger {
   scheduled: BudgetLedgerTransaction[];
 }
 
-export interface CashTakenBelowZeroInput {
+export interface LedgerChange {
   ledger: LedgerCashCaps;
   postedThrough: CalendarDay;
   /** All of the ledger's transactions as they stand. */
   before: BudgetLedgerTransaction[];
   /** All of them once the change is saved. */
   after: BudgetLedgerTransaction[];
+}
+
+/** A day a change takes below zero, with its cash in whole cents. */
+export interface DayBelowZero {
+  day: CalendarDay;
+  /** The cash at its end as the ledger stands: it may already be negative. */
+  before: number;
+  /** The cash at its end once the change is saved, always negative. */
+  after: number;
 }
 
 /** The ledger's cash at the end of `day`, in whole cents. */
@@ -40,28 +49,33 @@ function cashOn(
 }
 
 /**
- * How far below zero a change takes a Ledger's cash, in dollars, or zero when
- * it takes no day both lower and below zero: the one test behind every
- * warning of it, for a spend (`spendOutcome`, #1298) and for a deposit's
- * change (`depositChangeBelowZero`, #1264). The ledger before and after the
- * change is compared day by day from today on: today, then each later day a
- * scheduled transaction in either settles on, since cash only changes then.
- * The figure is the deepest day the change takes below zero, even one well
- * after it or with a deeper low elsewhere that it doesn't touch. Days before
- * today are history, which isn't checked.
+ * The days a change to a Ledger's transactions leaves both lower and below
+ * zero, from today on: today, then each later day a scheduled transaction
+ * settles on before or after it, since cash only changes then. Days before
+ * today are history, which isn't checked. Each warning picks the days it
+ * counts: a deposit's change all of them (`depositChangeBelowZero`), a spend
+ * its own day and those it takes below zero itself (`spendOutcome`). A
+ * Bill's row warns of its next payment by its own test (`billRowFacts`).
  */
-export function cashTakenBelowZero({
+export function daysTakenBelowZero({
   ledger,
   postedThrough,
   before,
   after,
-}: CashTakenBelowZeroInput): number {
+}: LedgerChange): DayBelowZero[] {
   const later = [...before, ...after]
     .map((tx) => tx.date)
     .filter((date) => !isPosted({ date }, postedThrough));
-  const shortfalls = [...new Set([postedThrough, ...later])].map((day) => {
-    const cash = cashOn(ledger, after, day);
-    return cash < 0 && cash < cashOn(ledger, before, day) ? -cash : 0;
-  });
-  return Math.max(...shortfalls) / 100;
+  return [...new Set([postedThrough, ...later])]
+    .map((day) => ({
+      after: cashOn(ledger, after, day),
+      before: cashOn(ledger, before, day),
+      day,
+    }))
+    .filter((cash) => cash.after < 0 && cash.after < cash.before);
+}
+
+/** How far below zero the deepest of `days` ends, in dollars; zero for none. */
+export function deepestBelowZero(days: DayBelowZero[]): number {
+  return Math.max(0, ...days.map(({ after }) => -after)) / 100;
 }

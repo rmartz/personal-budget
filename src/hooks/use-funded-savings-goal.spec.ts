@@ -77,6 +77,21 @@ describe("useFundedSavingsGoal", () => {
     expect(result.current.scheduled).toBe(scheduled);
   });
 
+  it("gives the day the ledger's transactions have posted by", () => {
+    reads.found = { goal, ...ready };
+    reads.ledger = {
+      savingsGoals: [{ ...goal, fundedAmount: 250 }],
+      inflows: [],
+      posted: [],
+      postedThrough: "2026-12-23",
+      ...ready,
+    };
+    const { result } = renderHook(() =>
+      useFundedSavingsGoal("uid-1", "goal-1"),
+    );
+    expect(result.current.postedThrough).toBe("2026-12-23");
+  });
+
   it("gives the ledger's budgets", () => {
     const budgets = [{ id: "budget-1", fundedAmount: 40 }];
     reads.found = { goal, ...ready };

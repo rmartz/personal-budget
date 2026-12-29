@@ -151,6 +151,27 @@ describe("laterPaymentsFollow (#1291)", () => {
 });
 
 describe("transactionsAfterPaymentEdit (#1298)", () => {
+  /** Every other payment's amount: as the preview gives it, and as saved. */
+  function amountsAfter(
+    data: StoredUserData,
+    id: string,
+    edit: { amount?: number; date?: string },
+  ) {
+    const { bill, find, transactions } = ledgerOf(data);
+    const tx = find(id);
+    const change = { amount: tx.amount, date: tx.date, ...edit };
+    const amounts = (all: BudgetLedgerTransaction[]) =>
+      all.filter((t) => t.id !== id).map((t) => [t.id, t.amount]);
+    return {
+      previewed: amounts(
+        transactionsAfterPaymentEdit(transactions, tx, bill, change, TODAY),
+      ),
+      saved: amounts(
+        ledgerOf(paymentEditIn(data, tx, edit, TODAY) ?? {}).transactions,
+      ),
+    };
+  }
+
   // The preview must match what the save stores, for each kind of edit.
   it.each([
     ["a new amount", { amount: 72 }, phone],
@@ -158,22 +179,19 @@ describe("transactionsAfterPaymentEdit (#1298)", () => {
     ["a new day alone", { date: "2027-01-20" }, phone],
     ["a fixed Bill's payment", { amount: 72 }, { ...phone, isFixed: true }],
   ])("gives the other payments the save's amounts: %s", (_, edit, input) => {
-    const data = makeSavedBillData(input);
-    const { bill, find, transactions } = ledgerOf(data);
-    const tx = find("phone_2027-01-15");
-    const saved = paymentEditIn(data, tx, edit, TODAY) ?? {};
-    const amounts = (all: BudgetLedgerTransaction[]) =>
-      all.filter((t) => t.id !== tx.id).map((t) => [t.id, t.amount]);
-    expect(
-      amounts(
-        transactionsAfterPaymentEdit(
-          transactions,
-          tx,
-          bill,
-          { amount: tx.amount, date: tx.date, ...edit },
-          TODAY,
-        ),
-      ),
-    ).toEqual(amounts(ledgerOf(saved).transactions));
+    const { previewed, saved } = amountsAfter(
+      makeSavedBillData(input),
+      "phone_2027-01-15",
+      edit,
+    );
+    expect(previewed).toEqual(saved);
+  });
+
+  it("moves no payment once a later one holds an actual, as the save", () => {
+    const { previewed, saved } = amountsAfter(editTo(72), "phone_2027-01-01", {
+      amount: 55,
+    });
+    expect(previewed).toContainEqual(["phone_2027-01-29", 72]);
+    expect(previewed).toEqual(saved);
   });
 });

@@ -1,7 +1,8 @@
 import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import {
-  cashTakenBelowZero,
   type CheckedLedger,
+  daysTakenBelowZero,
+  deepestBelowZero,
 } from "@/lib/ledgers/cash-below-zero";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
@@ -16,10 +17,11 @@ export interface DepositChangeInput {
 
 /**
  * How far below zero changing or deleting a deposit takes the Ledger's cash
- * (#1264), or deleting a move back to cash (#1299): `cashTakenBelowZero`
- * between the ledger as it stands and the ledger without it, or with its new
- * amount on its new day. So a lowered deposit, or one moved past a spend it
- * funded, warns even of a day well after it. A cleared date or a blank
+ * (#1264), or deleting a move back to cash (#1299): the deepest day it takes
+ * lower and below zero (`daysTakenBelowZero`), between the ledger as it
+ * stands and the ledger without it, or with its new amount on its new day.
+ * So a lowered deposit, or one moved past a spend it funded, warns even of a
+ * day well after it, or one that was already short. A cleared date or a blank
  * amount changes nothing yet. Worked in whole cents.
  */
 export function depositChangeBelowZero({
@@ -39,5 +41,7 @@ export function depositChangeBelowZero({
     change === undefined
       ? others
       : [...others, { ...deposit, amount: cents / 100, date: change.date }];
-  return cashTakenBelowZero({ after, before, ledger, postedThrough });
+  return deepestBelowZero(
+    daysTakenBelowZero({ after, before, ledger, postedThrough }),
+  );
 }
