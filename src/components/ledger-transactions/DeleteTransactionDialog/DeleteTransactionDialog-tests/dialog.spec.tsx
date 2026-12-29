@@ -19,6 +19,30 @@ describe("DeleteTransactionDialog", () => {
     expect(screen.getByText(COPY.deleteConfirmDescription)).toBeDefined();
   });
 
+  describe("for a Bill's payment", () => {
+    const renderSkip = () =>
+      render(
+        <DeleteTransactionDialog
+          billName="Phone"
+          open
+          onConfirm={vi.fn()}
+          onOpenChange={vi.fn()}
+        />,
+      );
+
+    it("asks to skip the payment", () => {
+      renderSkip();
+      expect(screen.getByText(COPY.skipBillPaymentTitle)).toBeDefined();
+    });
+
+    it("skips with its own button", () => {
+      renderSkip();
+      expect(
+        screen.getByRole("button", { name: COPY.skipBillPaymentButton }),
+      ).toBeDefined();
+    });
+  });
+
   it("says deleting a Bill's payment skips it, and the Bill carries on", () => {
     render(
       <DeleteTransactionDialog
@@ -29,7 +53,7 @@ describe("DeleteTransactionDialog", () => {
       />,
     );
     expect(
-      screen.getByText(COPY.deleteBillPaymentDescription({ name: "Phone" })),
+      screen.getByText(COPY.skipBillPaymentDescription({ name: "Phone" })),
     ).toBeDefined();
   });
 

@@ -291,6 +291,14 @@ export function LedgerDetailView({
 
       {showNextSteps ? (
         <LedgerNextSteps
+          onAddBill={
+            bills === undefined
+              ? undefined
+              : () => {
+                  focusHeading();
+                  bills.onAdd();
+                }
+          }
           onAddBudget={() => {
             focusHeading();
             onAddBudget();

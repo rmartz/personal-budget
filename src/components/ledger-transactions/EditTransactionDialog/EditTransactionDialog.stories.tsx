@@ -205,3 +205,22 @@ export const DepositLoweredPastCash: Story = {
     ).toBeDefined();
   },
 };
+
+/** A varying Bill's payment: its later payments take a new amount (#1291). */
+export const BillPaymentFollows: Story = {
+  args: {
+    initialAmount: 60,
+    initialDescription: "Phone",
+    followsBillAmount: true,
+  },
+  play: async () => {
+    const amount = screen.getByLabelText(
+      EDIT_TRANSACTION_DIALOG_COPY.amountLabel,
+    );
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "72");
+    await expect(
+      await screen.findByText(EDIT_TRANSACTION_DIALOG_COPY.billFollowsNote),
+    ).toBeDefined();
+  },
+};

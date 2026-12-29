@@ -48,7 +48,7 @@ export function defaultSetAside(
  * What a record collects each month, as a row or dialog says it: the
  * allowance for `month`, and, when the projection changes it later, the
  * last month at that amount and the amount after it ("$160 a month until
- * March, then $100"). Only the first change is named.
+ * March, then $100"). Only a lasting change is named (`settledFrom`).
  */
 export interface FundingHint {
   /** The allowance for `month`. */
@@ -75,20 +75,33 @@ export function fundingProjection(
   );
 }
 
+// How long a projection's last amount must hold for it to be the lasting
+// one: a year, so a dip around a payment never counts.
+const SETTLED_MONTHS = 12;
+
 /**
- * Where `rows`' allowance first changes from the first row's, in whole
- * dollars as the hint says it, or -1: a change in the cents alone isn't
- * one, or the hint would read "$436 until May, then $436".
+ * Where `rows`' allowance settles at its lasting amount: the first row from
+ * which every row has the last row's amount, in whole dollars as the hint
+ * says it, or -1 when it doesn't hold that long. A change in the cents alone
+ * isn't one, or the hint would read "$436 until May, then $436".
  */
-export function firstDollarChange(rows: readonly FundingMonth[]): number {
+export function settledFrom(rows: readonly FundingMonth[]): number {
   const dollars = (row: FundingMonth) => Math.round(row.allowanceCents / 100);
-  const [first] = rows;
-  return first === undefined
-    ? -1
-    : rows.findIndex((row) => dollars(row) !== dollars(first));
+  const last = rows.at(-1);
+  if (last === undefined) return -1;
+  let from = rows.length - 1;
+  while (from > 0 && dollars(rows[from - 1] ?? last) === dollars(last)) {
+    from -= 1;
+  }
+  return rows.length - from >= SETTLED_MONTHS ? from : -1;
 }
 
-/** The funding hint for a record holding `held` at the start of `month`. */
+/**
+ * The funding hint for a record holding `held` at the start of `month`: a
+ * later amount only when it is the lasting one, never a dip around a
+ * payment, and never "until" this month, when the lasting amount alone
+ * says it.
+ */
 export function fundingHint(
   cadence: Cadence,
   periodAmount: number,
@@ -98,14 +111,17 @@ export function fundingHint(
   const rows = fundingProjection(cadence, periodAmount, held, month);
   const [first] = rows;
   if (first === undefined) return undefined;
-  const changeAt = firstDollarChange(rows);
-  const last = rows[changeAt - 1];
-  const next = rows[changeAt];
-  return changeAt > 0 && last !== undefined && next !== undefined
-    ? {
+  const dollars = (row: FundingMonth) => Math.round(row.allowanceCents / 100);
+  const settled = rows[settledFrom(rows)];
+  if (settled === undefined || dollars(settled) === dollars(first)) {
+    return { amount: first.allowanceCents / 100 };
+  }
+  const until = rows[rows.indexOf(settled) - 1];
+  return until === undefined || until === first
+    ? { amount: settled.allowanceCents / 100 }
+    : {
         amount: first.allowanceCents / 100,
-        thenAmount: next.allowanceCents / 100,
-        untilMonth: last.month,
-      }
-    : { amount: first.allowanceCents / 100 };
+        thenAmount: settled.allowanceCents / 100,
+        untilMonth: until.month,
+      };
 }

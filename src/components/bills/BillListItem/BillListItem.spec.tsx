@@ -96,6 +96,18 @@ describe("BillListItem", () => {
     ).toBeDefined();
   });
 
+  it("says nothing of collecting before anything is collected ahead", () => {
+    renderRow(makeFacts({ collectingAmount: 0 }));
+    expect(
+      screen.queryByText(
+        BILL_LIST_ITEM_COPY.collectingLabel({
+          amount: "$0.00",
+          month: "March",
+        }),
+      ),
+    ).toBeNull();
+  });
+
   it("shows how often it repeats", () => {
     renderRow(makeFacts());
     expect(

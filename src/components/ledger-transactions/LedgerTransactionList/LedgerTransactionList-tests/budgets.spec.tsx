@@ -64,7 +64,7 @@ describe("LedgerTransactionListView — budget spending", () => {
       }),
     );
     expect(
-      screen.getByText(COPY.deleteBillPaymentDescription({ name: "Fuel" })),
+      screen.getByText(COPY.skipBillPaymentDescription({ name: "Fuel" })),
     ).toBeDefined();
   });
 

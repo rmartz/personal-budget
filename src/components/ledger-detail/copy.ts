@@ -30,6 +30,7 @@ export const LEDGER_DETAIL_COPY = {
   monthTransfersHint: "Money moved between this Ledger and another.",
   monthTransfersLabel: "Transfers",
   moveMoneyButton: "Move money",
+  nextStepsBillButton: "Add a bill",
   nextStepsBudgetButton: "Add a budget",
   nextStepsDepositButton: "Add a deposit",
   nextStepsDescription: "Deposit Account money here to budget it.",

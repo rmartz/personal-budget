@@ -93,10 +93,14 @@ export function DeleteTransactionDialog({
       <AlertDialogPortal>
         <AlertDialogBackdrop />
         <AlertDialogPopup>
-          <AlertDialogTitle>{COPY.deleteConfirmTitle}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {billName !== undefined
+              ? COPY.skipBillPaymentTitle
+              : COPY.deleteConfirmTitle}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {billName !== undefined
-              ? COPY.deleteBillPaymentDescription({ name: billName })
+              ? COPY.skipBillPaymentDescription({ name: billName })
               : earmarkGoalName !== undefined
                 ? COPY.deleteEarmarkDescription(earmarkGoalName)
                 : descriptionOf(goalName, closedGoalPurchase, isGoalDeleted)}
@@ -148,7 +152,9 @@ export function DeleteTransactionDialog({
                   onConfirm();
                 }}
               >
-                {COPY.deleteConfirmButton}
+                {billName !== undefined
+                  ? COPY.skipBillPaymentButton
+                  : COPY.deleteConfirmButton}
               </Button>
             )}
           </div>

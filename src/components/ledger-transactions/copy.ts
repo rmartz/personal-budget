@@ -16,8 +16,6 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   columnType: "Type",
   deleteAriaLabel: ({ description }: { description: string }) =>
     `Delete transaction: ${description}`,
-  deleteBillPaymentDescription: ({ name }: { name: string }) =>
-    `This skips one payment of ${name}. The Bill carries on with its next payment. This one's money stays set aside in it.`,
   deleteButtonLabel: "Delete transaction",
   deleteCancelButton: "Cancel",
   deleteClosedGoalPurchaseDescription: (goalName: string) =>
@@ -53,6 +51,10 @@ export const LEDGER_TRANSACTION_LIST_COPY = {
   oneOffLabel: "One-off: left out of projections",
   scheduledBadge: "Scheduled",
   showEarlierMonthsButton: "Show earlier months",
+  skipBillPaymentButton: "Skip payment",
+  skipBillPaymentDescription: ({ name }: { name: string }) =>
+    `This skips one payment of ${name}. Its later payments still happen.`,
+  skipBillPaymentTitle: "Skip this payment?",
   startingBalanceCashCap: ({ cashCap }: { cashCap: string }) =>
     `Cash cap ${cashCap}`,
   startingBalanceParts: (cash: string, invested: string) =>

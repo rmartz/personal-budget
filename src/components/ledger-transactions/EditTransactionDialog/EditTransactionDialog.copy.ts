@@ -1,6 +1,7 @@
 export const EDIT_TRANSACTION_DIALOG_COPY = {
   amountInvalidError: "Amount must be a positive number.",
   amountLabel: "Amount",
+  billFollowsNote: "The Bill's later payments take this amount too.",
   budgetLabel: "From budget",
   cancelButton: "Cancel",
   dateInvalidError: "Date is invalid.",

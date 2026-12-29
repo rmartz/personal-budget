@@ -42,6 +42,7 @@ import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateInvestmentMove } from "@/hooks/use-update-investment-move";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
+import { laterPaymentsFollow } from "@/lib/bills/payment-edit";
 import { budgetChoiceFor, spendTargets } from "@/lib/budgets/budget-choice";
 import { earmarkChoiceFor } from "@/lib/earmarks/earmark-choice";
 import {
@@ -380,6 +381,11 @@ export default function LedgerDetailPage() {
               EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
             )}
             earmarksFrozenThrough={earmarksFrozenThrough}
+            followsBillAmount={laterPaymentsFollow(
+              editingTransaction,
+              budgets,
+              transactions,
+            )}
             {...depositDefaultDescriptionFor(editingTransaction)}
             {...oneOffChoiceFor(editingTransaction)}
             {...editOutcomeContextFor(editingTransaction, outcomeInput)}

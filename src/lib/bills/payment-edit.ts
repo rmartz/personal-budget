@@ -3,7 +3,10 @@ import { billInputAfterPaymentEdit } from "@/lib/bills/bill-input";
 import { type CalendarDay, isCalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  firebaseToBudgetLedgerSavingsGoal,
+} from "@/lib/firebase/schema/savings-goals";
 import type { StoredUserData } from "@/lib/user-data";
 import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
 
@@ -14,10 +17,9 @@ import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
  * future payment saved at its estimate keeps the mark (`updateTransaction`).
  */
 function hasLaterActual(
-  data: StoredUserData,
+  transactions: readonly BudgetLedgerTransaction[],
   tx: BudgetLedgerTransaction,
 ): boolean {
-  const { transactions } = ledgerTransactionsIn(data, tx.ledgerId);
   return transactions.some(
     (other) =>
       other.id !== tx.id &&
@@ -26,6 +28,25 @@ function hasLaterActual(
       tx.billDueOn !== undefined &&
       other.billDueOn > tx.billDueOn &&
       other.estimated !== true,
+  );
+}
+
+/**
+ * Whether editing the amount of Bill payment `tx` changes its Bill's amount,
+ * so its later payments follow (`paymentEditIn`): a varying Bill's payment
+ * with no later actual. The Edit dialog says so.
+ */
+export function laterPaymentsFollow(
+  tx: BudgetLedgerTransaction,
+  budgets: readonly BudgetLedgerSavingsGoal[],
+  transactions: readonly BudgetLedgerTransaction[],
+): boolean {
+  const bill = budgets.find((budget) => budget.id === tx.goalId);
+  return (
+    tx.billDueOn !== undefined &&
+    bill?.bill !== undefined &&
+    bill.bill.isFixed !== true &&
+    !hasLaterActual(transactions, tx)
   );
 }
 
@@ -61,7 +82,9 @@ export function paymentEditIn(
         );
   const amount = fields["amount"];
   const input =
-    bill === undefined || typeof amount !== "number" || hasLaterActual(data, tx)
+    bill === undefined ||
+    typeof amount !== "number" ||
+    hasLaterActual(ledgerTransactionsIn(data, ledgerId).transactions, tx)
       ? undefined
       : billInputAfterPaymentEdit(bill, tx, amount);
   const withBill =

@@ -59,6 +59,11 @@ export interface EditTransactionDialogProps
    */
   earmarksFrozenThrough?: CalendarDay;
   /**
+   * A Bill's payment whose amount edit its later payments follow
+   * (`laterPaymentsFollow`): the dialog says so once the amount changes.
+   */
+  followsBillAmount?: boolean;
+  /**
    * What a blank description saves as, for a deposit (#1015); it is shown as
    * the placeholder. Without it the description is required.
    */
@@ -84,6 +89,7 @@ export function EditTransactionDialog({
   goals = [],
   initialGoalId = "",
   earmarksFrozenThrough,
+  followsBillAmount = false,
   defaultDescription,
   offersOneOff = false,
   initialOneOff = false,
@@ -250,6 +256,7 @@ export function EditTransactionDialog({
       amountError={amountError}
       notes={notes}
       onNotesChange={setNotes}
+      billFollows={followsBillAmount && parseFloat(amount) !== initialAmount}
       descriptionError={descriptionError}
       descriptionPlaceholder={defaultDescription}
       descriptionOptional={defaultDescription !== undefined}

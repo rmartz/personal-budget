@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   defaultSetAside,
-  firstDollarChange,
   fundingHint,
+  settledFrom,
 } from "@/lib/bills/bill-funding";
 import type { Cadence, FundingMonth } from "@/lib/schedule";
 
@@ -55,9 +55,27 @@ describe("fundingHint (#1291, section 4a)", () => {
     const hint = fundingHint(twoWeeks, 60, 0, "2027-01");
     expect(Math.round(hint?.amount ?? 0)).toBe(130);
   });
+
+  // $600 every 6 months due in June, $200 set aside in December: $100 a
+  // month to March, $0 to June, then $100 again.
+  it("names no dip around a payment", () => {
+    const june: Cadence = { anchorOn: "2027-06-29", every: 6, unit: "month" };
+    expect(fundingHint(june, 600, 200, "2026-12")).toEqual({ amount: 100 });
+  });
+
+  // $60 every 2 weeks from Jan 5, in December: $130, $115, $120, $120,
+  // then $130 for good.
+  it("names no change that doesn't last", () => {
+    const jan5: Cadence = { anchorOn: "2027-01-05", every: 2, unit: "week" };
+    const hint = fundingHint(jan5, 60, 0, "2026-12");
+    expect([Math.round(hint?.amount ?? 0), hint?.untilMonth]).toEqual([
+      130,
+      undefined,
+    ]);
+  });
 });
 
-describe("firstDollarChange (#1291)", () => {
+describe("settledFrom (#1291)", () => {
   const row = (month: string, allowanceCents: number): FundingMonth => ({
     allowanceCents,
     carriedCents: 0,
@@ -65,17 +83,21 @@ describe("firstDollarChange (#1291)", () => {
     month,
     needCents: allowanceCents,
   });
+  const months = (first: number[], rest: number, count: number) => [
+    ...first.map((cents, i) => row(`m${String(i)}`, cents)),
+    ...Array.from({ length: count }, (_, i) => row(`r${String(i)}`, rest)),
+  ];
 
   // Section 4a's worked example drifts by a cent: $436.37, then $436.36.
   it("names no change of a cent alone", () => {
-    expect(
-      firstDollarChange([row("2027-02", 43637), row("2027-06", 43636)]),
-    ).toBe(-1);
+    expect(settledFrom(months([43637], 43636, 12))).toBe(0);
   });
 
-  it("names a change of a dollar or more", () => {
-    expect(
-      firstDollarChange([row("2027-02", 43750), row("2027-06", 43482)]),
-    ).toBe(1);
+  it("is where the lasting amount starts", () => {
+    expect(settledFrom(months([16000, 16000], 10000, 12))).toBe(2);
+  });
+
+  it("is -1 when the last amount doesn't hold for a year", () => {
+    expect(settledFrom(months([16000], 10000, 11))).toBe(-1);
   });
 });

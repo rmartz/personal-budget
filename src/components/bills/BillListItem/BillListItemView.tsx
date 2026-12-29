@@ -173,12 +173,15 @@ export function BillListItemView({
           <span className="text-xs text-muted-foreground">
             {COPY.setAsideLabel}
           </span>
-          <span className="text-xs whitespace-nowrap text-muted-foreground">
-            {COPY.collectingLabel({
-              amount: formatCurrency(facts.collectingAmount),
-              month: formatIsoMonthName(shiftIsoMonth(hintMonth, 1)),
-            })}
-          </span>
+          {/* Nothing collected ahead yet says nothing (the owner's UAT). */}
+          {facts.collectingAmount > 0 && (
+            <span className="text-xs whitespace-nowrap text-muted-foreground">
+              {COPY.collectingLabel({
+                amount: formatCurrency(facts.collectingAmount),
+                month: formatIsoMonthName(shiftIsoMonth(hintMonth, 1)),
+              })}
+            </span>
+          )}
         </div>
       </td>
       <td className={cn(GOALS_WIDE_ONLY_CELL, "text-sm")}>{dueLine}</td>
