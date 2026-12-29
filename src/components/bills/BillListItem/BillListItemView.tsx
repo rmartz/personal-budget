@@ -1,6 +1,7 @@
 "use client";
 
 import { Pencil, Receipt } from "lucide-react";
+import { useMemo } from "react";
 
 import { BillDialog } from "@/components/bills/BillDialog";
 import {
@@ -89,7 +90,11 @@ export function BillListItemView({
 }: BillListItemViewProps) {
   const due = dueText(facts.nextPayment);
   const repeat = repeatText(bill);
-  const monthly = monthlyText(bill, facts.projectedFromAmount, hintMonth);
+  // A 36-month projection: worked out again only when what it reads changes.
+  const monthly = useMemo(
+    () => monthlyText(bill, facts.projectedFromAmount, hintMonth),
+    [bill, facts.projectedFromAmount, hintMonth],
+  );
   const dueLine = facts.overdraws ? (
     <InfoTooltip variant="warning" label={COPY.overdrawsWarning}>
       <span className="text-amber-700 dark:text-amber-400">{due}</span>

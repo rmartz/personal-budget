@@ -47,6 +47,19 @@ describe("paymentEditIn (#1291)", () => {
     expect(record(editTo(72))).toMatchObject({ periodAmount: 72 });
   });
 
+  it("leaves a payment it is moved past at its amount", () => {
+    const data = makeSavedBillData();
+    const edited = paymentEditIn(
+      data,
+      payment(data, "phone_2027-01-15"),
+      { amount: 72, date: "2027-02-01", estimated: null },
+      TODAY,
+    );
+    expect(payments(edited ?? {})["phone_2027-01-29"]).toMatchObject({
+      amount: 60,
+    });
+  });
+
   it("moves the payments after the edited one to the new amount", () => {
     expect(payments(editTo(72))["phone_2027-01-29"]).toMatchObject({
       amount: 72,

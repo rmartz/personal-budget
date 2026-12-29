@@ -1,6 +1,6 @@
 import { editBillIn } from "@/lib/bills/bill-edit";
 import { billInputAfterPaymentEdit } from "@/lib/bills/bill-input";
-import type { CalendarDay } from "@/lib/dates";
+import { type CalendarDay, isCalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
@@ -65,7 +65,14 @@ export function paymentEditIn(
   const withBill =
     bill === undefined || input === undefined
       ? data
-      : (editBillIn(data, ledgerId, bill.id, input, today, tx.date) ?? data);
+      : (editBillIn(
+          data,
+          ledgerId,
+          bill.id,
+          input,
+          today,
+          followingFrom(tx, fields),
+        ) ?? data);
   return withPathWrites(
     withBill,
     Object.fromEntries(
@@ -75,4 +82,19 @@ export function paymentEditIn(
       ]),
     ),
   );
+}
+
+/**
+ * The day after which the Bill's other payments follow an edit of `tx`: the
+ * later of its day before and after the edit, so only later payments follow
+ * when the same edit moves it later.
+ */
+function followingFrom(
+  tx: BudgetLedgerTransaction,
+  fields: Record<string, unknown>,
+): CalendarDay {
+  const date = fields["date"];
+  return typeof date === "string" && isCalendarDay(date) && date > tx.date
+    ? date
+    : tx.date;
 }

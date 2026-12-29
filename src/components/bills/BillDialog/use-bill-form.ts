@@ -59,13 +59,17 @@ export function useBillForm({
   }
 
   const today = todayCalendarDay();
-  const { hint, setAside } = formFigures(form, {
-    freeMoney,
-    projectedFrom,
-    isEdit,
-    month: calendarDayMonth(today),
-    setAsideTouched,
-  });
+  // Each row mounts its Edit dialog closed: its 36-month projection waits
+  // until it opens.
+  const { hint, setAside } = open
+    ? formFigures(form, {
+        freeMoney,
+        projectedFrom,
+        isEdit,
+        month: calendarDayMonth(today),
+        setAsideTouched,
+      })
+    : { hint: undefined, setAside: form.setAside };
   const shown = { ...form, setAside };
 
   const update = (change: Partial<BillForm>) => {
