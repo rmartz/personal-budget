@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { keepAcrossDays } from "@/hooks/keep-across-days";
 import { withBillAmounts } from "@/hooks/use-bill-amount-edits";
@@ -30,9 +30,17 @@ export function useLedgersInMonth(
     queryKey,
   });
   const stored = data?.billPayments ?? NO_PAYMENTS;
+  const isEditing = Object.keys(billAmounts).length > 0;
+  const [held, setHeld] = useState<ReadonlyMap<string, number>>();
+  // Set while rendering, so no render shows an edit without it.
+  if (isEditing && held === undefined) {
+    setHeld(new Map(stored.map(({ amount, id }) => [id, amount])));
+  } else if (!isEditing && held !== undefined) {
+    setHeld(undefined);
+  }
   const billPayments = useMemo(
-    () => withBillAmounts(stored, billAmounts),
-    [billAmounts, stored],
+    () => withBillAmounts(stored, billAmounts, held),
+    [billAmounts, held, stored],
   );
   return {
     billPayments,

@@ -122,6 +122,14 @@ describe("useWarnBeforeLeaving on a link to another page", () => {
     expect(confirmSpy).not.toHaveBeenCalled();
   });
 
+  it("asks once when the page has two warnings", () => {
+    confirmSpy.mockReturnValue(true);
+    renderWarning(WARNING);
+    renderWarning(WARNING);
+    expect(clickLink("/ledgers")).toBe(true);
+    expect(confirmSpy).toHaveBeenCalledOnce();
+  });
+
   it("doesn't ask for a link to the same page", () => {
     renderWarning(WARNING);
     clickLink("/reconcile?view=inputs");

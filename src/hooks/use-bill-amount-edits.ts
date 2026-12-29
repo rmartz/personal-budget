@@ -205,14 +205,22 @@ function figuresRead(queryClient: QueryClient, uid: string): Promise<void> {
 }
 
 /**
- * The payments with each entered edit laid over its stored amount, which stays
- * in `storedAmount`.
+ * The payments with each entered edit laid over its stored amount. While any
+ * edit is left, `held` gives the amounts from before the first one, which go in
+ * `storedAmount`: rows stay on their accounts until every edit is saved, so
+ * saving one can't move the row the next is being typed in.
  */
 export function withBillAmounts(
   payments: LedgerBillPayment[],
   amounts: Record<string, number | undefined>,
+  held?: ReadonlyMap<string, number>,
 ): LedgerBillPayment[] {
-  return payments.map((payment) => {
+  return payments.map((stored) => {
+    const before = held?.get(stored.id);
+    const payment =
+      before === undefined || before === stored.amount
+        ? stored
+        : { ...stored, storedAmount: before };
     const amount = amounts[payment.id];
     return amount === undefined || amount <= 0 || amount === payment.amount
       ? payment
@@ -220,7 +228,7 @@ export function withBillAmounts(
           ...payment,
           amount,
           estimated: false,
-          storedAmount: payment.amount,
+          storedAmount: payment.storedAmount ?? payment.amount,
         };
   });
 }

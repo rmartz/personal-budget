@@ -284,6 +284,13 @@ describe("withBillAmounts", () => {
     ]);
   });
 
+  it("holds the amount from before the first edit once a save is read", () => {
+    const saved = { ...electric, amount: 131.5, estimated: false };
+    expect(withBillAmounts([saved], {}, new Map([[saved.id, 120]]))).toEqual([
+      { ...saved, storedAmount: 120 },
+    ]);
+  });
+
   it.each([undefined, 0, 120])(
     "leaves the payment as stored for %s",
     (amount) => {

@@ -32,6 +32,10 @@ function leavingLink(event: MouseEvent): HTMLAnchorElement | undefined {
   return leavesPage ? link : undefined;
 }
 
+// Clicks the user has agreed to, so a second warning on the page doesn't ask
+// about the same one again.
+const agreed = new WeakSet<MouseEvent>();
+
 /**
  * While `warning` is set, leaving the page asks first. Reloading or closing it
  * shows the browser's own "leave site?" prompt. Following a link to another
@@ -63,7 +67,11 @@ export function useWarnBeforeLeaving(
     // Capture runs before the link's own handlers, so a cancelled click never
     // reaches the router.
     const onClick = (event: MouseEvent) => {
-      if (leavingLink(event) === undefined || window.confirm(warning)) return;
+      if (leavingLink(event) === undefined || agreed.has(event)) return;
+      if (window.confirm(warning)) {
+        agreed.add(event);
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
     };
