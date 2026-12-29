@@ -115,7 +115,7 @@ describe("AppShellNavView — desktop top nav", () => {
     expect(link).toBeDefined();
   });
 
-  it("renders an Expenses link pointing to /expenses", () => {
+  it("renders a Bills link pointing to /bills", () => {
     render(
       <AppShellNavView nav={makeNavState()} pathname="/reconcile">
         content

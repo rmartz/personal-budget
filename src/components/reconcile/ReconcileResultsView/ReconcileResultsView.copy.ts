@@ -73,7 +73,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   estimatedExpenses: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "Bill" : "Bills"}`,
   expenses: "Bills",
-  expensesAndReserves: "Bills and reserves",
+  expensesAndReserves: "Bills and Reserves",
   expensesAndReservesHint:
     "The Everyday and Savings targets plus Long-term Reserves.",
   expensesHint:

@@ -20,7 +20,7 @@ function renderView(estimatedBillCount?: number) {
 }
 
 describe("ReconcileResultsView — estimated Bills", () => {
-  it("says how many expenses are estimated", () => {
+  it("says how many Bills are estimated", () => {
     renderView(3);
     expect(screen.getByText(COPY.estimatedExpenses(3))).toBeDefined();
   });
@@ -29,7 +29,7 @@ describe("ReconcileResultsView — estimated Bills", () => {
     expect(COPY.estimatedExpenses(1)).toBe("Includes 1 estimated Bill");
   });
 
-  it("says nothing when no expense is estimated", () => {
+  it("says nothing when no Bill is estimated", () => {
     renderView(0);
     expect(screen.queryByText(/estimated Bill/)).toBeNull();
   });

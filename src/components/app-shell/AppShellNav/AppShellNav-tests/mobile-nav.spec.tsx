@@ -116,7 +116,7 @@ describe("AppShellNavView — More overflow", () => {
     expect(accountsLink).toBeDefined();
   });
 
-  it("exposes an Expenses link inside the More overflow once opened", () => {
+  it("exposes a Bills link inside the More overflow once opened", () => {
     render(
       <AppShellNavView nav={makeNavState()} pathname="/reconcile">
         content
@@ -126,10 +126,10 @@ describe("AppShellNavView — More overflow", () => {
       screen.getByRole("button", { name: APP_SHELL_COPY.moreLabel }),
     );
     const dialog = screen.getByRole("dialog");
-    const expensesLink = within(dialog)
+    const billsLink = within(dialog)
       .getAllByRole("link", { name: APP_SHELL_COPY.linkBills })
       .find((el) => el.getAttribute("href") === "/bills");
-    expect(expensesLink).toBeDefined();
+    expect(billsLink).toBeDefined();
   });
 
   it("renders the overflow title when opened", () => {
