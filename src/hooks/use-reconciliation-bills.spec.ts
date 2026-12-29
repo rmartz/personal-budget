@@ -9,7 +9,6 @@ import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
-import { updatePaymentAmount } from "@/services/payment-amount";
 
 const read = vi.hoisted(() => ({ error: undefined, isLoading: false }));
 
@@ -69,12 +68,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function wrapper({ children }: { children: ReactNode }) {
-  return createElement(
-    QueryClientProvider,
-    { client: new QueryClient() },
-    children,
-  );
+// One client for the whole test, however often it renders.
+function sharedWrapper() {
+  const client = new QueryClient();
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return createElement(QueryClientProvider, { client }, children);
+  };
 }
 
 type LiveMonthEntries = Parameters<typeof useReconciliation>[2];
@@ -96,24 +95,14 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     isPosted: false,
   });
 
-  function renderWithBill(
-    monthEntries: LiveMonthEntries = entries,
-    billAmounts?: Record<string, number | undefined>,
-  ) {
+  function renderWithBill(monthEntries: LiveMonthEntries = entries) {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [electric],
       ledgers: [],
     });
     return renderHook(
-      () =>
-        useReconciliation(
-          "uid-1",
-          "2026-05",
-          monthEntries,
-          undefined,
-          billAmounts,
-        ),
-      { wrapper },
+      () => useReconciliation("uid-1", "2026-05", monthEntries),
+      { wrapper: sharedWrapper() },
     );
   }
 
@@ -132,49 +121,34 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     expect(result.current.outcome.estimatedExpenseIds).toEqual([electric.id]);
   });
 
-  it("counts an entered amount before it is saved", async () => {
-    const { result } = renderWithBill(entries, { [electric.id]: 150 });
-    await waitFor(() => {
-      expect(result.current.outcome.result?.tierTargets.shortTerm).toBe(150);
-    });
-    expect(result.current.outcome.estimatedExpenseIds).toEqual([]);
-  });
-
-  it("saves an edit from the row that already shows it", async () => {
+  it("counts an entered amount only once it is saved", async () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [electric],
       ledgers: [],
     });
     const { result } = renderHook(
-      () => {
-        const edits = useBillAmountEdits("uid-1");
-        const month = useReconciliation(
-          "uid-1",
-          "2026-05",
-          entries,
-          undefined,
-          edits.amounts,
-        );
-        return { edits, row: month.accountBills[0]?.payments[0] };
-      },
-      { wrapper },
+      () => ({
+        edits: useBillAmountEdits("uid-1", "2026-05"),
+        month: useReconciliation("uid-1", "2026-05", entries),
+      }),
+      { wrapper: sharedWrapper() },
     );
+    const everyday = () =>
+      result.current.month.outcome.result?.tierTargets.shortTerm;
     await waitFor(() => {
-      expect(result.current.row?.amount).toBe(120);
+      expect(everyday()).toBe(120);
     });
     act(() => {
-      result.current.edits.setAmount(electric.id, 131.5);
+      result.current.edits.setAmount(electric, 131.5);
     });
-    const { edits, row } = result.current;
-    if (row === undefined) throw new Error("The payment has no row");
-    expect(row.amount).toBe(131.5);
-    await act(() => edits.save(row));
-    expect(updatePaymentAmount).toHaveBeenCalledExactlyOnceWith(
-      "uid-1",
-      electric.ledgerId,
-      electric.id,
-      131.5,
-    );
+    expect(everyday()).toBe(120);
+    vi.mocked(getLedgerMonthFigures).mockResolvedValue({
+      billPayments: [{ ...electric, amount: 131.5, estimated: false }],
+      ledgers: [],
+    });
+    await act(() => result.current.edits.save(electric.id));
+    expect(everyday()).toBe(131.5);
+    expect(result.current.edits.amounts).toEqual({});
   });
 
   it("shows a blank account's Bills from today", async () => {

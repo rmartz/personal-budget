@@ -63,9 +63,7 @@ export type CountedBillsInputs = Pick<
  * the unassigned payments first count through the window of the largest
  * balance, and then through the window of the account that makes the highest
  * target. Each counted payment names its account, so the targets can't put it
- * anywhere else. An amount edited on /reconcile counts at once, but
- * moves no payment until every edit is saved: a row would otherwise leave its
- * account while it is typed in.
+ * anywhere else.
  */
 export function countedBills(inputs: CountedBillsInputs): CountedBills {
   const { accounts, cashEnteredOn } = inputs;
@@ -136,12 +134,7 @@ function billPrimaryId(
   if (chosen !== undefined || everyday.length === 0) return first?.id;
 
   const expenses = [
-    ...inWindow(placedOn(inputs, first?.id), windows).map((payment) =>
-      billExpense({
-        ...payment,
-        amount: payment.amountBeforeEdits ?? payment.amount,
-      }),
-    ),
+    ...inWindow(placedOn(inputs, first?.id), windows).map(billExpense),
     ...cardExpenses(inputs.cards, inputs.cardBalances),
   ];
   const { slots } = tierSlots({
@@ -169,17 +162,16 @@ export function billExpense({
 }
 
 /**
- * What Everyday holds for counted payments that is still in each Ledger's
- * cash, by Ledger id: a payment that hasn't posted, whole, and of one that has,
- * only an edit of its amount not read back yet, which the cash can't show.
+ * The counted payments that haven't posted, summed by Ledger id: Everyday
+ * holds the cash for them, but it is still in their Ledgers' cash too.
  */
 export function unpostedByLedger(
   payments: readonly CountedBillPayment[],
 ): Map<string, number> {
   const byLedger = new Map<string, number>();
-  for (const { amount, isPosted, ledgerId, unsavedChange = 0 } of payments) {
-    const held = isPosted ? unsavedChange : amount;
-    byLedger.set(ledgerId, (byLedger.get(ledgerId) ?? 0) + held);
+  for (const { amount, isPosted, ledgerId } of payments) {
+    if (isPosted) continue;
+    byLedger.set(ledgerId, (byLedger.get(ledgerId) ?? 0) + amount);
   }
   return byLedger;
 }

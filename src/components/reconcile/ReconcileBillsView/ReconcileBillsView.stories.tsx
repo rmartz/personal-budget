@@ -80,6 +80,13 @@ export const NoBillsDue: Story = {
   },
 };
 
+export const Saving: Story = {
+  args: {
+    editedAmounts: { [electric.id]: 131.5 },
+    saves: { [electric.id]: { edit: 1, state: "saving" } },
+  },
+};
+
 export const SaveFailed: Story = {
   args: {
     editedAmounts: { [electric.id]: 131.5 },

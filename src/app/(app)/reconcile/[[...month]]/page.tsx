@@ -24,8 +24,8 @@ export default function ReconcilePage() {
   // When the Add Bill dialog opened, while it is open.
   const [addingBillSince, setAddingBillSince] = useState<Date>();
   const { ledgers } = useLedgers(uid);
-  const billEdits = useBillAmountEdits(uid);
   const { month, setMonth } = useReconcileMonth();
+  const billEdits = useBillAmountEdits(uid, month);
   const inputs = useReconciliationInputs(uid, month);
   const { enteredOn, shown } = inputs;
   const entries = useMemo(
@@ -43,7 +43,6 @@ export default function ReconcilePage() {
     month,
     entries,
     inputs.enteredAt,
-    billEdits.amounts,
   );
   const pastMonth = usePastMonthValues(uid, month);
   const hasEnded = hasIsoMonthEndedEverywhere(month, new Date());
@@ -73,7 +72,7 @@ export default function ReconcilePage() {
           accountBills: reconciliation.accountBills,
           editedAmounts: billEdits.amounts,
           onAmountChange: billEdits.setAmount,
-          onSave: (payment) => void billEdits.save(payment),
+          onSave: (payment) => void billEdits.save(payment.id),
           saves: billEdits.saves,
         }}
         cardBalances={shown.cardBalances}

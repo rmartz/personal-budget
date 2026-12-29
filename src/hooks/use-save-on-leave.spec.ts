@@ -11,7 +11,7 @@ describe("useSaveOnLeave", () => {
     const latest = vi.fn();
     const { rerender, unmount } = renderHook(
       ({ save }) => {
-        useSaveOnLeave(save);
+        useSaveOnLeave(save, "2027-01");
       },
       { initialProps: { save: first } },
     );
@@ -22,10 +22,24 @@ describe("useSaveOnLeave", () => {
     expect(first).not.toHaveBeenCalled();
   });
 
+  it("saves when what is shown changes", () => {
+    const save = vi.fn();
+    const { rerender } = renderHook(
+      ({ shown }) => {
+        useSaveOnLeave(save, shown);
+      },
+      { initialProps: { shown: "2027-01" } },
+    );
+    rerender({ shown: "2027-01" });
+    expect(save).not.toHaveBeenCalled();
+    rerender({ shown: "2027-02" });
+    expect(save).toHaveBeenCalledOnce();
+  });
+
   it("saves when the page is left", () => {
     const save = vi.fn();
     renderHook(() => {
-      useSaveOnLeave(save);
+      useSaveOnLeave(save, "2027-01");
     });
     window.dispatchEvent(new Event("pagehide"));
     expect(save).toHaveBeenCalledOnce();

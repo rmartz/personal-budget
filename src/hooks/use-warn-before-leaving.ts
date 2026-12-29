@@ -6,7 +6,7 @@ import { useEffect } from "react";
  * The link a click would follow to another page of this app, or `undefined`
  * when the click stays on this page, opens elsewhere or leaves the app.
  */
-function leavingLink(event: MouseEvent): HTMLAnchorElement | undefined {
+export function leavingLink(event: MouseEvent): HTMLAnchorElement | undefined {
   if (
     event.defaultPrevented ||
     event.button !== 0 ||
@@ -36,6 +36,11 @@ function leavingLink(event: MouseEvent): HTMLAnchorElement | undefined {
 // about the same one again.
 const agreed = new WeakSet<MouseEvent>();
 
+/** Whether the user has already agreed to leave by this click. */
+export function isAgreedToLeave(event: MouseEvent): boolean {
+  return agreed.has(event);
+}
+
 /**
  * While `warning` is set, leaving the page asks first. Reloading or closing it
  * shows the browser's own "leave site?" prompt. Following a link to another
@@ -43,8 +48,8 @@ const agreed = new WeakSet<MouseEvent>();
  * no prompt of its own, and stays when the user cancels. One listener on the
  * document covers every link, so none needs wiring by hand.
  *
- * While `isSaving`, only closing or reloading asks: it can cut a save off, but
- * a save goes on when a link is followed within the app.
+ * While `isSaving`, only closing or reloading asks, since it can cut a save
+ * off. `useHoldLinksWhileSaving` covers links within the app.
  */
 export function useWarnBeforeLeaving(
   warning: string | undefined,

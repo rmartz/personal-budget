@@ -39,13 +39,6 @@ export interface LedgerBillPayment {
   name: string;
   /** The Everyday account the Bill names, if any. */
   payingAccountId?: string;
-  /**
-   * The amount from before the edits now on /reconcile, set until every one is
-   * saved, so that neither typing nor a save moves a row (`withBillAmounts`).
-   */
-  amountBeforeEdits?: number;
-  /** How far an edit not read back yet puts `amount` above the stored one. */
-  unsavedChange?: number;
 }
 
 export interface LedgerBillPaymentsInput {

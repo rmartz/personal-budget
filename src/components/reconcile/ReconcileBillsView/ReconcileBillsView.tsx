@@ -9,9 +9,12 @@ import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 
 export interface ReconcileBillsViewProps {
   accountBills: AccountBills[];
-  /** Each edited amount not in the stored payments yet, by payment id. */
+  /** What each edited input shows until its payment has it, by payment id. */
   editedAmounts?: Record<string, number | undefined>;
-  onAmountChange: (paymentId: string, amount: number | undefined) => void;
+  onAmountChange: (
+    payment: LedgerBillPayment,
+    amount: number | undefined,
+  ) => void;
   /** Focus left the payment's input, or its failed save is retried. */
   onSave: (payment: LedgerBillPayment) => void;
   saves?: Record<string, FieldSave>;
@@ -57,7 +60,7 @@ export function ReconcileBillsView({
                         : payment.amount
                     }
                     onAmountChange={(amount) => {
-                      onAmountChange(payment.id, amount);
+                      onAmountChange(payment, amount);
                     }}
                     onSave={() => {
                       onSave(payment);

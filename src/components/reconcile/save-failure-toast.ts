@@ -3,19 +3,17 @@ import { toast } from "sonner";
 import { SAVE_FAILURE_TOAST_COPY as COPY } from "@/components/reconcile/save-failure-toast.copy";
 
 /**
- * Shows `message`, that edits couldn't be saved, with Retry when `onRetry` is
- * given, and returns the toast's id. It stays until it is dismissed. Each showing gets a new id:
+ * Shows `message`, that edits couldn't be saved, with Retry, and returns the
+ * toast's id. It stays until it is dismissed. Each showing gets a new id:
  * reusing one while Sonner still removes its toast (as it does after Retry)
  * would merge the new toast into the leaving one.
  */
 export function showSaveFailureToast(
   message: string,
-  onRetry?: () => void,
+  onRetry: () => void,
 ): string | number {
   return toast.error(message, {
-    ...(onRetry !== undefined
-      ? { action: { label: COPY.retry, onClick: onRetry } }
-      : {}),
+    action: { label: COPY.retry, onClick: onRetry },
     closeButton: true,
     duration: Number.POSITIVE_INFINITY,
   });

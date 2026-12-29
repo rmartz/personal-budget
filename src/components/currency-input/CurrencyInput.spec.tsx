@@ -87,6 +87,17 @@ describe("CurrencyInput", () => {
     expect(input.value).toBe("1,250.75");
   });
 
+  it("takes no arrow key or paste while read-only", () => {
+    const onAmountChange = vi.fn();
+    const input = renderInput({ amount: 12, onAmountChange, readOnly: true });
+    fireEvent.focus(input);
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    // Three decimals, so the input itself rounds and enters it.
+    fireEvent.paste(input, { clipboardData: { getData: () => ".555" } });
+    expect(onAmountChange).not.toHaveBeenCalled();
+    expect(input.value).toBe("12");
+  });
+
   it("is empty with no amount", () => {
     expect(renderInput().value).toBe("");
   });

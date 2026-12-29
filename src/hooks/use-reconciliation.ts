@@ -24,8 +24,6 @@ import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-res
 import type { BalanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 
-const NO_AMOUNTS: Record<string, number | undefined> = {};
-
 /**
  * Combines the user's accounts, credit cards, investment holdings, posture and
  * the month's ledger figures and Bill payments with the values entered for the
@@ -42,8 +40,6 @@ export function useReconciliation(
   entries: ReconciliationEntryValues,
   /** When each cash and holding balance was entered (#1210). */
   enteredAt?: BalanceEntryTimes,
-  /** Bill payment amounts entered and not stored yet, by payment id (#1291). */
-  billAmounts: Record<string, number | undefined> = NO_AMOUNTS,
 ) {
   const accountsQuery = useReconciliationAccounts(uid);
   const cardsQuery = useCreditCards(uid);
@@ -55,12 +51,7 @@ export function useReconciliation(
   // The month's figures count the transactions dated by the browser's today
   // (#1157).
   const postedThrough = usePostedThroughDay();
-  const figuresQuery = useLedgersInMonth(
-    uid,
-    month,
-    postedThrough,
-    billAmounts,
-  );
+  const figuresQuery = useLedgersInMonth(uid, month, postedThrough);
 
   const { creditCards: cards, loadedCards } = cardsQuery;
   const accounts = accountsQuery.reconciliationAccounts;

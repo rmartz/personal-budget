@@ -103,6 +103,7 @@ export function CurrencyInput({
   onKeyDown,
   onPaste,
   placeholderAmount,
+  readOnly = false,
   ...props
 }: CurrencyInputProps) {
   const currencyId = useId();
@@ -139,6 +140,8 @@ export function CurrencyInput({
   }
 
   function enter(text: string, next: number | undefined) {
+    // The arrow keys and a paste reach here even when typing doesn't.
+    if (readOnly) return;
     setDraft(text);
     if (next !== amount) onAmountChange(next);
   }
@@ -156,6 +159,7 @@ export function CurrencyInput({
       </span>
       <Input
         type="text"
+        readOnly={readOnly}
         // iOS's decimal keypad has no minus key, so an amount that can be
         // negative gets the full keyboard instead.
         inputMode={nonNegative ? "decimal" : "text"}

@@ -58,13 +58,6 @@ const electricInput = () =>
   );
 
 describe("ReconcileBillsView", () => {
-  it("saves an amount whose row leaves the page while it is typed", () => {
-    const { onSave } = renderView();
-    onSave.mockClear();
-    cleanup();
-    expect(onSave).toHaveBeenCalledExactlyOnceWith(electric);
-  });
-
   it("gives the days an account covers", () => {
     renderView();
     expect(screen.getByText(COPY.dueIn(days))).toBeDefined();
@@ -116,7 +109,7 @@ describe("ReconcileBillsView", () => {
   it("reports a changed amount by its payment", () => {
     const { onAmountChange } = renderView();
     fireEvent.change(electricInput(), { target: { value: "131.5" } });
-    expect(onAmountChange).toHaveBeenCalledWith(electric.id, 131.5);
+    expect(onAmountChange).toHaveBeenCalledWith(electric, 131.5);
   });
 
   it("saves a payment when focus leaves its input", () => {
@@ -133,6 +126,18 @@ describe("ReconcileBillsView", () => {
   it("keeps a cleared input blank", () => {
     renderView([electric], { editedAmounts: { [electric.id]: undefined } });
     expect(electricInput().value).toBe("");
+  });
+
+  it("locks an input only while its amount saves", () => {
+    renderView([electric], {
+      saves: { [electric.id]: { edit: 1, state: "saving" } },
+    });
+    expect(electricInput().readOnly).toBe(true);
+    cleanup();
+    renderView([electric], {
+      saves: { [electric.id]: { edit: 1, state: "saved" } },
+    });
+    expect(electricInput().readOnly).toBe(false);
   });
 
   it("offers to save a failed edit again", () => {

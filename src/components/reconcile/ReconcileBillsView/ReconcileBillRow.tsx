@@ -13,7 +13,6 @@ import {
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { Label } from "@/components/ui/label";
-import { useSaveOnLeave } from "@/hooks/use-save-on-leave";
 import { formatCalendarDayNoYear } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
@@ -31,8 +30,10 @@ export interface ReconcileBillRowProps {
 
 /**
  * One counted Bill payment: its date, Ledger and amount. A varying Bill's
- * amount can be entered here, which edits the payment in its Ledger. A Bill
- * that is the same every time shows its amount, with a link to the Bill.
+ * amount can be entered here, which edits the payment in its Ledger. Its input
+ * is locked while that saves: read-only rather than disabled, so it keeps
+ * keyboard focus. A Bill that is the same every time shows its amount, with a
+ * link to the Bill.
  */
 export function ReconcileBillRow({
   amount,
@@ -42,7 +43,7 @@ export function ReconcileBillRow({
   save,
 }: ReconcileBillRowProps) {
   const inputId = useId();
-  useSaveOnLeave(onSave);
+  const isSaving = save?.state === "saving";
   const { billId, date, estimated, isBillDeleted, isFixed, ledgerName, name } =
     payment;
   const day = formatCalendarDayNoYear(date);
@@ -87,8 +88,13 @@ export function ReconcileBillRow({
         id={inputId}
         aria-label={COPY.amountAriaLabel({ day, name })}
         aria-describedby={`${inputId}-save`}
-        className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
+        className={cn(
+          AMOUNT_WIDTH_CLASS,
+          "text-right",
+          isSaving && "opacity-50",
+        )}
         nonNegative
+        readOnly={isSaving}
         amount={amount}
         onAmountChange={onAmountChange}
         onBlur={onSave}

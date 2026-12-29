@@ -9,10 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { showSaveFailureToast } from "@/components/reconcile/save-failure-toast";
 import { SAVE_FAILURE_TOAST_COPY } from "@/components/reconcile/save-failure-toast.copy";
-import {
-  useBillAmountEdits,
-  withBillAmounts,
-} from "@/hooks/use-bill-amount-edits";
+import { useBillAmountEdits } from "@/hooks/use-bill-amount-edits";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import { updatePaymentAmount } from "@/services/payment-amount";
 
@@ -45,16 +42,35 @@ function renderEdits() {
   const invalidate = vi.spyOn(client, "invalidateQueries");
   const wrapper = ({ children }: { children: ReactNode }) =>
     createElement(QueryClientProvider, { client }, children);
-  const { result, unmount } = renderHook(() => useBillAmountEdits("uid-1"), {
-    wrapper,
-  });
+  const { rerender, result, unmount } = renderHook(
+    ({ month }) => useBillAmountEdits("uid-1", month),
+    { initialProps: { month: "2027-01" }, wrapper },
+  );
   const edit = (amount: number | undefined) => {
     act(() => {
-      result.current.setAmount(electric.id, amount);
+      result.current.setAmount(electric, amount);
     });
   };
-  const save = () => act(() => result.current.save(electric));
-  return { client, edit, invalidate, result, save, unmount, wrapper };
+  const save = () => act(() => result.current.save(electric.id));
+  // Begins a save without waiting for it: `act` calls can't overlap.
+  const startSave = () => {
+    let saving = Promise.resolve();
+    act(() => {
+      saving = result.current.save(electric.id);
+    });
+    return saving;
+  };
+  return {
+    client,
+    edit,
+    invalidate,
+    rerender,
+    result,
+    save,
+    startSave,
+    unmount,
+    wrapper,
+  };
 }
 
 describe("useBillAmountEdits", () => {
@@ -118,51 +134,41 @@ describe("useBillAmountEdits", () => {
     expect(result.current.amounts).toEqual({});
   });
 
-  it("keeps an amount typed while an earlier one saves", async () => {
+  it("takes no new amount while one saves", async () => {
     const first = Promise.withResolvers<boolean>();
     vi.mocked(updatePaymentAmount).mockReturnValueOnce(first.promise);
-    const { edit, result } = renderEdits();
+    const { edit, result, startSave } = renderEdits();
     edit(131.5);
-    let saving = Promise.resolve();
-    act(() => {
-      saving = result.current.save(electric);
+    const saving = startSave();
+    edit(140);
+    edit(undefined);
+    expect(result.current.amounts).toEqual({ [electric.id]: 131.5 });
+    void startSave();
+    expect(updatePaymentAmount).toHaveBeenCalledOnce();
+    await act(async () => {
+      first.resolve(true);
+      await saving;
+    });
+  });
+
+  it("keeps an amount typed after a save, before the figures are read", async () => {
+    const reading = Promise.withResolvers<undefined>();
+    const { edit, invalidate, result, startSave } = renderEdits();
+    invalidate.mockReturnValue(reading.promise);
+    edit(131.5);
+    const saving = startSave();
+    await waitFor(() => {
+      expect(result.current.saves[electric.id]?.state).toBe("saved");
     });
     edit(140);
     await act(async () => {
-      first.resolve(true);
+      reading.resolve(undefined);
       await saving;
     });
     expect(result.current.amounts).toEqual({ [electric.id]: 140 });
   });
 
-  it("sends a second amount only once the first is stored", async () => {
-    const first = Promise.withResolvers<boolean>();
-    vi.mocked(updatePaymentAmount).mockReturnValueOnce(first.promise);
-    const { edit, result } = renderEdits();
-    const saves: Promise<void>[] = [];
-    const startSave = () => {
-      act(() => {
-        saves.push(result.current.save(electric));
-      });
-    };
-    edit(131.5);
-    startSave();
-    // Back to what the first replaces: still sent, after it.
-    edit(120);
-    startSave();
-    await act(() => Promise.resolve());
-    expect(updatePaymentAmount).toHaveBeenCalledOnce();
-    await act(async () => {
-      first.resolve(true);
-      await Promise.all(saves);
-    });
-    expect(
-      vi.mocked(updatePaymentAmount).mock.calls.map(([, , , amount]) => amount),
-    ).toEqual([131.5, 120]);
-    expect(result.current.amounts).toEqual({});
-  });
-
-  it("stays over the old figures until they can be read again", async () => {
+  it("keeps the saved amount in its input until the figures can be read", async () => {
     const queryFn = vi.fn().mockResolvedValueOnce("before");
     const { client, edit, result, wrapper } = renderEdits();
     renderHook(
@@ -181,7 +187,7 @@ describe("useBillAmountEdits", () => {
     edit(131.5);
     let saving = Promise.resolve();
     act(() => {
-      saving = result.current.save(electric);
+      saving = result.current.save(electric.id);
     });
     await waitFor(() => {
       expect(client.getQueryState(["ledger-figures", "uid-1"])?.status).toBe(
@@ -237,34 +243,24 @@ describe("useBillAmountEdits", () => {
     expect(updatePaymentAmount).toHaveBeenCalledTimes(2);
   });
 
-  it.each([
-    { newer: undefined, shown: 1 },
-    // The one typed since is on its way, so the failure doesn't matter.
-    { newer: 140, shown: 0 },
-  ])(
-    "shows $shown failures after leaving, with $newer typed since",
-    async ({ newer, shown }) => {
-      const first = Promise.withResolvers<boolean>();
-      vi.mocked(updatePaymentAmount).mockReturnValueOnce(first.promise);
-      const { edit, result, unmount } = renderEdits();
-      const saves: Promise<void>[] = [];
-      for (const amount of [131.5, newer]) {
-        if (amount === undefined) continue;
-        edit(amount);
-        act(() => {
-          saves.push(result.current.save(electric));
-        });
-      }
-      unmount();
-      first.reject(new Error("offline"));
-      await Promise.all(saves);
-      expect(showSaveFailureToast).toHaveBeenCalledTimes(shown);
-      // No Retry: it could overwrite an amount saved since.
-      expect(
-        vi.mocked(showSaveFailureToast).mock.lastCall?.[1],
-      ).toBeUndefined();
-    },
-  );
+  it("saves an amount still being typed when its month is left", async () => {
+    const { edit, rerender, result } = renderEdits();
+    edit(131.5);
+    rerender({ month: "2027-02" });
+    await waitFor(() => {
+      expect(result.current.amounts).toEqual({});
+    });
+    expect(updatePaymentAmount).toHaveBeenCalledOnce();
+  });
+
+  it("doesn't send a failed amount again as the page is left", async () => {
+    vi.mocked(updatePaymentAmount).mockRejectedValueOnce(new Error("offline"));
+    const { edit, save, unmount } = renderEdits();
+    edit(131.5);
+    await save();
+    unmount();
+    expect(updatePaymentAmount).toHaveBeenCalledOnce();
+  });
 
   it("drops the edit of a payment that has gone", async () => {
     vi.mocked(updatePaymentAmount).mockResolvedValueOnce(false);
@@ -279,34 +275,4 @@ describe("useBillAmountEdits", () => {
     await save();
     expect(updatePaymentAmount).not.toHaveBeenCalled();
   });
-});
-
-describe("withBillAmounts", () => {
-  it("lays an entered amount over the payment, no longer an estimate", () => {
-    expect(withBillAmounts([electric], { [electric.id]: 131.5 })).toEqual([
-      {
-        ...electric,
-        amount: 131.5,
-        estimated: false,
-        amountBeforeEdits: 120,
-        unsavedChange: 11.5,
-      },
-    ]);
-  });
-
-  it("holds the amount from before the first edit once a save is read", () => {
-    const saved = { ...electric, amount: 131.5, estimated: false };
-    expect(withBillAmounts([saved], {}, new Map([[saved.id, 120]]))).toEqual([
-      { ...saved, amountBeforeEdits: 120 },
-    ]);
-  });
-
-  it.each([undefined, 0, 120])(
-    "leaves the payment as stored for %s",
-    (amount) => {
-      expect(withBillAmounts([electric], { [electric.id]: amount })[0]).toBe(
-        electric,
-      );
-    },
-  );
 });
