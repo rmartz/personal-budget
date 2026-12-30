@@ -61,14 +61,14 @@ const wholeCurrencyFormatter = new Intl.NumberFormat("en-US", {
  * What an approximate amount stands for, which decides how it is rounded:
  * `"cost"` for money going out or owed, `"funds"` for money coming in or held.
  */
-export type ApproximateAmountKind = "cost" | "funds";
+type ApproximateAmountKind = "cost" | "funds";
 
 /**
  * `amount` in whole dollars, rounded so the user is never told they are
  * better off than they are: a cost up, funds down. It rounds from whole
  * cents, so float error never moves an exact dollar amount.
  */
-export function roundToWholeDollars(
+function roundToWholeDollars(
   amount: number,
   kind: ApproximateAmountKind,
 ): number {

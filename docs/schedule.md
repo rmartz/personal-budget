@@ -58,7 +58,9 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   round up to the dollar ([Figures and states](ux/guidelines.md#figures-and-states)).
 - **A Bill's hint** (`fundingHint`): names a later amount only when the projection settles at
   it for at least a year (`settledFrom`), so a dip around a payment, or a change from next
-  month, isn't one: a change from next month shows the lasting amount alone. It says "until" a
+  month, isn't one: a change from next month shows the lasting amount alone. Nor is a drift of
+  less than $1, which the steady amount has from month to month: the hint shows the most
+  collected in those months. It says "until" a
   month only when every month before the lasting amount is at this month's amount; otherwise it
   shows the lasting amount alone.
 
