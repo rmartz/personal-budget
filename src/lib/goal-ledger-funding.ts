@@ -37,7 +37,11 @@ import {
   ledgerReflowRecipients,
   owedCents,
 } from "@/lib/goal-ledger-recipients";
-import { dayReleases, heldPastCaps } from "@/lib/goal-ledger-releases";
+import {
+  dayReleases,
+  heldPastCaps,
+  spendingBeforeChange,
+} from "@/lib/goal-ledger-releases";
 import {
   goalShares,
   type MoneySource,
@@ -296,7 +300,12 @@ export function computeLedgerGoalFunding(
     rate.startDay();
     // What a lower amount, or money past a cap, gives back (#1376).
     const { release, released } = dayReleases(funded);
-    startBudgetDay(collected, goals, day.date, balances, release);
+    const spendBeforeChange = spendingBeforeChange(day, spend);
+    startBudgetDay(collected, goals, day.date, balances, {
+      release,
+      spendBeforeChange,
+    });
+    goalsOnly.forEach(spendBeforeChange);
     monthStart.startDay(day.date);
     // The goals created later than part `part` of the day take no share of it.
     const notYetCreated = (part: number) => day.timedCreations.slice(part);

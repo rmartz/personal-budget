@@ -1,6 +1,10 @@
 import type { CalendarDay } from "@/lib/dates";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { goalSettingsOn } from "@/lib/goal-settings";
+import {
+  type BudgetLedgerSavingsGoal,
+  isBill,
+} from "@/lib/firebase/schema/savings-goals";
+import type { LedgerEventDay } from "@/lib/goal-ledger-events";
+import { goalSettingsOn, isLoweredOn } from "@/lib/goal-settings";
 
 /**
  * Gathers what records give back as a day of the replay starts, in cents by
@@ -46,4 +50,29 @@ export function heldPastCaps(
     const excess = (funded.get(goal.id) ?? 0) - capOn(goal);
     return excess > 0 ? [{ excess, goal }] : [];
   });
+}
+
+/**
+ * Spends (`spend`) a record's purchases of `day` ahead of the rest of the day
+ * if its settings were lowered that day. Changes are stored without a time,
+ * and money already spent is never given back, so they count as made before
+ * the change (#1376). One recorded after a record was created or a goal moved
+ * away that day comes in its usual place: what the change freed may already
+ * have gone there. Bills don't follow this yet.
+ */
+export function spendingBeforeChange(
+  day: LedgerEventDay,
+  spend: (date: CalendarDay, goalId: string, cents: number) => void,
+) {
+  return (goal: BudgetLedgerSavingsGoal) => {
+    if (isBill(goal) || !isLoweredOn(goal, day.date)) return;
+    const isFirst = (purchase: LedgerEventDay["purchases"][number]) =>
+      purchase.goalId === goal.id &&
+      purchase.part === 0 &&
+      purchase.isBeforeTransfers;
+    const { purchases } = day;
+    day.purchases = purchases.filter((purchase) => !isFirst(purchase));
+    for (const purchase of purchases.filter(isFirst))
+      spend(day.date, goal.id, purchase.cents);
+  };
 }

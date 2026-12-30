@@ -13,6 +13,7 @@ import {
   goalRoomCents,
   owedCents,
 } from "@/lib/goal-ledger-recipients";
+import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
@@ -67,13 +68,18 @@ type OpeningReplay = (
   fixed: Map<string, number>,
 ) => Pick<LedgerGoalFunding, "opened">;
 
-/** Whether `tx` was recorded before `goal` was created. */
+/**
+ * Whether `tx` was recorded before `goal` was created. A goal's transfer out
+ * later that day counts too: it leaves at the day's end, and without it the
+ * goal would take no share of what comes back as the day starts (#1376).
+ */
 function recordedBefore(
   tx: BudgetLedgerTransaction,
   goal: BudgetLedgerSavingsGoal,
 ): boolean {
   if (goal.createdAt === undefined) return false;
   if (tx.date !== goal.createdAt) return tx.date < goal.createdAt;
+  if (goalLinkOf(tx)?.kind === "transferOut") return true;
   // Recorded at the moment it was created, it comes after (#1039).
   return (
     goal.createdAtTime !== undefined &&

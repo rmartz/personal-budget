@@ -192,7 +192,7 @@ describe("computeLedgerGoalFunding — a second change in one period (#1307)", (
     ).toBe(20);
   });
 
-  it("counts what was spent the day a monthly Budget became weekly", () => {
+  it("counts what was spent the day a monthly Budget became weekly before the change", () => {
     expect(
       leftAfter(
         {
@@ -206,7 +206,7 @@ describe("computeLedgerGoalFunding — a second change in one period (#1307)", (
         ["2027-03-18", 60],
         "2027-03-20",
       ),
-    ).toBe(40);
+    ).toBe(100);
   });
 
   it("keeps a restarted period whole when its amount is raised later", () => {

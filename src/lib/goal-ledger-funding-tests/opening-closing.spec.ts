@@ -211,3 +211,51 @@ describe("computeLedgerGoalFunding — several records giving back on one day (#
     expect(funded).toEqual({ first: 100, second: 50, tires: 50 });
   });
 });
+
+describe("computeLedgerGoalFunding — an opening beside given-back money (#1376)", () => {
+  it("stays the same when a goal moves away later that day", () => {
+    const at = (time: string) => new Date(`${CLOSED}T${time}:00Z`);
+    const lowered = makeBudget(100, {
+      monthlyAmount: 35,
+      priorSettings: {
+        [CLOSED]: { monthlyAmount: 100, priority: 2, targetAmount: 0 },
+      },
+      priority: 2,
+      targetAmount: 0,
+    });
+    const trip = makeGoal({ createdAt: DAY, id: "trip", targetAmount: 100 });
+    const next = rent({
+      createdAt: CLOSED,
+      createdAtTime: at("09:00").toISOString(),
+      monthlyAmount: 150,
+      openingAmount: 150,
+    });
+    const before = computeLedgerGoalFunding(
+      [lowered, trip, next],
+      [savedEarlier(200)],
+    );
+    const after = computeLedgerGoalFunding(
+      [
+        lowered,
+        {
+          ...trip,
+          closedAt: CLOSED,
+          deletedAt: CLOSED,
+          id: "left",
+          movedGoalId: "trip",
+        },
+        next,
+      ],
+      [
+        savedEarlier(200),
+        makeExpense(CLOSED, before.funded["trip"] ?? 0, {
+          createdAt: at("18:00"),
+          goalId: "left",
+          transferId: "left",
+        }),
+      ],
+    );
+    expect(before.funded["trip"]).toBeGreaterThan(0);
+    expect(after.opened["rent"]).toBe(before.opened["rent"]);
+  });
+});

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { twiceMonthlyCadence, weeksCadence } from "@/lib/budgets/budget-repeat";
+import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
+import {
+  makeDeposit,
+  makeGoal,
+  makeGoalPurchase,
+} from "@/lib/goal-ledger-funding-tests/fixtures";
 import {
   CREATED,
   figuresOn,
@@ -184,6 +190,87 @@ describe("computeLedgerGoalFunding — a lower amount after spending (#1376)", (
     };
     expect(figuresOn(CUT, monthly).left).toBe(-100);
     expect(figuresOn("2027-01-14", monthly).left).toBe(-100);
+  });
+});
+
+describe("computeLedgerGoalFunding — spending on the day of a change (#1376)", () => {
+  const monthly = (changes: Scenario["changes"]): Scenario => ({
+    changes,
+    first: { amount: 400 },
+    spending: [[CUT, 300]],
+  });
+
+  it("never gives back what was spent that day", () => {
+    const { left, rent } = figuresOn(CUT, monthly([[CUT, { amount: 240 }]]));
+    expect({ left, rent }).toEqual({ left: 0, rent: 100 });
+  });
+
+  it("changes nothing for a raise", () => {
+    expect(figuresOn(CUT, monthly([[CUT, { amount: 500 }]])).left).toBe(100);
+  });
+
+  it("matches spending the day before when it becomes monthly", () => {
+    const toMonthly = (spentOn: string): Scenario => ({
+      changes: [[CUT, { amount: 60 }]],
+      first: { amount: 100, cadence: weeksCadence(1, CREATED, CREATED) },
+      spending: [[spentOn, 90]],
+    });
+    expect(figuresOn(CUT, toMonthly(CUT))).toEqual(
+      figuresOn(CUT, toMonthly("2027-01-11")),
+    );
+  });
+
+  it("counts it after the change once a new Budget took what was freed", () => {
+    const at = (time: string) => new Date(`${CUT}T${time}:00Z`);
+    const food = makeGoal({
+      createdAt: CREATED,
+      id: "food",
+      monthlyAmount: 100,
+      openingAmount: 400,
+      priorSettings: { [CUT]: { monthlyAmount: 400, priority: 1 } },
+      refills: true,
+    });
+    const fuel = makeGoal({
+      createdAt: CUT,
+      createdAtTime: at("09:00").toISOString(),
+      id: "fuel",
+      monthlyAmount: 200,
+      openingAmount: 200,
+      priority: 2,
+      refills: true,
+    });
+    delete food.targetAmount;
+    delete fuel.targetAmount;
+    const { funded, unassigned } = computeLedgerGoalFunding(
+      [food, fuel],
+      [
+        makeDeposit(CREATED, 400, {
+          createdAt: new Date("2027-01-01T00:00:00Z"),
+        }),
+        { ...makeGoalPurchase("food", CUT, 300), createdAt: at("18:00") },
+      ],
+    );
+    expect(funded["fuel"]).toBe(200);
+    expect(unassigned).toBeGreaterThanOrEqual(0);
+  });
+
+  it("keeps what a Goal spent the day its target came down", () => {
+    // It holds $800 of the $1,200 until then.
+    const { funded, owed } = computeLedgerGoalFunding(
+      [
+        makeGoal({
+          id: "trip",
+          priorSettings: { [CUT]: { priority: 1, targetAmount: 1000 } },
+          targetAmount: 500,
+        }),
+        makeGoal({ id: "bike", priority: 2, targetAmount: 1000 }),
+      ],
+      [makeDeposit(CREATED, 1200), makeGoalPurchase("trip", CUT, 700)],
+    );
+    expect({ funded, owed: owed["trip"] ?? 0 }).toEqual({
+      funded: { bike: 500, trip: 700 },
+      owed: 0,
+    });
   });
 });
 

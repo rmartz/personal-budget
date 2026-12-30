@@ -163,6 +163,12 @@ longer takes stays free (`editLedgerRecordIn`, `withRepeatRewritten`).
 - **Money already spent is never given back.** Spending past the new amount that the old one
   paid for leaves $0.00, not money spent ahead (`ownCents`). What was already spent ahead stays
   spent ahead, and raising the amount again doesn't clear it.
+- **Spending on the day of the change counts as made before it** (`spendingBeforeChange`), for a
+  lower amount, target or cap and for a new repeat, since changes are stored without a time. This is deliberate: it keeps
+  money already spent from being given back. The cost is that overspending later that day, which
+  the old amount covered, shows as $0.00 left and not as spent ahead. Spending recorded
+  after a record was created or a Goal moved away that day still counts as made after the change,
+  since the freed money may already have gone there.
 - **A raise waits** (`raise`, `period-plan-raise.ts`): until a deposit pays any of it, the Budget
   follows the plan at the earlier amount in everything, new periods, new months and the carryover
   cap included. A deposit that brings part of the difference adds that much to spend. A second
@@ -182,6 +188,8 @@ that:
 
 - The record it came from takes none of it. When several give money back as a day starts, all give
   first, then each one's is shared, by priority.
+- Several changes on one day take effect together, so a Budget raised that day can take what another
+  gave back that day, as it would from a deposit.
 - It isn't income, so it stays out of the Goal deposit rate and is no transaction.
 - Changes and closings are stored without a time, so records created that day take none of it, nor
   does a Goal closing that day of what comes back as the day starts.

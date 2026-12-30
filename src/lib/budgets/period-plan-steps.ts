@@ -195,6 +195,7 @@ export function startPeriodPlans(
     const kept = plans.get(goal.id);
     const plan =
       kept === undefined ? undefined : planOn(goal.id, kept, date, state);
+    state.spendBeforeChange(goal);
     const spent = spentThisMonth(goal.id);
     if (inForce === undefined) {
       settleMonthly(goal, plan, date, spent, state);

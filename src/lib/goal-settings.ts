@@ -55,6 +55,27 @@ export function sameCadence(
 }
 
 /**
+ * Whether the goal's settings on `day` ask for less than those before it: a
+ * lower amount, target or cap, or another way to repeat. One changed on the
+ * day it was created always had its new settings.
+ */
+export function isLoweredOn(
+  goal: GoalWithSettings & { createdAt?: CalendarDay },
+  day: CalendarDay,
+): boolean {
+  const before = goal.priorSettings?.[day];
+  if (before === undefined || goal.createdAt === day) return false;
+  const after = goalSettingsOn(goal, day);
+  const isLess = (now = Infinity, then = Infinity) => now < then;
+  return (
+    isLess(after.targetAmount, before.targetAmount) ||
+    isLess(after.monthlyAmount, before.monthlyAmount) ||
+    isLess(after.periodAmount, before.periodAmount) ||
+    !sameCadence(after.cadence, before.cadence)
+  );
+}
+
+/**
  * The goal as `after` says, recording in its `priorSettings` the settings
  * `before` had if `after` changes them on `day`. Changes take effect from
  * that day on and never rewrite funding before it; several changes on one

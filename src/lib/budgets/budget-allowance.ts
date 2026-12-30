@@ -88,7 +88,7 @@ export function startBudgetDay(
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
   balances: GoalBalances,
-  release: ChangingState["release"],
+  changing: Pick<ChangingState, "release" | "spendBeforeChange">,
 ) {
   startBudgetMonth(collected, goals, date, balances);
   startPeriodPlans(
@@ -98,7 +98,7 @@ export function startBudgetDay(
     (goalId) =>
       (balances.spent.get(goalId) ?? 0) -
       (collected.spentAtMonthStart.get(goalId) ?? 0),
-    { balances, forMonth: collected.forMonth, release },
+    { ...changing, balances, forMonth: collected.forMonth },
   );
 }
 
