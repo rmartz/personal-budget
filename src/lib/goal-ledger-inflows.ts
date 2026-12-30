@@ -41,7 +41,7 @@ export function goalInflowTracker(funded: ReadonlyMap<string, number>) {
   const inflows: GoalInflow[] = [];
   // What budgets collected of each day's deposits, apart from `inflows`.
   const budgetInflows: GoalInflow[] = [];
-  // All the budgets collected today, from deposits or not.
+  // All the budgets collected today of its deposits.
   let takenToday = 0;
   // The part of the held money that came from deposits on earlier days that
   // the rate counts: it counts when it flows on.
@@ -68,7 +68,7 @@ export function goalInflowTracker(funded: ReadonlyMap<string, number>) {
     budgetInflows,
     history: history.history,
     clamp,
-    /** What budgets collected, from the day's deposits or not. */
+    /** What budgets collected of the day's deposits. */
     collected: (cents: number) => {
       takenToday += cents;
     },

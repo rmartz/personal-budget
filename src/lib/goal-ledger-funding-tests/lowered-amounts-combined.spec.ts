@@ -86,6 +86,66 @@ describe("computeLedgerGoalFunding — several changes in a row (#1376)", () => 
   });
 });
 
+describe("computeLedgerGoalFunding — a raise no deposit has paid for (#1376)", () => {
+  const twiceMonthly = (amount: number, cap?: number) => ({
+    amount,
+    cadence: TWICE_MONTHLY,
+    cap,
+  });
+  /** Left and held on `day`, with the last change and without it. */
+  const withAndWithoutLast = (day: string, scenario: Scenario) => {
+    const { changes = [] } = scenario;
+    const [raised, before] = [changes, changes.slice(0, -1)].map((made) => {
+      const { held, left } = figuresOn(day, { ...scenario, changes: made });
+      return { held, left };
+    });
+    return { before, raised };
+  };
+
+  // $40 pays part of the first raise, and nothing pays any of the second.
+  it.each([undefined, 0])(
+    "changes nothing in the next period after a part-paid one, with a cap of %s",
+    (cap) => {
+      const { before, raised } = withAndWithoutLast("2027-01-15", {
+        changes: [
+          ["2027-01-10", twiceMonthly(130, cap)],
+          ["2027-01-14", twiceMonthly(160, cap)],
+        ],
+        deposits: [["2027-01-12", 40]],
+        first: twiceMonthly(100, cap),
+      });
+      expect(raised).toEqual(before);
+    },
+  );
+
+  it("changes nothing in the next month after a move to other days", () => {
+    const { before, raised } = withAndWithoutLast("2027-02-15", {
+      changes: [
+        ["2027-01-13", weekly(120, 50)],
+        ["2027-01-15", weekly(180, 50)],
+      ],
+      deposits: [["2027-01-06", 3000]],
+      first: {
+        amount: 100,
+        cadence: weeksCadence(1, "2027-01-07", CREATED),
+        cap: 50,
+      },
+    });
+    expect(raised).toEqual(before);
+  });
+
+  it("is forgotten once the amount is lowered below the first one", () => {
+    const scenario: Scenario = {
+      changes: [
+        ["2027-01-12", weekly(100, 0)],
+        ["2027-01-19", weekly(40, 0)],
+      ],
+      first: weekly(60, 0),
+    };
+    expect(figuresOn("2027-02-09", scenario).left).toBe(40);
+  });
+});
+
 describe("computeLedgerGoalFunding — a dearer repeat (#1376)", () => {
   // The $482.16 it holds doesn't cover the two $400 periods January needs.
   const dearer: Scenario = {

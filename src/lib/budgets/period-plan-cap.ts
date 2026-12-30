@@ -14,7 +14,7 @@ import {
   type ReplayState,
   shortCents,
 } from "@/lib/budgets/period-plan";
-import { paidForPlan } from "@/lib/budgets/period-plan-raise";
+import { paidForPlan, unpaidRaise } from "@/lib/budgets/period-plan-raise";
 import { type CalendarDay, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { goalSettingsOn } from "@/lib/goal-settings";
@@ -46,6 +46,68 @@ export function periodHeadroomCents(
   );
 }
 
+/** What leftover money above a carryover cap does to a plan. */
+interface ExcessCounted {
+  plan: PeriodPlan;
+  /** What the month doesn't need of it, which goes back to the ledger. */
+  givenBack: number;
+}
+
+/** `withExcessCounted` for a cap of `capCents`. */
+function countExcess(
+  goalId: string,
+  plan: PeriodPlan,
+  capCents: number,
+  date: CalendarDay,
+  state: ReplayState,
+): ExcessCounted {
+  const { forMonth } = state;
+  const spent = state.balances.spent.get(goalId) ?? 0;
+  const pastCap = (of: PeriodPlan) =>
+    plannedLeftCents(goalId, of, date, state) -
+    ownLeftCents(of, spent) -
+    capCents;
+  // The raise itself carries over no more than the cap either.
+  const collectsLess = (givenBack: number) =>
+    Math.min(
+      shortCents(goalId, plan, forMonth),
+      Math.max(0, pastCap(plan) - givenBack),
+    );
+  const unpaid = unpaidRaise(goalId, plan, forMonth);
+  if (unpaid !== undefined) {
+    const before = countExcess(goalId, unpaid, capCents, date, state);
+    return {
+      givenBack: before.givenBack,
+      plan: {
+        ...plan,
+        collects: plan.collects - collectsLess(before.givenBack),
+        raise: {
+          from: before.plan,
+          unpaidAt: centsFor(forMonth, goalId, plan.month),
+        },
+      },
+    };
+  }
+  const { collectedSince, plan: paidFor } = paidForPlan(goalId, plan, forMonth);
+  const excess = Math.max(0, pastCap(paidFor) - collectedSince);
+  const counted = Math.min(shortCents(goalId, paidFor, forMonth), excess);
+  if (counted > 0)
+    setCents(
+      forMonth,
+      goalId,
+      plan.month,
+      centsFor(forMonth, goalId, plan.month) + counted,
+    );
+  const givenBack = excess - counted;
+  return {
+    givenBack,
+    plan:
+      paidFor === plan
+        ? plan
+        : { ...plan, collects: plan.collects - collectsLess(givenBack) },
+  };
+}
+
 /**
  * `plan` once leftover money above its Budget's carryover cap counts towards
  * what its month has still to collect, so only what the month doesn't need
@@ -60,38 +122,8 @@ export function withExcessCounted(
   state: ReplayState,
 ): PeriodPlan {
   const { targetAmount } = goalSettingsOn(goal, date);
-  if (targetAmount === undefined) return plan;
-  const { forMonth } = state;
-  const spent = state.balances.spent.get(goal.id) ?? 0;
-  const pastCap = (of: PeriodPlan) =>
-    plannedLeftCents(goal.id, of, date, state) -
-    ownLeftCents(of, spent) -
-    dollarsToWholeCents(targetAmount);
-  const { collectedSince, plan: paidFor } = paidForPlan(
-    goal.id,
-    plan,
-    forMonth,
-  );
-  const excess = Math.max(0, pastCap(paidFor) - collectedSince);
-  const counted = Math.min(shortCents(goal.id, paidFor, forMonth), excess);
-  const raiseExcess =
-    paidFor === plan
-      ? 0
-      : Math.min(
-          shortCents(goal.id, plan, forMonth),
-          Math.max(0, pastCap(plan) - (excess - counted)),
-        );
-  if (counted > 0)
-    setCents(
-      forMonth,
-      goal.id,
-      plan.month,
-      centsFor(forMonth, goal.id, plan.month) + counted,
-    );
-  return raiseExcess === 0
+  return targetAmount === undefined
     ? plan
-    : {
-        ...plan,
-        collects: plan.collects - Math.max(0, raiseExcess - counted),
-      };
+    : countExcess(goal.id, plan, dollarsToWholeCents(targetAmount), date, state)
+        .plan;
 }

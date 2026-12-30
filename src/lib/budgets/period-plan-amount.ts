@@ -16,7 +16,8 @@ import {
 import {
   carriedCents,
   leftCents,
-  waitingOn,
+  raiseOf,
+  raiseStillWaiting,
 } from "@/lib/budgets/period-plan-raise";
 import { type CalendarDay, shiftIsoMonth } from "@/lib/dates";
 import { periodsLeftInMonth } from "@/lib/schedule";
@@ -71,11 +72,12 @@ export function withAmount(
       collectedAhead -
       Math.min(collectedAhead, aheadCents(whole.changed)) >=
     whole.neededCents;
+  const raise = isLower ? raiseStillWaiting(before, periodCents) : undefined;
   // Lowered while an earlier raise still waited, with nothing left to
-  // collect: the period keeps only what it was given, or lowering would add
-  // to it.
+  // collect or wait for: the period keeps only what it was given, or lowering
+  // would add to it.
   const { changed, neededCents } =
-    isLower && isCovered
+    isLower && (isCovered || raise !== before.raise)
       ? changedWith(Math.max(Math.min(periodCents, ownPaid), ownUsed))
       : whole;
   const collected = centsFor(state.forMonth, goalId, month);
@@ -86,7 +88,7 @@ export function withAmount(
       ...changed,
       ahead: aheadCents({ ...changed, surplus }),
       collects: collected + Math.max(0, neededCents + surplus - heldBefore),
-      raisedFrom: waitingOn(goalId, before, date, state),
+      raise: raiseOf(goalId, before, state.forMonth),
       surplus,
     };
   }
@@ -104,7 +106,10 @@ export function withAmount(
     ahead,
     collects: collectedNow + Math.max(0, neededCents - held),
     // An earlier raise the month is still short of keeps waiting.
-    raisedFrom: before.raisedFrom,
+    raise:
+      raise?.unpaidAt === undefined
+        ? raise
+        : { ...raise, unpaidAt: raise.unpaidAt + collectedNow - collected },
     // Only when it had spent ahead by more than it holds, so it can't give
     // the rest back: later months collect that much less instead.
     surplus: Math.max(0, held - neededCents),

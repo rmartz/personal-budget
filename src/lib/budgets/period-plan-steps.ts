@@ -19,9 +19,10 @@ import {
   plannedLeftCents,
   type ReplayState,
   shortCents,
+  type WaitingRaise,
 } from "@/lib/budgets/period-plan";
 import { withExcessCounted } from "@/lib/budgets/period-plan-cap";
-import { leftCents } from "@/lib/budgets/period-plan-raise";
+import { leftCents, unpaidRaise } from "@/lib/budgets/period-plan-raise";
 import {
   type CalendarDay,
   calendarDayFromNumber,
@@ -42,21 +43,23 @@ import {
   periodCountIn,
 } from "@/lib/schedule";
 
-/**
- * Whether `plan`'s raise still waits for a deposit as its month ends: the
- * month never collected more than the earlier amount asked for, even if the
- * raise needed nothing more from it.
- */
-function isRaiseWaiting(
+/** `plan`'s raise in the month after it, if it still waits for a deposit. */
+function nextMonthRaise(
   goalId: string,
   plan: PeriodPlan,
-  { forMonth }: ReplayState,
-): plan is PeriodPlan & { raisedFrom: PeriodPlan } {
-  return (
-    plan.raisedFrom !== undefined &&
-    (shortCents(goalId, plan, forMonth) > 0 ||
-      centsFor(forMonth, goalId, plan.month) <= plan.raisedFrom.collects)
-  );
+  state: ReplayState,
+): WaitingRaise | undefined {
+  const { forMonth } = state;
+  const isUnpaid = unpaidRaise(goalId, plan, forMonth) !== undefined;
+  return plan.raise === undefined ||
+    (!isUnpaid && shortCents(goalId, plan, forMonth) === 0)
+    ? undefined
+    : {
+        from: nextMonthPlan(goalId, plan.raise.from, state),
+        unpaidAt: isUnpaid
+          ? centsFor(forMonth, goalId, shiftIsoMonth(plan.month, 1))
+          : undefined,
+      };
 }
 
 /**
@@ -93,9 +96,7 @@ function nextMonthPlan(
   const surplus = Math.max(0, freed + collects - allowance);
   return {
     ...plan,
-    raisedFrom: isRaiseWaiting(goalId, plan, state)
-      ? nextMonthPlan(goalId, plan.raisedFrom, state)
-      : undefined,
+    raise: nextMonthRaise(goalId, plan, state),
     ahead: aheadCents({ bufferEnd, cadence, month, periodCents, surplus }),
     bufferEnd,
     collects,
@@ -162,11 +163,14 @@ function planOn(
     date,
     spent,
   );
-  return current.raisedFrom === undefined
+  return current.raise === undefined
     ? current
     : {
         ...current,
-        raisedFrom: planOn(goalId, current.raisedFrom, date, state),
+        raise: {
+          ...current.raise,
+          from: planOn(goalId, current.raise.from, date, state),
+        },
       };
 }
 

@@ -10,9 +10,9 @@ import { changeLedgerGoals } from "@/services/savings-goals";
 import { runUserDataTransaction } from "@/services/user-data-transaction";
 
 /**
- * Closes a goal without recording another purchase. Its unspent funding flows
- * to the ledger's other open goals from today (see `closeGoalAmong`). Refused for a goal
- * that has closed or gone meanwhile.
+ * Closes a goal without recording another purchase. Its unspent funding is
+ * shared among the ledger's other records from today (see `closeGoalAmong`).
+ * Refused for a goal that has closed or gone meanwhile.
  */
 export async function closeGoal(
   uid: string,

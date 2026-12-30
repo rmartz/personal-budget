@@ -277,7 +277,12 @@ export function computeLedgerGoalFunding(
     if (release <= 0) return;
     funded.set(goalId, spent.get(goalId) ?? 0);
     trimCollected(collected, goalId, day.date, release);
-    fundGoals(day, release, { closingToday, givenBackBy: goalId });
+    // A closing has no time either, so records created that day take none.
+    fundGoals(day, release, {
+      closingToday,
+      givenBackBy: goalId,
+      notYetCreated: day.timedCreations,
+    });
   };
 
   const monthStart = monthStartTracker(
@@ -306,7 +311,7 @@ export function computeLedgerGoalFunding(
     }
     // It comes back as the day starts: a change of settings has no time, so
     // goals created later that day take none of it.
-    for (const [givenBackBy, cents] of released)
+    for (const { cents, givenBackBy } of released(goals, day.date))
       fundGoals(day, cents, {
         closingToday: day.leavingGoalIds,
         givenBackBy,

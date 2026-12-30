@@ -20,7 +20,7 @@ export interface CloseGoalDialogProps {
   goalName: string;
   /** What the goal owes for its purchases, still repaid once it closes. */
   owedAmount: number;
-  /** Funding the goal has not spent, which closing gives to other goals. */
+  /** Funding the goal has not spent, which closing gives back to the ledger. */
   unspentAmount: number;
   onClose: () => Promise<void> | void;
 }

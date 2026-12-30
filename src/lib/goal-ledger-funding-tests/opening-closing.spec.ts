@@ -113,6 +113,41 @@ describe("computeLedgerGoalFunding — closing shares like a deposit (#1376)", (
     expect(funded).toMatchObject({ bike: 70, rent: 30 });
   });
 
+  it("shares what a deleted Bill holds with a budget, then a goal", () => {
+    const phone = makeGoal({
+      bill: { nextDueOn: "2026-03-20" },
+      cadence: { anchorOn: "2026-03-20", every: 1, unit: "month" },
+      closedAt: CLOSED,
+      createdAt: "2026-03-01",
+      deletedAt: CLOSED,
+      id: "phone",
+      openingAmount: 120,
+      periodAmount: 120,
+      refills: true,
+    });
+    delete phone.targetAmount;
+    const { funded } = computeLedgerGoalFunding(
+      [roof(), phone, rent()],
+      [makeDeposit("2026-03-01", 120)],
+      undefined,
+      "2026-03",
+    );
+    // Rent fills March and April at $50 each.
+    expect(funded).toMatchObject({ phone: 0, rent: 100, roof: 20 });
+  });
+
+  it("gives a budget created that day none of it", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [
+        roof(),
+        makeBudget(100, { closedAt: CLOSED }),
+        rent({ createdAt: CLOSED, createdAtTime: "18:00" }),
+      ],
+      [savedEarlier(100)],
+    );
+    expect(funded).toMatchObject({ rent: 0, roof: 100 });
+  });
+
   it("gives as much as a deposit of that amount that day would", () => {
     const others = [roof(), rent()];
     const deposited = computeLedgerGoalFunding(others, [
@@ -135,5 +170,44 @@ describe("computeLedgerGoalFunding — closing shares like a deposit (#1376)", (
     expect(
       [...budgetInflows, ...inflows].map(({ date }) => date),
     ).not.toContain(CLOSED);
+  });
+});
+
+describe("computeLedgerGoalFunding — several records giving back on one day (#1376)", () => {
+  const capped = (id: string, priority: number) =>
+    makeGoal({
+      createdAt: "2026-02-02",
+      id,
+      monthlyAmount: 100,
+      openingAmount: 100,
+      priority,
+      refills: true,
+      targetAmount: 0,
+    });
+  const first = capped("first", 1);
+  const second = capped("second", 2);
+
+  it.each([
+    ["in order", [first, second]],
+    ["in reverse", [second, first]],
+  ])("shares by priority with the records listed %s", (_, budgets) => {
+    const tires = makeGoal({
+      bill: { nextDueOn: "2026-03-20" },
+      cadence: { anchorOn: "2026-03-20", every: 1, unit: "month" },
+      createdAt: "2026-02-10",
+      id: "tires",
+      periodAmount: 50,
+      priority: 3,
+      refills: true,
+    });
+    delete tires.targetAmount;
+    const { funded } = computeLedgerGoalFunding(
+      [...budgets, tires],
+      [makeDeposit("2026-02-01", 200)],
+      undefined,
+      "2026-03",
+      "2026-03-01",
+    );
+    expect(funded).toEqual({ first: 100, second: 50, tires: 50 });
   });
 });

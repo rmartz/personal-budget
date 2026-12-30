@@ -85,7 +85,7 @@ describe("computeLedgerGoalFunding — settings changes", () => {
       ],
       [makeDeposit("2026-01-05", 300)],
     );
-    // $50 for each of January and February, and the rest for the Goal.
+    // The $100 excess is $50 for each of January and February.
     expect(funded["groceries"]).toBe(100);
     expect(funded["a"]).toBe(100);
     expect(funded["b"]).toBe(100);

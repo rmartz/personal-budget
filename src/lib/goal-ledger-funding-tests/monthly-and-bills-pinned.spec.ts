@@ -120,8 +120,8 @@ const transactions = [
  * own rules (#1307), so those rules can't move a monthly Budget's or a Bill's
  * figures. A change here is a change to money the owner's Ledgers show:
  * update it only when that is the point of the change. Last updated when what
- * passes a carryover cap, or a Bill's lower amount frees, began to be shared
- * with Budgets and Bills too (#1376).
+ * passes a carryover cap began to be shared with Budgets and Bills too
+ * (#1376).
  */
 describe("computeLedgerGoalFunding — monthly Budgets and Bills (#1307)", () => {
   it.each(MONTHS)("replays to the same figures through %s", (month) => {

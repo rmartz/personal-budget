@@ -12,41 +12,65 @@ import {
   plannedLeftCents,
   type ReplayState,
   shortCents,
+  type WaitingRaise,
 } from "@/lib/budgets/period-plan";
 import type { CalendarDay } from "@/lib/dates";
 
-/** `plan`, and the one it was raised from while its month is still short. */
-function raisedPlans(
+/**
+ * The plan before `plan`'s raise while no deposit has paid any of the raise.
+ * Until one does the Budget follows that plan in everything, so a raise by
+ * itself changes nothing.
+ */
+export function unpaidRaise(
+  goalId: string,
+  { month, raise }: PeriodPlan,
+  forMonth: BudgetMonthCollections,
+): PeriodPlan | undefined {
+  return raise?.unpaidAt !== undefined &&
+    centsFor(forMonth, goalId, month) <= raise.unpaidAt
+    ? raise.from
+    : undefined;
+}
+
+/** The plans whose least is what `plan`'s Budget has left to spend. */
+function plansInForce(
   goalId: string,
   plan: PeriodPlan,
   forMonth: BudgetMonthCollections,
 ): PeriodPlan[] {
-  return plan.raisedFrom === undefined ||
-    shortCents(goalId, plan, forMonth) === 0
+  const unpaid = unpaidRaise(goalId, plan, forMonth);
+  if (unpaid !== undefined) return plansInForce(goalId, unpaid, forMonth);
+  return plan.raise === undefined || shortCents(goalId, plan, forMonth) === 0
     ? [plan]
-    : [plan, plan.raisedFrom];
+    : [plan, ...plansInForce(goalId, plan.raise.from, forMonth)];
 }
 
 /**
- * The plan a raise of `before` on `date` waits on: `before`, or the one an
- * earlier raise still waits on, so a plan never waits on more than one. What
- * that one would let it spend beyond what is left now stays kept back.
+ * What a raise of `before` waits on. An earlier raise nothing has paid for yet
+ * is passed over, so raising twice does what raising once would.
  */
-export function waitingOn(
+export function raiseOf(
   goalId: string,
   before: PeriodPlan,
-  date: CalendarDay,
-  state: ReplayState,
-): PeriodPlan {
-  const waited = raisedPlans(goalId, before, state.forMonth).at(-1) ?? before;
-  const beyond =
-    plannedLeftCents(goalId, waited, date, state) -
-    leftCents(goalId, before, date, state);
+  forMonth: BudgetMonthCollections,
+): WaitingRaise {
   return {
-    ...waited,
-    raisedFrom: undefined,
-    surplus: waited.surplus + Math.max(0, beyond),
+    from: unpaidRaise(goalId, before, forMonth) ?? before,
+    unpaidAt: centsFor(forMonth, goalId, before.month),
   };
+}
+
+/**
+ * The raise a Budget lowered to `periodCents` still waits for: only one from
+ * less than that, or it would follow a plan above its own.
+ */
+export function raiseStillWaiting(
+  { raise }: PeriodPlan,
+  periodCents: number,
+): WaitingRaise | undefined {
+  return raise === undefined || raise.from.periodCents < periodCents
+    ? raise
+    : raiseStillWaiting(raise.from, periodCents);
 }
 
 /**
@@ -60,10 +84,11 @@ export function paidForPlan(
   plan: PeriodPlan,
   forMonth: BudgetMonthCollections,
 ): { collectedSince: number; plan: PeriodPlan } {
-  const paidFor = raisedPlans(goalId, plan, forMonth).at(-1) ?? plan;
+  const inForce = plansInForce(goalId, plan, forMonth);
+  const paidFor = inForce.at(-1) ?? plan;
   return {
     collectedSince:
-      paidFor === plan
+      inForce.length === 1
         ? 0
         : Math.max(
             0,
@@ -85,8 +110,8 @@ export function leftCents(
   state: ReplayState,
 ): number {
   return Math.min(
-    ...raisedPlans(goalId, plan, state.forMonth).map((raised) =>
-      plannedLeftCents(goalId, raised, date, state),
+    ...plansInForce(goalId, plan, state.forMonth).map((inForce) =>
+      plannedLeftCents(goalId, inForce, date, state),
     ),
   );
 }
@@ -103,10 +128,10 @@ export function carriedCents(
 ): number {
   const spent = state.balances.spent.get(goalId) ?? 0;
   return Math.min(
-    ...raisedPlans(goalId, plan, state.forMonth).map(
-      (raised) =>
-        plannedLeftCents(goalId, raised, date, state) -
-        ownBalanceCents(raised, spent),
+    ...plansInForce(goalId, plan, state.forMonth).map(
+      (inForce) =>
+        plannedLeftCents(goalId, inForce, date, state) -
+        ownBalanceCents(inForce, spent),
     ),
   );
 }

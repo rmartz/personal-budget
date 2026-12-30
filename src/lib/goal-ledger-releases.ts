@@ -1,4 +1,6 @@
+import type { CalendarDay } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { goalSettingsOn } from "@/lib/goal-settings";
 
 /**
  * Gathers what records give back as a day of the replay starts, in cents by
@@ -8,7 +10,23 @@ import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goal
 export function dayReleases(funded: Map<string, number>) {
   const released = new Map<string, number>();
   return {
-    released,
+    /** What each gave back on `date`, in order of priority. */
+    released: (
+      goals: readonly BudgetLedgerSavingsGoal[],
+      date: CalendarDay,
+    ) => {
+      const priorityOf = (id: string) => {
+        const goal = goals.find((goal) => goal.id === id);
+        return goal === undefined ? 0 : goalSettingsOn(goal, date).priority;
+      };
+      return [...released]
+        .map(([givenBackBy, cents]) => ({ cents, givenBackBy }))
+        .sort(
+          (a, b) =>
+            priorityOf(a.givenBackBy) - priorityOf(b.givenBackBy) ||
+            a.givenBackBy.localeCompare(b.givenBackBy),
+        );
+    },
     /** Takes `cents` off `goalId`'s funding. */
     release: (goalId: string, cents: number) => {
       if (cents <= 0) return;

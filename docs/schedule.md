@@ -125,8 +125,9 @@ by `period-plan-steps.ts` and through changes by `budget-change.ts`):
 - **The carryover cap means what it does on a monthly Budget:** the most it carries over unspent.
   The current period's amount, the month's later periods, the buffer and next month's collection
   never count towards it (`periodHeadroomCents`). What is past the cap leaves when a period
-  starts, as a monthly Budget's does on the 1st: it first covers what the month has still to
-  collect, and the rest is shared ([below](#sharing-money-a-record-gives-back)). $0 carries nothing over.
+  starts, as a monthly Budget's does on the 1st. Here it first covers what the month has still to
+  collect, and the rest is shared ([below](#sharing-money-a-record-gives-back)). A monthly
+  Budget's covers nothing of its own new month: all of it is shared. $0 carries nothing over.
 - **A new one** asks for the current period, the month's later ones and the buffer
   (`firstMonthNeedCents`), and its opening counts as its first month's collection.
 - **Changing how it repeats** applies from that day and leaves earlier months alone
@@ -152,7 +153,8 @@ by `period-plan-steps.ts` and through changes by `budget-change.ts`):
 A lower amount gives money back to the Ledger at once. A higher one changes nothing until a
 deposit arrives (#1376). The replay applies both to every past change too, so nothing about them
 is stored. A new Budget nothing was spent from is the exception: lowering it rewrites it as if it
-was created that way, and the opening money it no longer takes stays free (`editLedgerRecordIn`).
+was created that way, when that asks for no more to start with, and the opening money it no
+longer takes stays free (`editLedgerRecordIn`, `withRepeatRewritten`).
 
 - **What a lower amount keeps:** the current period, the month's later periods, the buffer and
   next month's collection, each at the new amount, and what earlier periods left unspent, up to
@@ -161,10 +163,11 @@ was created that way, and the opening money it no longer takes stays free (`edit
 - **Money already spent is never given back.** Spending past the new amount that the old one
   paid for leaves $0.00, not money spent ahead (`ownCents`). What was already spent ahead stays
   spent ahead, and raising the amount again doesn't clear it.
-- **A raise waits** (`raisedFrom`, `period-plan-raise.ts`): until the month has collected the
-  difference, what is left follows the plan at the earlier amount, new periods included. A deposit
-  that brings part of the difference adds that much to spend. A second raise waits on the same
-  plan. A new repeat that needs more waits too: the period that is running keeps at most what was
+- **A raise waits** (`raise`, `period-plan-raise.ts`): until a deposit pays any of it, the Budget
+  follows the plan at the earlier amount in everything, new periods, new months and the carryover
+  cap included. A deposit that brings part of the difference adds that much to spend. A second
+  raise passes over one nothing has paid for. Lowering the amount below the first one drops it.
+  A new repeat that needs more waits too: the period that is running keeps at most what was
   left before.
 - **Bills** don't follow this yet: a lower Bill gives back only what is past its cap (#1376,
   #1358).
@@ -174,9 +177,14 @@ was created that way, and the opening money it no longer takes stays free (`edit
 **Money is unassigned only when no Bill, Budget or Goal can take it** (#1376). There is one way to
 share money (`fundGoals` in `src/lib/goal-ledger-funding.ts`), whether a deposit brought it or a
 record gave it back: it refills a Ledger below zero, then goes to Bills due, Budgets, other Bills
-and Goals. Money given back is shared as a deposit of that amount on that day would be, with two
-differences: the record it came from takes none of it, and it isn't income, so it stays out of the
-Goal deposit rate and is no transaction.
+and Goals. Money given back is shared as a deposit of that amount on that day would be, except
+that:
+
+- The record it came from takes none of it. When several give money back as a day starts, all give
+  first, then each one's is shared, by priority.
+- It isn't income, so it stays out of the Goal deposit rate and is no transaction.
+- Changes and closings are stored without a time, so records created that day take none of it, nor
+  does a Goal closing that day of what comes back as the day starts.
 
 It covers a lower amount, target or carryover cap, unspent money past a carryover cap as a month
 or period begins, everything unspent in a record that closes (its opening too), what a Goal
@@ -192,7 +200,7 @@ These are deliberate and don't break the rule:
 
 `goal-ledger-funding-tests/period-walk.spec.ts` compares the replay day by day with a plain
 period-by-period count, and `monthly-and-bills-pinned.spec.ts` pins what monthly Budgets and
-Bills replayed to before Budgets had periods.
+Bills replayed to before Budgets had periods, updated for how given-back money is shared (#1376).
 
 Which of a Bill's payments Reconcile holds cash for is in
 [the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills").

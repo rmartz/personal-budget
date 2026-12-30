@@ -18,8 +18,8 @@ function renumberOpenGoals(
 
 /**
  * Closes a goal among its ledger's goals: the ledger's other open goals close
- * up the gap in priorities. Its unspent funding flows to them on `closedAt`
- * as the ledger is replayed (`computeLedgerGoalFunding`).
+ * up the gap in priorities. Its unspent funding is shared among the ledger's
+ * other records on `closedAt` as it is replayed (`computeLedgerGoalFunding`).
  *
  * @param closedAt - The calendar day of closing, as `YYYY-MM-DD`. A day
  *   before the goal was created or last reopened, such as a backdated
@@ -78,8 +78,8 @@ export function closeGoalAmong(
 /**
  * Reopens a closed goal as the ledger's lowest-priority open goal. The days
  * it was closed are kept as a closed period, so it takes no funding for them
- * and the funding it gave up when closing stays with the other goals; it
- * fills again from `reopenedAt` on.
+ * and the funding it gave up when closing stays with the records
+ * that took it; it fills again from `reopenedAt` on.
  *
  * @param reopenedAt - The calendar day of reopening, as `YYYY-MM-DD`.
  * @returns Every goal of the ledger after reopening, or `undefined` when the

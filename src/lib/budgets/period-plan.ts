@@ -56,16 +56,24 @@ export interface PeriodPlan extends CadenceInForce {
    * (#1376).
    */
   ownCents: number;
-  /**
-   * The plan before its need went up, while the month has still to collect
-   * the difference (#1376): what is left to spend follows it until then.
-   */
-  raisedFrom?: PeriodPlan;
+  /** A raise the month has still to collect the difference for (#1376). */
+  raise?: WaitingRaise;
   /**
    * What it had spent when each of the last days the replay stopped on began,
    * oldest first: every day it spent on is one.
    */
   spentByDay: readonly SpentByDay[];
+}
+
+/** A raise of a Budget's need that waits for a deposit (#1376). */
+export interface WaitingRaise {
+  /** The plan before it, which what is left to spend follows until then. */
+  from: PeriodPlan;
+  /**
+   * What the month had collected when it was raised, while no deposit has paid
+   * any of it; undefined once one has.
+   */
+  unpaidAt: number | undefined;
 }
 
 /** Each Budget's plan, by its id. */

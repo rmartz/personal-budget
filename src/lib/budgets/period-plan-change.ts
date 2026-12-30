@@ -103,7 +103,7 @@ export function restartedPlan(
   };
   // The part of the period's amount that must wait for a deposit.
   const waiting =
-    leftBefore === undefined
+    leftBefore === undefined || restarted.collects === collectedNow
       ? 0
       : Math.min(
           plan.periodCents,
@@ -113,10 +113,13 @@ export function restartedPlan(
     ? restarted
     : {
         ...restarted,
-        raisedFrom: {
-          ...restarted,
-          collects: restarted.collects - waiting,
-          ownCents: plan.ownCents - waiting,
+        raise: {
+          from: {
+            ...restarted,
+            collects: restarted.collects - waiting,
+            ownCents: plan.ownCents - waiting,
+          },
+          unpaidAt: collectedNow,
         },
       };
 }
@@ -199,10 +202,13 @@ export function movedPlan(
     periodCents,
     periodStart: periodContaining(cadence, date)?.start,
     // A raise still waiting for a deposit waits on the new days too.
-    raisedFrom:
-      before.raisedFrom === undefined
+    raise:
+      before.raise === undefined
         ? undefined
-        : movedPlan(goalId, before.raisedFrom, cadence, date, state),
+        : {
+            ...before.raise,
+            from: movedPlan(goalId, before.raise.from, cadence, date, state),
+          },
     spentBefore,
     spentByDay,
     surplus,
