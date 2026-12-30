@@ -81,8 +81,8 @@ export interface ReconciliationInputs {
   /**
    * The user's corrections to which Bill payments count as paid (#1352), by
    * transaction id. One with none, or one that has lapsed, goes by
-   * `cashEnteredOn`. One for a payment the month neither has nor holds does nothing. Absent
-   * counts as none.
+   * `cashEnteredOn`. One for a payment the month neither has nor holds does
+   * nothing. Absent counts as none.
    */
   paidBillPayments?: Record<string, BillPaidMark | undefined>;
   posture: Posture;

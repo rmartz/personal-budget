@@ -52,8 +52,9 @@ own Bills (`nearbyBillPayments`, #1360):
   that money. One the paying account's own balance is already without counts as paid.
 
 Each is on the account that pays it, listed apart from the month's own, with the same Paid box. One
-charged to a credit card is never held. None of them changes which account is inferred as Primary:
-`countedBills` settles it, with no Everyday account too.
+charged to a credit card is never held. Holding one never changes which account is inferred as
+Primary (`inferredPrimaryId`). With no Everyday account, a smaller buy or a payment that has
+already left can, as they change the cash itself.
 
 - What the Bill's Ledger holds moves to Everyday with it, so no total changes (`nearbyClaims`).
 - What the Ledger hasn't collected yet comes from the cash no Ledger holds, after any trade and
@@ -75,7 +76,7 @@ charged to a credit card is never held. None of them changes which account is in
 **Known limits**
 
 - A Bill due just before the month that clears late isn't held once every balance is entered after
-  its due day, and it has no Paid box to correct that. If the user had marked it not paid against
+  its due day, and it has no Paid box to correct that (#1373). Its cash then reads as unallocated. If the user had marked it not paid against
   the paying account's balance, entering another account's again can drop that mark too.
 - With one of the balances' entry days unknown, no Bill due before the month is held.
 - **The next month can overstate what is unallocated** (#1368). When this month's buy is made

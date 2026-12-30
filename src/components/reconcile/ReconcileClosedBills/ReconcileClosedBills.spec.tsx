@@ -49,16 +49,26 @@ describe("ReconcileClosedBills", () => {
   });
 });
 
-describe("ReconcileClosedBills — a Bill held in part (#1360)", () => {
-  it("shows what the month held beside its amount", () => {
+describe("ReconcileClosedBills — a Bill just outside the month (#1360)", () => {
+  function rowText(amount: number) {
+    const payment = phone("2027-02-01");
     render(
       <ReconcileClosedBills
         heading="Bills"
-        rows={[{ ...phone("2027-02-01"), held: 25 }]}
+        held={{ [payment.id]: { amount, id: payment.id } }}
+        rows={[payment]}
       />,
     );
-    expect(screen.getByRole("listitem").textContent).toContain(
+    return screen.getByRole("listitem").textContent;
+  }
+
+  it("shows what the month held beside its amount", () => {
+    expect(rowText(25)).toContain(
       `${COPY.heldMarker({ held: "$25.00" })}$60.00`,
     );
+  });
+
+  it("shows only its amount when held in full", () => {
+    expect(rowText(60)).not.toContain(COPY.heldMarker({ held: "$60.00" }));
   });
 });

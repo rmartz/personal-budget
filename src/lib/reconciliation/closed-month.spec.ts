@@ -6,10 +6,7 @@ import {
   buildClosedMonth,
   type ClosedMonthSource,
 } from "@/lib/reconciliation/closed-month";
-import {
-  makeBillPayment,
-  makeReconciliationResult,
-} from "@/lib/reconciliation/fixtures";
+import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 
 const CLOSED_AT = new Date("2026-12-01T12:00:00.000Z");
 
@@ -178,39 +175,14 @@ describe("buildClosedMonth — Bills just outside the month (#1360)", () => {
     due: "after" as const,
     id: "rent_2027-01-01",
   };
-  const closeWith = (held: number) => {
-    const source = makeSource({
-      bills: { nearby: [nearby], payments: [rent] },
-    });
-    return buildClosedMonth(
-      {
-        ...source,
-        outcome: {
-          ...source.outcome,
-          result: makeReconciliationResult({
-            nearbyBills: {
-              held: [{ amount: held, id: nearby.id }],
-              stillToCome: 1900 - held,
-            },
-          }),
-        },
-      },
+  it("keeps them apart from the month's own", () => {
+    const closed = buildClosedMonth(
+      makeSource({ bills: { nearby: [nearby], payments: [rent] } }),
       CLOSED_AT,
     );
-  };
-
-  it("keeps them apart from the month's own", () => {
-    const closed = closeWith(1900);
     expect(closed.expenses.map(({ id }) => id)).toEqual(["rent_2026-12-01"]);
     expect(closed.nearbyExpenses).toMatchObject([
       { amount: 1900, dueOn: "2027-01-01", id: "rent_2027-01-01" },
-    ]);
-    expect(closed.nearbyExpenses?.[0]).not.toHaveProperty("held");
-  });
-
-  it("keeps what it held of one still to come", () => {
-    expect(closeWith(700).nearbyExpenses).toMatchObject([
-      { amount: 1900, held: 700 },
     ]);
   });
 

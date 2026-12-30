@@ -150,10 +150,6 @@ const expenseRowSchema = z.object({
   paid: z.literal(true).optional().catch(undefined),
 });
 
-const nearbyExpenseRowSchema = expenseRowSchema.extend({
-  held: z.number().optional().catch(undefined),
-});
-
 const FirebaseClosedMonthSchema = z.object({
   accounts: listOf(z.object({ ...rowSchema, balance: z.number().optional() })),
   alreadyInvested: z.number().optional(),
@@ -167,7 +163,7 @@ const FirebaseClosedMonthSchema = z.object({
   closedAt: z.iso.datetime(),
   expenses: listOf(expenseRowSchema),
   // Absent when there were none, and on months closed before #1360.
-  nearbyExpenses: z.array(nearbyExpenseRowSchema).optional(),
+  nearbyExpenses: z.array(expenseRowSchema).optional(),
   holdings: listOf(
     z.object({
       ...rowSchema,
@@ -225,12 +221,6 @@ export interface ClosedMonthExpenseRow extends ClosedMonthRow {
   paid?: true;
 }
 
-/** A payment due just outside a closed month, which it held too (#1360). */
-export interface ClosedMonthNearbyRow extends ClosedMonthExpenseRow {
-  /** What Everyday held for it, when that was less than its amount. */
-  held?: number;
-}
-
 export interface ClosedMonth {
   /** The cash accounts the month listed. */
   accounts: ClosedMonthBalanceRow[];
@@ -247,9 +237,10 @@ export interface ClosedMonth {
   holdings: ClosedMonthHoldingRow[];
   /**
    * The Bill payments due just outside the month that it held or counted as
-   * paid too (#1360). Absent when there were none, and on months closed before.
+   * paid too (#1360). What it held for each is in the outcome's `nearbyBills`.
+   * Absent when there were none, and on months closed before.
    */
-  nearbyExpenses?: ClosedMonthNearbyRow[];
+  nearbyExpenses?: ClosedMonthExpenseRow[];
   outcome: ReconciliationOutcome;
   /** The posture the outcome was worked out under. */
   posture: Posture;
@@ -271,14 +262,14 @@ function withAccountTransfers(
 function expenseFromFirebase({
   estimated,
   ...row
-}: z.output<typeof nearbyExpenseRowSchema>): ClosedMonthNearbyRow {
+}: z.output<typeof expenseRowSchema>): ClosedMonthExpenseRow {
   return { ...definedOnly(row), estimated: estimated === true };
 }
 
 function expenseToFirebase({
   estimated,
   ...row
-}: ClosedMonthNearbyRow): z.input<typeof nearbyExpenseRowSchema> {
+}: ClosedMonthExpenseRow): z.input<typeof expenseRowSchema> {
   return {
     ...definedOnly(row),
     ...(estimated ? { estimated: true as const } : {}),

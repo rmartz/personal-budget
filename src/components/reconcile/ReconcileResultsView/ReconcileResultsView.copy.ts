@@ -101,8 +101,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   investmentValue: "Investment value",
   investmentValueHint: "The Holding balances entered on this page.",
   ledgerCash: "Ledger cash",
-  ledgerCashHint:
-    "Your Ledgers' cash after the month's Bills and those just outside it.",
+  ledgerCashHint: "Your Ledgers' cash after the Bills this month covers.",
   ledgerTradesHint: "Every Ledger's trades this month added together.",
   ledgerTradesStep: "Total ledger trades",
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],

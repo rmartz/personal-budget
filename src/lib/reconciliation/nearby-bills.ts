@@ -19,7 +19,7 @@ interface NearbyClaim {
 
 export interface NearbyClaims {
   claims: NearbyClaim[];
-  /** Cash that moves from the Ledgers to Everyday, in dollars. */
+  /** What the Ledgers hold for the payments not paid, in dollars. */
   fromLedgers: number;
   /**
    * The part of what is missing that deposits scheduled for the same Ledgers
@@ -28,6 +28,8 @@ export interface NearbyClaims {
   fromScheduled: number;
   /** What the Ledgers don't hold yet for the payments not paid, in dollars. */
   missing: number;
+  /** What the paid ones took from their Ledgers' cash, in dollars. */
+  paidFromLedgers: number;
 }
 
 export interface NearbyClaimsInput {
@@ -91,9 +93,14 @@ function totalsOf(claims: NearbyClaim[]): NearbyClaims {
     claims.reduce((total, claim) => total + centsOf(claim), 0) / 100;
   return {
     claims,
-    fromLedgers: sum(({ fromLedger }) => fromLedger),
+    fromLedgers: sum(({ fromLedger, payment }) =>
+      payment.isPaid ? 0 : fromLedger,
+    ),
     fromScheduled: sum(({ scheduled }) => scheduled),
     missing: sum(({ missing, payment }) => (payment.isPaid ? 0 : missing)),
+    paidFromLedgers: sum(({ fromLedger, payment }) =>
+      payment.isPaid ? fromLedger : 0,
+    ),
   };
 }
 

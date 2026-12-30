@@ -5,6 +5,7 @@ import { RECONCILE_CLOSED_BILLS_COPY as BILLS_COPY } from "@/components/reconcil
 import { ReconcileClosedInputsView } from "@/components/reconcile/ReconcileClosedInputsView";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
+import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
 import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
@@ -125,7 +126,7 @@ describe("ReconcileClosedInputsView", () => {
 });
 
 describe("ReconcileClosedInputsView — Bills just outside the month (#1360)", () => {
-  it("lists them apart", () => {
+  it("lists them apart, with what was held", () => {
     expect(
       listText(
         makeClosedMonth({
@@ -138,10 +139,19 @@ describe("ReconcileClosedInputsView — Bills just outside the month (#1360)", (
               name: "Rent",
             },
           ],
+          outcome: {
+            ...makeClosedMonth().outcome,
+            result: makeReconciliationResult({
+              nearbyBills: {
+                held: [{ amount: 700, id: "rent_2027-02-01" }],
+                stillToCome: 1200,
+              },
+            }),
+          },
         }),
         COPY.nearbyBillsHeading,
       ),
-    ).toBe("RentFeb 1$1,900.00");
+    ).toBe("RentFeb 1$700.00 held$1,900.00");
   });
 
   it("shows no such list for a month that held none", () => {

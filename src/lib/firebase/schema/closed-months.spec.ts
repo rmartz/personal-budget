@@ -73,7 +73,6 @@ describe("closedMonthToFirebase", () => {
           billId: "rent",
           dueOn: "2026-12-01",
           estimated: false,
-          held: 700,
           id: "rent_2026-12-01",
           name: "Rent",
         },

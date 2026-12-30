@@ -69,13 +69,13 @@ export interface TradeBreakdown {
   rule: TradeRule;
   /**
    * What is scheduled for the Ledgers (#1359), only when that or the nearby
-   * Bills lowered the buy
-   * (`rule` is then "cashShortfall").
+   * Bills lowered the buy (`rule` is then "cashShortfall").
    */
   scheduledDeposits?: number;
   /**
    * What Bills due just outside the month still need from the cash left
-   * (#1360), when that or the scheduled deposits lowered the trade.
+   * (#1360), only when that or the scheduled deposits lowered the buy (`rule`
+   * is then "cashShortfall").
    */
   nearbyBills?: number;
   /**

@@ -61,6 +61,9 @@ export const BeforeLedgers: Story = {
 export const HeldInPart: Story = {
   args: {
     heading: RECONCILE_BILLS_VIEW_COPY.nearbyHeading,
-    rows: [{ ...phone("2027-02-01"), held: 25 }],
+    held: {
+      [phone("2027-02-01").id]: { amount: 25, id: phone("2027-02-01").id },
+    },
+    rows: [phone("2027-02-01")],
   },
 };

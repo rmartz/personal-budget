@@ -64,7 +64,7 @@ describe("nearbyClaims", () => {
   it("takes a paid one off its Ledger and needs nothing more for it", () => {
     expect(
       claimsOf([makeNearby("rent", 1500, { isPaid: true })]),
-    ).toMatchObject({ fromLedgers: 1000, missing: 0 });
+    ).toMatchObject({ fromLedgers: 0, missing: 0, paidFromLedgers: 1000 });
   });
 
   it("gives a paid one its Ledger's cash before one due earlier", () => {
@@ -117,7 +117,7 @@ describe("leaveInLedgers", () => {
       ["rent", 50000],
       ["water", 0],
     ]);
-    expect([fromLedgers, missing]).toEqual([600, 400]);
+    expect([fromLedgers, missing]).toEqual([500, 400]);
   });
 });
 

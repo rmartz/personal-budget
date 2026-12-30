@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ReconcileClosedInputsView } from "@/components/reconcile/ReconcileClosedInputsView";
+import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
 import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
 
 const meta: Meta<typeof ReconcileClosedInputsView> = {
@@ -92,12 +93,20 @@ export const BillsJustOutside: Story = {
           billId: "rent",
           dueOn: "2027-02-01",
           estimated: false,
-          held: 700,
           id: "rent_2027-02-01",
           ledgerId: "home",
           name: "Rent",
         },
       ],
+      outcome: {
+        ...makeClosedMonth().outcome,
+        result: makeReconciliationResult({
+          nearbyBills: {
+            held: [{ amount: 700, id: "rent_2027-02-01" }],
+            stillToCome: 1200,
+          },
+        }),
+      },
     }),
   },
 };

@@ -1,7 +1,6 @@
 import type {
   ClosedMonth,
   ClosedMonthExpenseRow,
-  ClosedMonthNearbyRow,
 } from "@/lib/firebase/schema/closed-months";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
@@ -13,10 +12,7 @@ import type {
   CountedBills,
   PlacedBillPayment,
 } from "@/lib/reconciliation/counted-bills";
-import type {
-  NearbyBills,
-  ReconciliationOutcome,
-} from "@/lib/reconciliation/reconciliation-types";
+import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 
 /** What a month was worked out from as it closes, and the outcome. */
@@ -84,23 +80,10 @@ export function buildClosedMonth(
       };
     }),
     ...(bills.nearby.length > 0 && {
-      nearbyExpenses: bills.nearby.map((payment) =>
-        nearbyRow(payment, outcome.result?.nearbyBills),
-      ),
+      nearbyExpenses: bills.nearby.map(paymentRow),
     }),
     outcome,
     posture,
-  };
-}
-
-function nearbyRow(
-  payment: PlacedBillPayment,
-  nearbyBills: NearbyBills | undefined,
-): ClosedMonthNearbyRow {
-  const held = nearbyBills?.held.find(({ id }) => id === payment.id)?.amount;
-  return {
-    ...paymentRow(payment),
-    ...(held !== undefined && held < payment.amount ? { held } : {}),
   };
 }
 

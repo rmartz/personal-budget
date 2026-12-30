@@ -45,8 +45,7 @@ export const TIERS_ABOVE = {
  *
  * The primary account is the one the user chose (`chosenPrimaryAccountId`),
  * while it is an Everyday account or there is none. Otherwise it is inferred:
- * the one the caller worked out (`inferredPrimaryAccountId`, the account the
- * Bills are on), or else the Everyday account with the highest full target,
+ * the one the caller worked out (`inferredPrimaryAccountId`), or else the Everyday account with the highest full target,
  * ties broken by name; with no Everyday account, the account with the highest
  * full target of any tier. Either way, in Everyday it is also the anchor, so it
  * carries the bills no account is chosen for. A tier with a target but no

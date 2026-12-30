@@ -14,8 +14,8 @@ import type {
  * trade, as a positive amount: the cash missing, the free cash a buy was cut
  * to, or what the holdings were worth, the most a sale could raise. A sale
  * capped at the holdings' worth carries the shortfall it was covering, if any.
- * `scheduledDeposits` is the cash left after them and the Bills due just outside
- * the month, when they cut the buy (#1359, #1360).
+ * `setAside` is the cash left after the deposits scheduled for Ledgers and the
+ * Bills due just outside the month, when they cut the buy (#1359, #1360).
  */
 export type TradeLimit =
   | { amount: number; by: "cashShortfall" }

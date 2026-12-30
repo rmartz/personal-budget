@@ -109,6 +109,28 @@ describe("calculateReconciliation — a nearby Bill and an inferred Primary (#13
     ).toBe("mm");
   });
 
+  it("keeps it where following the plan leaves nothing more to move", () => {
+    // The largest balance is Savings, but the highest target is not.
+    const planFrom = (accountBalances: Record<string, number>) =>
+      resultOf({
+        accountBalances,
+        accounts: [{ ...savings, targetFloat: 0 }, moneyMarket],
+        billPayments: [makeBillPayment({ amount: 500 })],
+        holdingBalances: {},
+        holdings: [],
+        ledgers: homeWith(700),
+      });
+    const first = planFrom({ mm: 0, savings: 1200 });
+    expect(first.primaryAccountId).toBe("mm");
+    const after = Object.fromEntries(
+      (first.accountTargets ?? []).map(({ accountId, target }) => [
+        accountId,
+        target,
+      ]),
+    );
+    expect(planFrom(after).accountTransfers).toEqual([]);
+  });
+
   it("never moves it between Everyday accounts", () => {
     const joint = {
       id: "joint",
