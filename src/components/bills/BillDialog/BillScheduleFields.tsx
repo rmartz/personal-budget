@@ -18,7 +18,7 @@ export interface BillScheduleFieldsProps {
   /** An edit asks for the next due day, a new Bill for the first. */
   isEdit: boolean;
   firstDue: string;
-  /** The Bill's own day of the month, when a shorter month moved `firstDue`. */
+  /** What saving does to the Bill's day of the month, when a shorter month moved `firstDue`. */
   monthEndDay: MonthEndDueDay | undefined;
   secondDay: string;
   firstDueError: string | undefined;

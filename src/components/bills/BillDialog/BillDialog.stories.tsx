@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 import { BILL_DIALOG_COPY, BillDialog } from "@/components/bills/BillDialog";
+import type { MonthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
 import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
 
 const meta = {
@@ -116,18 +117,15 @@ export const EditTwiceAMonth: Story = {
   },
 };
 
-/**
- * A Bill due on the 31st whose next payment is on February 28th: a note says
- * so. Shown on its own, since the dialog works out the date from today.
- */
-export const NextDueOnShorterMonthsEnd: Story = {
-  render: () => (
+/** The schedule fields alone: the dialog works out its date from today. */
+function renderMonthEndDay(monthEndDay: MonthEndDueDay) {
+  return (
     <BillScheduleFields
       idPrefix="bill"
       repeat="month"
       isEdit
       firstDue="2027-02-28"
-      monthEndDay={{ day: 31, kind: "kept" }}
+      monthEndDay={monthEndDay}
       secondDay=""
       firstDueError={undefined}
       secondDayError={undefined}
@@ -135,5 +133,15 @@ export const NextDueOnShorterMonthsEnd: Story = {
       onFirstDueChange={fn()}
       onSecondDayChange={fn()}
     />
-  ),
+  );
+}
+
+/** A Bill due on the 31st whose next payment is on February 28th says so. */
+export const NextDueOnShorterMonthsEnd: Story = {
+  render: () => renderMonthEndDay({ day: 31, kind: "kept" }),
+};
+
+/** A new schedule that can't keep the 31st says the day moves. */
+export const DueDayMoved: Story = {
+  render: () => renderMonthEndDay({ day: 28, from: 31, kind: "moved" }),
 };

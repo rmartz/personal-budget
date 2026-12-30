@@ -244,6 +244,14 @@ describe("BillDialog (#1291)", () => {
       ).toBeDefined();
     });
 
+    it("says when a new schedule moves it off the 31st", () => {
+      renderEdit();
+      fill(BILL_DIALOG_COPY.repeatLabel, "twiceMonthly");
+      expect(
+        screen.getByText(BILL_DIALOG_COPY.monthEndMoved({ day: 28, from: 31 })),
+      ).toBeDefined();
+    });
+
     it("saves its schedule unchanged", async () => {
       const { onSubmit } = renderEdit();
       fireEvent.click(
