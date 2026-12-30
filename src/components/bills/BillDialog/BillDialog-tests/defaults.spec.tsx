@@ -142,6 +142,7 @@ describe("BillDialog — a new monthly Bill's blank Next due (#1346)", () => {
     Object.defineProperty(field, "validity", { value: { badInput: true } });
     click(BILL_DIALOG_COPY.createButton);
     expect(screen.getByText(BILL_DIALOG_COPY.nextDueInvalid)).toBeDefined();
+    expect(screen.queryByText(DEFAULT_NOTE)).toBeNull();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });

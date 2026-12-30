@@ -63,10 +63,10 @@ function renderSummary(
   } = {},
 ) {
   const { budgets, facts = new Map(), onAddBudget = vi.fn(), ...rest } = state;
-  render(
+  const element = (goals: FundedGoal[]) => (
     <LedgerGoalsSummary
       {...rest}
-      openGoals={openGoals}
+      openGoals={goals}
       budgets={
         budgets === undefined
           ? undefined
@@ -89,8 +89,14 @@ function renderSummary(
       onDeleteGoal={vi.fn()}
       onEditGoal={vi.fn().mockResolvedValue(undefined)}
       onReorderGoal={vi.fn().mockResolvedValue(undefined)}
-    />,
+    />
   );
+  const { rerender } = render(element(openGoals));
+  return {
+    showGoals: (goals: FundedGoal[]) => {
+      rerender(element(goals));
+    },
+  };
 }
 
 function shownGoalNames() {
@@ -173,6 +179,12 @@ describe("LedgerGoalsSummary — tabs (#1346)", () => {
       onTabChange: vi.fn(),
       tab: "budgets-goals",
     });
+    expect(isSelected(budgetsGoalsTab(0))).toBe("true");
+  });
+
+  it("stays on its tab when its last goal goes", () => {
+    const { showGoals } = renderSummary(makeGoals(1), { budgets: [rent] });
+    showGoals([]);
     expect(isSelected(budgetsGoalsTab(0))).toBe("true");
   });
 

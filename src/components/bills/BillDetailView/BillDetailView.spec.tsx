@@ -33,11 +33,11 @@ describe("BillDetailView", () => {
     );
   });
 
-  it("links to its Ledger", () => {
+  it("links to its Ledger's Bills", () => {
     renderView();
     expect(
       screen.getByRole("link", { name: "Home" }).getAttribute("href"),
-    ).toBe("/ledgers/home");
+    ).toBe("/ledgers/home?tab=bills");
   });
 
   it("shows what its row shows", () => {

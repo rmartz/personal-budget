@@ -12,6 +12,11 @@ export function isLedgerTab(value: unknown): value is LedgerTab {
   return LEDGER_TABS.some((tab) => tab === value);
 }
 
+/** A Ledger's page, open on one of its tabs. */
+export function ledgerTabHref(ledgerId: string, tab: LedgerTab): string {
+  return `/ledgers/${ledgerId}?${LEDGER_TAB_PARAM}=${tab}`;
+}
+
 /**
  * The tab a Ledger opens on when its URL names none: the first, unless Bills
  * are all it has.

@@ -59,7 +59,10 @@ export function BillScheduleFields({
       ? monthEndDay.kind === "kept"
         ? COPY.monthEndKept(monthEndDay)
         : COPY.monthEndMoved(monthEndDay)
-      : defaultFirstDue !== undefined && firstDue === ""
+      : defaultFirstDue !== undefined &&
+          firstDue === "" &&
+          // A half-typed day is refused, not replaced.
+          firstDueError === undefined
         ? COPY.nextDueDefault({ day: formatCalendarDayNoYear(defaultFirstDue) })
         : undefined;
   return (

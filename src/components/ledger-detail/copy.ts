@@ -51,7 +51,7 @@ export const LEDGER_DETAIL_COPY = {
   splitCashLabel: "Cash",
   splitInvestmentLabel: "Invested",
   splitSectionTitle: "Cash / Investment",
-  tagline: "Deposits, spending and the Budgets and Goals this Ledger funds.",
+  tagline: "Deposits, spending and what this Ledger funds.",
   totalSectionTitle: "Total balance",
   totalSubLabel: (cash: string, invested: string) =>
     `${cash} cash + ${invested} invested`,

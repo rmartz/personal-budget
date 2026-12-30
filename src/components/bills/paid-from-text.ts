@@ -1,4 +1,4 @@
-import { BILL_SUMMARY_COPY as COPY } from "@/components/bills/BillSummary/BillSummary.copy";
+import { BILL_PAID_FROM_COPY as COPY } from "@/components/bills/copy";
 import { availablePaidFrom, paidFromOf } from "@/lib/expenses/paid-from";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -22,16 +22,16 @@ export function paidFromText(
     case "account": {
       const account = accounts?.find(({ id }) => id === paidFrom.accountId);
       return account === undefined
-        ? COPY.paidFromPrimary
-        : COPY.paidFrom({ account: account.name });
+        ? COPY.primary
+        : COPY.account({ account: account.name });
     }
     case "card": {
       const card = cards?.find(({ id }) => id === paidFrom.cardId);
       return card === undefined
-        ? COPY.chargedToUnknownCard
-        : COPY.chargedTo({ card: card.name });
+        ? COPY.unknownCard
+        : COPY.card({ card: card.name });
     }
     case "everyday":
-      return COPY.paidFromPrimary;
+      return COPY.primary;
   }
 }

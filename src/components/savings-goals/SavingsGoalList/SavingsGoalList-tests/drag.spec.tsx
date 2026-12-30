@@ -344,17 +344,55 @@ describe("SavingsGoalListView — dragging around Bills not listed (#1346)", () 
     });
   });
 
-  it("keeps a row's number in the shared order", () => {
-    renderBudgets([
-      makeBudget("food", "Food", 1),
-      { ...makeBudget("rent", "Rent", 2), bill },
-      makeBudget("fuel", "Fuel", 3),
-    ]);
+  it("saves the order of the Bills around the budgets between them", async () => {
+    const { onReorder } = renderBudgets(
+      [
+        { ...makeBudget("rent", "Rent", 1), bill },
+        makeBudget("food", "Food", 2),
+        { ...makeBudget("phone", "Phone", 3), bill },
+      ],
+      "bills",
+    );
+    await dragWithKeys("Rent", 1);
+    await waitFor(() => {
+      expect(onReorder).toHaveBeenCalledWith("rent", ["food", "phone", "rent"]);
+    });
+  });
+
+  it.each([
+    ["the budgets", undefined, ["1", "2"]],
+    ["the Bills", "bills" as const, ["1", "2"]],
+  ])("numbers %s from 1", (_name, lists, expected) => {
+    renderBudgets(
+      [
+        makeBudget("food", "Food", 1),
+        { ...makeBudget("rent", "Rent", 2), bill },
+        makeBudget("fuel", "Fuel", 3),
+        { ...makeBudget("phone", "Phone", 4), bill },
+      ],
+      lists,
+    );
     expect(
       screen
         .getAllByRole("row")
         .slice(1)
         .map(({ textContent }) => /\d/.exec(textContent)?.[0]),
-    ).toEqual(["1", "3"]);
+    ).toEqual(expected);
+  });
+
+  it("announces a row's place among the rows listed", async () => {
+    renderBudgets([
+      { ...makeBudget("rent", "Rent", 1), bill },
+      makeBudget("food", "Food", 2),
+      makeBudget("fuel", "Fuel", 3),
+    ]);
+    // The live region keeps only the last announcement, the drop's.
+    await dragWithKeys("Fuel", -1);
+    await screen.findByText(
+      SAVINGS_GOAL_LIST_COPY.announceDropped({
+        name: "Fuel",
+        place: SAVINGS_GOAL_LIST_COPY.place({ count: 2, position: 1 }),
+      }),
+    );
   });
 });

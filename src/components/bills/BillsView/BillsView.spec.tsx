@@ -7,13 +7,14 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
 import { BILL_DUE_LINE_COPY } from "@/components/bills/BillDueLine/BillDueLine.copy";
-import { BILL_SUMMARY_COPY } from "@/components/bills/BillSummary";
 import {
   BILLS_VIEW_COPY as COPY,
   BillsView,
   type BillsViewProps,
 } from "@/components/bills/BillsView";
+import { BILL_PAID_FROM_COPY } from "@/components/bills/copy";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 
@@ -66,8 +67,8 @@ describe("BillsView", () => {
     ["Ledger", COPY.ledger({ name: "Pets" })],
     ["next due date", COPY.due({ day: "Feb 10" })],
     ["amount", "$600.00"],
-    ["paid from", BILL_SUMMARY_COPY.paidFromPrimary],
-    ["period", "Every 6 months"],
+    ["paid from", BILL_PAID_FROM_COPY.primary],
+    ["period", BILL_DIALOG_COPY.repeatOptions.halfYear],
   ])("gives a Bill's %s", (_name, text) => {
     renderView();
     expect(rowOf("Vet Plan")).toContain(text);
@@ -86,7 +87,7 @@ describe("BillsView", () => {
     "leaves out what pays a Bill until the %s load",
     (missing) => {
       renderView({ [missing]: undefined });
-      expect(rowOf("Rent")).not.toContain(BILL_SUMMARY_COPY.paidFromPrimary);
+      expect(rowOf("Rent")).not.toContain(BILL_PAID_FROM_COPY.primary);
     },
   );
 

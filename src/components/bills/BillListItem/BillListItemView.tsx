@@ -63,10 +63,10 @@ export interface BillListItemViewProps {
 }
 
 /**
- * A Bill's row on a Ledger's Bills tab (#1291, #1346): what it has set aside, its next payment and how often
- * it repeats, with what it collects a month. Amber only when its next
- * payment would take the Ledger's cash below zero; being behind its pace
- * alone is neutral.
+ * A Bill's row on a Ledger's Bills tab (#1291, #1346): what it has set aside,
+ * its next payment and how often it repeats, with what it collects a month.
+ * Amber only when its next payment would take the Ledger's cash below zero;
+ * being behind its pace alone is neutral.
  */
 export function BillListItemView({
   bill,

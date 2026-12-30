@@ -9,6 +9,7 @@ import { BudgetDialog } from "@/components/budgets/BudgetDialog";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import { LedgerNotFound } from "@/components/ledger-detail/LedgerNotFound";
 import { toLoadState } from "@/components/ledger-detail/load-state";
+import { useLedgerAdditions } from "@/components/ledger-detail/use-ledger-additions";
 import { useLedgerTab } from "@/components/ledger-detail/use-ledger-tab";
 import {
   AddExpenseDialog,
@@ -36,7 +37,6 @@ import { useCreateTransaction } from "@/hooks/use-create-transaction";
 import { useDeleteSavingsGoal } from "@/hooks/use-delete-savings-goal";
 import { useDeleteTransaction } from "@/hooks/use-delete-transaction";
 import { useFundedSavingsGoals } from "@/hooks/use-funded-savings-goals";
-import { useLedgerAdditions } from "@/hooks/use-ledger-additions";
 import { useLedgerBills } from "@/hooks/use-ledger-bills";
 import { invalidateLedgers, useLedgers } from "@/hooks/use-ledgers";
 import { useOpeningFreeMoney } from "@/hooks/use-opening-free-money";

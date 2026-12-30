@@ -36,8 +36,9 @@ export interface SavingsGoalListViewProps {
   budgets?: SavingsGoalListBudgets;
   /**
    * Which of them to list (#1346): the budgets that aren't Bills with the
-   * goals, or the Bills alone. Bills and the other budgets still share one
-   * order, so each keeps its number and its place in it.
+   * goals, or the Bills alone. Each list is numbered from 1. Bills and the
+   * other budgets are still stored in one order, which a drag saves whole;
+   * no Bill's priority is ever weighed against a budget's (`fundingTier`).
    */
   lists?: "bills" | "budgets-goals";
   /**
@@ -127,8 +128,11 @@ export function SavingsGoalListView({
   );
   const shownBudgets = budgetItems.filter(isShownBudget);
   const goalItems = byPriority(withPendingMove(goals, pendingMove));
-  // The # column numbers each group from 1 (#1064).
-  const ranks = new Map([...groupRanks(budgetItems), ...groupRanks(goalItems)]);
+  // The # column numbers each group from 1 (#1064), Bills apart (#1346).
+  const ranks = new Map([
+    ...groupRanks(shownBudgets),
+    ...groupRanks(goalItems),
+  ]);
   const shownGoals = listsBills ? [] : goalItems.slice(0, limit);
   const hasBudgets = shownBudgets.length > 0;
 
@@ -172,6 +176,7 @@ export function SavingsGoalListView({
             <SortableGroup
               items={shownBudgets}
               groupIds={budgetItems.map((budget) => budget.id)}
+              placeIds={shownBudgets.map((budget) => budget.id)}
               disabled={reorderSaving}
               onMove={(id, order) => {
                 void handleMove(id, order);

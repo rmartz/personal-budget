@@ -7,6 +7,7 @@ import {
   BillSummary,
   type BillSummaryProps,
 } from "@/components/bills/BillSummary";
+import { BILL_PAID_FROM_COPY } from "@/components/bills/copy";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { SavingsGoalBill } from "@/lib/firebase/schema/savings-goals";
@@ -75,23 +76,23 @@ describe("BillSummary", () => {
     [
       "the account it names",
       paidBy({ payingAccountId: "thrift" }),
-      COPY.paidFrom({ account: "Thrift Checking" }),
+      BILL_PAID_FROM_COPY.account({ account: "Thrift Checking" }),
     ],
     [
       "the card it is charged to",
       paidBy({ cardId: "rewards" }),
-      COPY.chargedTo({ card: "Rewards Card" }),
+      BILL_PAID_FROM_COPY.card({ card: "Rewards Card" }),
     ],
-    ["the Primary with nothing named", paidBy({}), COPY.paidFromPrimary],
+    ["the Primary with nothing named", paidBy({}), BILL_PAID_FROM_COPY.primary],
     [
       "the Primary for an account that is gone",
       paidBy({ payingAccountId: "gone" }),
-      COPY.paidFromPrimary,
+      BILL_PAID_FROM_COPY.primary,
     ],
     [
       "the Primary for a card that is gone",
       paidBy({ cardId: "gone" }),
-      COPY.paidFromPrimary,
+      BILL_PAID_FROM_COPY.primary,
     ],
   ])("says it is paid from %s", (_name, entry, text) => {
     renderSummary({ entry });
@@ -100,6 +101,6 @@ describe("BillSummary", () => {
 
   it("doesn't call a card gone before the cards load", () => {
     renderSummary({ cards: undefined, entry: paidBy({ cardId: "rewards" }) });
-    expect(screen.getByText(COPY.chargedToUnknownCard)).toBeDefined();
+    expect(screen.getByText(BILL_PAID_FROM_COPY.unknownCard)).toBeDefined();
   });
 });

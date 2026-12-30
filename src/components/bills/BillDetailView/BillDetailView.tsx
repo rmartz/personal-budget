@@ -7,6 +7,7 @@ import { BillNotFound } from "@/components/bills/BillDetailView/BillNotFound";
 import { BillPayments } from "@/components/bills/BillDetailView/BillPayments";
 import { BillSummary } from "@/components/bills/BillSummary";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
+import { ledgerTabHref } from "@/components/ledger-detail/ledger-tab";
 import { Button } from "@/components/ui/button";
 import type { BillHistory } from "@/lib/bills/bill-entry";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
@@ -50,7 +51,7 @@ export function BillDetailView({
                 {history.bill.name}
               </h1>
               <Link
-                href={`/ledgers/${history.bill.ledgerId}`}
+                href={ledgerTabHref(history.bill.ledgerId, "bills")}
                 className="text-sm text-muted-foreground wrap-anywhere hover:underline"
               >
                 {history.ledgerName}
