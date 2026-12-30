@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
 
+import { billRowFactsById } from "@/lib/bills/bill-row";
 import { projectedFromAfterEdit } from "@/lib/bills/edit-projection";
-import { makeGoal } from "@/lib/goal-ledger-funding-tests/fixtures";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  type BudgetLedgerSavingsGoal,
+  splitBudgets,
+} from "@/lib/firebase/schema/savings-goals";
+import { withGoalFunding } from "@/lib/funded-savings-goals";
+import {
+  makeDeposit,
+  makeExpense,
+  makeGoal,
+} from "@/lib/goal-ledger-funding-tests/fixtures";
+import { withSettingsRecorded } from "@/lib/goal-settings";
 import type { Cadence } from "@/lib/schedule";
 
 const monthlyOn = (anchorOn: string): Cadence => ({
@@ -60,5 +72,47 @@ describe("projectedFromAfterEdit (#1291)", () => {
         "2026-12-15",
       ),
     ).toBe(expected);
+  });
+});
+
+// The hint the dialog shows before saving, against the row's after it.
+describe("projectedFromAfterEdit against the saved Bill's replay", () => {
+  const TODAY = "2026-12-15";
+  const factsOf = (
+    bill: BudgetLedgerSavingsGoal,
+    transactions: BudgetLedgerTransaction[],
+  ) => {
+    const { budgets } = splitBudgets(
+      withGoalFunding([bill], transactions, TODAY),
+    );
+    const facts = billRowFactsById(budgets, {}, transactions, TODAY).get(
+      "rent",
+    );
+    if (facts === undefined) throw new Error("No facts for the Bill");
+    return facts;
+  };
+  const pay = (date: string) =>
+    makeExpense(date, 100, { billDueOn: date, goalId: "rent", id: date });
+
+  it.each([
+    ["a lower amount", { cadence: monthlyOn("2026-10-01"), periodAmount: 40 }],
+    [
+      "a raised amount",
+      { cadence: monthlyOn("2026-10-01"), periodAmount: 250 },
+    ],
+    ["a new schedule", { cadence: monthlyOn("2026-10-20"), periodAmount: 60 }],
+  ])("matches for %s", (_, edit) => {
+    const before = [makeDeposit("2026-10-01", 1000), pay("2026-11-01")];
+    for (const payments of [[], [pay("2026-12-01")], [pay(TODAY)]]) {
+      const transactions = [...before, ...payments];
+      const hint = projectedFromAfterEdit(
+        rent(),
+        factsOf(rent(), transactions),
+        edit,
+        TODAY,
+      );
+      const saved = withSettingsRecorded(rent(), { ...rent(), ...edit }, TODAY);
+      expect(hint).toBe(factsOf(saved, transactions).projectedFromAmount);
+    }
   });
 });

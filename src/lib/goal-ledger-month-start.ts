@@ -5,19 +5,20 @@ import {
 } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
-  isBudget,
+  isBill,
 } from "@/lib/firebase/schema/savings-goals";
 import { type GoalBalances, goalCapCents } from "@/lib/goal-ledger-recipients";
 
 /**
- * Follows, as the replay runs, how much of what each budget held when
+ * Follows, as the replay runs, how much of what each Bill held when
  * `throughMonth` began it still has (#1354): everything collected for
  * earlier months and not spent before it, an opening taken during it added,
  * and what a lowered cap gave back taken off. The month's own payments and
  * collections, and money collected ahead for it, stay out, so its deposits
  * never change the figure. Working it back from what a Bill holds at the end
  * can't tell a deposit's money given back from money held before.
- * `collectedFor` reads what a budget has collected for a month, in cents.
+ * It relies on Bills never closing, reopening or taking earmarked deposits.
+ * `collectedFor` reads what a Bill has collected for a month, in cents.
  */
 export function monthStartTracker(
   goals: readonly BudgetLedgerSavingsGoal[],
@@ -25,7 +26,7 @@ export function monthStartTracker(
   collectedFor: (goalId: string, month: string) => number,
   throughMonth: string | undefined,
 ) {
-  const budgets = goals.filter(isBudget);
+  const bills = goals.filter(isBill);
   const held = new Map<string, number>();
   const spentBefore = new Map<string, number>();
   const spentOf = (id: string) => balances.spent.get(id) ?? 0;
@@ -35,7 +36,7 @@ export function monthStartTracker(
   const begin = (month: string) => {
     if (hasBegun) return;
     hasBegun = true;
-    for (const goal of budgets) {
+    for (const goal of bills) {
       const spent = spentOf(goal.id);
       spentBefore.set(goal.id, spent);
       held.set(
@@ -48,10 +49,10 @@ export function monthStartTracker(
     applyCaps(firstCalendarDayOfMonth(month));
   };
 
-  // A cap counts all a budget has spent; the figure, only its spending
+  // A cap counts all a Bill has spent; the figure, only its spending
   // before the month.
   const applyCaps = (date: CalendarDay) => {
-    for (const goal of budgets) {
+    for (const goal of bills) {
       const cap =
         goalCapCents(goal, date, spentOf(goal.id)) -
         (spentBefore.get(goal.id) ?? 0);
@@ -72,7 +73,7 @@ export function monthStartTracker(
     /** Call once the openings of `date` (`opened`, in cents) are taken. */
     addOpenings: (date: CalendarDay, opened: ReadonlyMap<string, number>) => {
       if (calendarDayMonth(date) !== throughMonth) return;
-      for (const goal of budgets)
+      for (const goal of bills)
         if (goal.createdAt === date)
           held.set(
             goal.id,
@@ -82,7 +83,7 @@ export function monthStartTracker(
       applyCaps(date);
     },
     /**
-     * The figure of each budget by id, in cents, below zero for one that
+     * The figure of each Bill by id, in cents, below zero for one that
      * owed. Call it at the replay's end. Empty without a `throughMonth`.
      */
     finish: (): ReadonlyMap<string, number> => {

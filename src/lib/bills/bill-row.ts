@@ -52,11 +52,10 @@ export interface BillRowFacts {
    */
   heldBeforeAmount: number;
   /**
-   * What its hint and monthly target project from, from this month on
-   * (`cadenceAllowance`): what it held when this month began, before this
-   * month's allowance (everything collected for earlier months, less what
-   * it spent before this month and what a lowered cap gave back), plus any due days this month passed over.
-   * So an allowance not collected yet counts as coming, not as missing.
+   * What its hint and monthly target project from, from this month on: what
+   * it still has of what it held when this month began
+   * (`monthStartTracker`), plus any due days this month passed over. Below
+   * zero when it owed.
    */
   projectedFromAmount: number;
   nextPayment: BillPayment;

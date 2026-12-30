@@ -10,7 +10,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LEDGER_GOALS_SUMMARY_COPY } from "@/components/ledger-detail/copy";
 import type { LedgerTab } from "@/components/ledger-detail/ledger-tab";
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
-import { MONTHLY_TARGET_LINE_COPY } from "@/components/ledger-detail/MonthlyTargetLine/MonthlyTargetLine.copy";
 import {
   SAVINGS_GOAL_LIST_COPY,
   type SavingsGoalListBills,
@@ -18,6 +17,7 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 import type { MonthlyTargets } from "@/lib/budgets/monthly-targets";
+import { formatIsoMonthName } from "@/lib/dates";
 import type {
   FundedBudget,
   FundedGoal,
@@ -143,10 +143,9 @@ describe("LedgerGoalsSummary — monthly targets (#1354)", () => {
       monthlyTargets: { bills: target(700), budgets: undefined },
       tab: "budgets-goals",
     });
-    const shown = screen.getByRole("tabpanel").textContent;
-    const blank = { amount: "", month: "", nextAmount: "", nextMonth: "" };
-    for (const line of Object.values(MONTHLY_TARGET_LINE_COPY))
-      expect(shown).not.toContain(line(blank).split(":")[0]);
+    const { textContent } = screen.getByRole("tabpanel");
+    expect(textContent).not.toContain("$700.00");
+    expect(textContent).not.toContain(formatIsoMonthName("2027-01"));
   });
 });
 
