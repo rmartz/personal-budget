@@ -173,7 +173,6 @@ describe("useReconciliation — Bill payments (#1291)", () => {
 describe("useReconciliation — deposits scheduled for Ledgers (#1359)", () => {
   it("counts a past deposit as soon as its balances are entered again", async () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
-      scheduledToInvest: 0,
       billPayments: [],
       enteredEarlier: [
         {
@@ -185,6 +184,7 @@ describe("useReconciliation — deposits scheduled for Ledgers (#1359)", () => {
       ],
       ledgers: [],
       scheduledDeposits: 0,
+      scheduledToInvest: 0,
     });
     const enteredOn = (day: string) => ({
       cash: {},

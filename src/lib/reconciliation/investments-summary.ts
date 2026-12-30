@@ -5,9 +5,9 @@ import {
 import type { AllocationResult } from "@/lib/reconciliation/allocation-distribution";
 import type { HoldingSnapshot } from "@/lib/reconciliation/current-allocation";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
-import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
+import type { TradeBreakdown } from "@/lib/reconciliation/trade-breakdown";
 
 export interface InvestmentsSummaryInput {
   accounts: InvestmentAccount[];

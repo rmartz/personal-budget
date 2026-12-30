@@ -55,7 +55,7 @@ describe("splitWaiting", () => {
   );
 
   it("splits a transfer the deposit pays part of", () => {
-    const half = (
+    const makeHalf = (
       id: string,
       ledgerId: string,
       type: typeof Deposit | typeof Expense,
@@ -72,8 +72,8 @@ describe("splitWaiting", () => {
       split(
         makeTransaction({ amount: 400, date: "2026-12-01", id: "held" }),
         makeTransaction({}),
-        half("out", "home", Expense),
-        half("in", "trips", Deposit),
+        makeHalf("out", "home", Expense),
+        makeHalf("in", "trips", Deposit),
       ),
     ).toEqual({
       counted: [
@@ -98,5 +98,33 @@ describe("splitWaiting", () => {
       type: Expense,
     });
     expect(split(makeTransaction({}), out).counted).toEqual([["out", 500]]);
+  });
+
+  it("counts a transfer dated before the waiting deposit", () => {
+    const out = makeTransaction({
+      date: "2026-12-08",
+      id: "out",
+      transferId: "move",
+      type: Expense,
+    });
+    expect(split(makeTransaction({}), out).counted).toEqual([["out", 500]]);
+  });
+
+  it("doesn't take an investment move for money the Ledger holds", () => {
+    const move = makeTransaction({
+      date: "2026-12-01",
+      id: "move",
+      kind: "investmentMove",
+    });
+    const out = makeTransaction({
+      date: "2026-12-12",
+      id: "out",
+      transferId: "transfer",
+      type: Expense,
+    });
+    expect(split(makeTransaction({}), move, out).waiting).toEqual([
+      ["deposit", 500],
+      ["out", 500],
+    ]);
   });
 });

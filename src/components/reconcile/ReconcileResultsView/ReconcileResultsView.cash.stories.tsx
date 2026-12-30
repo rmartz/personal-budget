@@ -143,9 +143,14 @@ export const BuyLoweredByScheduledDeposits: Story = {
   args: {
     ...Buy.args,
     result: makeReconciliationResult({
+      cashBalances: { longTerm: 4500, reserve: 3000, shortTerm: 1500 },
       grossInvestmentTarget: 800,
+      holdingAllocations: [
+        { accountId: "holding-a", allocatedAmount: loweredBuy.amount },
+      ],
       recommendedInvestment: loweredBuy.amount,
       scheduledDeposits: { amount: 1500, stillToCome: 0 },
+      tierTargets: { longTerm: 3500, reserve: 3200, shortTerm: 1800 },
       trade: loweredBuy,
       unallocatedCash: 0,
     }),

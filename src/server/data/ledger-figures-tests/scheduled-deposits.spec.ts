@@ -22,11 +22,11 @@ vi.mock("@/server/data/transactions", () => ({ listAllTransactions: vi.fn() }));
 
 const { Deposit, Expense } = BudgetLedgerTransactionType;
 
-const deposit = (amount: number, date: string) =>
+const makeDeposit = (amount: number, date: string) =>
   makeTransaction(Deposit, amount, date);
 
 /** The Ledger's $1,000 from before the month. */
-const held = deposit(1000, "2026-11-01");
+const held = makeDeposit(1000, "2026-11-01");
 
 /** $6,000 in the accounts, $3,000 of it kept, entered on December 1. */
 async function cashOf(plan: Partial<Plan> & Pick<Plan, "today">) {
@@ -64,9 +64,9 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
   it("takes every deposit left in the month off the unallocated cash", async () => {
     store([
       held,
-      deposit(1000, "2026-12-05"),
-      deposit(500, "2026-12-20"),
-      deposit(9000, "2027-01-01"),
+      makeDeposit(1000, "2026-12-05"),
+      makeDeposit(500, "2026-12-20"),
+      makeDeposit(9000, "2027-01-01"),
     ]);
     expect(await cashOf({ today: "2026-12-01" })).toMatchObject({
       ledgerCash: 1000,
@@ -76,7 +76,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
   });
 
   it("stops at $0 and says what income still has to bring", async () => {
-    store([held, deposit(2600, "2026-12-20")]);
+    store([held, makeDeposit(2600, "2026-12-20")]);
     expect(await cashOf({ today: "2026-12-01" })).toMatchObject({
       buy: 0,
       cashGap: 0,
@@ -88,7 +88,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
   it("lowers a buy to the cash that isn't scheduled", async () => {
     // The $800 put in on the 1st is over the cash cap, so it is to invest.
     store(
-      [held, deposit(800, "2026-12-01"), deposit(1500, "2026-12-20")],
+      [held, makeDeposit(800, "2026-12-01"), makeDeposit(1500, "2026-12-20")],
       1000,
     );
     expect(await cashOf({ today: "2026-12-01" })).toMatchObject({
@@ -100,7 +100,11 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
   });
 
   it("takes money assigned after the balances off without a shortfall", async () => {
-    store([held, deposit(300, "2026-12-10"), deposit(1500, "2026-12-20")]);
+    store([
+      held,
+      makeDeposit(300, "2026-12-10"),
+      makeDeposit(1500, "2026-12-20"),
+    ]);
     expect(await cashOf({ today: "2026-12-10" })).toMatchObject({
       cashGap: 0,
       scheduled: { amount: 1800, stillToCome: 0 },
@@ -109,7 +113,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
   });
 
   it("changes nothing as a deposit's date comes, until balances are newer", async () => {
-    store([held, deposit(1000, "2026-12-05")]);
+    store([held, makeDeposit(1000, "2026-12-05")]);
     for (const today of ["2026-12-01", "2026-12-05", "2026-12-31"]) {
       expect(
         await cashOf({ entered: { checking: 3000, mm: 1400 }, today }),
@@ -137,14 +141,18 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
   });
 
   it("counts a deposit dated on the day the balances were entered", async () => {
-    store([held, deposit(1000, "2026-12-05")]);
+    store([held, makeDeposit(1000, "2026-12-05")]);
     expect(
       await cashOf({ enteredAt: "2026-12-05", today: "2026-12-05" }),
     ).toMatchObject({ ledgerCash: 2000, scheduled: undefined });
   });
 
   it("takes a January 1 deposit off January opened on December 29", async () => {
-    store([held, deposit(500, "2026-12-31"), deposit(1000, "2027-01-01")]);
+    store([
+      held,
+      makeDeposit(500, "2026-12-31"),
+      makeDeposit(1000, "2027-01-01"),
+    ]);
     for (const today of ["2026-12-29", "2027-01-01"]) {
       expect(
         await cashOf({ enteredAt: "2026-12-29", month: "2027-01", today }),
@@ -157,7 +165,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
   });
 
   it("sells no holding as a gain when the first deposit is after the balances", async () => {
-    store([deposit(1000, "2026-12-05")]);
+    store([makeDeposit(1000, "2026-12-05")]);
     for (const today of ["2026-12-01", "2026-12-10"]) {
       expect(
         await cashOf({
@@ -174,7 +182,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
     const plan = { holdings: 5000, today: "2026-12-01" };
     const before = await cashOf(plan);
     expect(before.buy).toBe(-2000);
-    store([opening, deposit(1000, "2026-12-20")]);
+    store([opening, makeDeposit(1000, "2026-12-20")]);
     expect(await cashOf(plan)).toEqual({
       ...before,
       scheduled: { amount: 1000, stillToCome: 1000 },
@@ -190,8 +198,8 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
     async (_name, makeSpending, checking) => {
       store(
         [
-          deposit(4000, "2026-11-01"),
-          deposit(500, "2026-12-10"),
+          makeDeposit(4000, "2026-11-01"),
+          makeDeposit(500, "2026-12-10"),
           makeSpending(),
         ],
         1000,
@@ -217,8 +225,8 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
   it("still sells what the month's deposits don't pay for", async () => {
     store(
       [
-        deposit(4000, "2026-11-01"),
-        deposit(500, "2026-12-10"),
+        makeDeposit(4000, "2026-11-01"),
+        makeDeposit(500, "2026-12-10"),
         makeBill(1800, "2026-12-12"),
       ],
       1000,
@@ -231,7 +239,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
   });
 
   it("leaves no shortfall when a transfer moves a scheduled deposit on", async () => {
-    const half = (type: BudgetLedgerTransactionType, ledgerId: string) =>
+    const makeHalf = (type: BudgetLedgerTransactionType, ledgerId: string) =>
       makeTransaction(type, 500, "2026-12-12", {
         id: `move_${ledgerId}`,
         ledgerId,
@@ -240,9 +248,9 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
     store(
       [
         makeTransaction(Deposit, 1000, "2026-11-01", { ledgerId: "trips" }),
-        deposit(500, "2026-12-10"),
-        half(Expense, "home"),
-        half(Deposit, "trips"),
+        makeDeposit(500, "2026-12-10"),
+        makeHalf(Expense, "home"),
+        makeHalf(Deposit, "trips"),
       ],
       undefined,
       [{ cashCap: undefined, id: "trips", name: "Trips" }],

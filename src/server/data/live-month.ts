@@ -105,7 +105,9 @@ export interface LiveMonth extends DerivedMonth {
  * month through `deriveMonth`, which keeps a closed one as it closed. The
  * ledgers' figures count the month's Bill payments, held or paid (#1291), and
  * the other transactions dated by `postedThrough`: the browser's today for a
- * read it asked for, the server's (UTC−12) when a month closes (#1157).
+ * read it asked for, the server's (UTC−12) when a month closes (#1157). A
+ * deposit dated after the balances stays scheduled instead, until they are
+ * newer (`countsOnEntryDay`, #1359).
  */
 export async function deriveLiveMonth(
   uid: string,

@@ -21,14 +21,14 @@ vi.mock("@/server/data/transactions", () => ({ listAllTransactions: vi.fn() }));
 
 const { Deposit, Expense } = BudgetLedgerTransactionType;
 
-const depositTo = (ledgerId: string, amount: number, date: string) =>
+const makeDeposit = (ledgerId: string, amount: number, date: string) =>
   makeTransaction(Deposit, amount, date, {
     id: `${ledgerId}_${date}`,
     ledgerId,
   });
 
 /** Both halves of a transfer between Ledgers. */
-const transfer = (
+const makeTransfer = (
   amount: number,
   date: string,
   from: string,
@@ -49,7 +49,7 @@ const transfer = (
 const TRIPS = { cashCap: 1000, id: "trips", name: "Trips" };
 
 /** $1,000 of cash and $3,000 invested, at a $1,000 cash cap. */
-const invested = depositTo("home", 4000, "2026-11-01");
+const invested = makeDeposit("home", 4000, "2026-11-01");
 
 /** The trade on each day, with $3,000 of holdings and plenty of cash. */
 async function tradesOn(days: string[], plan: Partial<Plan> = {}) {
@@ -76,8 +76,8 @@ describe("deposits scheduled for Ledgers never cause a sale (#1359)", () => {
       store(
         [
           invested,
-          depositTo("trips", 1000, "2026-11-01"),
-          depositTo("trips", 700, "2026-12-05"),
+          makeDeposit("trips", 1000, "2026-11-01"),
+          makeDeposit("trips", 700, "2026-12-05"),
           spending,
         ],
         1000,
@@ -100,7 +100,7 @@ describe("deposits scheduled for Ledgers never cause a sale (#1359)", () => {
     store(
       [
         invested,
-        depositTo("home", 500, "2026-12-28"),
+        makeDeposit("home", 500, "2026-12-28"),
         makeTransaction(Expense, 1500, "2026-12-30"),
       ],
       1000,
@@ -109,14 +109,14 @@ describe("deposits scheduled for Ledgers never cause a sale (#1359)", () => {
   });
 
   it("doesn't sell back what was bought for a deposit before an early month", async () => {
-    store([invested, depositTo("home", 800, "2026-12-28")], 1000);
+    store([invested, makeDeposit("home", 800, "2026-12-28")], 1000);
     expect(await tradesOn(januaryDays, { ...january, holdings: 3800 })).toEqual(
       [0, 0, 0],
     );
   });
 
   it("doesn't sell back an unrecorded buy, but sells a gain beyond it", async () => {
-    store([invested, depositTo("home", 800, "2026-12-10")], 1000);
+    store([invested, makeDeposit("home", 800, "2026-12-10")], 1000);
     const conservative = { posture: Posture.Conservative };
     expect(
       await tradesOn(["2026-12-11"], { ...conservative, holdings: 3800 }),
@@ -129,7 +129,7 @@ describe("deposits scheduled for Ledgers never cause a sale (#1359)", () => {
 
 describe("a buy recorded for a scheduled deposit (#1359)", () => {
   it("isn't taken off the unallocated cash twice", async () => {
-    store([invested, depositTo("home", 800, "2026-12-10")], 1000);
+    store([invested, makeDeposit("home", 800, "2026-12-10")], 1000);
     const plan = { entered: { checking: 0, mm: 3000 }, today: "2026-12-11" };
     const before = await planOf({ ...plan, holdings: 3000 });
     const after = await planOf({ ...plan, bought: 800, holdings: 3800 });
@@ -139,7 +139,7 @@ describe("a buy recorded for a scheduled deposit (#1359)", () => {
   });
 
   it("still counts a deposit whose money a catch-up buy didn't cover", async () => {
-    store([invested, depositTo("home", 800, "2026-12-10")], 1000);
+    store([invested, makeDeposit("home", 800, "2026-12-10")], 1000);
     const { scheduledDeposits } = await planOf({
       bought: 800,
       entered: { checking: 0, mm: 3000 },
@@ -155,10 +155,10 @@ describe("a transfer between Ledgers while a deposit is scheduled (#1359)", () =
   it("counts from its date when its Ledger already holds the money", async () => {
     store(
       [
-        depositTo("trips", 500, "2026-11-01"),
-        depositTo("trips", 100, "2026-12-10"),
+        makeDeposit("trips", 500, "2026-11-01"),
+        makeDeposit("trips", 100, "2026-12-10"),
         makeBill(500, "2026-12-13"),
-        ...transfer(500, "2026-12-12", "trips", "home"),
+        ...makeTransfer(500, "2026-12-12", "trips", "home"),
       ],
       undefined,
       [TRIPS],
@@ -173,9 +173,9 @@ describe("a transfer between Ledgers while a deposit is scheduled (#1359)", () =
   it("waits only for what its Ledger doesn't hold", async () => {
     store(
       [
-        depositTo("home", 1000, "2026-11-01"),
-        depositTo("home", 200, "2026-12-10"),
-        ...transfer(1200, "2026-12-12", "home", "trips"),
+        makeDeposit("home", 1000, "2026-11-01"),
+        makeDeposit("home", 200, "2026-12-10"),
+        ...makeTransfer(1200, "2026-12-12", "home", "trips"),
         { ...makeBill(1200, "2026-12-15"), ledgerId: "trips" },
       ],
       undefined,
@@ -189,12 +189,12 @@ describe("a transfer between Ledgers while a deposit is scheduled (#1359)", () =
   it.each(["first", "last"])(
     "waits when an earlier one listed %s does",
     async (place) => {
-      const intoTrips = transfer(500, "2026-12-12", "home", "trips", "in");
-      const outOfTrips = transfer(500, "2026-12-12", "trips", "car", "out");
+      const intoTrips = makeTransfer(500, "2026-12-12", "home", "trips", "in");
+      const outOfTrips = makeTransfer(500, "2026-12-12", "trips", "car", "out");
       store(
         [
-          depositTo("car", 1000, "2026-11-01"),
-          depositTo("home", 500, "2026-12-10"),
+          makeDeposit("car", 1000, "2026-11-01"),
+          makeDeposit("home", 500, "2026-12-10"),
           ...(place === "first"
             ? [...intoTrips, ...outOfTrips]
             : [...outOfTrips, ...intoTrips]),
@@ -213,4 +213,20 @@ describe("a transfer between Ledgers while a deposit is scheduled (#1359)", () =
       expect(scheduledDeposits?.amount).toBe(500);
     },
   );
+
+  it("counts deposits by day whichever Ledger is stored first", async () => {
+    store(
+      [
+        makeDeposit("home", 300, "2026-12-20"),
+        makeDeposit("trips", 200, "2026-12-05"),
+      ],
+      undefined,
+      [TRIPS],
+    );
+    const { ledgerCash, scheduledDeposits } = await planOf({
+      today: "2026-12-31",
+    });
+    expect(ledgerCash).toBe(0);
+    expect(scheduledDeposits?.amount).toBe(500);
+  });
 });

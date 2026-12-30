@@ -4,11 +4,11 @@ import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { TRADE_RULES } from "@/lib/reconciliation/posture-recommendation";
 import type {
   ReconciliationOutcome,
   ReconciliationResult,
 } from "@/lib/reconciliation/reconciliation-types";
+import { TRADE_RULES } from "@/lib/reconciliation/trade-breakdown";
 
 /*
  * A month kept as fixed history: `users/{uid}/reconciliations/{YYYY-MM}/closed`,

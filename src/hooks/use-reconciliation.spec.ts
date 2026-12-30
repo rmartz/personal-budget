@@ -135,8 +135,8 @@ const entries = {
 describe("useReconciliation", () => {
   it("gives a result when every holding could be read", async () => {
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     const { result } = renderHook(
@@ -158,8 +158,8 @@ describe("useReconciliation", () => {
       ],
     });
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     return renderHook(
@@ -223,8 +223,8 @@ describe("useReconciliation", () => {
   it("gives no result while a holding can't be read", async () => {
     holdingsRead.hasUnreadable = true;
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     const { result } = renderHook(
@@ -239,8 +239,8 @@ describe("useReconciliation", () => {
 
   it("requests the ledger figures for the selected month", async () => {
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     renderHook(() => useReconciliation("uid-1", "2026-05", entries), {
@@ -253,8 +253,8 @@ describe("useReconciliation", () => {
 
   it("reports that there are no ledgers once they load", async () => {
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     const { result } = renderHook(
@@ -320,8 +320,8 @@ describe("useReconciliation", () => {
       refreshFailed: false,
     });
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     const { result } = renderHook(
@@ -336,8 +336,8 @@ describe("useReconciliation", () => {
 
   it("computes the recommendation from the month's ledger figures", async () => {
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [
         // No ledger cash, so checking covers it and nothing is sold for cash.
         makeLedgerMonthFigures({
@@ -368,8 +368,8 @@ describe("useReconciliation", () => {
       },
     ];
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [
         makeLedgerMonthFigures({
           cashBalance: 0,
@@ -393,8 +393,8 @@ describe("useReconciliation", () => {
   it("gives no result while a recorded trade can't be read", async () => {
     tradesRead.hasUnreadable = true;
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     const { result } = renderHook(
@@ -410,8 +410,8 @@ describe("useReconciliation", () => {
 
   it("reports a missing holding balance", () => {
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     const { result } = renderHook(
@@ -427,8 +427,8 @@ describe("useReconciliation", () => {
 
   it("counts a holding with no balance at its estimate (#1080)", () => {
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     valuesRead.values = [
@@ -456,8 +456,8 @@ describe("useReconciliation", () => {
       refreshFailed: false,
     });
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     const { result } = renderHook(
@@ -478,8 +478,8 @@ describe("useReconciliation", () => {
       refreshFailed: false,
     });
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     const { result } = renderHook(
@@ -499,8 +499,8 @@ describe("useReconciliation", () => {
       refreshFailed: false,
     });
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     const { result } = renderHook(
@@ -521,8 +521,8 @@ describe("useReconciliation", () => {
       reconciliationAccounts: [checking],
     });
     mockGetLedgerMonthFigures.mockResolvedValue({
-      billPayments: [],
       ...nothingScheduled,
+      billPayments: [],
       ledgers: [],
     });
     const { result } = renderHook(

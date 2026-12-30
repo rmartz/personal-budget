@@ -73,3 +73,67 @@ describe("ledgerCounts — scheduled deposits", () => {
     ).toBe(0);
   });
 });
+
+describe("ledgerCounts — a sale the waiting deposits would prevent", () => {
+  const makeDated = (
+    ledgerId: string,
+    amount: number,
+    date: string,
+    type: typeof Deposit | typeof Expense = Deposit,
+  ) =>
+    makeTransaction({
+      amount,
+      date,
+      id: `${ledgerId}_${date}`,
+      ledgerId,
+      type,
+    });
+
+  /** Each Ledger's sale and cash, at a $1,000 cash cap, on December 10. */
+  const figuresOf = (transactions: BudgetLedgerTransaction[]) =>
+    ledgerCounts({
+      billPaymentIds: new Set(),
+      bounds: { end: "2027-01-01", start: "2026-12-01" },
+      ledgers: ["home", "trips", "car"].map((id) => ({
+        cashCap: 1000,
+        id,
+        name: id,
+      })),
+      postedThrough: "2026-12-10",
+      transactions,
+    }).ledgers.map((f) => [f.monthlyInvestmentTarget, f.cashBalance]);
+
+  const opened = ["home", "trips", "car"].map((id) =>
+    makeDated(id, 4000, "2026-11-01"),
+  );
+
+  it("comes off that Ledger's cash, down to $0", () => {
+    expect(
+      figuresOf([
+        ...opened,
+        makeDated("home", 1700, "2026-12-05", Expense),
+        makeDated("home", 1700, "2026-12-20"),
+      ])[0],
+    ).toEqual([0, 0]);
+  });
+
+  it("is only what the deposits cover when two Ledgers sell", () => {
+    const targets = figuresOf([
+      ...opened,
+      makeDated("home", 2000, "2026-12-05", Expense),
+      makeDated("trips", 2000, "2026-12-05", Expense),
+      makeDated("home", 600, "2026-12-20"),
+    ]).map(([target]) => target);
+    expect(targets).toEqual([-400, -1000, 0]);
+  });
+
+  it("is only the Ledgers' net sale when another one buys", () => {
+    const targets = figuresOf([
+      ...opened,
+      makeDated("trips", 2000, "2026-12-05", Expense),
+      makeDated("car", 400, "2026-12-05"),
+      makeDated("home", 3000, "2026-12-20"),
+    ]).map(([target]) => target);
+    expect(targets).toEqual([0, -400, 400]);
+  });
+});

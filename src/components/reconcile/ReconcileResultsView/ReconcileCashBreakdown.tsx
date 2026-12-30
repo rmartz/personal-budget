@@ -35,10 +35,9 @@ export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
  * free cash, which is then compared with the ledger cash: what is left is the
  * unallocated cash, or the cash gap when the ledgers hold more. With deposits
  * scheduled (#1359) it is the cash not yet in a Ledger, which the card above
- * takes them off. A gap's amount
- * is negative and amber, a warning; its label keeps the normal colour, with an
- * info tooltip saying what it is. Red stays for the "bad" state, a negative
- * ledger balance.
+ * takes them off. A gap's amount is negative and amber, a warning; its label
+ * keeps the normal colour, with an info tooltip saying what it is. Red stays for
+ * the "bad" state, a negative ledger balance.
  *
  * A buy, the expenses and the reserves show their own sign: positive in the
  * normal case, with a "−" before the label saying they are taken away. A

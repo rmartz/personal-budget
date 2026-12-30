@@ -1,6 +1,10 @@
 import { Posture } from "@/lib/firebase/schema/investments";
 import { affordableBuy } from "@/lib/reconciliation/scheduled-deposits";
 import { toCents } from "@/lib/reconciliation/to-cents";
+import type {
+  TradeBreakdown,
+  TradeRule,
+} from "@/lib/reconciliation/trade-breakdown";
 
 export interface TradeRecommendationInput {
   /**
@@ -11,7 +15,8 @@ export interface TradeRecommendationInput {
   alreadyInvestedThisMonth: number;
   /**
    * Cash left over once reconciliation has everything it needs, before any
-   * trade: the unallocated cash, or minus the cash missing when short.
+   * trade and before `scheduledDeposits` come off it, or minus the cash missing
+   * when short.
    */
   freeCash: number;
   /** What the holdings are worth now, the most a sale can raise. */
@@ -46,85 +51,6 @@ export interface TradeRecommendationInput {
 }
 
 /**
- * Which rule decided a trade; see `recommendTrade`. `aggressiveBuy`,
- * `aggressiveSale`, the `balanced` rules, `conservativeBuy` and
- * `conservativeSale` are the rules before #709, kept so the closed months that
- * recorded them still read.
- */
-export const TRADE_RULES = [
-  "aggressiveBuy",
-  "aggressiveCatchUp",
-  "aggressiveSale",
-  "balancedBuy",
-  "balancedNone",
-  "balancedSale",
-  "cashShortfall",
-  "conservativeAhead",
-  "conservativeBuy",
-  "conservativeSale",
-  "ledgersOnly",
-  "noLedgers",
-] as const;
-
-export type TradeRule = (typeof TRADE_RULES)[number];
-
-/** Only a trade with no ledgers, or none used, has no ledger target. */
-export function ruleMatchesLedgers({
-  ledgerTarget,
-  rule,
-}: Pick<TradeBreakdown, "ledgerTarget" | "rule">): boolean {
-  return (ledgerTarget === undefined) === (rule === "noLedgers");
-}
-
-/**
- * A month's recommended trade and the figures it was worked out from, in whole
- * cents, so the trade can be explained with the calculation's own numbers.
- */
-export interface TradeBreakdown {
-  /**
-   * How far investments are ahead of the ledgers' invested balances once the
-   * ledgers' own trades are made, less what was sold this month beyond a sale
-   * they call for and what is scheduled to invest (#1359), and leaving out
-   * what was bought; zero when not ahead.
-   */
-  ahead: number;
-  /** As given: the month's buys less its sales, negative when more was sold. */
-  alreadyInvestedThisMonth: number;
-  /** Still to buy (+) or to sell (−). */
-  amount: number;
-  /**
-   * How far investments are behind the ledgers' invested balances once the
-   * ledgers' own trades are made; zero when not behind. Absent on months
-   * closed before #709.
-   */
-  behind?: number;
-  /** Cash missing before any trade. */
-  cashGap: number;
-  /** Cash left over before any trade (negative when short). Absent before #709. */
-  freeCash?: number;
-  /** What the ledgers call for: a buy (+) or a sale (−); absent without ledgers. */
-  ledgerTarget?: number;
-  /**
-   * Holdings less this month's contributions, minus the ledgers' month-start
-   * investment portions: ahead (+) or behind (−) before this month's trades.
-   */
-  margin: number;
-  posture: Posture;
-  /** The rule that decided the trade. */
-  rule: TradeRule;
-  /**
-   * What is scheduled for the Ledgers (#1359), only when it lowered the buy
-   * (`rule` is then "cashShortfall").
-   */
-  scheduledDeposits?: number;
-  /**
-   * How much of the lead is scheduled to invest (#1359), so Conservative
-   * doesn't sell it. Only when it lowered that sale.
-   */
-  scheduledToInvest?: number;
-}
-
-/**
  * The month's recommended trade under a posture: still to buy (+) or to sell
  * (−), in whole cents, with the figures behind it (#709).
  *
@@ -140,8 +66,8 @@ export interface TradeBreakdown {
  *   reconciliation needs: when it would, it buys less or sells enough to cover
  *   the shortfall, up to what the holdings are worth.
  * - A buy also leaves the cash scheduled for the Ledgers (#1359), down to no
- *   buy. That never adds to a sale. Conservative
- *   doesn't sell the part of a lead that is scheduled to invest.
+ *   buy. That never adds to a sale. Conservative doesn't sell the part of a
+ *   lead that is scheduled to invest.
  *
  * Without any ledgers there is nothing to be ahead of, so no posture trades.
  */

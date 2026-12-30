@@ -15,7 +15,6 @@ import type { AllocationResult } from "@/lib/reconciliation/allocation-distribut
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
-import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import type {
   RecordedHoldingTrade,
   RecordedTradeCash,
@@ -25,6 +24,7 @@ import type {
   TierCurrentBalances,
   TierTransfer,
 } from "@/lib/reconciliation/tier-transfers";
+import type { TradeBreakdown } from "@/lib/reconciliation/trade-breakdown";
 import type { AccountTrade } from "@/lib/reconciliation/trade-settlements";
 
 /** One ledger's figures for the month, balances as of the month's end. */
