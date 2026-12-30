@@ -9,11 +9,11 @@ import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileB
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
-import type { AccountBills } from "@/lib/reconciliation/bill-groups";
 import {
   makeReconciliation,
   makeReconciliationResult,
 } from "@/lib/reconciliation/fixtures";
+import type { MonthBills } from "@/lib/reconciliation/month-bills";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 // Stands in for the Next.js router, which follows `history.pushState`.
@@ -50,10 +50,10 @@ export const result = makeReconciliationResult({
 
 export function reconciliationState(complete: boolean) {
   return {
-    accountBills: [] as AccountBills[],
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
+    bills: { bills: [], earlier: [], upcoming: [] } as MonthBills,
     cards: [],
     error: undefined,
     hasNoLedgers: false,

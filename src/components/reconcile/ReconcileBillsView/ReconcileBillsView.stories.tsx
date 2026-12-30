@@ -42,7 +42,8 @@ function sampleBill({
           ledgerName,
           name,
         }),
-        isInBalance,
+        accountId: "pursue",
+        ...(isInBalance ? { uncounted: "inBalance" as const } : {}),
       };
     }),
   };
@@ -81,7 +82,8 @@ const meta: Meta<typeof ReconcileBillsView> = {
     onAmountChange: fn(),
     onLeave: fn(),
     onRetry: fn(),
-    upcomingBills: [
+    earlier: [],
+    upcoming: [
       sampleBill({
         accountName: "Thrift Checking",
         amount: 1800,
@@ -120,11 +122,55 @@ type Story = StoryObj<typeof ReconcileBillsView>;
 
 export const MonthAndUpcoming: Story = {};
 
-export const NoneDue: Story = { args: { bills: [], upcomingBills: [] } };
+export const NoneDue: Story = { args: { bills: [], upcoming: [] } };
 
 export const SaveFailed: Story = {
   args: {
     editedAmounts: { "Electric Bill_2026-12-20": 131.5 },
     saves: { "Electric Bill_2026-12-20": { edit: 1, state: "failed" } },
+  },
+};
+
+/** January, with a balance entered on December 29. */
+export const EnteredAhead: Story = {
+  args: {
+    bills: [
+      sampleBill({
+        amount: 1800,
+        dates: ["2027-01-01"],
+        isFixed: true,
+        name: "Rent",
+      }),
+      {
+        ...sampleBill({
+          amount: 75,
+          dates: ["2027-01-29"],
+          isFixed: true,
+          name: "Internet",
+        }),
+        payments: [
+          {
+            ...makeBillPayment({
+              amount: 75,
+              date: "2027-01-29",
+              isFixed: true,
+              name: "Internet",
+            }),
+            accountId: "pursue",
+            uncounted: "notCovered",
+          },
+        ],
+      },
+    ],
+    earlier: [
+      sampleBill({
+        amount: 40,
+        dates: ["2026-12-30"],
+        ledgerName: "Household",
+        name: "Cleaning",
+      }),
+    ],
+    month: "2027-01",
+    upcoming: [],
   },
 };

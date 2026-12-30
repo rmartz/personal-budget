@@ -39,7 +39,7 @@ export interface ReconcileViewProps {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
   /** The Bill payments the month counts, and their edits (#1291). */
-  bills: ReconcileBillsViewProps;
+  bills: Omit<ReconcileBillsViewProps, "month">;
   cardBalances: Record<string, CardBalances | undefined>;
   /** Each card's statement on the account paying it (`cardPayments`). */
   cardPayments: CardPayment[];
@@ -129,6 +129,9 @@ export function ReconcileView({
   saveStatus,
 }: ReconcileViewProps) {
   const inputsHeadingId = useId();
+  const hasBills = [bills.bills, bills.earlier, bills.upcoming].some(
+    (list) => list.length > 0,
+  );
   const missingCount =
     isLoading ||
     hasError ||
@@ -226,9 +229,7 @@ export function ReconcileView({
                 onRetrySave={onRetrySave}
                 onAccountBalanceChange={onAccountBalanceChange}
               />
-              {bills.accountBills.length > 0 && (
-                <ReconcileBillsView {...bills} />
-              )}
+              {hasBills && <ReconcileBillsView {...bills} month={month} />}
               {cards.length > 0 && (
                 <ReconcileCardInputsView
                   cardPayments={cardPayments}

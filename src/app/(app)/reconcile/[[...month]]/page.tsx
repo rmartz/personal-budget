@@ -44,7 +44,6 @@ export default function ReconcilePage() {
     month,
     entries,
     inputs.enteredAt,
-    billEdits.hasFocus,
   );
   const pastMonth = usePastMonthValues(uid, month);
   const hasEnded = hasIsoMonthEndedEverywhere(month, new Date());
@@ -71,10 +70,9 @@ export default function ReconcilePage() {
         accountBalances={shown.accountBalances}
         accounts={reconciliation.accounts}
         bills={{
-          accountBills: reconciliation.accountBills,
+          ...reconciliation.bills,
           editedAmounts: billEdits.amounts,
           onAmountChange: billEdits.setAmount,
-          onFocusChange: billEdits.changeFocus,
           onLeave: billEdits.leave,
           onRetry: billEdits.retry,
           saves: billEdits.saves,

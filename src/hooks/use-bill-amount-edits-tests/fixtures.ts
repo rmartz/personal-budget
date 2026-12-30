@@ -61,7 +61,7 @@ export async function renderEdits() {
   const { rerender, result, unmount } = renderHook(
     ({ month }) => {
       const edits = useBillAmountEdits("uid-1", month);
-      useLedgersInMonth("uid-1", month, "2027-01-15", edits.hasFocus);
+      useLedgersInMonth("uid-1", month, "2027-01-15");
       return edits;
     },
     {
@@ -72,27 +72,13 @@ export async function renderEdits() {
   );
   await settle();
   vi.mocked(getLedgerMonthFigures).mockClear();
-  const focus = () => {
-    act(() => {
-      result.current.changeFocus(true);
-    });
-  };
-  /** Leaves the input for another control among the Bills. */
-  const moveOn = () => {
-    act(() => {
-      result.current.leave(id);
-    });
-  };
   return {
     blur: () => {
-      moveOn();
       act(() => {
-        result.current.changeFocus(false);
+        result.current.leave(id);
       });
     },
     client,
-    focus,
-    moveOn,
     rerender,
     retry: () => {
       act(() => {
@@ -102,7 +88,6 @@ export async function renderEdits() {
     shown: () => result.current.amounts,
     state: () => result.current.saves[id]?.state,
     type: (amount: number | undefined) => {
-      focus();
       act(() => {
         result.current.setAmount(electric, amount);
       });

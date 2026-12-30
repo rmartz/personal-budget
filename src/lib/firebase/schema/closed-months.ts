@@ -117,6 +117,27 @@ const outcomeSchema = z.object({
 
 const rowSchema = { id: z.string(), name: z.string() };
 
+/** Why a month listed a Bill payment it didn't count. */
+const UNCOUNTED_REASONS = [
+  // Dated before its account's balance was entered, which reflects it.
+  "inBalance",
+  // No balance entered covers its day.
+  "notCovered",
+] as const;
+export type UncountedReason = (typeof UNCOUNTED_REASONS)[number];
+
+const expenseRowSchema = z.object({
+  ...rowSchema,
+  amount: z.number(),
+  estimated: z.literal(true).optional(),
+  // A Bill's payment (#1291); absent on months closed before it. A bad
+  // value reads as none, so it can't hide the month.
+  billId: z.string().optional().catch(undefined),
+  dueOn: calendarDaySchema.optional().catch(undefined),
+  ledgerId: z.string().optional().catch(undefined),
+  uncounted: z.enum(UNCOUNTED_REASONS).optional().catch(undefined),
+});
+
 const FirebaseClosedMonthSchema = z.object({
   accounts: listOf(z.object({ ...rowSchema, balance: z.number().optional() })),
   alreadyInvested: z.number().optional(),
@@ -128,18 +149,7 @@ const FirebaseClosedMonthSchema = z.object({
     }),
   ),
   closedAt: z.iso.datetime(),
-  expenses: listOf(
-    z.object({
-      ...rowSchema,
-      amount: z.number(),
-      estimated: z.literal(true).optional(),
-      // A Bill's payment (#1291); absent on months closed before it. A bad
-      // value reads as none, so it can't hide the month.
-      billId: z.string().optional().catch(undefined),
-      dueOn: calendarDaySchema.optional().catch(undefined),
-      ledgerId: z.string().optional().catch(undefined),
-    }),
-  ),
+  expenses: listOf(expenseRowSchema),
   holdings: listOf(
     z.object({
       ...rowSchema,
@@ -147,6 +157,7 @@ const FirebaseClosedMonthSchema = z.object({
       estimated: z.literal(true).optional(),
     }),
   ),
+  otherMonthExpenses: listOf(expenseRowSchema),
   outcome: outcomeSchema,
   posture: z.enum(Posture),
 });
@@ -176,9 +187,9 @@ export interface ClosedMonthCardRow extends ClosedMonthRow {
 }
 
 /**
- * A bill the month counted toward a target, and the amount it counted at.
- * Since #1291 it is one payment of a Bill, whose `id` is the payment's
- * transaction id; the optional fields are set only then.
+ * A bill of the month, and the amount it had when the month closed. Since
+ * #1291 it is one payment of a Bill, whose `id` is the payment's transaction
+ * id; the optional fields are set only then.
  */
 export interface ClosedMonthExpenseRow extends ClosedMonthRow {
   amount: number;
@@ -190,6 +201,8 @@ export interface ClosedMonthExpenseRow extends ClosedMonthRow {
   estimated: boolean;
   /** The Ledger that paid it. */
   ledgerId?: string;
+  /** Why the month didn't count it toward a target; absent when it did. */
+  uncounted?: UncountedReason;
 }
 
 export interface ClosedMonth {
@@ -198,8 +211,14 @@ export interface ClosedMonth {
   alreadyInvested: number;
   cards: ClosedMonthCardRow[];
   closedAt: Date;
+  /** Since #1291, every Bill payment dated in the month. */
   expenses: ClosedMonthExpenseRow[];
   holdings: ClosedMonthHoldingRow[];
+  /**
+   * The Bill payments of other months that it kept cash for (#1291), each
+   * counted. Empty for a month closed before it.
+   */
+  otherMonthExpenses: ClosedMonthExpenseRow[];
   outcome: ReconciliationOutcome;
   /** The posture the outcome was worked out under. */
   posture: Posture;
@@ -218,6 +237,23 @@ function withAccountTransfers(
     : { ...result, accountTransfers: result.accountTransfers ?? [] };
 }
 
+function expenseFromFirebase({
+  estimated,
+  ...row
+}: z.output<typeof expenseRowSchema>): ClosedMonthExpenseRow {
+  return { ...definedOnly(row), estimated: estimated === true };
+}
+
+function expenseToFirebase({
+  estimated,
+  ...row
+}: ClosedMonthExpenseRow): z.input<typeof expenseRowSchema> {
+  return {
+    ...definedOnly(row),
+    ...(estimated ? { estimated: true as const } : {}),
+  };
+}
+
 export function firebaseToClosedMonth(data: unknown): ClosedMonth {
   const parsed = FirebaseClosedMonthSchema.parse(data);
   return {
@@ -225,14 +261,12 @@ export function firebaseToClosedMonth(data: unknown): ClosedMonth {
     alreadyInvested: parsed.alreadyInvested ?? 0,
     cards: parsed.cards,
     closedAt: parseIsoTimestamp(parsed.closedAt),
-    expenses: parsed.expenses.map(({ estimated, ...row }) => ({
-      ...definedOnly(row),
-      estimated: estimated === true,
-    })),
+    expenses: parsed.expenses.map(expenseFromFirebase),
     holdings: parsed.holdings.map(({ estimated, ...row }) => ({
       ...row,
       estimated: estimated === true,
     })),
+    otherMonthExpenses: parsed.otherMonthExpenses.map(expenseFromFirebase),
     outcome: {
       ...parsed.outcome,
       result:
@@ -267,14 +301,12 @@ export function closedMonthToFirebase(
     alreadyInvested: closed.alreadyInvested,
     cards: closed.cards.map(definedOnly),
     closedAt: formatIsoTimestamp(closed.closedAt),
-    expenses: closed.expenses.map(({ estimated, ...row }) => ({
-      ...definedOnly(row),
-      ...(estimated ? { estimated: true as const } : {}),
-    })),
+    expenses: closed.expenses.map(expenseToFirebase),
     holdings: closed.holdings.map(({ estimated, ...row }) => ({
       ...definedOnly(row),
       ...(estimated ? { estimated: true as const } : {}),
     })),
+    otherMonthExpenses: closed.otherMonthExpenses.map(expenseToFirebase),
     outcome: definedOnly({
       ...outcome,
       result:

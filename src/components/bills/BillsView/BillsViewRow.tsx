@@ -78,7 +78,7 @@ export function BillsViewRow({
           <span className="hidden w-20 text-muted-foreground sm:block">
             {due}
           </span>
-          <span className="w-28 shrink-0 text-right whitespace-nowrap tabular-nums">
+          <span className="w-28 shrink-0 text-right whitespace-nowrap">
             {estimated && (
               <span className="mr-1 text-xs text-muted-foreground">
                 {COPY.estimatedMarker}

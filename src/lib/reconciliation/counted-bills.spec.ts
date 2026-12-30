@@ -82,12 +82,12 @@ describe("countedBills — each account's own window", () => {
   });
 
   it("counts nothing on an account with no balance entered", () => {
-    expect(
-      counted({
-        billPayments: [payment("rent", "2027-01-20", "late")],
-        cashEnteredOn: { early: "2027-01-01" },
-      }),
-    ).toEqual({ payments: [], windows: [] });
+    const { payments, placed: all } = counted({
+      billPayments: [payment("rent", "2027-01-20", "late")],
+      cashEnteredOn: { early: "2027-01-01" },
+    });
+    expect(payments).toEqual([]);
+    expect(all).toMatchObject([{ id: "rent", uncounted: "notCovered" }]);
   });
 
   it("counts both payments of a Bill due twice in the window", () => {
@@ -128,11 +128,23 @@ describe("countedBills — each account's own window", () => {
     ).toEqual(["early: c", "early: a", "early: b"]);
   });
 
-  it("gives the window of an account whose payments all fall outside it", () => {
+  it("says why it leaves out a payment before or after the window", () => {
+    // Late covers Jan 15 – Feb 14.
     expect(
-      counted({ billPayments: [payment("rent", "2027-02-20", "late")] })
-        .windows,
-    ).toEqual([{ accountId: "late", from: "2027-01-15", to: "2027-02-14" }]);
+      counted({
+        billPayments: [
+          payment("before", "2027-01-14", "late"),
+          payment("first", "2027-01-15", "late"),
+          payment("last", "2027-02-14", "late"),
+          payment("after", "2027-02-15", "late"),
+        ],
+      }).placed.map(({ id, uncounted }) => [id, uncounted]),
+    ).toEqual([
+      ["before", "inBalance"],
+      ["first", undefined],
+      ["last", undefined],
+      ["after", "notCovered"],
+    ]);
   });
 });
 

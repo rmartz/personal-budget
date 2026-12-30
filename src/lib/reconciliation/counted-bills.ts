@@ -1,3 +1,5 @@
+import type { CalendarDay } from "@/lib/dates";
+import type { UncountedReason } from "@/lib/firebase/schema/closed-months";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
@@ -26,16 +28,19 @@ export interface CountedBillPayment extends LedgerBillPayment {
   accountId: string;
 }
 
-/** The window of an account that pays Bills. */
-export interface AccountBillWindow extends BillWindow {
-  accountId: string;
+/** A payment on the account that pays it, counted or not. */
+export interface PlacedBillPayment extends CountedBillPayment {
+  /** Why it isn't counted; absent when it is. */
+  uncounted?: UncountedReason;
 }
 
 export interface CountedBills {
   /** Each counted payment once, by date. */
   payments: CountedBillPayment[];
-  /** Each account with a payment on it, counted or not, in account order. */
-  windows: AccountBillWindow[];
+  /** Those and the ones not counted, by date. */
+  placed: PlacedBillPayment[];
+  /** The account that pays the Bills that name none. */
+  primaryAccountId?: string;
 }
 
 export type CountedBillsInputs = Pick<
@@ -74,19 +79,29 @@ export function countedBills(inputs: CountedBillsInputs): CountedBills {
     }),
   );
   const primaryId = billPrimaryId(inputs, windows);
-  const placed = placedOn(inputs, primaryId);
-  const paying = new Set(placed.map(({ accountId }) => accountId));
+  const all = placedOn(inputs, primaryId).toSorted(
+    (a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name),
+  );
   return {
-    payments: inWindow(placed, windows).toSorted(
-      (a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name),
-    ),
-    windows: accounts.flatMap(({ id }) => {
-      const window = windows.get(id);
-      return window === undefined || !paying.has(id)
-        ? []
-        : [{ accountId: id, ...window }];
+    payments: inWindow(all, windows),
+    placed: all.map((payment) => {
+      const uncounted = uncountedReason(
+        windows.get(payment.accountId),
+        payment.date,
+      );
+      return uncounted === undefined ? payment : { ...payment, uncounted };
     }),
+    ...(primaryId !== undefined ? { primaryAccountId: primaryId } : {}),
   };
+}
+
+/** Why the window of the account that pays it leaves out a payment. */
+function uncountedReason(
+  window: BillWindow | undefined,
+  date: CalendarDay,
+): UncountedReason | undefined {
+  if (window === undefined || date > window.to) return "notCovered";
+  return date < window.from ? "inBalance" : undefined;
 }
 
 /** Each payment on its account, the unassigned ones on `primaryId`. */

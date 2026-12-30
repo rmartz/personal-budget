@@ -15,9 +15,9 @@ import {
   estimateHoldingValues,
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
-import { billsByAccount } from "@/lib/reconciliation/bill-groups";
 import { cardPayments } from "@/lib/reconciliation/card-payments";
 import { countedBills } from "@/lib/reconciliation/counted-bills";
+import { monthBills } from "@/lib/reconciliation/month-bills";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
@@ -40,8 +40,6 @@ export function useReconciliation(
   entries: ReconciliationEntryValues,
   /** When each cash and holding balance was entered (#1210). */
   enteredAt?: BalanceEntryTimes,
-  /** The ledger figures aren't to be read again for now (#1291). */
-  areFiguresPaused = false,
 ) {
   const accountsQuery = useReconciliationAccounts(uid);
   const cardsQuery = useCreditCards(uid);
@@ -53,12 +51,7 @@ export function useReconciliation(
   // The month's figures count the transactions dated by the browser's today
   // (#1157).
   const postedThrough = usePostedThroughDay();
-  const figuresQuery = useLedgersInMonth(
-    uid,
-    month,
-    postedThrough,
-    areFiguresPaused,
-  );
+  const figuresQuery = useLedgersInMonth(uid, month, postedThrough);
 
   const { creditCards: cards, loadedCards } = cardsQuery;
   const accounts = accountsQuery.reconciliationAccounts;
@@ -142,10 +135,10 @@ export function useReconciliation(
   );
   const calculated = useMemo(() => calculateReconciliation(inputs), [inputs]);
 
-  // The very payments the outcome counted, for the rows that list them.
-  const accountBills = useMemo(
-    () => billsByAccount(countedBills(inputs), inputs.accounts),
-    [inputs],
+  // From the same counting as the outcome, so the rows say what it counted.
+  const bills = useMemo(
+    () => monthBills(countedBills(inputs), inputs.accounts, month),
+    [inputs, month],
   );
 
   const primaryAccountId =
@@ -186,9 +179,9 @@ export function useReconciliation(
     : calculated;
 
   return {
-    /** The Bill payments the outcome counted, by account (#1291). */
-    accountBills,
     accounts,
+    /** The month's Bills, and those of other months it counts (#1291). */
+    bills,
     /** Each card's statement owed, on the Everyday account that pays it. */
     cardPayments: payments,
     cards,

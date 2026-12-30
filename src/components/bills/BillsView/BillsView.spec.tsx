@@ -1,6 +1,13 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { BILL_DUE_LINE_COPY } from "@/components/bills/BillDueLine/BillDueLine.copy";
 import {
   BILLS_VIEW_COPY as COPY,
   BillsView,
@@ -12,47 +19,66 @@ import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 stubSwipeActionsWidth(160);
 afterEach(cleanup);
 
-const insurance = makeBillEntry();
-const rent = makeBillEntry({ bill: { id: "rent", name: "Rent" } });
+const dueOn = (day: string) => ({
+  nextPayment: { amount: 600, dueOn: day, estimated: false },
+});
+const insurance = makeBillEntry({ facts: dueOn("2027-03-03") });
+const rent = makeBillEntry({
+  bill: { id: "rent", name: "Rent" },
+  facts: dueOn("2027-03-03"),
+});
 const vet = makeBillEntry({
   bill: { id: "vet", ledgerId: "pets", name: "Vet Plan" },
+  facts: dueOn("2027-02-10"),
   ledgerName: "Pets",
 });
 
 function renderView(props: Partial<BillsViewProps> = {}) {
   const handlers = { onAdd: vi.fn(), onDelete: vi.fn(), onEdit: vi.fn() };
-  render(
-    <BillsView
-      accounts={[]}
-      bills={[insurance, rent, vet]}
-      cards={[]}
-      {...handlers}
-      {...props}
-    />,
-  );
+  render(<BillsView bills={[insurance, rent, vet]} {...handlers} {...props} />);
   return handlers;
 }
 
-function linksIn(list: string) {
-  return [
-    ...screen.getByRole("list", { name: list }).querySelectorAll("a"),
-  ].map((link) => link.getAttribute("href"));
-}
+const rowOf = (name: string) =>
+  screen.getByRole("link", { name }).closest("li")?.textContent ?? "";
 
 describe("BillsView", () => {
-  it("groups the Bills by Ledger, each linked to its page", () => {
-    renderView();
-    expect([linksIn("Home"), linksIn("Pets")]).toEqual([
-      ["/bills/insurance", "/bills/rent"],
-      ["/bills/vet"],
-    ]);
-  });
-
-  it("links each Ledger's heading to its page", () => {
+  it("lists every Ledger's Bills together, by next due date, then name", () => {
     renderView();
     expect(
-      screen.getByRole("link", { name: "Pets" }).getAttribute("href"),
-    ).toBe("/ledgers/pets");
+      within(screen.getByRole("list", { name: COPY.title }))
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/bills/vet", "/bills/insurance", "/bills/rent"]);
+  });
+
+  it("gives a Bill's Ledger, next due date and amount", () => {
+    renderView();
+    expect(rowOf("Vet Plan")).toContain("Pets");
+    expect(rowOf("Vet Plan")).toContain("Feb 10");
+    expect(rowOf("Vet Plan")).toContain("$600.00");
+  });
+
+  it("marks an amount that is an estimate, and no other", () => {
+    const water = makeBillEntry({
+      bill: { id: "water", name: "Water" },
+      facts: {
+        nextPayment: { amount: 90, dueOn: "2027-02-10", estimated: true },
+      },
+    });
+    renderView({ bills: [rent, water] });
+    expect(rowOf("Water")).toContain(COPY.estimatedMarker);
+    expect(rowOf("Rent")).not.toContain(COPY.estimatedMarker);
+  });
+
+  it("warns of a payment that would overdraw its Ledger, and no other", () => {
+    const short = makeBillEntry({
+      bill: { id: "water", name: "Water" },
+      facts: { overdraws: true },
+    });
+    renderView({ bills: [rent, short] });
+    expect(rowOf("Water")).toContain(BILL_DUE_LINE_COPY.overdrawsWarning);
+    expect(rowOf("Rent")).not.toContain(BILL_DUE_LINE_COPY.overdrawsWarning);
   });
 
   it.each([

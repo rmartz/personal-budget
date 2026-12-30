@@ -1,16 +1,14 @@
 "use client";
 
+import { OtherMonthBills } from "@/components/reconcile/ReconcileBillsView/OtherMonthBills";
 import { ReconcileBillRow } from "@/components/reconcile/ReconcileBillsView/ReconcileBillRow";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
-import { UpcomingBills } from "@/components/reconcile/ReconcileBillsView/UpcomingBills";
 import { formatIsoMonthName, shiftIsoMonth } from "@/lib/dates";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
-import type { MonthBill } from "@/lib/reconciliation/month-bills";
+import type { MonthBills } from "@/lib/reconciliation/month-bills";
 
-export interface ReconcileBillsViewProps {
-  /** The month's Bills, each with its payments due in it. */
-  bills: MonthBill[];
+export interface ReconcileBillsViewProps extends MonthBills {
   /** What each edited input shows until its payment has it, by payment id. */
   editedAmounts?: Record<string, number | undefined>;
   /** `YYYY-MM` */
@@ -24,44 +22,34 @@ export interface ReconcileBillsViewProps {
   /** Its failed save is to be tried again. */
   onRetry: (paymentId: string) => void;
   saves?: Record<string, FieldSave>;
-  /** Next month's Bills that the month's figures count. */
-  upcomingBills: MonthBill[];
 }
 
 /**
  * The month's Bill payments, from its 1st through its last day, each Bill
- * once. Next month's that the figures count are apart, since they aren't
- * closed with this month.
+ * once. Those of the months around it that the figures count are apart, since
+ * they aren't closed with this month.
  */
 export function ReconcileBillsView({
   bills,
+  earlier,
   editedAmounts = {},
   month,
   onAmountChange,
   onLeave,
   onRetry,
   saves = {},
-  upcomingBills,
+  upcoming,
 }: ReconcileBillsViewProps) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <section className="space-y-3">
-        <div>
-          <h3 className="text-sm font-semibold">{COPY.heading}</h3>
-          {bills.some(({ payments }) =>
-            payments.some(({ isInBalance }) => isInBalance),
-          ) && (
-            <p className="text-xs text-muted-foreground">
-              {COPY.inBalanceNote}
-            </p>
-          )}
-        </div>
+        <h3 className="text-sm font-semibold">{COPY.heading}</h3>
         {bills.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {COPY.noneDueIn({ month: formatIsoMonthName(month) })}
           </p>
         ) : (
-          <ul aria-label={COPY.heading} className="space-y-3">
+          <ul aria-label={COPY.heading} className="space-y-2">
             {bills.map((bill) => (
               <ReconcileBillRow
                 key={bill.billId}
@@ -87,11 +75,20 @@ export function ReconcileBillsView({
           </ul>
         )}
       </section>
-      {upcomingBills.length > 0 && (
-        <UpcomingBills
-          bills={upcomingBills}
+      {earlier.length > 0 && (
+        <OtherMonthBills
+          bills={earlier}
+          dueIn={shiftIsoMonth(month, -1)}
+          heading={COPY.earlierHeading}
           month={month}
-          upcomingMonth={shiftIsoMonth(month, 1)}
+        />
+      )}
+      {upcoming.length > 0 && (
+        <OtherMonthBills
+          bills={upcoming}
+          dueIn={shiftIsoMonth(month, 1)}
+          heading={COPY.upcomingHeading}
+          month={month}
         />
       )}
     </div>

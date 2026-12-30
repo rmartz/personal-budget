@@ -28,43 +28,13 @@ vi.mock("@/services/payment-amount", () => ({
 setUpEdits();
 
 describe("useBillAmountEdits — once saved", () => {
-  it("reads the figures only once focus has left the input", async () => {
-    const { blur, shown, state, type } = await renderEdits();
+  it("reads the figures while focus is still in the input", async () => {
+    const { shown, state, type } = await renderEdits();
     type(131.5);
     await pause();
     expect(state()).toBe("saved");
-    expect(getLedgerMonthFigures).not.toHaveBeenCalled();
-    blur();
-    await settle();
     expect(getLedgerMonthFigures).toHaveBeenCalled();
     expect(shown()).toEqual({});
-  });
-
-  it("doesn't read them while focus moves between Bills", async () => {
-    const { blur, moveOn, type } = await renderEdits();
-    type(131.5);
-    moveOn();
-    await settle();
-    expect(getLedgerMonthFigures).not.toHaveBeenCalled();
-    blur();
-    await settle();
-    expect(getLedgerMonthFigures).toHaveBeenCalled();
-  });
-
-  it("drops a read under way when a Bill's input gets focus", async () => {
-    const reading = Promise.withResolvers<LedgersInMonth>();
-    vi.mocked(getLedgerMonthFigures).mockReturnValue(reading.promise);
-    const { blur, client, focus, type } = await renderEdits();
-    type(131.5);
-    blur();
-    await settle();
-    focus();
-    reading.resolve({ billPayments: [], ledgers: [] });
-    await settle();
-    expect(client.isFetching()).toBe(0);
-    expect(
-      client.getQueryData(["ledger-figures", "uid-1", "2027-01", "2027-01-15"]),
-    ).not.toEqual({ billPayments: [], ledgers: [] });
   });
 
   it("reads them after a save that fails too", async () => {
@@ -78,19 +48,6 @@ describe("useBillAmountEdits — once saved", () => {
     blur();
     await settle();
     expect(state()).toBe("failed");
-    expect(getLedgerMonthFigures).toHaveBeenCalled();
-  });
-
-  it("reads them after a retry, whose button goes without a blur", async () => {
-    vi.mocked(updatePaymentAmount).mockRejectedValueOnce(new Error("offline"));
-    const { focus, moveOn, retry, state, type } = await renderEdits();
-    type(131.5);
-    moveOn();
-    await settle();
-    expect(state()).toBe("failed");
-    focus();
-    retry();
-    await settle();
     expect(getLedgerMonthFigures).toHaveBeenCalled();
   });
 

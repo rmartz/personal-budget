@@ -75,10 +75,11 @@ async function closeMonth(
     buildClosedMonth(
       {
         ...live.setup,
-        bills: live.countedBills,
+        bills: live.billPayments,
         entries: live.entries,
         holdingEstimates: live.holdingEstimates,
         holdings: live.holdings,
+        month: stored.month,
         outcome: live.outcome,
         posture: live.posture,
       },

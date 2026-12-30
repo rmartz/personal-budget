@@ -3,7 +3,6 @@ import type { QueryClient } from "@tanstack/react-query";
 /**
  * Settles once every Ledger figure on screen has been read since it was
  * invalidated. A failed refetch keeps the last figures, so it doesn't count.
- * Figures whose reading is paused (`useLedgersInMonth`) are still waited for.
  */
 export function ledgerFiguresRead(
   queryClient: QueryClient,

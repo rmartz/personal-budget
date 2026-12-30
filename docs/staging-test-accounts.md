@@ -81,7 +81,8 @@ Good to know:
   to the rewards card, so Reconcile never lists it). Household has the Phone and
   Water Bills. The app writes their payments on its first server read. Pursue
   Checking's balance was entered on the 15th (or today, before then), so
-  `/reconcile` counts its Bills from that day through the 14th of next month;
+  `/reconcile` counts its Bills from that day through the 14th of next month,
+  marks earlier ones "In balance" and lists next month's under Upcoming Bills;
   Thrift Checking has no balance yet and counts from today. Older closed months
   have only their old monthly bills, so `/reconcile` shows them closed with no
   result. To see the load error, on `/bills` make `window.fetch` reject URLs
@@ -93,8 +94,10 @@ Good to know:
   Internet, $50, on the 8th. On `/accounts` set Pursue Checking's reserve to
   $1,500. On `/reconcile` keep Pursue Checking's balance, and enter Thrift
   Checking 2,000 and Alley Savings 20,000. Changing Gas to 6 makes Thrift
-  Checking Primary once focus leaves the Bills. To see both accounts' windows
-  side by side instead, choose Pursue Checking as Primary first.
+  Checking Primary: Rent then stops naming it, the Bills that name no account
+  are counted from the day its balance was entered, and no row moves.
+- **To see Earlier Bills on `/reconcile`,** go to next month and enter a balance
+  there, with a Bill due before the 1st.
 - **To see a Bill's payment post without waiting,** give the Bill a first due
   day of tomorrow, then edit it to today.
 - **Balances settle once per day**: a day's deposits and expenses net out before

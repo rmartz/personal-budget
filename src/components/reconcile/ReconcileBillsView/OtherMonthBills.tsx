@@ -7,33 +7,35 @@ import { formatCalendarDayNoYear, formatIsoMonthName } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
 import type { MonthBill } from "@/lib/reconciliation/month-bills";
 
-export interface UpcomingBillsProps {
-  /** Next month's payments that this month's figures count. */
+export interface OtherMonthBillsProps {
+  /** The payments of `dueIn` that the month's figures count. */
   bills: MonthBill[];
+  /** `YYYY-MM`: the month the Bills are due in. */
+  dueIn: string;
+  heading: string;
   /** `YYYY-MM`: the month being reconciled. */
   month: string;
-  /** `YYYY-MM`: the month the Bills are due in. */
-  upcomingMonth: string;
 }
 
-/** Next month's Bills that this month keeps cash for, to read only. */
-export function UpcomingBills({
+/** Another month's Bills that this month keeps cash for, to read only. */
+export function OtherMonthBills({
   bills,
+  dueIn,
+  heading,
   month,
-  upcomingMonth,
-}: UpcomingBillsProps) {
+}: OtherMonthBillsProps) {
   return (
-    <section className="space-y-3 rounded-lg border border-dashed p-3">
+    <section className="space-y-2 rounded-lg border border-dashed p-3">
       <div>
-        <h3 className="text-sm font-semibold">{COPY.upcomingHeading}</h3>
+        <h3 className="text-sm font-semibold">{heading}</h3>
         <p className="text-xs text-muted-foreground">
-          {COPY.upcomingNote({
+          {COPY.otherMonthNote({
+            dueIn: formatIsoMonthName(dueIn),
             month: formatIsoMonthName(month),
-            upcoming: formatIsoMonthName(upcomingMonth),
           })}
         </p>
       </div>
-      <ul aria-label={COPY.upcomingHeading} className="space-y-2">
+      <ul aria-label={heading} className="space-y-2">
         {bills.map((bill) => (
           <li key={bill.billId} className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
@@ -48,7 +50,7 @@ export function UpcomingBills({
                 ]}
               />
             </div>
-            <span className="shrink-0 text-right text-sm tabular-nums">
+            <span className="shrink-0 text-right text-sm">
               {bill.payments.some(({ estimated }) => estimated) && (
                 <span className="mr-1 text-xs text-muted-foreground">
                   {COPY.estimatedMarker}

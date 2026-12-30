@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { RECONCILE_BILLS_VIEW_COPY as BILLS_COPY } from "@/components/reconcile/ReconcileBillsView";
 import { ReconcileClosedInputsView } from "@/components/reconcile/ReconcileClosedInputsView";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
@@ -36,25 +37,48 @@ describe("ReconcileClosedInputsView", () => {
     );
   });
 
-  it("lists the Bill payments a month reserved, with their dates (#1291)", () => {
+  const phone = (dueOn: string) => ({
+    amount: 60,
+    billId: "phone",
+    dueOn,
+    estimated: false,
+    id: `phone_${dueOn}`,
+    ledgerId: "home",
+    name: "Phone",
+  });
+
+  it("lists the month's Bills, each due date under its Bill (#1291)", () => {
     expect(
       listText(
         makeClosedMonth({
           expenses: [
-            {
-              amount: 1900,
-              billId: "rent",
-              dueOn: "2027-01-15",
-              estimated: false,
-              id: "rent_2027-01-15",
-              ledgerId: "home",
-              name: "Rent",
-            },
+            { ...phone("2027-01-05"), uncounted: "inBalance" },
+            phone("2027-01-19"),
           ],
         }),
-        COPY.reservedBillsHeading,
+        COPY.billsHeading,
       ),
-    ).toBe("RentJan 15$1,900.00");
+    ).toBe(
+      `PhoneJan 5${BILLS_COPY.inBalance} ${BILLS_COPY.inBalanceHint}$60.00Jan 19$60.00`,
+    );
+  });
+
+  it("lists apart the Bills of other months it kept cash for", () => {
+    expect(
+      listText(
+        makeClosedMonth({ otherMonthExpenses: [phone("2027-02-02")] }),
+        COPY.otherMonthBillsHeading,
+      ),
+    ).toBe("PhoneFeb 2$60.00");
+  });
+
+  it("shows a month closed before Bills had due dates as it did", () => {
+    expect(listText(makeClosedMonth(), COPY.expensesHeading)).toBe(
+      `Rent$1,900.00Electric${COPY.estimatedMarker} ${COPY.estimatedHint}$95.00`,
+    );
+    expect(
+      screen.queryByRole("list", { name: COPY.otherMonthBillsHeading }),
+    ).toBeNull();
   });
 
   it("shows both of a card's balances", () => {

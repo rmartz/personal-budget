@@ -106,16 +106,14 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     );
   }
 
-  it("lists the payments the outcome counted under their account", async () => {
+  it("lists what the outcome counted, next month's apart", async () => {
     const { result } = renderWithBill();
     await waitFor(() => {
-      expect(result.current.accountBills).toMatchObject([
-        {
-          accountId: "checking",
-          payments: [{ id: electric.id }],
-          window: { from: "2026-05-20", to: "2026-06-19" },
-        },
-      ]);
+      expect(result.current.bills).toMatchObject({
+        bills: [],
+        earlier: [],
+        upcoming: [{ payments: [{ id: electric.id }] }],
+      });
     });
     expect(result.current.outcome.result?.tierTargets.shortTerm).toBe(120);
     expect(result.current.outcome.estimatedExpenseIds).toEqual([electric.id]);
@@ -166,8 +164,8 @@ describe("useReconciliation — Bill payments (#1291)", () => {
       cashEnteredOn: {},
     });
     await waitFor(() => {
-      expect(result.current.accountBills).toMatchObject([
-        { window: { from: "2026-06-01", to: "2026-06-30" } },
+      expect(result.current.bills.upcoming).toMatchObject([
+        { payments: [{ id: electric.id }] },
       ]);
     });
   });

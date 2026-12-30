@@ -41,9 +41,7 @@ export default function BillsPage() {
   return (
     <>
       <BillsView
-        accounts={loadedAccounts}
         bills={bills}
-        cards={loadedCards}
         hasError={error !== undefined}
         isLoading={isLoading}
         onAdd={

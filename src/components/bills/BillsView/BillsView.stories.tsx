@@ -3,7 +3,6 @@ import { fn } from "storybook/test";
 
 import { BillsView } from "@/components/bills/BillsView";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
 /** Name, Ledger, next due date and amount; "est." marks a varying Bill's. */
 const SAMPLE_BILLS = (
@@ -34,15 +33,7 @@ const SAMPLE_BILLS = (
 
 const meta: Meta<typeof BillsView> = {
   args: {
-    accounts: [
-      {
-        id: "thrift",
-        name: "Thrift Checking",
-        tier: ReconciliationAccountTier.ShortTerm,
-      },
-    ],
     bills: SAMPLE_BILLS,
-    cards: [],
     onAdd: fn(),
     onDelete: fn(),
     onEdit: fn(),

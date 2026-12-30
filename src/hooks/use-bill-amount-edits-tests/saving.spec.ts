@@ -12,6 +12,7 @@ import {
   setUpEdits,
   wait,
 } from "@/hooks/use-bill-amount-edits-tests/fixtures";
+import { getLedgerMonthFigures } from "@/services/ledger-figures";
 import { updatePaymentAmount } from "@/services/payment-amount";
 
 vi.mock("@/components/reconcile/save-failure-toast", () => ({
@@ -56,6 +57,8 @@ describe("useBillAmountEdits — when it saves", () => {
 
   it("doesn't save again on blur what a pause saved", async () => {
     const { blur, type } = await renderEdits();
+    // The figures don't have the saved amount yet.
+    vi.mocked(getLedgerMonthFigures).mockRejectedValue(new Error("offline"));
     type(131.5);
     await pause();
     type(132);

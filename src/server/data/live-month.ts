@@ -9,8 +9,8 @@ import {
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
 import {
-  type CountedBillPayment,
   countedBills,
+  type PlacedBillPayment,
 } from "@/lib/reconciliation/counted-bills";
 import type {
   LedgerMonthFigures,
@@ -64,8 +64,8 @@ export interface DerivedMonth {
 
 /** A month worked out live, with the setup it was worked out from. */
 export interface LiveMonth extends DerivedMonth {
-  /** The Bill payments the outcome counted (`countedBills`, #1291). */
-  countedBills: CountedBillPayment[];
+  /** The Bill payments around the month, counted or not (#1291). */
+  billPayments: PlacedBillPayment[];
   /**
    * The values the outcome counted: the stored inputs, with what was already
    * traded taken from the month's recorded trades once it has one.
@@ -172,7 +172,7 @@ export async function deriveLiveMonth(
   const balanced = outcomes[Posture.Balanced].result;
   const conservative = outcomes[Posture.Conservative].result;
   return {
-    countedBills: countedBills(shared).payments,
+    billPayments: countedBills(shared).placed,
     entries,
     hasCashAccounts: setup.accounts.length > 0,
     holdingEstimates,

@@ -116,12 +116,33 @@ describe("a closed month's Bills (#1291)", () => {
     name: "Rent",
   };
 
-  it("reads back the payments a month reserved", () => {
-    const closed = makeClosedMonth({ expenses: [payment] });
+  it("reads back the month's payments and those of other months", () => {
+    const closed = makeClosedMonth({
+      expenses: [{ ...payment, uncounted: "inBalance" }],
+      otherMonthExpenses: [payment],
+    });
     expect(
-      firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed)))
-        .expenses,
-    ).toEqual([payment]);
+      firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed))),
+    ).toMatchObject({
+      expenses: [{ ...payment, uncounted: "inBalance" }],
+      otherMonthExpenses: [payment],
+    });
+  });
+
+  it("reads a reason it doesn't know as none, not as a bad month", () => {
+    const stored = {
+      ...(throughRtdb(closedMonthToFirebase(makeClosedMonth())) as object),
+      expenses: [{ amount: 60, id: "phone", name: "Phone", uncounted: "new" }],
+    };
+    expect(firebaseToClosedMonth(stored).expenses).toEqual([
+      { amount: 60, estimated: false, id: "phone", name: "Phone" },
+    ]);
+  });
+
+  it("reads no other months' payments on a month closed before them", () => {
+    const stored = throughRtdb(closedMonthToFirebase(makeClosedMonth()));
+    expect(stored).not.toHaveProperty("otherMonthExpenses");
+    expect(firebaseToClosedMonth(stored)).toEqual(makeClosedMonth());
   });
 
   it("reads the amounts of a month closed before Bills had Ledgers as stored", () => {

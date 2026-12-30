@@ -7,16 +7,10 @@ import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { BillEntry } from "@/lib/bills/bill-entry";
-import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
-import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface BillsViewProps {
-  /** Undefined until the accounts load. */
-  accounts: ReconciliationAccount[] | undefined;
-  /** Every Ledger's Bills, each Ledger's together (`listBills`). */
+  /** Every Ledger's Bills (`listBills`). */
   bills: BillEntry[];
-  /** Undefined until the cards load. */
-  cards: CreditCard[] | undefined;
   /** The Bills failed to load. */
   hasError?: boolean;
   /** The Bills are still loading. */
@@ -27,11 +21,9 @@ export interface BillsViewProps {
   onEdit: (entry: BillEntry) => void;
 }
 
-/** Every Ledger's Bills (#1291, design section 6), grouped by Ledger. */
+/** Every Ledger's Bills in one list (#1291), by next due date. */
 export function BillsView({
-  accounts,
   bills,
-  cards,
   hasError = false,
   isLoading = false,
   onAdd,

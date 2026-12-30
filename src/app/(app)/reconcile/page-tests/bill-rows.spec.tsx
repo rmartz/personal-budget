@@ -5,7 +5,6 @@ import {
   render,
   screen,
   waitFor,
-  within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -106,7 +105,8 @@ beforeEach(() => {
       billPayments: Object.entries(stored).map(([name, amount]) =>
         makeBillPayment({
           amount,
-          date: "2026-06-05",
+          billId: name,
+          date: "2026-05-25",
           estimated: true,
           id: name,
           name,
@@ -124,101 +124,71 @@ afterEach(() => {
 
 function Bills() {
   const edits = useBillAmountEdits("uid-1", MONTH);
-  const { accountBills } = useReconciliation(
-    "uid-1",
-    MONTH,
-    entries,
-    undefined,
-    edits.hasFocus,
-  );
+  const { bills, outcome } = useReconciliation("uid-1", MONTH, entries);
   return (
     <>
       <ReconcileBillsView
-        accountBills={accountBills}
+        {...bills}
+        month={MONTH}
         editedAmounts={edits.amounts}
         onAmountChange={edits.setAmount}
-        onFocusChange={edits.changeFocus}
         onLeave={edits.leave}
         onRetry={edits.retry}
         saves={edits.saves}
       />
-      <button type="button">Elsewhere</button>
+      <output data-testid="primary">{outcome.result?.primaryAccountId}</output>
     </>
   );
 }
 
 const input = (name: string) =>
   screen.getByLabelText<HTMLInputElement>(
-    COPY.amountAriaLabel({ day: "Jun 5", name }),
+    COPY.amountAriaLabel({ day: "May 25", name }),
   );
 const typeIn = (name: string, value: string) => {
   fireEvent.change(input(name), { target: { value } });
 };
-const accountOf = (name: string) =>
-  input(name).closest("ul")?.getAttribute("aria-label");
-
 async function renderBills() {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <Bills />
     </QueryClientProvider>,
   );
-  await screen.findByRole("list", { name: "Early" });
+  await screen.findByRole("list", { name: COPY.heading });
 }
 
-/** Long enough for figures that shouldn't be read to have been. */
-const waitAWhile = () => new Promise((resolve) => setTimeout(resolve, 100));
-
 describe("Bill rows, when a saved amount changes which account is Primary", () => {
-  it("stay while the next Bill is typed in, and move once it is left", async () => {
+  it("keep their place, their focus and the text being typed", async () => {
     await renderBills();
-    input("Electric").focus();
+    const water = input("Water");
     typeIn("Electric", "6");
-    // Where Tab stops between the two inputs.
-    within(input("Electric").closest("li") ?? document.body)
-      .getByRole("button")
-      .focus();
-    await waitFor(() => {
-      expect(stored["Electric"]).toBe(6);
-    });
-    await waitAWhile();
-    expect(accountOf("Water")).toBe("Early");
-    input("Water").focus();
-    typeIn("Water", "2");
+    fireEvent.blur(input("Electric"));
+    water.focus();
+    typeIn("Water", "2.5");
+    water.setSelectionRange(1, 1);
+    // Read with Electric's new amount, and then with Water's.
     await waitFor(
       () => {
-        expect(stored["Water"]).toBe(2);
+        expect(stored).toEqual({ Electric: 6, Water: 2.5 });
+        expect(vi.mocked(getLedgerMonthFigures).mock.calls.length).toBe(3);
       },
       { timeout: 2000 },
     );
-    await waitAWhile();
-    expect(accountOf("Water")).toBe("Early");
-    expect(document.activeElement).toBe(input("Water"));
-    typeIn("Water", "25");
-
-    screen.getByRole("button", { name: "Elsewhere" }).focus();
     await waitFor(() => {
-      expect(accountOf("Water")).toBe("Late");
+      expect(screen.getByTestId("primary").textContent).toBe("late");
     });
-    expect(stored).toEqual({ Electric: 6, Water: 25 });
-    expect(input("Water").value).toBe("25.00");
-  });
-
-  it("stay while the amount itself is typed, its text and caret alone", async () => {
-    await renderBills();
-    input("Electric").focus();
-    typeIn("Electric", "6.5");
-    input("Electric").setSelectionRange(1, 1);
-    await waitFor(
-      () => {
-        expect(stored["Electric"]).toBe(6.5);
-      },
-      { timeout: 2000 },
+    expect(
+      screen
+        .getAllByRole("textbox")
+        .map((box) => box.getAttribute("aria-label")),
+    ).toEqual(
+      ["Electric", "Water"].map((name) =>
+        COPY.amountAriaLabel({ day: "May 25", name }),
+      ),
     );
-    await waitAWhile();
-    expect(accountOf("Electric")).toBe("Early");
-    expect(document.activeElement).toBe(input("Electric"));
-    expect(input("Electric").value).toBe("6.5");
-    expect(input("Electric").selectionStart).toBe(1);
+    expect(input("Water")).toBe(water);
+    expect(document.activeElement).toBe(water);
+    expect(water.value).toBe("2.5");
+    expect(water.selectionStart).toBe(1);
   });
 });

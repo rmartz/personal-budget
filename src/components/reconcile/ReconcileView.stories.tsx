@@ -51,18 +51,20 @@ const rent = makeBillPayment({
   isPosted: false,
 });
 const bills = {
-  accountBills: [
-    {
-      accountId: "checking",
-      accountName: "Checking",
-      payments: [{ ...rent, accountId: "checking" }],
-      window: { from: "2026-05-12", to: "2026-06-11" },
-    },
-  ],
+  bills: [],
+  earlier: [],
   onAmountChange: () => undefined,
-  onFocusChange: () => undefined,
   onLeave: () => undefined,
   onRetry: () => undefined,
+  upcoming: [
+    {
+      billId: rent.billId,
+      isBillDeleted: false,
+      ledgerName: rent.ledgerName,
+      name: rent.name,
+      payments: [{ ...rent, accountId: "checking" }],
+    },
+  ],
 };
 
 export const MissingInputs: Story = {

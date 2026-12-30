@@ -44,7 +44,7 @@ const rentPayment = {
 
 // The entries come from the stored month, as deriveLiveMonth reads them.
 const liveMonth: LiveMonth = {
-  countedBills: [rentPayment],
+  billPayments: [rentPayment],
   entries: storedEntries(makeReconciliation({ month: "2026-12" })),
   hasCashAccounts: true,
   holdingEstimates: {},
@@ -117,7 +117,7 @@ describe("closeEndedMonths", () => {
     ]);
   });
 
-  it("keeps the Bill payments it counted, by their Ledger (#1291)", async () => {
+  it("keeps the month's Bill payments, by their Ledger (#1291)", async () => {
     await closeEndedMonths("uid-1", NOW);
     expect(vi.mocked(writeClosedMonth).mock.lastCall?.[2].expenses).toEqual([
       expect.objectContaining({

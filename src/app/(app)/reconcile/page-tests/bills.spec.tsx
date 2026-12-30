@@ -1,14 +1,7 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  checkingInput,
   reconciliationState,
   renderPage,
   storedMonth,
@@ -32,8 +25,7 @@ vi.mock("@/hooks/use-funded-savings-goals", () => ({
   useFundedSavingsGoals: () => ({ available: 0, posted: [], records: [] }),
 }));
 vi.mock("@/hooks/use-reconciliation", () => ({
-  useReconciliation: (...args: unknown[]): unknown =>
-    mockUseReconciliation(...args),
+  useReconciliation: (): unknown => mockUseReconciliation(),
 }));
 vi.mock("@/hooks/use-stored-reconciliation", () => ({
   useStoredReconciliation: () => storedState(storedMonth),
@@ -60,14 +52,19 @@ const electric = makeBillPayment({
 beforeEach(() => {
   mockUseReconciliation.mockReturnValue({
     ...reconciliationState(true),
-    accountBills: [
-      {
-        accountId: "a1",
-        accountName: "Checking",
-        payments: [{ ...electric, accountId: "a1" }],
-        window: { from: "2026-12-10", to: "2027-01-09" },
-      },
-    ],
+    bills: {
+      bills: [
+        {
+          billId: electric.billId,
+          isBillDeleted: false,
+          ledgerName: electric.ledgerName,
+          name: electric.name,
+          payments: [{ ...electric, accountId: "a1" }],
+        },
+      ],
+      earlier: [],
+      upcoming: [],
+    },
   });
 });
 
@@ -82,21 +79,6 @@ const electricInput = () =>
   );
 
 describe("ReconcilePage — Bill payments", () => {
-  it("pauses the figures while focus is among the Bills", () => {
-    const areFiguresPaused = (): unknown =>
-      mockUseReconciliation.mock.lastCall?.[4];
-    renderPage();
-    expect(areFiguresPaused()).toBe(false);
-    act(() => {
-      electricInput().focus();
-    });
-    expect(areFiguresPaused()).toBe(true);
-    act(() => {
-      checkingInput().focus();
-    });
-    expect(areFiguresPaused()).toBe(false);
-  });
-
   it("marks a saved amount as saved, and announces it", async () => {
     renderPage();
     fireEvent.change(electricInput(), { target: { value: "131.5" } });

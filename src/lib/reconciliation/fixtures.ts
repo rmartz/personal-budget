@@ -202,6 +202,7 @@ export function makeClosedMonth(
     holdings: [
       { balance: 6650, estimated: false, id: "holding-a", name: "Index Fund" },
     ],
+    otherMonthExpenses: [],
     outcome: {
       completeness: { isComplete: true, missingAccountIds: [] },
       estimatedExpenseIds: ["electric"],

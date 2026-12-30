@@ -44,6 +44,7 @@ function makeSource(
       holdingBalances: {},
     },
     holdings: [{ id: "h1", name: "Index Fund", targetPercent: 100 }],
+    month: "2026-12",
     outcome: {
       completeness: { isComplete: true, missingAccountIds: [] },
       estimatedExpenseIds: ["electric_2026-12-20"],
@@ -58,7 +59,7 @@ function makeSource(
 }
 
 describe("buildClosedMonth", () => {
-  it("keeps each counted Bill payment as it was, on its day", () => {
+  it("keeps each Bill payment of the month as it was, on its day", () => {
     expect(buildClosedMonth(makeSource(), CLOSED_AT).expenses).toEqual([
       {
         amount: 1900,
@@ -78,6 +79,42 @@ describe("buildClosedMonth", () => {
         ledgerId: "home",
         name: "Electric",
       },
+    ]);
+  });
+
+  it("says why it didn't count one of the month's payments", () => {
+    const closed = buildClosedMonth(
+      makeSource({ bills: [{ ...rent, uncounted: "inBalance" }, electric] }),
+      CLOSED_AT,
+    );
+    expect(closed.expenses.map(({ uncounted }) => uncounted)).toEqual([
+      "inBalance",
+      undefined,
+    ]);
+  });
+
+  it("keeps the counted payments of other months apart", () => {
+    const at = (date: string, uncounted?: "notCovered") => ({
+      ...rent,
+      date,
+      id: date,
+      ...(uncounted !== undefined ? { uncounted } : {}),
+    });
+    const closed = buildClosedMonth(
+      makeSource({
+        bills: [
+          at("2026-11-30"),
+          at("2026-12-01"),
+          at("2027-01-01"),
+          at("2027-02-01", "notCovered"),
+        ],
+      }),
+      CLOSED_AT,
+    );
+    expect(closed.expenses.map(({ id }) => id)).toEqual(["2026-12-01"]);
+    expect(closed.otherMonthExpenses.map(({ id }) => id)).toEqual([
+      "2026-11-30",
+      "2027-01-01",
     ]);
   });
 
