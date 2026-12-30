@@ -129,8 +129,9 @@ by `period-plan-steps.ts`):
   (`priorSettings`). The current period starts again with its whole amount, and money the month
   doesn't need shows as carried over. Changing only the amount changes the current period by the
   difference. Moving it to other days (weeks from Sunday, not Monday) keeps what was spent since
-  the current period's new start, so spent money never shows as unspent. A new Budget nothing was spent from is rewritten as if created that way, when that
-  asks for no more to start with (`withRepeatRewritten`).
+  the current period's new start, so spent money never shows as unspent. A new Budget nothing
+  was spent from is rewritten as if created that way, when that asks for no more to start with
+  (`withRepeatRewritten`).
 - **Its anchor is a start on or before the day it is saved** (`weeksCadence`,
   `twiceMonthlyCadence`), since no period falls before the anchor. Saving the same schedule again
   keeps the stored anchor (`sameSchedule`), so an edit of the name restarts nothing, and neither

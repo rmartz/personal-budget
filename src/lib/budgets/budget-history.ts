@@ -121,8 +121,9 @@ function amountOf({
 /**
  * `budget` as if it had been created with `edited`'s cadence or amount
  * (#1307), when either has a cadence, or `budget` had one before, and
- * `edited` asks for no more to start with than `budget` opened with. Undefined otherwise: a change that asks
- * for more applies from today, as a raised monthly amount does.
+ * `edited` asks for no more to start with than `budget` opened with.
+ * Undefined otherwise: a change that asks for more applies from today, as a
+ * raised monthly amount does.
  */
 export function withRepeatRewritten(
   budget: BudgetLedgerSavingsGoal,

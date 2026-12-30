@@ -99,8 +99,10 @@ function spentWhenBegan(
 
 /**
  * How `before`'s spending counts in the current period once its cadence or
- * amount changes on `date`: what of the period's amount is already used, and
- * what it had spent when the period started.
+ * amount changes on `date`: what of the period's amount is already used,
+ * what it had spent when the period started, and the spending it knows by day.
+ * A new plan, or one that repeats another way, counts from `date`, so
+ * spending before it never counts against a period it started afresh.
  */
 function spendingKept(
   goalId: string,
@@ -108,7 +110,7 @@ function spendingKept(
   before: PeriodPlan | undefined,
   date: CalendarDay,
   state: ReplayState,
-): { spentAlready: number; spentBefore: number } {
+): Pick<PeriodPlan, "spentBefore" | "spentByDay"> & { spentAlready: number } {
   const spent = state.balances.spent.get(goalId) ?? 0;
   const start = periodContaining(cadence, date)?.start;
   if (
@@ -117,7 +119,11 @@ function spendingKept(
     before.cadence.unit !== cadence.unit ||
     before.cadence.every !== cadence.every
   )
-    return { spentAlready: 0, spentBefore: spent };
+    return {
+      spentAlready: 0,
+      spentBefore: spent,
+      spentByDay: [{ date, spentCents: spent }],
+    };
   const spentBefore = spentWhenBegan(before.spentByDay, start, spent);
   return {
     // On the same schedule the period also keeps what came over from the
@@ -127,6 +133,7 @@ function spendingKept(
       ? before.periodCents - plannedLeftCents(goalId, before, date, state)
       : spent - spentBefore,
     spentBefore,
+    spentByDay: before.spentByDay,
   };
 }
 
@@ -148,7 +155,7 @@ function planFrom(
   const month = calendarDayMonth(date);
   const collected = centsFor(state.forMonth, goal.id, month);
   const need = firstMonthNeedCents(cadence, periodCents, date);
-  const { spentAlready, spentBefore } = spendingKept(
+  const { spentAlready, spentBefore, spentByDay } = spendingKept(
     goal.id,
     { cadence, periodCents },
     before,
@@ -175,7 +182,7 @@ function planFrom(
     periodCents,
     periodStart: periodContaining(cadence, date)?.start,
     spentBefore,
-    spentByDay: before?.spentByDay ?? [],
+    spentByDay,
   };
 }
 

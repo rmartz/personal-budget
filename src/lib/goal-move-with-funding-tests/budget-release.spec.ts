@@ -14,7 +14,11 @@ function stored(type: "deposit" | "expense", date: string, amount: number) {
 }
 
 /** The transfer in of a goal moved on `movedAt`, beside `budget`. */
-function movedIn(budget: Record<string, unknown>, movedAt: string) {
+function movedIn(
+  budget: Record<string, unknown>,
+  movedAt: string,
+  deposited = 200,
+) {
   const result = moveGoalWithFunding(
     {
       budgetLedgerSavingsGoals: {
@@ -38,7 +42,7 @@ function movedIn(budget: Record<string, unknown>, movedAt: string) {
       },
       budgetLedgerTransactions: {
         from: {
-          pay: stored("deposit", "2027-01-04", 200),
+          pay: stored("deposit", "2027-01-04", deposited),
           shop: {
             ...stored("expense", "2027-01-05", 40),
             goalId: "food",
@@ -69,5 +73,22 @@ describe("moveGoalWithFunding — money a budget let go since the last transacti
     expect(movedIn({ monthlyAmount: 100 }, "2027-02-03")).toMatchObject({
       amount: 60,
     });
+  });
+
+  it("brings what a weekly budget let go when its week started", () => {
+    // The $83.02 the budget didn't collect, and the $60 its first week left
+    // on Monday the 11th, with nothing recorded since the 5th.
+    expect(
+      movedIn(
+        {
+          cadence: { anchorOn: "2027-01-04", every: 1, unit: "week" },
+          createdAt: "2027-01-04",
+          openingAmount: 482.16,
+          periodAmount: 100,
+        },
+        "2027-01-13",
+        1000,
+      ),
+    ).toMatchObject({ amount: 143.02 });
   });
 });

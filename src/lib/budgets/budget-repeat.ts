@@ -74,9 +74,10 @@ export function areDaysApart(firstDay: number, secondDay: number): boolean {
 /**
  * Throws when saving would give a Budget a cadence it can't have: a slower
  * one than its choices, a monthly one, which it stores as a monthly amount,
- * or two days of the month that can fall together (`areDaysApart`). Every save goes through it (`rewriteLedgerGoals`,
- * `createSavingsGoal`). A cadence already stored is left alone, so its
- * Budget still reads and takes its other edits. Bills have their own.
+ * or two days of the month that can fall together (`areDaysApart`). Every
+ * save goes through it (`rewriteLedgerGoals`, `createSavingsGoal`). A cadence
+ * already stored is left alone, so its Budget still reads and takes its other
+ * edits. Bills have their own.
  */
 export function assertBudgetRepeats(
   before: BudgetLedgerSavingsGoal | undefined,

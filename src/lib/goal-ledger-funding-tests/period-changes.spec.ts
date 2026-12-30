@@ -12,6 +12,10 @@ import {
 import type { Cadence } from "@/lib/schedule";
 
 const MONDAYS: Cadence = { anchorOn: "2027-01-04", every: 1, unit: "week" };
+const WEEKLY_FROM_MARCH = {
+  cadence: { ...MONDAYS, anchorOn: "2027-03-01" },
+  periodAmount: 100,
+};
 const WEEKLY = { cadence: MONDAYS, periodAmount: 100 };
 
 /** What a weekly Budget, changed on `changedOn`, has left that day. */
@@ -113,5 +117,89 @@ describe("computeLedgerGoalFunding — weeks moved to start on another day (#130
         spending,
       )?.availableAmount,
     ).toBe(100);
+  });
+});
+
+describe("computeLedgerGoalFunding — a second change in one period (#1307)", () => {
+  const CREATED = "2027-03-03";
+  const SUNDAYS: Cadence = { anchorOn: "2027-02-28", every: 1, unit: "week" };
+
+  /** What a Budget last changed as `settings` says has left on `through`. */
+  function leftAfter(
+    settings: Partial<BudgetLedgerSavingsGoal>,
+    spending: [CalendarDay, number],
+    through: CalendarDay,
+  ) {
+    const { periods } = computeLedgerGoalFunding(
+      [
+        makeGoal({
+          createdAt: CREATED,
+          id: "groceries",
+          openingAmount: 551.8,
+          refills: true,
+          targetAmount: 0,
+          ...settings,
+        }),
+      ],
+      [
+        makeDeposit("2027-03-01", 5000),
+        makeGoalPurchase("groceries", ...spending),
+        makeDeposit(through, 1000),
+      ],
+      undefined,
+      calendarDayMonth(through),
+      through,
+    );
+    return periods["groceries"]?.availableAmount;
+  }
+  const before = { priority: 1, targetAmount: 0 };
+
+  it("counts what was spent the day the Budget was created", () => {
+    expect(
+      leftAfter(
+        {
+          cadence: SUNDAYS,
+          periodAmount: 100,
+          priorSettings: { "2027-03-05": { ...before, ...WEEKLY_FROM_MARCH } },
+        },
+        [CREATED, 80],
+        "2027-03-05",
+      ),
+    ).toBe(20);
+  });
+
+  it("counts what was spent the day a monthly Budget became weekly", () => {
+    expect(
+      leftAfter(
+        {
+          cadence: SUNDAYS,
+          periodAmount: 100,
+          priorSettings: {
+            "2027-03-18": { ...before, monthlyAmount: 400 },
+            "2027-03-20": { ...before, ...WEEKLY_FROM_MARCH },
+          },
+        },
+        ["2027-03-18", 60],
+        "2027-03-20",
+      ),
+    ).toBe(40);
+  });
+
+  it("keeps a restarted period whole when its amount is raised later", () => {
+    const cadence = twiceMonthlyCadence(1, 15, "2027-03-18");
+    expect(
+      leftAfter(
+        {
+          cadence,
+          periodAmount: 220,
+          priorSettings: {
+            "2027-03-18": { ...before, ...WEEKLY_FROM_MARCH },
+            "2027-03-22": { ...before, cadence, periodAmount: 200 },
+          },
+        },
+        ["2027-03-16", 70],
+        "2027-03-22",
+      ),
+    ).toBe(220);
   });
 });
