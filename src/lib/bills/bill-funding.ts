@@ -61,11 +61,14 @@ export function defaultSetAside(
  * March, then $100"). Only a lasting change is named (`settledFrom`).
  */
 export interface FundingHint {
-  /** The allowance for `month`. */
+  /**
+   * The most collected in a month up to `untilMonth`, or without one in the
+   * lasting months. This month's allowance when no amount lasts.
+   */
   amount: number;
   /** The last month (`YYYY-MM`) at `amount`, when it changes after. */
   untilMonth?: string;
-  /** The allowance after `untilMonth`. */
+  /** The most collected in a month after `untilMonth`. */
   thenAmount?: number;
 }
 
@@ -90,8 +93,8 @@ export function fundingProjection(
 const SETTLED_MONTHS = 12;
 
 // Allowances this close, in cents, are one amount to a hint. The steady amount
-// drifts by cents: a week cadence's horizon moves, and a cap trims the last
-// month before a payment. Amounts further apart than this always round to
+// drifts by cents: a week cadence's horizon moves, and a cap trims the
+// month of a payment. Amounts further apart than this always round to
 // different dollars.
 const SAME_AMOUNT_CENTS = 100;
 
@@ -119,7 +122,8 @@ export function settledFrom(rows: readonly FundingMonth[]): number {
  * later amount only when it is the lasting one, never a dip around a
  * payment, and never "until" this month or over months at another
  * amount, when the lasting amount alone says it. Each amount is the most
- * collected in its months, since a cost is never understated.
+ * collected in its months, since a cost rounds up. When no amount lasts, it is
+ * this month's allowance alone, which can be far off (#1388).
  */
 export function fundingHint(
   cadence: Cadence,

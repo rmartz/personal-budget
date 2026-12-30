@@ -77,11 +77,11 @@ describe("fundingHint (#1291, section 4a)", () => {
 
 describe("fundingHint over months at another amount (#1291)", () => {
   // Section 4a's $100 weekly Bill from Jan 1, held $0: $500 in January,
-  // about $436.37 to December, then about $435.
+  // about $436.37 to December, then at most $435.14.
   it("names no month as until when only this month is at its amount", () => {
     const weekly: Cadence = { anchorOn: "2027-01-01", every: 1, unit: "week" };
     expect(fundingHint(weekly, 100, 0, "2027-01")).toEqual({
-      amount: expect.closeTo(435, 0) as number,
+      amount: 435.14,
     });
   });
 
@@ -96,7 +96,7 @@ describe("fundingHint over months at another amount (#1291)", () => {
 
 describe("fundingHint where the steady amount drifts by cents (#1349)", () => {
   // $24.99 a year due in March, held $0 in January: $8.33 to March, then
-  // $2.09 a month, but $2.00 in the last month before each payment.
+  // $2.09 a month, but $2.00 in the month of each payment.
   it("still names the end of a catch-up", () => {
     const yearly: Cadence = {
       anchorOn: "2027-03-03",
@@ -107,6 +107,18 @@ describe("fundingHint where the steady amount drifts by cents (#1349)", () => {
       amount: 8.33,
       thenAmount: 2.09,
       untilMonth: "2027-03",
+    });
+  });
+
+  // $100 every 5 weeks: at most $88.10 for six months, then at most $87.50.
+  it("gives one amount, the higher, for a later one under $1 less", () => {
+    const fiveWeeks: Cadence = {
+      anchorOn: "2027-01-05",
+      every: 5,
+      unit: "week",
+    };
+    expect(fundingHint(fiveWeeks, 100, 71.43, "2027-01")).toEqual({
+      amount: 88.1,
     });
   });
 
