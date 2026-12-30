@@ -2,6 +2,7 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import {
   type CountedBills,
   heldPayments,
+  holdingAccountId,
   type PlacedBillPayment,
 } from "@/lib/reconciliation/counted-bills";
 import { toCents } from "@/lib/reconciliation/to-cents";
@@ -56,7 +57,12 @@ function withOutdated(
 export function heldByAccount(
   bills: readonly MonthBill[],
 ): Record<string, number> {
-  return sumByAccount(heldPayments({ payments: paymentsOf(bills) }));
+  return sumByAccount(
+    heldPayments({ payments: paymentsOf(bills) }).map((payment) => ({
+      accountId: holdingAccountId(payment),
+      amount: payment.amount,
+    })),
+  );
 }
 
 function paymentsOf(bills: readonly MonthBill[]): PlacedBillPayment[] {

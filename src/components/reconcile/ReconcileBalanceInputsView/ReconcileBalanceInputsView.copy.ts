@@ -11,7 +11,7 @@ export const RECONCILE_BALANCE_INPUTS_COPY = {
     `Out of date. Enter the balance after ${amount} of Paid Bills.`,
   /** What a screen reader hears, as several accounts can be out of date. */
   outdatedStatus: ({ amount, name }: { amount: string; name: string }) =>
-    `${name} is out of date. Enter the balance after ${amount} of Paid Bills.`,
+    `${name}'s balance is out of date. Enter it after ${amount} of Paid Bills.`,
   /** Bills only a mark counts as paid (#1352) must be out of the balance. */
   paidBillsHint: ({ amount }: { amount: string }) =>
     `Enter the balance after ${amount} of Paid Bills.`,

@@ -77,7 +77,7 @@ describe("the Bills by account (#1352)", () => {
     });
   });
 
-  it("adds up what made a balance out of date, on its own account (#1384)", () => {
+  it("adds up and holds what made a balance out of date on that account (#1384)", () => {
     const outdated = listed([
       payment("rent", "2027-01-01", {
         amount: 1800,
@@ -94,7 +94,7 @@ describe("the Bills by account (#1352)", () => {
     expect(markedPaidByAccount(outdated)).toEqual({
       b: { amount: 1800, isBalanceOutdated: true },
     });
-    expect(heldByAccount(outdated)).toEqual({ a: 1800 });
+    expect(heldByAccount(outdated)).toEqual({ b: 1800 });
   });
 
   it("adds up what is held", () => {

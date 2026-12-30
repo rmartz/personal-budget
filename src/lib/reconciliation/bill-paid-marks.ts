@@ -7,29 +7,40 @@ export function isMarkedPaid(mark: BillPaidMark | undefined): boolean {
   return mark === true || (mark !== undefined && "paidOn" in mark);
 }
 
+export interface PaidPayer {
+  accounts: readonly Pick<ReconciliationAccount, "id">[];
+  cashEnteredOn: Record<string, CalendarDay | undefined>;
+  /**
+   * The account the user chose to pay the Bill, by the Bill or as Primary. An
+   * inferred Primary is left out: entering a balance can move it.
+   */
+  chosenPayerId: string | undefined;
+}
+
 /**
  * The account whose balance may still have a paid payment's money in it
  * (#1384): the one the payment was marked paid against, until its balance is
- * entered on that day or later. It stays that account when another one pays
- * the Bill by now, or entering that one's balance would free the money while
- * this one still shows it. An account that is gone holds nothing, as its
- * balance is no longer in the cash, and neither does a payment marked before
- * the day was kept (`true`).
+ * entered on that day or later. It stays that account when the inferred Primary
+ * moves, or entering the new one's balance would free the money while this one
+ * still shows it. When the user has chosen another payer since, that one's
+ * balance must be from that day too. An account that is gone holds nothing, as
+ * its balance is no longer in the cash, and neither does a payment marked
+ * before the day was kept (`true`).
  */
 export function outdatedAccountOf(
   mark: BillPaidMark | undefined,
-  accounts: readonly Pick<ReconciliationAccount, "id">[],
-  cashEnteredOn: Record<string, CalendarDay | undefined>,
+  { accounts, cashEnteredOn, chosenPayerId }: PaidPayer,
 ): string | undefined {
   if (mark === undefined || mark === true || !("paidOn" in mark)) {
     return undefined;
   }
   const { accountId, paidOn } = mark;
-  const enteredOn = cashEnteredOn[accountId];
-  const isOutdated =
-    accounts.some(({ id }) => id === accountId) &&
-    (enteredOn === undefined || enteredOn < paidOn);
-  return isOutdated ? accountId : undefined;
+  if (!accounts.some(({ id }) => id === accountId)) return undefined;
+  return [accountId, chosenPayerId].find((id) => {
+    if (id === undefined) return false;
+    const enteredOn = cashEnteredOn[id];
+    return enteredOn === undefined || enteredOn < paidOn;
+  });
 }
 
 /**
@@ -84,7 +95,8 @@ export function paidBoxMark({
   mark,
   today,
 }: PaidBoxChange): BillPaidMark | undefined {
-  const accountId = accountStillWith(mark, cashEnteredOn) ?? payerId;
+  const stillWithId = accountStillWith(mark, cashEnteredOn);
+  const accountId = stillWithId ?? payerId;
   const enteredOn = cashEnteredOn[accountId];
   if (isPaid) {
     const needsNoMark =
@@ -94,7 +106,9 @@ export function paidBoxMark({
       enteredOn >= today;
     return needsNoMark ? undefined : { accountId, paidOn: today };
   }
-  return isPaidByEntryDay && enteredOn !== undefined
+  const isInOlderBalance =
+    isPaidByEntryDay || (stillWithId !== undefined && stillWithId !== payerId);
+  return isInOlderBalance && enteredOn !== undefined
     ? { accountId, enteredOn }
     : undefined;
 }

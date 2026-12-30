@@ -82,11 +82,10 @@ Good to know:
   Water Bills. A Ledger's page lists its Bills on their own tab
   (`/ledgers/[id]?tab=bills`). The app writes their payments on its first server
   read. On `/reconcile` Thrift Checking holds the month's Rent and Pursue
-  Checking the rest of its Bills, until each counts as Paid, dated before the
-  day that account's balance was entered, or is checked as Paid and that balance
-  is updated (the sample enters Pursue Checking's on the
-  1st). Older closed months have only their old
-  monthly bills, so `/reconcile` shows them closed with no result. To see the
+  Checking the rest of its Bills. Each is held until it is dated before the day
+  that account's balance was entered (the sample enters Pursue Checking's on the
+  1st), or until it is checked as Paid and that balance is entered or confirmed
+  that day or later. Older closed months have only their old monthly bills, so `/reconcile` shows them closed with no result. To see the
   load error, on `/bills` make `window.fetch` reject URLs containing
   `/api/bills`, click a Bill and wait about 10 seconds for the retries.
 - **To make Reconcile's pick of Primary change with a Bill's amount,** leave
@@ -109,8 +108,8 @@ Good to know:
   Thrift Checking 3,000, Alley Savings 20,000, 0 for the Store Card, Bonds 4,450
   and US Stocks 7,200, so that unallocated cash shows. Leave Pursue Checking,
   whose balance the sample entered on the 1st, and check Paid on one of the Phone
-  Bill's payments it holds. Unallocated cash stays as it was until Pursue Checking's balance
-  is entered again or confirmed with **Still correct today**.
+  Bill's payments it holds. Unallocated cash stays as it was until Pursue
+  Checking's balance is entered again or confirmed with **Still correct today**.
 - **To see Reconcile ask for a paid Bill's actual amount,** reset and press
   **Still correct today** beside Pursue Checking: Electric Bill, dated the 20th,
   then counts as Paid at its estimate once the 20th has passed. Before that, check

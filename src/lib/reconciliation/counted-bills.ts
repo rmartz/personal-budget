@@ -81,8 +81,8 @@ export type CountedBillsInputs = Pick<
  * the unassigned payments first sit on the account with the largest balance,
  * and then on the one that makes the highest target. Each payment names its
  * account, so the targets can't put it anywhere else. Paid payments count here
- * too: what is paid never moves Primary to another account, and Primary can be
- * settled before the entry day of the account it lands on.
+ * too, each on its payer: what is paid, or held on the account it left (#1384),
+ * never moves Primary to another account, and Primary can be settled before the entry day of the account it lands on.
  */
 export function countedBills(inputs: CountedBillsInputs): CountedBills {
   const primaryId = billPrimaryId(inputs);
@@ -114,6 +114,7 @@ function placedOn(
     accounts,
     billPayments,
     cashEnteredOn = {},
+    chosenPrimaryAccountId,
     paidBillPayments = {},
   }: CountedBillsInputs,
   primaryId: string | undefined,
@@ -133,7 +134,14 @@ function placedOn(
         ? undefined
         : cashEnteredOn[accountId];
     const mark = paidBillPayments[payment.id];
-    const outdatedAccountId = outdatedAccountOf(mark, accounts, cashEnteredOn);
+    const isPayerChosen =
+      accountId === payment.payingAccountId ||
+      accountId === chosenPrimaryAccountId;
+    const outdatedAccountId = outdatedAccountOf(mark, {
+      accounts,
+      cashEnteredOn,
+      chosenPayerId: isPayerChosen ? accountId : undefined,
+    });
     const isPaidByEntryDay =
       enteredOn !== undefined && payment.date < enteredOn;
     return [
@@ -165,7 +173,9 @@ function billPrimaryId(inputs: CountedBillsInputs): string | undefined {
   if (chosen !== undefined || everyday.length === 0) return first?.id;
 
   const expenses = [
-    ...placedOn(inputs, first?.id).map(billExpense),
+    ...placedOn(inputs, first?.id).map((payment) =>
+      expenseOn(payment, payment.accountId),
+    ),
     ...cardExpenses(inputs.cards, inputs.cardBalances),
   ];
   const { slots } = tierSlots({
@@ -182,12 +192,25 @@ function billPrimaryId(inputs: CountedBillsInputs): string | undefined {
   return highestTarget(slots)?.accountId;
 }
 
-/** A held payment as the tier targets take it, on its own account. */
-export function billExpense({
+/**
+ * The account a held payment's cash is kept on: the one whose balance may still
+ * have it (#1384), or a transfer could move money that has left, else its payer.
+ */
+export function holdingAccountId({
   accountId,
-  amount,
-  id,
-  name,
-}: PlacedBillPayment): TierExpense {
-  return { amount, id, name, payingAccountId: accountId };
+  outdatedAccountId,
+}: PlacedBillPayment): string {
+  return outdatedAccountId ?? accountId;
+}
+
+/** A held payment as the tier targets take it, on the account that holds it. */
+export function billExpense(payment: PlacedBillPayment): TierExpense {
+  return expenseOn(payment, holdingAccountId(payment));
+}
+
+function expenseOn(
+  { amount, id, name }: PlacedBillPayment,
+  payingAccountId: string,
+): TierExpense {
+  return { amount, id, name, payingAccountId };
 }

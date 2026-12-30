@@ -93,8 +93,8 @@ export interface Reconciliation {
   /**
    * The user's own calendar day each cash account's balance was last entered,
    * keyed by account id (#1352). A Bill payment dated before it counts as paid
-   * from that balance. One with no day goes by its entry time
-   * (`balanceEntryTimes`).
+   * from that balance, and the cash of one marked paid is freed by it (#1384).
+   * One with no day goes by its entry time (`balanceEntryTimes`).
    */
   accountBalancesEnteredOn?: Record<string, CalendarDay | undefined>;
   /**

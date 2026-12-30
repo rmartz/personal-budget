@@ -30,12 +30,51 @@ describe("outdatedAccountOf (#1384)", () => {
       undefined,
     ],
   ])("goes by the balance marked against: %s", (_name, days, expected) => {
-    expect(outdatedAccountOf(paidOnTheTenth, accounts, days)).toBe(expected);
+    expect(
+      outdatedAccountOf(paidOnTheTenth, {
+        accounts,
+        cashEnteredOn: days,
+        chosenPayerId: undefined,
+      }),
+    ).toBe(expected);
   });
+
+  it.each<[string, Record<string, string>, string | undefined]>([
+    [
+      "both are older",
+      { checking: "2026-12-01", thrift: "2026-12-01" },
+      "checking",
+    ],
+    [
+      "only Thrift's is older",
+      { checking: "2026-12-10", thrift: "2026-12-01" },
+      "thrift",
+    ],
+    [
+      "neither is older",
+      { checking: "2026-12-10", thrift: "2026-12-10" },
+      undefined,
+    ],
+  ])(
+    "needs both balances once the user picks Thrift: %s",
+    (_name, days, expected) => {
+      expect(
+        outdatedAccountOf(paidOnTheTenth, {
+          accounts,
+          cashEnteredOn: days,
+          chosenPayerId: "thrift",
+        }),
+      ).toBe(expected);
+    },
+  );
 
   it("is none once that account is gone", () => {
     expect(
-      outdatedAccountOf(paidOnTheTenth, [{ id: "thrift" }], {}),
+      outdatedAccountOf(paidOnTheTenth, {
+        accounts: [{ id: "thrift" }],
+        cashEnteredOn: {},
+        chosenPayerId: undefined,
+      }),
     ).toBeUndefined();
   });
 
@@ -45,7 +84,11 @@ describe("outdatedAccountOf (#1384)", () => {
     ["marked not paid", { accountId: "checking", enteredOn: "2026-12-10" }],
   ])("is none for a payment %s", (_name, mark) => {
     expect(
-      outdatedAccountOf(mark, accounts, { checking: "2026-12-01" }),
+      outdatedAccountOf(mark, {
+        accounts,
+        cashEnteredOn: { checking: "2026-12-01" },
+        chosenPayerId: "checking",
+      }),
     ).toBeUndefined();
   });
 });
@@ -131,6 +174,18 @@ describe("paidBoxMark (#1384)", () => {
           ...paidByThrift,
           cashEnteredOn: { checking: "2026-12-03", thrift: "2026-12-10" },
           isPaid: false,
+          mark: paidOnTheTenth,
+        }),
+      ).toEqual(notPaid);
+    });
+
+    it("keeps it not paid when it is checked and unchecked", () => {
+      expect(
+        paidBoxMark({
+          ...paidByThrift,
+          cashEnteredOn: { checking: "2026-12-03", thrift: "2026-12-02" },
+          isPaid: false,
+          isPaidByEntryDay: false,
           mark: paidOnTheTenth,
         }),
       ).toEqual(notPaid);
