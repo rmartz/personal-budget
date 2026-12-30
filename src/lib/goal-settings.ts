@@ -54,10 +54,30 @@ export function sameCadence(
   );
 }
 
+/** The goal with the settings it had before a change on `day`. */
+export function goalBeforeChange<T extends GoalWithSettings>(
+  goal: T,
+  day: CalendarDay,
+): T {
+  const before = goal.priorSettings?.[day];
+  return before === undefined
+    ? goal
+    : {
+        ...goal,
+        cadence: before.cadence,
+        monthlyAmount: before.monthlyAmount,
+        periodAmount: before.periodAmount,
+        priority: before.priority,
+        priorSettings: undefined,
+        targetAmount: before.targetAmount,
+      };
+}
+
 /**
- * Whether the goal's settings on `day` ask for less than those before it: a
- * lower amount, target or cap, or another way to repeat. One changed on the
- * day it was created always had its new settings.
+ * Whether the goal's settings on `day` may ask for less than those before it:
+ * a lower amount, target or cap, or any other way to repeat, which can need
+ * less even when it costs more. One changed on the day it was created always
+ * had its new settings.
  */
 export function isLoweredOn(
   goal: GoalWithSettings & { createdAt?: CalendarDay },

@@ -14,7 +14,6 @@ import {
 } from "@/lib/budgets/budget-months";
 import type { CadenceInForce } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import type { GoalBalances } from "@/lib/goal-ledger-recipients";
 import {
   allowanceCents,
@@ -71,6 +70,11 @@ export interface WaitingRaise {
   /** The plan before it, which what is left to spend follows until then. */
   from: PeriodPlan;
   /**
+   * What the next month had already collected when it was raised. What that
+   * month collects past this, and past the earlier plan's need, pays for it.
+   */
+  aheadAt: number;
+  /**
    * What the month had collected when it was raised, while no deposit has paid
    * any of it; undefined once one has.
    */
@@ -90,11 +94,6 @@ export interface ReplayState {
 export interface ChangingState extends ReplayState {
   /** Takes money a Budget no longer needs off its funding, to be shared. */
   release: (goalId: string, cents: number) => void;
-  /**
-   * Counts what a Budget lowered that day spends that day, which counts as
-   * spent before the change. Call it once its month and period have started.
-   */
-  spendBeforeChange: (goal: BudgetLedgerSavingsGoal) => void;
 }
 
 /**

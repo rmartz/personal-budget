@@ -1,6 +1,6 @@
 /**
  * How the ledger replay carries each Budget's period plan (`period-plan.ts`)
- * from day to day, into the next month and period. `budget-change.ts` carries
+ * from day to day, into the next month and period. `period-plan-change.ts` carries
  * it through a change of its amount or how it repeats.
  */
 import {
@@ -43,7 +43,11 @@ import {
   periodCountIn,
 } from "@/lib/schedule";
 
-/** `plan`'s raise in the month after it, if it still waits for a deposit. */
+/**
+ * `plan`'s raise in the month after it, if it still waits for money. What
+ * that month collected ahead since the raise, past the earlier plan's need,
+ * has paid for it.
+ */
 function nextMonthRaise(
   goalId: string,
   plan: PeriodPlan,
@@ -55,9 +59,13 @@ function nextMonthRaise(
     (!isUnpaid && shortCents(goalId, plan, forMonth) === 0)
     ? undefined
     : {
+        aheadAt: 0,
         from: nextMonthPlan(goalId, plan.raise.from, state),
         unpaidAt: isUnpaid
-          ? centsFor(forMonth, goalId, shiftIsoMonth(plan.month, 1))
+          ? Math.min(
+              centsFor(forMonth, goalId, shiftIsoMonth(plan.month, 1)),
+              Math.max(plan.raise.from.ahead, plan.raise.aheadAt),
+            )
           : undefined,
       };
 }
@@ -175,13 +183,25 @@ function planOn(
 }
 
 /**
- * Brings each Budget up to `date`, before anything that day settles: its
- * plan, if it has periods, and what a change of its amount or how it repeats
- * gives back that day (#1376). `spentThisMonth` reads what one spent since the
- * month began, in cents. The replay stops on the 1st of each month and on
- * each period's first day (`ledgerEventDays`), so none is passed over.
+ * Brings each plan up to `date`. The replay stops on the 1st of each month
+ * and on each period's first day (`ledgerEventDays`), so none is passed over.
  */
 export function startPeriodPlans(
+  plans: PeriodPlans,
+  date: CalendarDay,
+  state: ReplayState,
+) {
+  for (const [goalId, plan] of plans)
+    plans.set(goalId, planOn(goalId, plan, date, state));
+}
+
+/**
+ * Applies what changed on `date` in each Budget's amount or how it repeats,
+ * to plans already brought up to that day (`startPeriodPlans`), and gives
+ * back what it no longer needs (#1376). A new Budget begins its plan.
+ * `spentThisMonth` reads what one spent since the month began, in cents.
+ */
+export function changePeriodPlans(
   plans: PeriodPlans,
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
@@ -192,10 +212,7 @@ export function startPeriodPlans(
     if (!isBudget(goal) || isBill(goal)) continue;
     if (goal.createdAt !== undefined && goal.createdAt > date) continue;
     const inForce = cadenceOn(goal, date);
-    const kept = plans.get(goal.id);
-    const plan =
-      kept === undefined ? undefined : planOn(goal.id, kept, date, state);
-    state.spendBeforeChange(goal);
+    const plan = plans.get(goal.id);
     const spent = spentThisMonth(goal.id);
     if (inForce === undefined) {
       settleMonthly(goal, plan, date, spent, state);

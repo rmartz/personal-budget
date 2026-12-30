@@ -17,7 +17,7 @@ import {
   type ReplayState,
   type SpentByDay,
 } from "@/lib/budgets/period-plan";
-import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
+import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { periodContaining } from "@/lib/schedule";
 
@@ -114,6 +114,11 @@ export function restartedPlan(
     : {
         ...restarted,
         raise: {
+          aheadAt: centsFor(
+            state.forMonth,
+            goal.id,
+            shiftIsoMonth(plan.month, 1),
+          ),
           from: {
             ...restarted,
             collects: restarted.collects - waiting,

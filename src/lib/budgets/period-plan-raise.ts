@@ -14,7 +14,7 @@ import {
   shortCents,
   type WaitingRaise,
 } from "@/lib/budgets/period-plan";
-import type { CalendarDay } from "@/lib/dates";
+import { type CalendarDay, shiftIsoMonth } from "@/lib/dates";
 
 /**
  * The plan before `plan`'s raise while no deposit has paid any of the raise.
@@ -54,9 +54,15 @@ export function raiseOf(
   before: PeriodPlan,
   forMonth: BudgetMonthCollections,
 ): WaitingRaise {
+  const { month, raise } = before;
+  const unpaid = unpaidRaise(goalId, before, forMonth);
   return {
-    from: unpaidRaise(goalId, before, forMonth) ?? before,
-    unpaidAt: centsFor(forMonth, goalId, before.month),
+    aheadAt:
+      raise === undefined || unpaid === undefined
+        ? centsFor(forMonth, goalId, shiftIsoMonth(month, 1))
+        : raise.aheadAt,
+    from: unpaid ?? before,
+    unpaidAt: centsFor(forMonth, goalId, month),
   };
 }
 

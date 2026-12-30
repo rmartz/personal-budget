@@ -52,27 +52,27 @@ export function heldPastCaps(
   });
 }
 
+/** The budgets and goals lowered on `date`. Bills don't follow this yet. */
+export function loweredGoals(
+  goals: readonly BudgetLedgerSavingsGoal[],
+  date: CalendarDay,
+): BudgetLedgerSavingsGoal[] {
+  return goals.filter((goal) => !isBill(goal) && isLoweredOn(goal, date));
+}
+
 /**
- * Spends (`spend`) a record's purchases of `day` ahead of the rest of the day
- * if its settings were lowered that day. Changes are stored without a time,
- * and money already spent is never given back, so they count as made before
- * the change (#1376). One recorded after a record was created or a goal moved
- * away that day comes in its usual place: what the change freed may already
- * have gone there. Bills don't follow this yet.
+ * Takes out of `day`, and returns, what a record lowered that day spent
+ * before the change. Changes are stored without a time, and money already
+ * spent is never given back, so that is all it spent that day (#1376), except
+ * what was recorded after a record was created or a goal moved away: what the
+ * change freed may already have gone there.
  */
-export function spendingBeforeChange(
-  day: LedgerEventDay,
-  spend: (date: CalendarDay, goalId: string, cents: number) => void,
-) {
-  return (goal: BudgetLedgerSavingsGoal) => {
-    if (isBill(goal) || !isLoweredOn(goal, day.date)) return;
-    const isFirst = (purchase: LedgerEventDay["purchases"][number]) =>
-      purchase.goalId === goal.id &&
-      purchase.part === 0 &&
-      purchase.isBeforeTransfers;
-    const { purchases } = day;
-    day.purchases = purchases.filter((purchase) => !isFirst(purchase));
-    for (const purchase of purchases.filter(isFirst))
-      spend(day.date, goal.id, purchase.cents);
-  };
+export function takeSpendingBeforeChange(day: LedgerEventDay, goalId: string) {
+  const isBefore = (purchase: LedgerEventDay["purchases"][number]) =>
+    purchase.goalId === goalId &&
+    purchase.part === 0 &&
+    purchase.isBeforeTransfers;
+  const taken = day.purchases.filter(isBefore);
+  day.purchases = day.purchases.filter((purchase) => !isBefore(purchase));
+  return taken;
 }

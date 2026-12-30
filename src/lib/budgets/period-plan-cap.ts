@@ -82,6 +82,7 @@ function countExcess(
         ...plan,
         collects: plan.collects - collectsLess(before.givenBack),
         raise: {
+          aheadAt: plan.raise?.aheadAt ?? 0,
           from: before.plan,
           unpaidAt: centsFor(forMonth, goalId, plan.month),
         },

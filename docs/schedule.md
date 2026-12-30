@@ -105,7 +105,7 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
 A Budget repeats weekly, every 2 weeks, twice a month or monthly (#1307). A monthly one stores a
 `monthlyAmount` and no cadence, as before. A faster one stores a cadence and a `periodAmount`, and
 the replay keeps a plan for each month (`src/lib/budgets/period-plan.ts`, carried from day to day
-by `period-plan-steps.ts` and through changes by `budget-change.ts`):
+by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
 
 - **It collects the same whatever it spends.** Each month's collection is worked out on the 1st
   as if the last period had spent exactly its amount. So overspending never lowers it, and
@@ -131,13 +131,14 @@ by `period-plan-steps.ts` and through changes by `budget-change.ts`):
 - **A new one** asks for the current period, the month's later ones and the buffer
   (`firstMonthNeedCents`), and its opening counts as its first month's collection.
 - **Changing how it repeats** applies from that day and leaves earlier months alone
-  (`priorSettings`). The current period starts again with its whole amount, and money it no
-  longer needs goes back to the Ledger ([below](#changing-an-amount)). Moving it to other days (weeks from Sunday, not Monday) keeps
-  what it had left, spent ahead included. If that starts a new period since the old one began,
-  it has that period's amount less what was spent in it, when that is more. Money the month no
-  longer needs after a move is taken off the next months' collection (`surplus`), so moving it
-  there and back adds nothing to spend. A new Budget nothing was spent from is rewritten as if
-  created that way, when that asks for no more to start with (`withRepeatRewritten`).
+  (`priorSettings`). The current period starts again with its whole amount, and money it no longer
+  needs goes back to the Ledger ([below](#changing-an-amount)). Moving it to other days (weeks from
+  Sunday, not Monday) keeps what it had left, spent ahead included. If that starts a new period
+  since the old one began, it has that period's amount less what was spent in it, when that is
+  more. Money the month no longer needs after a move is taken off the next months' collection
+  (`surplus`), so moving it there and back adds nothing to spend. A new Budget nothing was spent
+  from is rewritten as if created that way, when that asks for no more to start with
+  (`withRepeatRewritten`).
 - **Its anchor is a start on or before the day it is saved** (`weeksCadence`,
   `twiceMonthlyCadence`), since no period falls before the anchor. Saving the same schedule again
   keeps the stored anchor (`sameSchedule`), so an edit of the name restarts nothing, and neither
@@ -151,10 +152,10 @@ by `period-plan-steps.ts` and through changes by `budget-change.ts`):
 ### Changing an amount
 
 A lower amount gives money back to the Ledger at once. A higher one changes nothing until a
-deposit arrives (#1376). The replay applies both to every past change too, so nothing about them
-is stored. A new Budget nothing was spent from is the exception: lowering it rewrites it as if it
-was created that way, when that asks for no more to start with, and the opening money it no
-longer takes stays free (`editLedgerRecordIn`, `withRepeatRewritten`).
+deposit, or money another record gives back, arrives (#1376). The replay applies both to every past
+change too, so nothing about them is stored. A new Budget nothing was spent from is the exception:
+lowering it rewrites it as if it was created that way, when that asks for no more to start with,
+and the opening money it no longer takes stays free (`editLedgerRecordIn`, `withRepeatRewritten`).
 
 - **What a lower amount keeps:** the current period, the month's later periods, the buffer and
   next month's collection, each at the new amount, and what earlier periods left unspent, up to
@@ -163,33 +164,34 @@ longer takes stays free (`editLedgerRecordIn`, `withRepeatRewritten`).
 - **Money already spent is never given back.** Spending past the new amount that the old one
   paid for leaves $0.00, not money spent ahead (`ownCents`). What was already spent ahead stays
   spent ahead, and raising the amount again doesn't clear it.
-- **Spending on the day of the change counts as made before it** (`spendingBeforeChange`), for a
-  lower amount, target or cap and for a new repeat, since changes are stored without a time. This is deliberate: it keeps
-  money already spent from being given back. The cost is that overspending later that day, which
-  the old amount covered, shows as $0.00 left and not as spent ahead. Spending recorded
-  after a record was created or a Goal moved away that day still counts as made after the change,
-  since the freed money may already have gone there.
-- **A raise waits** (`raise`, `period-plan-raise.ts`): until a deposit pays any of it, the Budget
-  follows the plan at the earlier amount in everything, new periods, new months and the carryover
-  cap included. A deposit that brings part of the difference adds that much to spend. A second
-  raise passes over one nothing has paid for. Lowering the amount below the first one drops it.
-  A new repeat that needs more waits too: the period that is running keeps at most what was
-  left before.
+- **Spending on the day of the change counts as made before it** (`takeSpendingBeforeChange`), for
+  a lower amount, target or cap and for a new repeat, since changes are stored without a time. This
+  is deliberate: it keeps money already spent from being given back. On the first day of a month or
+  period, money past the old carryover cap leaves before that. The cost is that overspending later
+  that day, which the old amount covered, shows as $0.00 left and not as spent ahead. Spending
+  recorded after a record was created or a Goal moved away that day still counts as made after the
+  change, since the freed money may already have gone there.
+- **A raise waits** (`raise`, `period-plan-raise.ts`): until a deposit, or money given back, pays
+  any of it, this month or ahead for the next (`aheadAt`), the Budget follows the plan at the
+  earlier amount in everything, new periods, new months and the carryover cap included. A deposit
+  that brings part of the difference adds that much to spend. A second raise passes over one
+  nothing has paid for. Lowering the amount to the first one or below drops it. A new repeat that
+  needs more waits too: the period that is running keeps at most what was left before.
 - **Bills** don't follow this yet: a lower Bill gives back only what is past its cap (#1376,
   #1358).
 
 ### Sharing money a record gives back
 
 **Money is unassigned only when no Bill, Budget or Goal can take it** (#1376). There is one way to
-share money (`fundGoals` in `src/lib/goal-ledger-funding.ts`), whether a deposit brought it or a
+share money (`fundGoals` in `src/lib/goal-ledger-pool.ts`), whether a deposit brought it or a
 record gave it back: it refills a Ledger below zero, then goes to Bills due, Budgets, other Bills
 and Goals. Money given back is shared as a deposit of that amount on that day would be, except
 that:
 
 - The record it came from takes none of it. When several give money back as a day starts, all give
   first, then each one's is shared, by priority.
-- Several changes on one day take effect together, so a Budget raised that day can take what another
-  gave back that day, as it would from a deposit.
+- Several changes on one day take effect together, so a Budget raised that day can take what
+  another gave back that day, as it would from a deposit.
 - It isn't income, so it stays out of the Goal deposit rate and is no transaction.
 - Changes and closings are stored without a time, so records created that day take none of it, nor
   does a Goal closing that day of what comes back as the day starts.

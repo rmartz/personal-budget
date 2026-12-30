@@ -78,8 +78,8 @@ export function closeGoalAmong(
 /**
  * Reopens a closed goal as the ledger's lowest-priority open goal. The days
  * it was closed are kept as a closed period, so it takes no funding for them
- * and the funding it gave up when closing stays with the records
- * that took it; it fills again from `reopenedAt` on.
+ * and the funding it gave up when closing stays with the records that took
+ * it; it fills again from `reopenedAt` on.
  *
  * @param reopenedAt - The calendar day of reopening, as `YYYY-MM-DD`.
  * @returns Every goal of the ledger after reopening, or `undefined` when the

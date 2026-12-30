@@ -109,7 +109,14 @@ export function withAmount(
     raise:
       raise?.unpaidAt === undefined
         ? raise
-        : { ...raise, unpaidAt: raise.unpaidAt + collectedNow - collected },
+        : {
+            ...raise,
+            aheadAt: Math.min(
+              raise.aheadAt,
+              centsFor(state.forMonth, goalId, shiftIsoMonth(month, 1)),
+            ),
+            unpaidAt: raise.unpaidAt + collectedNow - collected,
+          },
     // Only when it had spent ahead by more than it holds, so it can't give
     // the rest back: later months collect that much less instead.
     surplus: Math.max(0, held - neededCents),

@@ -7,7 +7,10 @@ import type { CadenceAllowance } from "@/lib/budgets/cadence-allowance";
 import { periodFigures } from "@/lib/budgets/period-figures";
 import type { ChangingState, PeriodPlans } from "@/lib/budgets/period-plan";
 import { periodHeadroomCents } from "@/lib/budgets/period-plan-cap";
-import { startPeriodPlans } from "@/lib/budgets/period-plan-steps";
+import {
+  changePeriodPlans,
+  startPeriodPlans,
+} from "@/lib/budgets/period-plan-steps";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
@@ -79,26 +82,41 @@ export function newCollectedCents(
 /**
  * Readies the budgets for `date`, before anything that day settles: notes
  * what each had spent when a new month begins, so its spending this month
- * can be told apart, brings each period plan up to that day (#1307), and
- * gives back what a lower amount no longer needs (#1376): `release` takes it
- * off the budget's funding.
+ * can be told apart, and brings each period plan up to that day (#1307).
  */
 export function startBudgetDay(
   collected: CollectedCents,
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
   balances: GoalBalances,
-  changing: Pick<ChangingState, "release" | "spendBeforeChange">,
 ) {
   startBudgetMonth(collected, goals, date, balances);
-  startPeriodPlans(
+  startPeriodPlans(collected.plans, date, {
+    balances,
+    forMonth: collected.forMonth,
+  });
+}
+
+/**
+ * Applies the changes made to budgets on `date`, once the day has started
+ * (`startBudgetDay`), and gives back what a lower amount no longer needs
+ * (#1376): `release` takes it off the budget's funding.
+ */
+export function changeBudgets(
+  collected: CollectedCents,
+  goals: readonly BudgetLedgerSavingsGoal[],
+  date: CalendarDay,
+  balances: GoalBalances,
+  release: ChangingState["release"],
+) {
+  changePeriodPlans(
     collected.plans,
     goals,
     date,
     (goalId) =>
       (balances.spent.get(goalId) ?? 0) -
       (collected.spentAtMonthStart.get(goalId) ?? 0),
-    { ...changing, balances, forMonth: collected.forMonth },
+    { balances, forMonth: collected.forMonth, release },
   );
 }
 

@@ -134,6 +134,27 @@ describe("computeLedgerGoalFunding — a raise no deposit has paid for (#1376)",
     expect(raised).toEqual(before);
   });
 
+  it("is paid for by a deposit that only next month needed", () => {
+    const twice = (amount: number) => ({
+      amount,
+      cadence: TWICE_MONTHLY,
+      cap: 0,
+    });
+    // The month needs nothing more: it spent $100 before it was lowered.
+    const undone = figuresOn("2027-04-02", {
+      changes: [
+        ["2027-01-20", twice(50)],
+        ["2027-01-21", twice(100)],
+      ],
+      deposits: ["2027-01-05", "2027-01-22", "2027-02-05", "2027-03-05"].map(
+        (day) => [day, 1500],
+      ),
+      first: twice(100),
+      spending: [["2027-01-18", 100]],
+    });
+    expect(undone.left).toBe(100);
+  });
+
   it("is forgotten once the amount is lowered below the first one", () => {
     const scenario: Scenario = {
       changes: [
