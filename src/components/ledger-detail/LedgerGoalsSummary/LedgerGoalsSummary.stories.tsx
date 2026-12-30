@@ -103,7 +103,7 @@ export const BillsTab: Story = {
         hintMonth: "2027-01",
         onEdit: () => Promise.resolve(),
       },
-      depositsNeeded: {
+      monthlyTargets: {
         bills: {
           nextMonth: { amount: 100, month: "2027-02" },
           thisMonth: { amount: 100, month: "2027-01" },

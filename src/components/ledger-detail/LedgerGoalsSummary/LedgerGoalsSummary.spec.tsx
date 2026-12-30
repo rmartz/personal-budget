@@ -16,7 +16,7 @@ import {
 } from "@/components/savings-goals";
 import { buttonVariants } from "@/components/ui/button";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
-import type { DepositsNeeded } from "@/lib/budgets/deposits-needed";
+import type { MonthlyTargets } from "@/lib/budgets/monthly-targets";
 import type {
   FundedBudget,
   FundedGoal,
@@ -54,7 +54,7 @@ function renderSummary(
   openGoals: FundedGoal[],
   state: {
     budgets?: FundedBudget[];
-    depositsNeeded?: DepositsNeeded;
+    monthlyTargets?: MonthlyTargets;
     facts?: SavingsGoalListBills["facts"];
     hideList?: boolean;
     isLoading?: boolean;
@@ -66,7 +66,7 @@ function renderSummary(
 ) {
   const {
     budgets,
-    depositsNeeded,
+    monthlyTargets,
     facts = new Map(),
     onAddBudget = vi.fn(),
     ...rest
@@ -86,7 +86,7 @@ function renderSummary(
                 hintMonth: "2027-01",
                 onEdit: vi.fn(),
               },
-              depositsNeeded,
+              monthlyTargets,
               items: budgets,
               spent: {},
               spentThisMonth: {},
@@ -115,8 +115,8 @@ function shownGoalNames() {
     .map((row) => row.querySelector("td:nth-child(3) a")?.textContent);
 }
 
-describe("LedgerGoalsSummary — deposits needed (#1354)", () => {
-  const need = (amount: number) => ({
+describe("LedgerGoalsSummary — monthly targets (#1354)", () => {
+  const target = (amount: number) => ({
     nextMonth: { amount, month: "2027-02" },
     thisMonth: { amount, month: "2027-01" },
   });
@@ -128,7 +128,7 @@ describe("LedgerGoalsSummary — deposits needed (#1354)", () => {
   ] as const)("shows the %s tab its own total only", (tab, shown, hidden) => {
     renderSummary([], {
       budgets: [bill],
-      depositsNeeded: { bills: need(700), budgets: need(300) },
+      monthlyTargets: { bills: target(700), budgets: target(300) },
       tab,
     });
     const panel = screen.getByRole("tabpanel");
@@ -139,7 +139,7 @@ describe("LedgerGoalsSummary — deposits needed (#1354)", () => {
   it("leaves the line out of a tab with nothing to total", () => {
     renderSummary([], {
       budgets: [bill],
-      depositsNeeded: { bills: need(700), budgets: undefined },
+      monthlyTargets: { bills: target(700), budgets: undefined },
       tab: "budgets-goals",
     });
     expect(screen.getByRole("tabpanel").textContent).not.toContain("January");

@@ -7,22 +7,15 @@ import {
   centsFor,
   type CollectedCents,
   setCents,
-  startBudgetMonth,
 } from "@/lib/budgets/budget-allowance";
 import {
   cadenceAllowance,
   fundingTier,
   heldBeforeAllowanceCents,
 } from "@/lib/budgets/cadence-allowance";
-import {
-  type CalendarDay,
-  calendarDayMonth,
-  lastCalendarDayOfIsoMonth,
-  shiftIsoMonth,
-} from "@/lib/dates";
+import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
-  type BudgetNeed,
   isBudget,
 } from "@/lib/firebase/schema/savings-goals";
 import { type GoalBalances, goalRoomCents } from "@/lib/goal-ledger-recipients";
@@ -31,40 +24,13 @@ import { goalSettingsOn } from "@/lib/goal-settings";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
- * A budget's allowance for the month of `date` and for the next, in cents,
- * whatever it has collected of them (#1156): its monthly amount, or with a
- * cadence (#1291) its smoothed ones (`cadenceAllowance`). Undefined for one
- * saved without either, which collects up to its cap.
- */
-function monthAllowances(
-  collected: CollectedCents,
-  goal: BudgetLedgerSavingsGoal,
-  date: CalendarDay,
-  balances: GoalBalances,
-): { ahead: number; now: number } | undefined {
-  const month = calendarDayMonth(date);
-  const allowance = cadenceAllowance(collected.cadence, goal, date, () =>
-    heldBeforeAllowanceCents(
-      goal.id,
-      balances,
-      collected.spentAtMonthStart.get(goal.id) ?? 0,
-      centsFor(collected.forMonth, goal.id, month),
-      centsFor(collected.forMonth, goal.id, shiftIsoMonth(month, 1)),
-    ),
-  );
-  if (allowance !== undefined) return allowance;
-  const { monthlyAmount } = goalSettingsOn(goal, date);
-  if (monthlyAmount === undefined) return undefined;
-  const monthly = dollarsToWholeCents(monthlyAmount);
-  return { ahead: monthly, now: monthly };
-}
-
-/**
  * How much more a budget may collect on `date`, in cents (#1156): what its
- * month's allowance is still short (`now`, spendable at once), and what it
- * hasn't collected for the next (`ahead`). Only the current month and the
- * next are ever funded. Undefined for one with no allowance
- * (`monthAllowances`).
+ * month's allowance is still short of its monthly amount (`now`, spendable
+ * at once), and what it hasn't collected for the next (`ahead`). Only the
+ * current month and the next are ever funded. With a cadence (#1291), the
+ * month's allowance is its smoothed one (`cadenceAllowance`). Undefined for
+ * one saved without a monthly amount or a cadence, which collects up to its
+ * cap.
  */
 function collectionRooms(
   collected: CollectedCents,
@@ -72,55 +38,30 @@ function collectionRooms(
   date: CalendarDay,
   balances: GoalBalances,
 ): { ahead: number; now: number } | undefined {
-  const allowances = monthAllowances(collected, goal, date, balances);
-  if (allowances === undefined) return undefined;
   const month = calendarDayMonth(date);
-  const collectedFor = (forMonth: string) =>
-    centsFor(collected.forMonth, goal.id, forMonth);
-  return {
-    ahead: Math.max(
-      0,
-      allowances.ahead - collectedFor(shiftIsoMonth(month, 1)),
+  const thisMonth = centsFor(collected.forMonth, goal.id, month);
+  const nextMonth = centsFor(
+    collected.forMonth,
+    goal.id,
+    shiftIsoMonth(month, 1),
+  );
+  const allowance = cadenceAllowance(collected.cadence, goal, date, () =>
+    heldBeforeAllowanceCents(
+      goal.id,
+      balances,
+      collected.spentAtMonthStart.get(goal.id) ?? 0,
+      thisMonth,
+      nextMonth,
     ),
-    now: Math.max(0, allowances.now - collectedFor(month)),
+  );
+  const { monthlyAmount } = goalSettingsOn(goal, date);
+  if (allowance === undefined && monthlyAmount === undefined) return undefined;
+  const monthly =
+    monthlyAmount === undefined ? 0 : dollarsToWholeCents(monthlyAmount);
+  return {
+    ahead: Math.max(0, (allowance?.ahead ?? monthly) - nextMonth),
+    now: Math.max(0, (allowance?.now ?? monthly) - thisMonth),
   };
-}
-
-/**
- * What each open budget needs from the deposits of `throughMonth`, or else
- * the last month the replay reached, and from the next month's, in cents by
- * budget id (#1354): its allowances, less what earlier months' deposits
- * collected for them. So a month's own deposits never change what it needs,
- * and lower what the next one does. A budget with no allowance
- * (`monthAllowances`) is left out. Call it once the replay is done.
- */
-export function neededFromDeposits(
-  goals: readonly BudgetLedgerSavingsGoal[],
-  balances: GoalBalances,
-  collected: CollectedCents,
-  throughMonth: string | undefined,
-): Map<string, BudgetNeed> {
-  const needed = new Map<string, BudgetNeed>();
-  const month = throughMonth ?? collected.month;
-  if (month === undefined) return needed;
-  // Its last day, so every settings change made in it counts.
-  const date = lastCalendarDayOfIsoMonth(month);
-  // A ledger with nothing dated this month hasn't reached it yet.
-  startBudgetMonth(collected, goals, date, balances);
-  for (const goal of goals) {
-    if (!isBudget(goal) || !isGoalOpenOn(goal, date)) continue;
-    const allowances = monthAllowances(collected, goal, date, balances);
-    const rooms = collectionRooms(collected, goal, date, balances);
-    if (allowances === undefined || rooms === undefined) continue;
-    needed.set(goal.id, {
-      nextMonth: rooms.ahead,
-      thisMonth: Math.max(
-        0,
-        allowances.now - (collected.aheadAtMonthStart.get(goal.id) ?? 0),
-      ),
-    });
-  }
-  return needed;
 }
 
 /**

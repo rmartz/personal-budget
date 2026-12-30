@@ -22,11 +22,6 @@ export interface CollectedCents {
    * app shows what is for a later month apart from what it can spend now.
    */
   forMonth: Map<string, Map<string, number>>;
-  /**
-   * In cents by budget id: what earlier months had collected ahead for this
-   * month when it began (#1354).
-   */
-  aheadAtMonthStart: Map<string, number>;
   /** In cents by budget id: what it had spent when this month began. */
   spentAtMonthStart: Map<string, number>;
   /** The month the replay last reached. */
@@ -47,7 +42,6 @@ export function newCollectedCents(
   opened: ReadonlyMap<string, number>,
 ): CollectedCents {
   const collected: CollectedCents = {
-    aheadAtMonthStart: new Map(),
     cadence: new Map(),
     forMonth: new Map(),
     spentAtMonthStart: new Map(),
@@ -93,8 +87,7 @@ export function setCents(
 
 /**
  * Notes, when the replay reaches a new month on `date`, what each budget had
- * spent and collected for the month by then, so its spending and collections
- * this month can be told apart.
+ * spent by then, so its spending this month can be told apart.
  */
 export function startBudgetMonth(
   collected: CollectedCents,
@@ -106,16 +99,11 @@ export function startBudgetMonth(
   if (collected.month === month) return;
   collected.month = month;
   for (const goal of goals)
-    if (isBudget(goal)) {
-      collected.aheadAtMonthStart.set(
-        goal.id,
-        centsFor(collected.forMonth, goal.id, month),
-      );
+    if (isBudget(goal))
       collected.spentAtMonthStart.set(
         goal.id,
         balances.spent.get(goal.id) ?? 0,
       );
-    }
 }
 
 /**
