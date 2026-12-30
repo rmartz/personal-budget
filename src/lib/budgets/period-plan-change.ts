@@ -17,7 +17,6 @@ import {
 } from "@/lib/budgets/period-plan";
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { sameCadence } from "@/lib/goal-settings";
 import { periodContaining } from "@/lib/schedule";
 
 /** What it had spent when `date` began, as `days` recorded it. */
@@ -48,8 +47,8 @@ function spendingKept(
   date: CalendarDay,
   state: ReplayState,
 ): Pick<PeriodPlan, "spentBefore" | "spentByDay"> & {
-  /** The most of what the month no longer needs that isn't left to spend. */
-  mostFreed: number;
+  /** Whether its periods start afresh, repeating another way. */
+  restarts: boolean;
   spentAlready: number;
 } {
   const spent = state.balances.spent.get(goalId) ?? 0;
@@ -66,7 +65,7 @@ function spendingKept(
     before.cadence.every !== cadence.every
   )
     return {
-      mostFreed: 0,
+      restarts: true,
       spentAlready: 0,
       spentBefore: spent,
       spentByDay: [{ date, spentCents: spent }],
@@ -74,21 +73,9 @@ function spendingKept(
   const { spentByDay } = before;
   const left = plannedLeftCents(goalId, before, date, state);
   const used = before.periodCents - left;
-  // Moving its days frees money for the next months, not to spend, or moving
-  // them there and back would add to what is left each time. What a lower
-  // amount frees is left to spend, whether or not the days move with it.
-  const freedByMove = (spentAlready: number) =>
-    sameCadence(before.cadence, cadence)
-      ? before.surplus
-      : Math.max(
-          0,
-          heldCents(goalId, calendarDayMonth(date), state) +
-            spentAlready -
-            firstMonthNeedCents(cadence, before.periodCents, date),
-        );
   if (start <= startBefore)
     return {
-      mostFreed: freedByMove(used),
+      restarts: false,
       spentAlready: used,
       // Its old period may start today, which `before` doesn't count yet.
       spentBefore:
@@ -98,10 +85,9 @@ function spendingKept(
   const spentAtStart = spentWhenBegan(spentByDay, start, spent);
   const spentSince = spent - spentAtStart;
   const aheadBefore = Math.max(0, -(left + spentSince));
-  const spentAlready = Math.min(used, spentSince + aheadBefore);
   return {
-    mostFreed: freedByMove(spentAlready),
-    spentAlready,
+    restarts: false,
+    spentAlready: Math.min(used, spentSince + aheadBefore),
     // Spending an earlier move already counted in a period before this one
     // must not count again in this one.
     spentBefore: Math.max(before.spentBefore, spentAtStart),
@@ -114,9 +100,9 @@ function spendingKept(
  * amount changed on it. It keeps what it holds. Repeating another way starts
  * the current period afresh with its whole amount. A new amount changes the
  * current period's by the difference, and the same repeat on other days keeps
- * what was left (`spendingKept`). What it holds beyond what the month still
- * needs is left to spend, but what moving its days freed lowers the next
- * months' collection.
+ * what was left (`spendingKept`). What either frees lowers the next months'
+ * collection. Only when it repeats another way is what the month doesn't need
+ * left to spend.
  */
 export function planFrom(
   goal: BudgetLedgerSavingsGoal,
@@ -128,7 +114,7 @@ export function planFrom(
   const month = calendarDayMonth(date);
   const collected = centsFor(state.forMonth, goal.id, month);
   const need = firstMonthNeedCents(cadence, periodCents, date);
-  const { mostFreed, spentAlready, spentBefore, spentByDay } = spendingKept(
+  const { restarts, spentAlready, spentBefore, spentByDay } = spendingKept(
     goal.id,
     { cadence, periodCents },
     before,
@@ -139,7 +125,9 @@ export function planFrom(
   const bufferEnd = bufferAfter(cadence, periodCents, date);
   // What it holds past what the month needs with the current period's spending.
   const beyondNeed = Math.max(0, held + spentAlready - need);
-  const surplus = Math.min(beyondNeed, mostFreed);
+  // What a lower amount or other days free is for the next months, not to
+  // spend, or changing them there and back would add to what is left (#1376).
+  const surplus = restarts ? 0 : beyondNeed;
   return {
     ahead: aheadCents({ bufferEnd, cadence, month, periodCents, surplus }),
     bufferEnd,

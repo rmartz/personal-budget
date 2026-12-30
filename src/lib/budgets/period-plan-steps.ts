@@ -76,8 +76,9 @@ function nextMonthPlan(
     allowance - freed,
     centsFor(state.forMonth, goalId, month),
   );
-  // What the month didn't use of it waits for the one after.
-  const surplus = Math.max(0, Math.min(freed, freed + collects - allowance));
+  // What the month didn't use of it, and what it collected ahead past its
+  // need, wait for the one after.
+  const surplus = freed + collects - allowance;
   return {
     ...plan,
     ahead: aheadCents({ bufferEnd, cadence, month, periodCents, surplus }),

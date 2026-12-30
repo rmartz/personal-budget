@@ -113,7 +113,7 @@ by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
 - **It keeps a buffer** for months with more periods (5 weeks, or 3 fortnights): what it must
   still hold after the month's last period. The buffer is never shown as money to spend.
   The row shows what the Budget holds for later as "kept for later periods" (`keptAmount`): the
-  buffer, the month's later periods and what a move freed, less any spending ahead. That, what
+  buffer, the month's later periods and what a change freed, less any spending ahead. That, what
   is left and what is set aside for next month add up to what the Budget holds, unless it has
   spent past what it keeps too.
 - **What the current period has left** (`periodFigures`) is what it holds, plus what the month
@@ -122,23 +122,26 @@ by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
   past it is neutral and comes off the next period.
 - **A period belongs to the month it starts in,** so a week that runs past the month's end is
   paid for by the month it began in.
-- **The carryover cap means what it does on a monthly Budget:** the most it carries over unspent.
-  The current period's amount, the month's later periods, the buffer and next month's collection
-  never count towards it (`periodHeadroomCents`). What is past the cap leaves when a period
-  starts, as a monthly Budget's does on the 1st: it first covers what the month has still to
-  collect, and the rest goes to the goals. $0 carries nothing over.
+- **The carryover cap means what it does on a monthly Budget:** the most it carries over
+  unspent. The current period's amount, the month's later periods, the buffer, next month's
+  collection and what a change freed never count towards it (`periodHeadroomCents`). What is
+  past the cap leaves when a period starts, as a monthly Budget's does on the 1st: it first
+  covers what the month has still to collect, and the rest goes to the goals. $0 carries nothing
+  over.
 - **A new one** asks for the current period, the month's later ones and the buffer
   (`firstMonthNeedCents`), and its opening counts as its first month's collection.
 - **Changing how it repeats** applies from that day and leaves earlier months alone
   (`priorSettings`). The current period starts again with its whole amount, and money the month
   doesn't need shows as carried over. Changing only the amount changes the current period by the
-  difference. What a lower amount frees from the later periods is left to spend too, even when
-  the days move in the same save. Moving it to other days (weeks from Sunday, not Monday) keeps
-  what it had left, spent ahead included. If that starts a new period since the old one began,
-  it has that period's amount less what was spent in it, when that is more. Money the month no
-  longer needs after a move is taken off the next months' collection (`surplus`), so moving it
-  there and back adds nothing to spend. A new Budget nothing was spent from is rewritten as if
-  created that way, when that asks for no more to start with (`withRepeatRewritten`).
+  difference. Moving it to other days (weeks from Sunday, not Monday) keeps what it had left,
+  spent ahead included. If that starts a new period since the old one began, it has that
+  period's amount less what was spent in it, when that is more. Money the month no longer needs
+  after a lower amount or a move is not left to spend: it is taken off the next months'
+  collection (`surplus`), with or without a carryover cap. So lowering an amount and raising it
+  back, or moving the days there and back, leaves what an untouched Budget has (#1376). A month
+  already collected at the old amount passes what it doesn't need on the same way. A new Budget
+  nothing was spent from is rewritten as if created that way, when that asks for no more to
+  start with (`withRepeatRewritten`).
 - **Its anchor is a start on or before the day it is saved** (`weeksCadence`,
   `twiceMonthlyCadence`), since no period falls before the anchor. Saving the same schedule again
   keeps the stored anchor (`sameSchedule`), so an edit of the name restarts nothing, and neither

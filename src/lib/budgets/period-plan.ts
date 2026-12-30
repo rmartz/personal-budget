@@ -39,9 +39,8 @@ export interface PeriodPlan extends CadenceInForce {
   /** What it keeps past the month's periods, for months with more of them. */
   bufferEnd: number;
   /**
-   * What moving its periods to other days freed, 0 if nothing: neither left
-   * to spend nor hidden for good, since the next months collect that much
-   * less.
+   * What lowering its amount or moving its periods to other days freed, 0 if
+   * nothing: not left to spend, since the next months collect that much less.
    */
   surplus: number;
   /** The day the current period started, if one has. */
@@ -120,7 +119,7 @@ export function shortCents(
 /**
  * What the periods through `date`'s have left, once the month has collected
  * all it should: what the Budget holds, less what its later periods and its
- * buffer need and what a move freed. Below zero once it has spent ahead.
+ * buffer need and what a change freed. Below zero once it has spent ahead.
  */
 export function plannedLeftCents(
   goalId: string,

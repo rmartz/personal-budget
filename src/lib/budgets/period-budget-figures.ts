@@ -29,7 +29,7 @@ export function periodBudgetFigures(
     availableAmount: period.availableAmount,
     carriedOverAmount: period.carriedOverAmount,
     collectingAmount: collectingCents / 100,
-    // Next month may need nothing more, once moving its days freed enough.
+    // Next month may need nothing more, once a change freed enough.
     fundedPercent:
       targetCents > 0 ? wholePercent(collectingCents, targetCents) : 100,
     keptAmount: Math.max(0, heldCents - collectingCents - leftCents) / 100,
