@@ -36,10 +36,7 @@ export function BillSummary({
         className,
       )}
     >
-      {/* Above the row's stretched link, so its warning can be opened. */}
-      <span className="relative z-10">
-        <BillDueLine facts={facts} />
-      </span>
+      <BillDueLine facts={facts} />
       {repeat !== undefined && (
         <span>
           {COPY.repeats({

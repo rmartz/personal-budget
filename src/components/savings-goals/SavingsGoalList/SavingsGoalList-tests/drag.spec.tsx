@@ -1,10 +1,4 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
@@ -17,60 +11,21 @@ import {
 } from "@/components/savings-goals/copy";
 import { renderWideLayout } from "@/components/savings-goals/goals-table-tests/render-wide-layout";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
-import type {
-  FundedBudget,
-  FundedGoal,
-} from "@/lib/firebase/schema/savings-goals";
+import {
+  dragWithKeys,
+  handle,
+  makeBudget,
+  makeGoal,
+  stubRowPlaces,
+} from "@/components/savings-goals/SavingsGoalList/SavingsGoalList-tests/drag-helpers";
 
-const ROW_HEIGHT = 40;
-
-// The test DOM lays nothing out, so give each table row a place by its
-// index in the table: dragging finds where a row lands from these. Anything
-// else is a tall box holding every row, so nothing needs scrolling.
-beforeEach(() => {
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
-    function (this: Element) {
-      const row = this.closest("tr");
-      const rows = [...(row?.closest("table")?.querySelectorAll("tr") ?? [])];
-      const top = row === null ? 0 : rows.indexOf(row) * ROW_HEIGHT;
-      const height = row === null ? 100 * ROW_HEIGHT : ROW_HEIGHT;
-      return {
-        bottom: top + height,
-        height,
-        left: 0,
-        right: 600,
-        top,
-        width: 600,
-        x: 0,
-        y: top,
-        toJSON: () => ({}),
-      };
-    },
-  );
-});
+beforeEach(stubRowPlaces);
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.resetAllMocks();
 });
-
-const shared = {
-  closedPeriods: [],
-  fundedAmount: 0,
-  ledgerId: "ledger-1",
-  owedAmount: 0,
-  purchases: [],
-  targetAmount: 500,
-};
-
-function makeGoal(id: string, name: string, priority: number): FundedGoal {
-  return { ...shared, id, name, priority };
-}
-
-function makeBudget(id: string, name: string, priority: number): FundedBudget {
-  return { ...shared, id, monthlyAmount: 50, name, priority, refills: true };
-}
 
 const goals = [
   makeGoal("trip", "Trip", 3),
@@ -97,38 +52,6 @@ function renderList(
       onReorder={onReorder}
     />,
   );
-}
-
-function handle(name: string) {
-  return screen.getByRole("button", {
-    name: SAVINGS_GOAL_LIST_COPY.dragHandleLabel({ name }),
-  });
-}
-
-/** Lets the drag measure the rows and render the step. */
-async function settle() {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  });
-}
-
-/** Picks a row up by its handle, moves it `steps` rows, and drops it. */
-async function dragWithKeys(name: string, steps: number) {
-  const button = handle(name);
-  button.focus();
-  fireEvent.keyDown(button, { code: "Space", key: " " });
-  await settle();
-  for (let step = 0; step < Math.abs(steps); step++) {
-    fireEvent.keyDown(document.activeElement ?? document.body, {
-      code: steps > 0 ? "ArrowDown" : "ArrowUp",
-    });
-    await settle();
-  }
-  fireEvent.keyDown(document.activeElement ?? document.body, {
-    code: "Space",
-    key: " ",
-  });
-  await settle();
 }
 
 /** A save the test settles by hand. */
@@ -298,101 +221,5 @@ describe("SavingsGoalListView — dragging (#1171)", () => {
       `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Car 2`,
       `${SAVINGS_GOAL_LIST_ITEM_COPY.screenReaderPrefix}Trip 3`,
     ]);
-  });
-});
-
-describe("SavingsGoalListView — dragging around Bills not listed (#1346)", () => {
-  const bill: FundedBudget["bill"] = { nextDueOn: "2027-01-15" };
-
-  /** Budgets and Bills in one order; the Bills are on the other tab. */
-  function renderBudgets(items: FundedBudget[], lists?: "bills") {
-    const onReorder = vi.fn().mockResolvedValue(undefined);
-    renderWideLayout(
-      <SavingsGoalListView
-        budgets={{ items, onEdit: vi.fn(), spent: {}, spentThisMonth: {} }}
-        goals={[]}
-        lists={lists}
-        onDelete={vi.fn()}
-        onEdit={vi.fn()}
-        onReorder={onReorder}
-      />,
-    );
-    return { onReorder };
-  }
-
-  it("saves the whole shared order, the Bills between included", async () => {
-    const { onReorder } = renderBudgets([
-      makeBudget("food", "Food", 1),
-      { ...makeBudget("rent", "Rent", 2), bill },
-      makeBudget("fuel", "Fuel", 3),
-    ]);
-    await dragWithKeys("Fuel", -1);
-    await waitFor(() => {
-      expect(onReorder).toHaveBeenCalledWith("fuel", ["fuel", "food", "rent"]);
-    });
-  });
-
-  it("puts a budget dropped on the first row ahead of a Bill that shares its priority", async () => {
-    const { onReorder } = renderBudgets([
-      { ...makeBudget("rent", "Rent", 1), bill },
-      makeBudget("food", "Food", 1),
-      makeBudget("fuel", "Fuel", 2),
-    ]);
-    await dragWithKeys("Fuel", -1);
-    await waitFor(() => {
-      expect(onReorder).toHaveBeenCalledWith("fuel", ["fuel", "food", "rent"]);
-    });
-  });
-
-  it("saves the order of the Bills around the budgets between them", async () => {
-    const { onReorder } = renderBudgets(
-      [
-        { ...makeBudget("rent", "Rent", 1), bill },
-        makeBudget("food", "Food", 2),
-        { ...makeBudget("phone", "Phone", 3), bill },
-      ],
-      "bills",
-    );
-    await dragWithKeys("Rent", 1);
-    await waitFor(() => {
-      expect(onReorder).toHaveBeenCalledWith("rent", ["food", "phone", "rent"]);
-    });
-  });
-
-  it.each([
-    ["the budgets", undefined, ["1", "2"]],
-    ["the Bills", "bills" as const, ["1", "2"]],
-  ])("numbers %s from 1", (_name, lists, expected) => {
-    renderBudgets(
-      [
-        makeBudget("food", "Food", 1),
-        { ...makeBudget("rent", "Rent", 2), bill },
-        makeBudget("fuel", "Fuel", 3),
-        { ...makeBudget("phone", "Phone", 4), bill },
-      ],
-      lists,
-    );
-    expect(
-      screen
-        .getAllByRole("row")
-        .slice(1)
-        .map(({ textContent }) => /\d/.exec(textContent)?.[0]),
-    ).toEqual(expected);
-  });
-
-  it("announces a row's place among the rows listed", async () => {
-    renderBudgets([
-      { ...makeBudget("rent", "Rent", 1), bill },
-      makeBudget("food", "Food", 2),
-      makeBudget("fuel", "Fuel", 3),
-    ]);
-    // The live region keeps only the last announcement, the drop's.
-    await dragWithKeys("Fuel", -1);
-    await screen.findByText(
-      SAVINGS_GOAL_LIST_COPY.announceDropped({
-        name: "Fuel",
-        place: SAVINGS_GOAL_LIST_COPY.place({ count: 2, position: 1 }),
-      }),
-    );
   });
 });

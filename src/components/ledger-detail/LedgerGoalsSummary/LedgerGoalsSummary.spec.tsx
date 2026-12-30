@@ -137,7 +137,8 @@ const rent: FundedBudget = {
   name: "Rent",
   priority: 2,
 };
-const tab = (name: string | RegExp) => screen.getByRole("tab", { name });
+const tab = (name: string | ((name: string) => boolean)) =>
+  screen.getByRole("tab", { name });
 const budgetsGoalsTab = (count: number) =>
   tab(LEDGER_GOALS_SUMMARY_COPY.budgetsGoalsTab({ count }));
 const billsTab = (count: number) =>
@@ -216,8 +217,11 @@ describe("LedgerGoalsSummary — tabs (#1346)", () => {
       budgets: [food, rent],
       facts: new Map([["rent", makeBillEntry({ facts: { overdraws } }).facts]]),
     });
+    const billsTabNamed = tab((name) =>
+      name.startsWith(LEDGER_GOALS_SUMMARY_COPY.billsTab({ count: 1 })),
+    );
     expect(
-      tab(/^Bills/).textContent.includes(
+      billsTabNamed.textContent.includes(
         LEDGER_GOALS_SUMMARY_COPY.billsTabWarning({ count: 1 }),
       ),
     ).toBe(overdraws);
