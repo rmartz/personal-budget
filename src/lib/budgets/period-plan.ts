@@ -3,7 +3,8 @@
  * its current period, as the ledger replay follows it (docs/schedule.md, "A
  * Budget that repeats faster than monthly"). Bills have their own rules
  * (`cadence-allowance.ts`), and a monthly Budget needs none of this.
- * `period-plan-steps.ts` carries a plan from day to day.
+ * `period-plan-steps.ts` carries a plan from day to day, and
+ * `period-plan-change.ts` through a change of amount or cadence.
  */
 import {
   type BudgetMonthCollections,
@@ -14,6 +15,7 @@ import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetPeriodFigures } from "@/lib/firebase/schema/savings-goals";
 import type { GoalBalances } from "@/lib/goal-ledger-recipients";
 import {
+  allowanceCents,
   type Cadence,
   periodContaining,
   periodsLeftInMonth,
@@ -36,6 +38,12 @@ export interface PeriodPlan extends CadenceInForce {
   ahead: number;
   /** What it keeps past the month's periods, for months with more of them. */
   bufferEnd: number;
+  /**
+   * What moving its periods to other days freed, 0 if nothing: neither left
+   * to spend nor hidden for good, since the next months collect that much
+   * less.
+   */
+  surplus: number;
   /** The day the current period started, if one has. */
   periodStart: CalendarDay | undefined;
   /** What it had spent when the current period started. */
@@ -112,7 +120,7 @@ export function shortCents(
 /**
  * What the periods through `date`'s have left, once the month has collected
  * all it should: what the Budget holds, less what its later periods and its
- * buffer need. Below zero once it has spent ahead.
+ * buffer need and what a move freed. Below zero once it has spent ahead.
  */
 export function plannedLeftCents(
   goalId: string,
@@ -124,7 +132,8 @@ export function plannedLeftCents(
     heldCents(goalId, plan.month, state) +
     shortCents(goalId, plan, state.forMonth) -
     periodsLeftInMonth(plan.cadence, date) * plan.periodCents -
-    plan.bufferEnd
+    plan.bufferEnd -
+    plan.surplus
   );
 }
 
@@ -153,7 +162,8 @@ export function periodHeadroomCents(
     centsFor(forMonth, goalId, shiftIsoMonth(plan.month, 1)) +
     ownLeftCents(plan, spentCents) +
     periodsLeftInMonth(plan.cadence, date) * plan.periodCents +
-    plan.bufferEnd
+    plan.bufferEnd +
+    plan.surplus
   );
 }
 
@@ -189,5 +199,23 @@ export function periodFigures(
         ],
       ];
     }),
+  );
+}
+
+/** What a plan collects ahead for the month after its own. */
+export function aheadCents({
+  bufferEnd,
+  cadence,
+  month,
+  periodCents,
+  surplus,
+}: Pick<
+  PeriodPlan,
+  "bufferEnd" | "cadence" | "month" | "periodCents" | "surplus"
+>): number {
+  return Math.max(
+    0,
+    allowanceCents(cadence, periodCents, bufferEnd, shiftIsoMonth(month, 1)) -
+      surplus,
   );
 }
