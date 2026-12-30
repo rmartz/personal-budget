@@ -34,6 +34,10 @@ export interface ReconcileBalanceInputsViewProps {
   ) => void;
 }
 
+/**
+ * Each account's balance field. The line about its paid Bills runs under the
+ * field on a phone, where the name's column is narrow.
+ */
 export function ReconcileBalanceInputsView({
   accounts,
   accountBalances,
@@ -59,45 +63,57 @@ export function ReconcileBalanceInputsView({
           const currentValue = accountBalances[account.id];
           const paid = paidBills[account.id];
           return (
-            <li key={account.id} className="flex items-center gap-3">
-              <div className="min-w-0 flex-1">
+            <li
+              key={account.id}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3"
+            >
+              <div
+                className={cn("min-w-0", paid !== undefined && "sm:self-end")}
+              >
                 <Label htmlFor={inputId} className="text-sm break-words">
                   {account.name}
                 </Label>
-                {paid !== undefined && (
-                  <p
-                    id={`${inputId}-paid`}
-                    className="text-xs text-muted-foreground"
-                  >
-                    {RECONCILE_BALANCE_INPUTS_COPY.paidBillsHint({
-                      amount: formatCurrency(paid),
-                    })}
-                  </p>
-                )}
               </div>
-              <CurrencyInput
-                id={inputId}
-                aria-label={RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
-                  { name: account.name },
+              <div
+                className={cn(
+                  "flex items-center gap-3",
+                  paid !== undefined && "sm:row-span-2",
                 )}
-                aria-describedby={
-                  paid === undefined
-                    ? `${inputId}-save`
-                    : `${inputId}-paid ${inputId}-save`
-                }
-                className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
-                amount={currentValue}
-                onAmountChange={(amount) => {
-                  onAccountBalanceChange(account.id, amount);
-                }}
-              />
-              <span className={AMOUNT_ASIDE_CLASS} />
-              <ReconcileFieldSaveView
-                id={`${inputId}-save`}
-                label={account.name}
-                onRetry={onRetrySave}
-                save={fieldSaves[amountKey("accountBalances", account.id)]}
-              />
+              >
+                <CurrencyInput
+                  id={inputId}
+                  aria-label={RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
+                    { name: account.name },
+                  )}
+                  aria-describedby={
+                    paid === undefined
+                      ? `${inputId}-save`
+                      : `${inputId}-paid ${inputId}-save`
+                  }
+                  className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
+                  amount={currentValue}
+                  onAmountChange={(amount) => {
+                    onAccountBalanceChange(account.id, amount);
+                  }}
+                />
+                <span className={AMOUNT_ASIDE_CLASS} />
+                <ReconcileFieldSaveView
+                  id={`${inputId}-save`}
+                  label={account.name}
+                  onRetry={onRetrySave}
+                  save={fieldSaves[amountKey("accountBalances", account.id)]}
+                />
+              </div>
+              {paid !== undefined && (
+                <p
+                  id={`${inputId}-paid`}
+                  className="col-span-2 text-xs text-muted-foreground sm:col-span-1 sm:self-start"
+                >
+                  {RECONCILE_BALANCE_INPUTS_COPY.paidBillsHint({
+                    amount: formatCurrency(paid),
+                  })}
+                </p>
+              )}
             </li>
           );
         })}
