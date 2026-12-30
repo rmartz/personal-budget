@@ -88,7 +88,7 @@ Good to know:
   `/api/bills`, click a Bill and wait about 10 seconds for the retries.
 - **To make Reconcile's pick of Primary change with a Bill's amount,** leave
   Primary unchosen. On `/bills` add two monthly varying Bills to Home, paid from
-  your Primary account: Gas, $2,000, **Next due** the 5th of next month, and
+  your Primary account: Gas, $2,000, **Next due** (under **Advanced**) the 5th of next month, and
   Internet, $50, on the 8th. On `/accounts` set Pursue Checking's reserve to
   $1,500. On `/reconcile` go to next month, where both Bills can be edited, and
   enter Pursue Checking 3,200, Thrift Checking 2,000, Alley Savings 20,000 and 0

@@ -3,10 +3,14 @@
 import type { ReactNode } from "react";
 
 import { AdvancedSection } from "@/components/advanced-section/AdvancedSection";
+import type { MonthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { paidFromChoiceText } from "@/components/bills/paid-from-text";
 import { amountFromText } from "@/components/currency-input";
-import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
+import {
+  EXPENSE_PAID_FROM_FIELD_COPY,
+  ExpensePaidFromField,
+} from "@/components/expenses/ExpensePaidFromField";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import {
   type CalendarDay,
@@ -28,6 +32,8 @@ export interface BillAdvancedFieldsProps {
   /** With `nextDueField`: the day it saves, once there is one. */
   nextDue: CalendarDay | undefined;
   nextDueError: string | undefined;
+  /** What saving does to the Bill's day of the month (`monthEndDueDay`). */
+  monthEndDay: MonthEndDueDay | undefined;
   /** "Already set aside", which only a new Bill has. */
   hasSetAside: boolean;
   setAside: string;
@@ -50,6 +56,7 @@ export function BillAdvancedFields({
   nextDueField,
   nextDue,
   nextDueError,
+  monthEndDay,
   hasSetAside,
   setAside,
   setAsideError,
@@ -81,9 +88,10 @@ export function BillAdvancedFields({
           ? paidFromChoiceText(paidFrom, accounts, cards)
           : isLoaded
             ? undefined
-            : COPY.paidFromLoading,
+            : EXPENSE_PAID_FROM_FIELD_COPY.notLoaded,
         setAside:
           setAsideAmount > 0 ? formatCurrency(setAsideAmount) : undefined,
+        usualDay: monthEndDay?.kind === "kept" ? monthEndDay.day : undefined,
       })}
     >
       {nextDueField}

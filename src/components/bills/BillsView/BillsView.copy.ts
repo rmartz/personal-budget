@@ -7,7 +7,13 @@ export const BILLS_VIEW_COPY = {
   emptyState: "No Bills yet.",
   estimatedMarker: "est.",
   /** Its Ledger, and how often it repeats when the dialog has a name for that. */
-  ledger: ({ name, repeat }: { name: string; repeat: string | undefined }) =>
+  ledgerAndRepeat: ({
+    name,
+    repeat,
+  }: {
+    name: string;
+    repeat: string | undefined;
+  }) =>
     repeat === undefined ? `${name} Ledger` : `${name} Ledger · ${repeat}`,
   loadError: "Couldn't load your Bills. Refresh the page to try again.",
   loading: "Loading Bills…",

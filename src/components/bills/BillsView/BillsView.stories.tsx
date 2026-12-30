@@ -89,7 +89,7 @@ type Story = StoryObj<typeof BillsView>;
 
 export const ManyBills: Story = {};
 
-/** On a phone each row's due date sits under its amount. */
+/** On a phone each row's due date and monthly cost sit under its amount. */
 export const ManyBillsOnPhone: Story = {
   globals: { viewport: { value: "phone375" } },
   parameters: {

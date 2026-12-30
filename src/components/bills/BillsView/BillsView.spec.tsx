@@ -14,10 +14,7 @@ import {
   BillsView,
   type BillsViewProps,
 } from "@/components/bills/BillsView";
-import {
-  BILL_FUNDING_COPY,
-  BILL_PAID_FROM_COPY,
-} from "@/components/bills/copy";
+import { BILL_COST_COPY, BILL_PAID_FROM_COPY } from "@/components/bills/copy";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 
@@ -69,7 +66,7 @@ describe("BillsView", () => {
   it.each([
     [
       "Ledger and period",
-      COPY.ledger({
+      COPY.ledgerAndRepeat({
         name: "Pets",
         repeat: BILL_DIALOG_COPY.repeatOptions.halfYear,
       }),
@@ -77,7 +74,7 @@ describe("BillsView", () => {
     ["next due date", COPY.due({ day: "Feb 10" })],
     ["amount", "$600.00"],
     ["paid from", BILL_PAID_FROM_COPY.primary],
-    ["monthly cost", BILL_FUNDING_COPY.aboutMonthly({ amount: "$100" })],
+    ["monthly cost", BILL_COST_COPY.averages({ amount: "$100" })],
   ])("gives a Bill's %s", (_name, text) => {
     renderView();
     expect(rowOf("Vet Plan")).toContain(text);
@@ -92,7 +89,24 @@ describe("BillsView", () => {
     });
     renderView({ bills: [monthly] });
     expect(rowOf("Phone")).not.toContain(
-      BILL_FUNDING_COPY.aboutMonthly({ amount: "$600" }),
+      BILL_COST_COPY.averages({ amount: "$600" }),
+    );
+  });
+
+  it("gives a monthly Bill's usual cost beside an edited next payment", () => {
+    const edited = makeBillEntry({
+      bill: {
+        cadence: { anchorOn: "2027-02-01", every: 1, unit: "month" },
+        name: "Electric",
+        periodAmount: 100,
+      },
+      facts: {
+        nextPayment: { amount: 180, dueOn: "2027-02-01", estimated: false },
+      },
+    });
+    renderView({ bills: [edited] });
+    expect(rowOf("Electric")).toContain(
+      BILL_COST_COPY.averages({ amount: "$100" }),
     );
   });
 
@@ -102,7 +116,7 @@ describe("BillsView", () => {
     });
     renderView({ bills: [small] });
     expect(rowOf("Domain")).toContain(
-      BILL_FUNDING_COPY.aboutMonthly({ amount: "$0.25" }),
+      BILL_COST_COPY.averages({ amount: "$0.25" }),
     );
   });
 

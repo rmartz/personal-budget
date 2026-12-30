@@ -28,16 +28,10 @@ export function billCapAmount(cadence: Cadence, periodAmount: number): number {
 
 /**
  * What a Bill costs a month on average, whatever it has set aside: its amount
- * times its payments a year, over 12. Undefined for a monthly Bill, whose
- * amount says it (#1349).
+ * times its payments a year, over 12 (#1349).
  */
-export function monthlyCost(
-  cadence: Cadence,
-  periodAmount: number,
-): number | undefined {
-  return cadence.unit === "month" && cadence.every === 1
-    ? undefined
-    : steadyMonthlyCents(cadence, dollarsToWholeCents(periodAmount)) / 100;
+export function monthlyCost(cadence: Cadence, periodAmount: number): number {
+  return steadyMonthlyCents(cadence, dollarsToWholeCents(periodAmount)) / 100;
 }
 
 /**

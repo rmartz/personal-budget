@@ -80,11 +80,13 @@ const summaryOf = (parts: {
   due?: string;
   paidFrom?: string;
   setAside?: string;
+  usualDay?: number;
 }) =>
   BILL_DIALOG_COPY.advancedSummary({
     due: parts.due,
     paidFrom: parts.paidFrom,
     setAside: parts.setAside,
+    usualDay: parts.usualDay,
   });
 
 describe("BillDialog — Advanced (#1349)", () => {
@@ -121,6 +123,19 @@ describe("BillDialog — Advanced (#1349)", () => {
     );
   });
 
+  it("says the usual day when a shorter month moves the next one", () => {
+    vi.setSystemTime(new Date("2027-02-10T12:00:00"));
+    const cadence = {
+      anchorOn: "2026-08-31",
+      every: 1,
+      unit: "month",
+    } as const;
+    render(dialog({ bill: { ...rent, cadence } }));
+    expect(summary()).toBe(
+      summaryOf({ due: "Feb 28", paidFrom: PAID_FROM_THRIFT, usualDay: 31 }),
+    );
+  });
+
   it("says what is already set aside, without a due day outside it", () => {
     render(dialog());
     fill(BILL_DIALOG_COPY.repeatLabel, "quarter");
@@ -135,9 +150,9 @@ describe("BillDialog — Advanced (#1349)", () => {
     );
   });
 
-  it("says the payer isn't known until the Accounts load", () => {
+  it("says to wait until the Accounts load", () => {
     render(dialog({ accounts: undefined, bill: phone }));
-    expect(summary()).toBe(BILL_DIALOG_COPY.paidFromLoading);
+    expect(summary()).toBe(EXPENSE_PAID_FROM_FIELD_COPY.notLoaded);
   });
 
   it("is left out when an edit has nothing to put in it", () => {
@@ -164,6 +179,19 @@ describe("BillDialog — Advanced (#1349)", () => {
     ).toBeDefined();
     fill(SET_ASIDE, "5");
     expect(isOpen()).toBe(true);
+  });
+
+  it("opens on a missing day inside", () => {
+    render(dialog({ bill: rent }));
+    openAdvanced();
+    fill(NEXT_DUE, "");
+    openAdvanced();
+    fireEvent.click(
+      screen.getByRole("button", { name: BILL_DIALOG_COPY.saveButton }),
+    );
+    expect(
+      screen.getByText(FORM_ERRORS_COPY.requiredField({ field: NEXT_DUE })),
+    ).toBeDefined();
   });
 
   it("stays collapsed on an error outside it", () => {

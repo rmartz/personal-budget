@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { BILL_DUE_LINE_COPY } from "@/components/bills/BillDueLine/BillDueLine.copy";
 import { BILLS_VIEW_COPY as COPY } from "@/components/bills/BillsView/BillsView.copy";
-import { fundingText } from "@/components/bills/funding-text";
+import { costText } from "@/components/bills/funding-text";
 import { paidFromText } from "@/components/bills/paid-from-text";
 import { repeatText } from "@/components/bills/repeat-text";
 import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
@@ -19,7 +19,6 @@ import {
 } from "@/components/swipe-reveal/SwipeReveal";
 import { Button } from "@/components/ui/button";
 import type { BillEntry } from "@/lib/bills/bill-entry";
-import { monthlyCost } from "@/lib/bills/bill-funding";
 import { type CalendarDay, formatCalendarDayNear } from "@/lib/dates";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -40,11 +39,11 @@ export interface BillsViewRowProps {
 
 /**
  * A Bill in the Bills list: its name, next due date and amount, then its
- * Ledger, how often it repeats, what pays it and about what it costs a month.
- * That is two lines, or three on a phone, where the due date and the monthly
- * cost sit under the amount. Everything else is on
- * its own page. Its name link stretches over the row, so a tap anywhere opens
- * it. Edit and Delete show on hover, or by a left swipe on a touch screen.
+ * Ledger, how often it repeats, what pays it and what it costs a month. That
+ * is two lines, or three on a phone, where the due date and monthly cost sit
+ * under the amount. Everything else is on its own page. Its name link
+ * stretches over the row, so a tap anywhere opens it. Edit and Delete show on
+ * hover, or by a left swipe on a touch screen.
  */
 export function BillsViewRow({
   accounts,
@@ -64,10 +63,7 @@ export function BillsViewRow({
     accounts === undefined || cards === undefined
       ? undefined
       : paidFromText(bill, accounts, cards);
-  const cost =
-    bill.cadence === undefined || bill.periodAmount === undefined
-      ? undefined
-      : monthlyCost(bill.cadence, bill.periodAmount);
+  const cost = costText(bill, facts);
   const due = facts.overdraws ? (
     // Above the row's stretched link, so its warning can be opened.
     <span className="relative z-10">
@@ -111,15 +107,19 @@ export function BillsViewRow({
                 cost === undefined && "sm:col-span-full",
               )}
             >
-              {COPY.ledger({ name: ledgerName, repeat: repeatText(bill) })}
+              {COPY.ledgerAndRepeat({
+                name: ledgerName,
+                repeat: repeatText(bill),
+              })}
               {paidFrom !== undefined && (
                 <span className="hidden sm:inline"> · {paidFrom}</span>
               )}
             </span>
-            {/* A phone has no room for it beside the due date. */}
+            {/* A phone has no room for it beside the due date. It keeps its
+                line until it loads, so the rows below don't move. */}
             <span
               className={cn(
-                "col-start-1 row-start-3 truncate text-xs text-muted-foreground sm:hidden",
+                "col-start-1 row-start-3 min-h-4 truncate text-xs text-muted-foreground sm:hidden",
                 cost === undefined && "col-span-full",
               )}
             >
@@ -127,7 +127,7 @@ export function BillsViewRow({
             </span>
             {cost !== undefined && (
               <span className="col-span-2 col-start-2 row-start-3 text-right text-xs whitespace-nowrap text-muted-foreground sm:col-span-1 sm:col-start-3 sm:row-start-2 sm:leading-5">
-                {fundingText({ amount: cost })}
+                {cost}
               </span>
             )}
           </div>

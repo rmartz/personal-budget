@@ -1,3 +1,9 @@
+/** What a Bill costs a month (`costText`). */
+export const BILL_COST_COPY = {
+  averages: ({ amount }: { amount: string }) => `Avg. ${amount} a month`,
+} as const;
+
+/** What a Bill collects a month (`fundingText`). */
 export const BILL_FUNDING_COPY = {
   aboutMonthly: ({ amount }: { amount: string }) => `About ${amount} a month`,
   aboutMonthlyUntil: ({

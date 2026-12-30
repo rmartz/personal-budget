@@ -105,12 +105,13 @@ export function BillDialog({
 
   // Most Bills are monthly, and leave it alone (#1349).
   const isMonthly = form.repeat === "month";
+  const monthEndDay = monthEndDueDay(form);
   const nextDueField = (
     <BillNextDueField
       idPrefix={baseId}
       firstDue={form.firstDue}
       defaultFirstDue={defaultDue}
-      monthEndDay={monthEndDueDay(form)}
+      monthEndDay={monthEndDay}
       error={errors.firstDue}
       onFirstDueChange={(firstDue) => {
         update({ firstDue });
@@ -189,6 +190,7 @@ export function BillDialog({
             nextDueField={isMonthly ? nextDueField : undefined}
             nextDue={isCalendarDay(form.firstDue) ? form.firstDue : defaultDue}
             nextDueError={errors.firstDue}
+            monthEndDay={monthEndDay}
             hasSetAside={!isEdit}
             setAside={setAside}
             setAsideError={errors.setAside}

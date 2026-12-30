@@ -51,7 +51,9 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   costs nothing extra.
 - **Projection** (`projectFunding`): the rule replayed month by month, collecting each
   allowance and spending each period. Row hints and projected warnings read it rather than
-  assuming S. A Bill's hint names a later amount only when the projection settles at it for at
+  assuming S. The exception is a Bill's average cost (`costText`), which is S: the Bills page
+  and the Bill's own page show it as "Avg. $100 a month", and leave it out for a monthly
+  Bill at its usual amount. A Bill's hint names a later amount only when the projection settles at it for at
   least a year (`settledFrom`), so a dip around a payment, or a change from next month, isn't
   one: a change from next month shows the lasting amount alone. It says "until" a month only
   when every month before the lasting amount is at this month's amount; otherwise it shows the
