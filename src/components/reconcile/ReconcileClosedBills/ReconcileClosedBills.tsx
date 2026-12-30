@@ -1,15 +1,11 @@
 import { InfoTooltip } from "@/components/info-tooltip";
-import { ReconcileBillHolds } from "@/components/reconcile/ReconcileBillHolds";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import { formatCalendarDayNoYear } from "@/lib/dates";
 import type { ClosedMonthExpenseRow } from "@/lib/firebase/schema/closed-months";
 import { formatCurrency } from "@/lib/formatters";
-import type { NamedBillHold } from "@/lib/reconciliation/month-bills";
 
 export interface ReconcileClosedBillsProps {
   heading: string;
-  /** What each account held for Bills; none for a month closed before it. */
-  holds: NamedBillHold[];
   rows: ClosedMonthExpenseRow[];
 }
 
@@ -42,13 +38,11 @@ function PaymentFigures({ row }: PaymentFiguresProps) {
 }
 
 /**
- * A closed month's Bills, each once with its payments under it, and what its
- * accounts held for Bills. A month closed
- * before #1291 has one row a Bill, with no date.
+ * A closed month's Bills, each once with its payments under it. A month
+ * closed before #1291 has one row a Bill, with no date.
  */
 export function ReconcileClosedBills({
   heading,
-  holds,
   rows,
 }: ReconcileClosedBillsProps) {
   const bills = Map.groupBy(rows, ({ billId, id }) => billId ?? id);
@@ -78,9 +72,6 @@ export function ReconcileClosedBills({
           );
         })}
       </ul>
-      <div className="mt-3">
-        <ReconcileBillHolds holds={holds} isClosed />
-      </div>
     </section>
   );
 }

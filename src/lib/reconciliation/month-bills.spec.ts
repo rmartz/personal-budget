@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type {
-  AccountBillHold,
-  PlacedBillPayment,
-} from "@/lib/reconciliation/counted-bills";
+import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import { monthBills } from "@/lib/reconciliation/month-bills";
 
@@ -24,48 +21,17 @@ function payment(
   };
 }
 
-function january(
-  placed: PlacedBillPayment[],
-  primaryAccountId = "a",
-  holds: AccountBillHold[] = [],
-) {
-  return monthBills(
-    { holds, payments: [], placed, primaryAccountId },
-    accounts,
-    "2027-01",
-  );
-}
-
-const ids = (bills: { payments: { id: string }[] }[]) =>
-  bills.map(({ payments }) => payments.map(({ id }) => id));
+const listed = (payments: PlacedBillPayment[], primaryAccountId = "a") =>
+  monthBills({ payments, primaryAccountId }, accounts);
 
 describe("monthBills", () => {
-  it("lists the month from its 1st through its last day, the next apart", () => {
-    const { bills, upcoming } = january([
-      payment("first", "2027-01-01"),
-      payment("last", "2027-01-31"),
-      payment("feb", "2027-02-01"),
-    ]);
-    expect(ids(bills)).toEqual([["first_2027-01-01"], ["last_2027-01-31"]]);
-    expect(ids(upcoming)).toEqual([["feb_2027-02-01"]]);
-  });
-
-  it("names the account of each hold", () => {
-    const hold = { accountId: "b", amount: 4200, month: "2027-02" };
-    expect(january([], "a", [hold]).holds).toEqual([
-      { ...hold, accountName: "Thrift Checking" },
-    ]);
-  });
-
   it("groups a Bill's payments, in the place of its first", () => {
     expect(
-      ids(
-        january([
-          payment("phone", "2027-01-05"),
-          payment("water", "2027-01-10"),
-          payment("phone", "2027-01-19"),
-        ]).bills,
-      ),
+      listed([
+        payment("phone", "2027-01-05"),
+        payment("water", "2027-01-10"),
+        payment("phone", "2027-01-19"),
+      ]).map(({ payments }) => payments.map(({ id }) => id)),
     ).toEqual([["phone_2027-01-05", "phone_2027-01-19"], ["water_2027-01-10"]]);
   });
 
@@ -75,7 +41,7 @@ describe("monthBills", () => {
       payment("water", "2027-01-10"),
     ];
     const names = (primaryAccountId: string) =>
-      january(placed, primaryAccountId).bills.map((b) => b.accountName);
+      listed(placed, primaryAccountId).map((b) => b.accountName);
     expect(names("a")).toEqual(["Thrift Checking", undefined]);
     expect(names("b")).toEqual([undefined, "Pursue Checking"]);
   });

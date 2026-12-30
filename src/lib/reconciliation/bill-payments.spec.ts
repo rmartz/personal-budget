@@ -57,7 +57,6 @@ function paymentsOf(
   return ledgerBillPayments({
     cards,
     goals,
-    isPosted: ({ date }) => date <= "2026-12-20",
     ledgers: [{ id: "home", name: "Home" }],
     month: "2026-12",
     transactions,
@@ -68,19 +67,18 @@ describe("ledgerBillPayments", () => {
   it("reads a payment with what its Bill says", () => {
     expect(
       paymentsOf(
-        [paid("2027-01-20", { estimated: true })],
+        [paid("2026-12-20", { estimated: true })],
         [bill({ payingAccountId: "checking" })],
       ),
     ).toEqual([
       {
         amount: 120,
         billId: "electric",
-        date: "2027-01-20",
+        date: "2026-12-20",
         estimated: true,
-        id: "electric_2027-01-20",
+        id: "electric_2026-12-20",
         isBillDeleted: false,
         isFixed: false,
-        isPosted: false,
         ledgerId: "home",
         ledgerName: "Home",
         name: "Electric",
@@ -91,26 +89,21 @@ describe("ledgerBillPayments", () => {
 
   it("goes by the day a payment was moved to, not the day it was due", () => {
     expect(
-      paymentsOf([paid("2026-12-20", { date: "2026-12-23" })]).map((p) => [
-        p.date,
-        p.isPosted,
-      ]),
-    ).toEqual([["2026-12-23", false]]);
+      paymentsOf([
+        paid("2026-12-31", { date: "2027-01-02" }),
+        paid("2027-01-01", { date: "2026-12-30" }),
+      ]).map(({ date }) => date),
+    ).toEqual(["2026-12-30"]);
   });
 
-  it("reads the month and the next, and no other", () => {
+  it("reads the month from its 1st through its last day", () => {
     expect(
       paymentsOf(
-        [
-          "2026-11-30",
-          "2026-12-01",
-          "2026-12-31",
-          "2027-01-01",
-          "2027-01-31",
-          "2027-02-01",
-        ].map((date) => paid(date)),
+        ["2026-11-30", "2026-12-01", "2026-12-31", "2027-01-01"].map((date) =>
+          paid(date),
+        ),
       ).map(({ date }) => date),
-    ).toEqual(["2026-12-01", "2026-12-31", "2027-01-01", "2027-01-31"]);
+    ).toEqual(["2026-12-01", "2026-12-31"]);
   });
 
   it("leaves out an expense that isn't a Bill's payment", () => {

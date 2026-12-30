@@ -57,27 +57,10 @@ describe("ReconcileClosedInputsView", () => {
     ).toBe("PhoneJan 5$60.00Jan 19$60.00");
   });
 
-  it("says what an account held, with none due in the month", () => {
-    render(
-      <ReconcileClosedInputsView
-        closed={makeClosedMonth({
-          billHolds: [
-            { accountId: "account-a", amount: 1800, month: "2026-11" },
-          ],
-          expenses: [],
-        })}
-      />,
-    );
-    expect(
-      screen.getByText("Checking held $1,800.00 for November's Bills"),
-    ).toBeDefined();
-  });
-
   it("shows a month closed before Bills had due dates as it did", () => {
     expect(listText(makeClosedMonth(), COPY.expensesHeading)).toBe(
       `Rent$1,900.00Electric${COPY.estimatedMarker} ${COPY.estimatedHint}$95.00`,
     );
-    expect(screen.queryByText(/ held /)).toBeNull();
   });
 
   it("shows both of a card's balances", () => {

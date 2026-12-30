@@ -28,16 +28,15 @@ export default function ReconcilePage() {
   const { month, setMonth } = useReconcileMonth();
   const billEdits = useBillAmountEdits(uid, month);
   const inputs = useReconciliationInputs(uid, month);
-  const { enteredOn, shown } = inputs;
+  const { shown } = inputs;
   const entries = useMemo(
     () => ({
       accountBalances: shown.accountBalances,
       alreadyInvestedThisMonth: shown.alreadyInvested ?? 0,
       cardBalances: shown.cardBalances,
-      cashEnteredOn: enteredOn,
       holdingBalances: shown.holdingBalances,
     }),
-    [enteredOn, shown],
+    [shown],
   );
   const reconciliation = useReconciliation(
     uid,
@@ -70,7 +69,7 @@ export default function ReconcilePage() {
         accountBalances={shown.accountBalances}
         accounts={reconciliation.accounts}
         bills={{
-          ...reconciliation.bills,
+          bills: reconciliation.bills,
           editedAmounts: billEdits.amounts,
           onAmountChange: billEdits.setAmount,
           onLeave: billEdits.leave,

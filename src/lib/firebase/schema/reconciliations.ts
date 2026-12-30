@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { parseIsoTimestamp } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
@@ -32,11 +31,6 @@ const cardBalancesSchema = z.object({
 
 const FirebaseReconciliationSchema = z.object({
   accountBalances: amountsSchema.optional(),
-  // A bad day reads as none, and its balance counts from its entry time.
-  accountBalancesEnteredOn: z
-    .record(z.string(), calendarDaySchema)
-    .optional()
-    .catch(undefined),
   accountBalancesUpdatedAt: z.record(z.string(), z.iso.datetime()).optional(),
   alreadyInvestedThisMonth: z.number().optional(),
   cardBalances: z.record(z.string(), cardBalancesSchema).optional(),
@@ -64,12 +58,6 @@ export type CardBalances = z.infer<typeof cardBalancesSchema>;
 export interface Reconciliation {
   /** Entered cash-account balances, keyed by `ReconciliationAccount` id. */
   accountBalances: Record<string, number>;
-  /**
-   * The user's calendar day each cash account's balance was entered, keyed by
-   * account id (#1291): its account counts Bill payments from it. Absent for
-   * a balance saved before this was stored (`cashEntryDays`).
-   */
-  accountBalancesEnteredOn?: Record<string, CalendarDay>;
   /**
    * When each cash account's balance was last written, keyed by account id
    * (#1210). A trade recorded after its settlement account's time isn't in
@@ -124,9 +112,6 @@ export function firebaseToReconciliation(
   const parsed = FirebaseReconciliationSchema.parse(data);
   return {
     accountBalances: parsed.accountBalances ?? {},
-    ...(parsed.accountBalancesEnteredOn !== undefined
-      ? { accountBalancesEnteredOn: parsed.accountBalancesEnteredOn }
-      : {}),
     ...(parsed.accountBalancesUpdatedAt !== undefined
       ? {
           accountBalancesUpdatedAt: parseEntryTimes(

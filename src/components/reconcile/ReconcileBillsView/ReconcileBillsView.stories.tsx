@@ -81,42 +81,6 @@ const meta: Meta<typeof ReconcileBillsView> = {
     onAmountChange: fn(),
     onLeave: fn(),
     onRetry: fn(),
-    holds: [
-      {
-        accountId: "thrift",
-        accountName: "Thrift Checking",
-        amount: 1800,
-        month: "2026-12",
-      },
-      {
-        accountId: "pursue",
-        accountName: "Pursue Checking",
-        amount: 460,
-        month: "2026-12",
-      },
-    ],
-    upcoming: [
-      sampleBill({
-        accountName: "Thrift Checking",
-        amount: 1800,
-        dates: ["2027-01-01"],
-        isFixed: true,
-        name: "Rent",
-      }),
-      sampleBill({
-        amount: 40,
-        dates: ["2027-01-06", "2027-01-13"],
-        ledgerName: "Household",
-        name: "Cleaning",
-      }),
-      sampleBill({
-        amount: 60,
-        dates: ["2027-01-12"],
-        isFixed: true,
-        ledgerName: "Household",
-        name: "Phone",
-      }),
-    ],
   },
   component: ReconcileBillsView,
   decorators: [
@@ -132,9 +96,7 @@ const meta: Meta<typeof ReconcileBillsView> = {
 export default meta;
 type Story = StoryObj<typeof ReconcileBillsView>;
 
-export const MonthAndUpcoming: Story = {};
-
-export const NoneDue: Story = { args: { bills: [], holds: [], upcoming: [] } };
+export const Month: Story = {};
 
 export const SaveFailed: Story = {
   args: {

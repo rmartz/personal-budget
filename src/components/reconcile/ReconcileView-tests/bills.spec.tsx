@@ -8,36 +8,28 @@ import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 afterEach(cleanup);
 
 describe("ReconcileView — Bills", () => {
-  it.each(["bills", "upcoming"] as const)(
-    "shows the Bills section with any Bill in %s",
-    (list) => {
-      const payment = { ...makeBillPayment(), accountId: "a1" };
-      renderView({
-        bills: {
-          bills: [],
-          holds: [],
-          onAmountChange: vi.fn(),
-          onLeave: vi.fn(),
-          onRetry: vi.fn(),
-          upcoming: [],
-          [list]: [
-            {
-              billId: payment.billId,
-              isBillDeleted: false,
-              ledgerName: payment.ledgerName,
-              name: payment.name,
-              payments: [payment],
-            },
-          ],
-        },
-      });
-      expect(
-        screen.getByRole("heading", {
-          name: RECONCILE_BILLS_VIEW_COPY.heading,
-        }),
-      ).toBeDefined();
-    },
-  );
+  it("shows the Bills section with any Bill payment", () => {
+    const payment = { ...makeBillPayment(), accountId: "a1" };
+    renderView({
+      bills: {
+        bills: [
+          {
+            billId: payment.billId,
+            isBillDeleted: false,
+            ledgerName: payment.ledgerName,
+            name: payment.name,
+            payments: [payment],
+          },
+        ],
+        onAmountChange: vi.fn(),
+        onLeave: vi.fn(),
+        onRetry: vi.fn(),
+      },
+    });
+    expect(
+      screen.getByRole("heading", { name: RECONCILE_BILLS_VIEW_COPY.heading }),
+    ).toBeDefined();
+  });
 
   it("leaves the Bills section out with no Bill payments", () => {
     renderView();

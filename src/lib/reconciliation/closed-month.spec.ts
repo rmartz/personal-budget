@@ -21,7 +21,6 @@ const electric = {
     date: "2026-12-20",
     estimated: true,
     id: "electric_2026-12-20",
-    isPosted: false,
     name: "Electric",
   }),
   accountId: "a1",
@@ -34,17 +33,15 @@ function makeSource(
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
-    bills: { holds: [], placed: [rent, electric] },
+    bills: { payments: [rent, electric] },
     cards: [{ id: "card-a", name: "Rewards Card" }],
     entries: {
       accountBalances: { a1: 5000 },
       alreadyInvestedThisMonth: 130,
       cardBalances: { "card-a": { statementBalance: 480 } },
-      cashEnteredOn: {},
       holdingBalances: {},
     },
     holdings: [{ id: "h1", name: "Index Fund", targetPercent: 100 }],
-    month: "2026-12",
     outcome: {
       completeness: { isComplete: true, missingAccountIds: [] },
       estimatedExpenseIds: ["electric_2026-12-20"],
@@ -80,25 +77,6 @@ describe("buildClosedMonth", () => {
         name: "Electric",
       },
     ]);
-  });
-
-  it("keeps no payment of another month", () => {
-    const next = { ...rent, date: "2027-01-01", id: "rent_2027-01-01" };
-    const closed = buildClosedMonth(
-      makeSource({ bills: { holds: [], placed: [rent, next] } }),
-      CLOSED_AT,
-    );
-    expect(closed.expenses.map(({ id }) => id)).toEqual(["rent_2026-12-01"]);
-  });
-
-  it("keeps what each account held, and for which month", () => {
-    const holds = [{ accountId: "a1", amount: 2100, month: "2027-01" }];
-    expect(
-      buildClosedMonth(
-        makeSource({ bills: { holds, placed: [rent] } }),
-        CLOSED_AT,
-      ).billHolds,
-    ).toEqual(holds);
   });
 
   it("keeps each account's balance with its name", () => {

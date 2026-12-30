@@ -24,9 +24,8 @@ export const moneyMarket: ReconciliationAccount = {
   name: "Money market",
   tier: ReconciliationAccountTier.LongTerm,
 };
-/** $1,600, posted on the day the balances were entered. */
+/** $1,600, which the ledgers' figures count as paid. */
 export const rent = makeBillPayment();
-const ENTERED_ON = "2026-12-01";
 
 export function makeInputs(
   overrides: Partial<ReconciliationInputs> = {},
@@ -38,11 +37,6 @@ export function makeInputs(
     billPayments: [rent],
     cardBalances: {},
     cards: [],
-    cashEnteredOn: {
-      checking: ENTERED_ON,
-      mm: ENTERED_ON,
-      savings: ENTERED_ON,
-    },
     // Holdings match the ledgers' month-start portion of 300 exactly.
     holdingBalances: { bonds: 100, stocks: 200 },
     holdings: [
@@ -58,7 +52,6 @@ export function makeInputs(
         monthlyInvestmentTarget: 200,
       },
     ],
-    month: "2026-12",
     posture: Posture.Balanced,
     ...overrides,
   };

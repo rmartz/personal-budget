@@ -4,7 +4,6 @@
  * transactions, scheduled ones included.
  */
 import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
-import { billWarningHorizon } from "@/lib/bills/due-payments";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
 import {
   heldBeforeAllowanceCents,
@@ -62,8 +61,7 @@ export interface BillRowFacts {
   /**
    * Its next payment would take the Ledger's cash below zero on its due
    * day, counting every transaction written up to then (the amber rule,
-   * the owner's question 4). One due after next month never sets it
-   * (`billWarningHorizon`). Being behind its pace alone never sets it.
+   * the owner's question 4). Being behind its pace alone never sets it.
    */
   overdraws: boolean;
 }
@@ -184,7 +182,6 @@ export function billRowFacts(
     overdraws:
       writtenId !== undefined &&
       ledger !== undefined &&
-      nextPayment.dueOn <= billWarningHorizon(postedThrough) &&
       paymentOverdraws(ledger, transactions, writtenId, nextPayment.dueOn),
   };
 }

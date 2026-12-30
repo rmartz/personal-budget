@@ -49,9 +49,7 @@ function renderView(props: Partial<ReconcileBillsViewProps> = {}) {
   render(
     <ReconcileBillsView
       bills={[billOf(electric)]}
-      holds={[]}
       month="2027-01"
-      upcoming={[]}
       {...handlers}
       {...props}
     />,
@@ -68,13 +66,6 @@ const electricInput = () =>
   );
 
 describe("ReconcileBillsView", () => {
-  it("says when the month has no Bills due", () => {
-    renderView({ bills: [], upcoming: [billOf(rent)] });
-    expect(
-      screen.getByText(COPY.noneDueIn({ month: "January" })),
-    ).toBeDefined();
-  });
-
   it("gives a Bill due once one line, with its day and Ledger", () => {
     renderView();
     expect(itemsIn(COPY.heading)).toHaveLength(1);
@@ -102,40 +93,10 @@ describe("ReconcileBillsView", () => {
     ).toEqual(["Jan 20", "Jan 27"]);
   });
 
-  it("says what each account holds for Bills", () => {
-    renderView({
-      holds: [
-        {
-          accountId: "thrift",
-          accountName: "Thrift Checking",
-          amount: 4200,
-          month: "2027-02",
-        },
-      ],
-    });
+  it("says Everyday holds the month's Bills in full", () => {
+    renderView();
     expect(
-      screen.getByText("Thrift Checking holds $4,200.00 for February's Bills"),
-    ).toBeDefined();
-  });
-
-  it("lists the next month's Bills apart, to read only", () => {
-    renderView({
-      bills: [],
-      upcoming: [
-        billOf(
-          { ...electric, date: "2027-02-03" },
-          { ...electric, date: "2027-02-10", id: "second" },
-        ),
-      ],
-    });
-    expect(screen.queryByRole("textbox")).toBeNull();
-    const [upcoming] = itemsIn(COPY.upcomingHeading);
-    expect(upcoming?.textContent).toContain("Feb 3, Feb 10 · Home");
-    expect(upcoming?.textContent).toContain("$240.00");
-    expect(
-      screen.getByText(
-        COPY.upcomingNote({ dueIn: "February", month: "January" }),
-      ),
+      screen.getByText("Everyday holds January's Bills in full, paid or not."),
     ).toBeDefined();
   });
 

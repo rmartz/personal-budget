@@ -15,14 +15,6 @@ const phone = (dueOn: string) => ({
 const meta: Meta<typeof ReconcileClosedBills> = {
   args: {
     heading: "Bills",
-    holds: [
-      {
-        accountId: "pursue",
-        accountName: "Pursue Checking",
-        amount: 240,
-        month: "2027-01",
-      },
-    ],
     rows: [
       phone("2027-01-05"),
       phone("2027-01-19"),
@@ -57,7 +49,6 @@ export const Default: Story = {};
 export const BeforeLedgers: Story = {
   args: {
     heading: "Bill amounts",
-    holds: [],
     rows: [
       { amount: 1750, estimated: false, id: "rent", name: "Rent" },
       { amount: 110, estimated: true, id: "electric", name: "Electric" },

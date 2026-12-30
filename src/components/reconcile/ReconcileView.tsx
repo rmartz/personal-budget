@@ -129,9 +129,6 @@ export function ReconcileView({
   saveStatus,
 }: ReconcileViewProps) {
   const inputsHeadingId = useId();
-  const hasBills = [bills.bills, bills.upcoming].some(
-    (list) => list.length > 0,
-  );
   const missingCount =
     isLoading ||
     hasError ||
@@ -229,7 +226,9 @@ export function ReconcileView({
                 onRetrySave={onRetrySave}
                 onAccountBalanceChange={onAccountBalanceChange}
               />
-              {hasBills && <ReconcileBillsView {...bills} month={month} />}
+              {bills.bills.length > 0 && (
+                <ReconcileBillsView {...bills} month={month} />
+              )}
               {cards.length > 0 && (
                 <ReconcileCardInputsView
                   cardPayments={cardPayments}

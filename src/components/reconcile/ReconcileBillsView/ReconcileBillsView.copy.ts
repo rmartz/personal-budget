@@ -4,8 +4,6 @@ export const RECONCILE_BILLS_VIEW_COPY = {
   estimatedHint: "The Bill's estimate until you enter this payment's amount.",
   estimatedMarker: "est.",
   heading: "Bills",
-  noneDueIn: ({ month }: { month: string }) => `No Bills due in ${month}.`,
-  upcomingHeading: "Upcoming Bills",
-  upcomingNote: ({ dueIn, month }: { dueIn: string; month: string }) =>
-    `Estimates for ${dueIn}. They aren't closed with ${month}.`,
+  heldInFull: ({ month }: { month: string }) =>
+    `Everyday holds ${month}'s Bills in full, paid or not.`,
 } as const;

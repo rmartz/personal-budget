@@ -11,7 +11,6 @@ const NO_ENTRIES: ReconciliationEntryValues = {
   accountBalances: {},
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
-  cashEnteredOn: {},
   holdingBalances: {},
 };
 

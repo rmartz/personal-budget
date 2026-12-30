@@ -67,25 +67,6 @@ describe("depositChangeBelowZero", () => {
     );
   });
 
-  it.each([
-    ["counts a Bill's payment due next month", "2027-01-31", 130],
-    ["leaves out a Bill's payment due after next month", "2027-02-01", 0],
-  ])("%s", (_name, date, below) => {
-    const rent = { ...expense(150, date), billDueOn: date };
-    const covered = { ...setAside, amount: 400 };
-    expect(
-      depositChangeBelowZero({
-        change: { amount: 260, date: "2026-12-01" },
-        depositId: "set-aside",
-        ledger: {
-          ...ledger,
-          posted: [covered, expense(240, "2026-12-10")],
-          scheduled: [rent],
-        },
-      }),
-    ).toBe(below);
-  });
-
   it("counts a deposit moved past today as gone until its date", () => {
     expect(
       depositChangeBelowZero({

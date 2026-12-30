@@ -4,7 +4,6 @@ import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { AccountBillHold } from "@/lib/reconciliation/counted-bills";
 import { TRADE_RULES } from "@/lib/reconciliation/posture-recommendation";
 import type {
   ReconciliationOutcome,
@@ -129,18 +128,9 @@ const expenseRowSchema = z.object({
   ledgerId: z.string().optional().catch(undefined),
 });
 
-const billHoldSchema = z.object({
-  accountId: z.string(),
-  amount: z.number(),
-  month: z.string(),
-});
-
 const FirebaseClosedMonthSchema = z.object({
   accounts: listOf(z.object({ ...rowSchema, balance: z.number().optional() })),
   alreadyInvested: z.number().optional(),
-  // What each account held for Bills (#1291). A bad value reads as none, so
-  // it can't hide the month.
-  billHolds: listOf(billHoldSchema).catch([]),
   cards: listOf(
     z.object({
       ...rowSchema,
@@ -206,14 +196,13 @@ export interface ClosedMonth {
   /** The cash accounts the month listed. */
   accounts: ClosedMonthBalanceRow[];
   alreadyInvested: number;
-  /**
-   * What each account held for Bills (#1291), and whether for this month's or
-   * the next month's. Empty for a month closed before it.
-   */
-  billHolds: AccountBillHold[];
   cards: ClosedMonthCardRow[];
   closedAt: Date;
-  /** Since #1291, every Bill payment dated in the month. */
+  /**
+   * Since #1291, every Bill payment dated in the month, all of them held in
+   * Everyday. A month that holds another month's Bills (#1342) can say so in
+   * an optional field of its own: absent means this month's.
+   */
   expenses: ClosedMonthExpenseRow[];
   holdings: ClosedMonthHoldingRow[];
   outcome: ReconciliationOutcome;
@@ -256,7 +245,6 @@ export function firebaseToClosedMonth(data: unknown): ClosedMonth {
   return {
     accounts: parsed.accounts,
     alreadyInvested: parsed.alreadyInvested ?? 0,
-    billHolds: parsed.billHolds,
     cards: parsed.cards,
     closedAt: parseIsoTimestamp(parsed.closedAt),
     expenses: parsed.expenses.map(expenseFromFirebase),
@@ -296,7 +284,6 @@ export function closedMonthToFirebase(
   return {
     accounts: closed.accounts.map(definedOnly),
     alreadyInvested: closed.alreadyInvested,
-    billHolds: closed.billHolds,
     cards: closed.cards.map(definedOnly),
     closedAt: formatIsoTimestamp(closed.closedAt),
     expenses: closed.expenses.map(expenseToFirebase),

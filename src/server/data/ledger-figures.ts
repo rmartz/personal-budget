@@ -13,9 +13,10 @@ import { listAllTransactions } from "@/server/data/transactions";
 
 /**
  * Every ledger's cash and investment portions at the end of a month, plus that
- * month's investment target, and the Bill payments around it, from one read
- * of the ledgers and one of all their transactions. The two come together so
- * a payment is never counted by one and not yet by the other. Shared by the
+ * month's investment target, and the month's Bill payments that Everyday
+ * holds, from one read of the ledgers and one of all their transactions. The
+ * two come together because the figures count exactly those payments as paid
+ * (#1291), whether or not they have posted. Shared by the
  * HTTP endpoint (UI) and the month's outcome.
  * Reads ledger records with `listLedgerRecords`, never `listLedgers`, so
  * derived ledger fields can never add a second transactions read.
@@ -25,7 +26,7 @@ import { listAllTransactions } from "@/server/data/transactions";
  * how much to invest: counted, it would make all the user's holdings look like
  * a gain to sell. A ledger that was used and spent down to zero does count.
  *
- * The current month counts transactions posted by `postedThrough`: a
+ * The current month counts other transactions posted by `postedThrough`: a
  * scheduled one counts from its date (#1157). A month that has ended is cut
  * at its end, as before.
  */
@@ -40,27 +41,29 @@ export async function getMonthLedgerFigures(
     listLedgerRecords(uid),
     listAllTransactions(uid),
   ]);
-  const isPosted = ({ date }: { date: CalendarDay }) =>
-    isInMonthFigures(date, bounds, postedThrough);
+  const billPayments = ledgerBillPayments({
+    cards,
+    goals,
+    ledgers,
+    month: calendarDayMonth(bounds.start),
+    transactions,
+  });
+  const counting = {
+    bounds,
+    heldPaymentIds: new Set(billPayments.map(({ id }) => id)),
+    postedThrough,
+  };
   const ledgerIds = new Set(ledgers.map((ledger) => ledger.id));
   const hasBeenUsed = transactions.some(
-    (tx) => ledgerIds.has(tx.ledgerId) && isPosted(tx),
+    (tx) => ledgerIds.has(tx.ledgerId) && isInMonthFigures(tx, counting),
   );
   return {
-    billPayments: ledgerBillPayments({
-      cards,
-      goals,
-      isPosted,
-      ledgers,
-      month: calendarDayMonth(bounds.start),
-      transactions,
-    }),
+    billPayments,
     ledgers: hasBeenUsed
       ? ledgers.map((ledger) =>
           calculateLedgerMonthFigures({
-            bounds,
+            ...counting,
             ledger,
-            postedThrough,
             transactions: transactions.filter(
               (tx) => tx.ledgerId === ledger.id,
             ),

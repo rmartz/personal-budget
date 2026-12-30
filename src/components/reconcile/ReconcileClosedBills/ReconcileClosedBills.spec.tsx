@@ -19,7 +19,6 @@ describe("ReconcileClosedBills", () => {
     render(
       <ReconcileClosedBills
         heading="Bills"
-        holds={[]}
         rows={[phone("2027-01-05"), phone("2027-01-19")]}
       />,
     );
@@ -29,25 +28,5 @@ describe("ReconcileClosedBills", () => {
         "listitem",
       ),
     ).toHaveLength(2);
-  });
-
-  it("says what each account held, and for which month", () => {
-    render(
-      <ReconcileClosedBills
-        heading="Bills"
-        holds={[
-          {
-            accountId: "pursue",
-            accountName: "Pursue Checking",
-            amount: 90,
-            month: "2027-02",
-          },
-        ]}
-        rows={[phone("2027-01-05")]}
-      />,
-    );
-    expect(
-      screen.getByText("Pursue Checking held $90.00 for February's Bills"),
-    ).toBeDefined();
   });
 });

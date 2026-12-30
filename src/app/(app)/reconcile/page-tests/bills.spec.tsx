@@ -52,19 +52,15 @@ const electric = makeBillPayment({
 beforeEach(() => {
   mockUseReconciliation.mockReturnValue({
     ...reconciliationState(true),
-    bills: {
-      bills: [
-        {
-          billId: electric.billId,
-          isBillDeleted: false,
-          ledgerName: electric.ledgerName,
-          name: electric.name,
-          payments: [{ ...electric, accountId: "a1" }],
-        },
-      ],
-      holds: [],
-      upcoming: [],
-    },
+    bills: [
+      {
+        billId: electric.billId,
+        isBillDeleted: false,
+        ledgerName: electric.ledgerName,
+        name: electric.name,
+        payments: [{ ...electric, accountId: "a1" }],
+      },
+    ],
   });
 });
 

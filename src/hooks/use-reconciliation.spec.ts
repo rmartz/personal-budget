@@ -126,7 +126,6 @@ const entries = {
   accountBalances: { checking: 1000 },
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
-  cashEnteredOn: { checking: "2026-05-20" },
   holdingBalances: { stocks: 300 },
 };
 

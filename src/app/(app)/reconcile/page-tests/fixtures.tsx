@@ -13,7 +13,7 @@ import {
   makeReconciliation,
   makeReconciliationResult,
 } from "@/lib/reconciliation/fixtures";
-import type { MonthBills } from "@/lib/reconciliation/month-bills";
+import type { MonthBill } from "@/lib/reconciliation/month-bills";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 // Stands in for the Next.js router, which follows `history.pushState`.
@@ -53,7 +53,7 @@ export function reconciliationState(complete: boolean) {
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
-    bills: { bills: [], holds: [], upcoming: [] } as MonthBills,
+    bills: [] as MonthBill[],
     cards: [],
     error: undefined,
     hasNoLedgers: false,

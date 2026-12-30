@@ -26,7 +26,6 @@ export const Default: Story = {
 export const BillPayments: Story = {
   args: {
     closed: makeClosedMonth({
-      billHolds: [{ accountId: "account-a", amount: 2020, month: "2027-01" }],
       expenses: [
         {
           amount: 1900,

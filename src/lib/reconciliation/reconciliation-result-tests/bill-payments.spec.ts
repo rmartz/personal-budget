@@ -30,50 +30,18 @@ describe("calculateReconciliation — Bill payments", () => {
     );
   });
 
-  it("lists no estimate that no account holds", () => {
-    expect(
-      calculateReconciliation(
-        makeInputs({
-          billPayments: [
-            rent,
-            { ...estimatedRent, amount: 100, date: "2027-01-01" },
-          ],
-        }),
-      ).estimatedExpenseIds,
-    ).toEqual([]);
-  });
-
   it("adds a held payment to Everyday's target", () => {
     // The $1,000 float and the $1,600 payment.
     expect(resultOf().tierTargets.shortTerm).toBe(2600);
   });
 
-  it.each([true, false])(
-    "takes a held payment out of its Ledger's cash, posted: %s",
-    (isPosted) => {
-      const ledger = {
-        cashBalance: 2000,
-        investmentBalance: 500,
-        ledgerId: "home",
-        monthlyInvestmentTarget: 200,
-      };
-      expect(
-        resultOf({
-          billPayments: [{ ...rent, isPosted }],
-          ledgers: [ledger],
-        }).ledgerCash,
-      ).toBe(400);
-    },
-  );
-
-  it("holds no less than nothing for a Ledger short of the payment", () => {
-    const upcoming = {
-      ...rent,
-      date: "2026-12-20",
-      isPosted: false,
-      ledgerId: "ledger",
+  it("doesn't take it out of its Ledger's cash again", () => {
+    const ledger = {
+      cashBalance: 400,
+      investmentBalance: 500,
+      ledgerId: rent.ledgerId,
+      monthlyInvestmentTarget: 200,
     };
-    // The Ledger has $100 for a $1,600 payment.
-    expect(resultOf({ billPayments: [upcoming] }).ledgerCash).toBe(0);
+    expect(resultOf({ ledgers: [ledger] }).ledgerCash).toBe(400);
   });
 });

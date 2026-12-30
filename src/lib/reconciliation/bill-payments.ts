@@ -3,7 +3,6 @@ import {
   type CalendarDay,
   firstCalendarDayOfMonth,
   lastCalendarDayOfIsoMonth,
-  shiftIsoMonth,
 } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
@@ -26,11 +25,6 @@ export interface LedgerBillPayment {
   id: string;
   /** The Bill is the same every time, so /reconcile shows no input for it. */
   isFixed: boolean;
-  /**
-   * The month's Ledger figures already count it (`isInMonthFigures`). Until
-   * they do its money is still in the Ledger's cash.
-   */
-  isPosted: boolean;
   ledgerId: string;
   ledgerName: string;
   /** The Bill was deleted, so it has no page left to edit it on. */
@@ -45,8 +39,6 @@ export interface LedgerBillPaymentsInput {
   cards: readonly Pick<CreditCard, "id">[];
   /** Every Ledger's records, deleted Bills included. */
   goals: readonly BudgetLedgerSavingsGoal[];
-  /** Whether the month's Ledger figures count the transaction. */
-  isPosted: (tx: Pick<BudgetLedgerTransaction, "date">) => boolean;
   ledgers: readonly { id: string; name: string }[];
   /** `YYYY-MM` */
   month: string;
@@ -54,21 +46,20 @@ export interface LedgerBillPaymentsInput {
 }
 
 /**
- * The Bill payments of `month` and the month after it, which each account
- * holds the larger of (`countedBills`). A deleted Bill's
- * payments that posted stay, since the account paid them. A Bill charged to a
- * card that no longer exists counts as charged to none.
+ * The Bill payments of `month`, its 1st through its last day, which Everyday
+ * holds in full (`countedBills`). A deleted Bill's payments that posted stay,
+ * since the account paid them. A Bill charged to a card that no longer exists
+ * counts as charged to none.
  */
 export function ledgerBillPayments({
   cards,
   goals,
-  isPosted,
   ledgers,
   month,
   transactions,
 }: LedgerBillPaymentsInput): LedgerBillPayment[] {
   const from = firstCalendarDayOfMonth(month);
-  const to = lastCalendarDayOfIsoMonth(shiftIsoMonth(month, 1));
+  const to = lastCalendarDayOfIsoMonth(month);
   return transactions.flatMap((tx): LedgerBillPayment[] => {
     const billId = tx.goalId;
     const ledger = ledgers.find(({ id }) => id === tx.ledgerId);
@@ -95,7 +86,6 @@ export function ledgerBillPayments({
         id: tx.id,
         isBillDeleted: record?.deletedAt !== undefined,
         isFixed: bill?.isFixed === true,
-        isPosted: isPosted(tx),
         ledgerId: ledger.id,
         ledgerName: ledger.name,
         name: record?.name ?? tx.description,

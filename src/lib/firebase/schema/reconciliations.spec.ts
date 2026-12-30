@@ -69,15 +69,6 @@ describe("firebaseToReconciliation", () => {
     });
   });
 
-  it("reads the user's day each cash balance was entered on (#1291)", () => {
-    expect(
-      firebaseToReconciliation("2026-11", {
-        ...stored,
-        accountBalancesEnteredOn: { "account-a": "2026-11-29" },
-      }).accountBalancesEnteredOn,
-    ).toEqual({ "account-a": "2026-11-29" });
-  });
-
   it("drops the monthly Bill amounts a month stored before #1291", () => {
     expect(
       firebaseToReconciliation("2026-11", {

@@ -80,9 +80,8 @@ Good to know:
   Car Insurance (every 6 months, partly set aside) and Gym Membership (charged
   to the rewards card, so Reconcile never lists it). Household has the Phone and
   Water Bills. The app writes their payments on its first server read. On
-  `/reconcile` Thrift Checking holds Rent, and Pursue Checking the rest of its
-  larger month, which varies with how many Phone payments each month has.
-  Upcoming Bills lists next month's. Older closed months
+  `/reconcile` Thrift Checking holds the month's Rent and Pursue Checking the
+  rest of its Bills. Older closed months
   have only their old monthly bills, so `/reconcile` shows them closed with no
   result. To see the load error, on `/bills` make `window.fetch` reject URLs
   containing `/api/bills`, click a Bill and wait about 10 seconds for the
@@ -95,10 +94,6 @@ Good to know:
   enter Pursue Checking 3,200, Thrift Checking 2,000, Alley Savings 20,000 and 0
   for each card balance. Changing Gas to 6 makes Thrift Checking Primary: Rent
   stops naming it, and no row moves.
-- **To see an account hold for next month on `/reconcile`,** add a Bill paid
-  from it with **Repeats** Yearly, first due next month, for more than its other
-  Bills. Its line changes to next month's name. Skip that payment on the Bill's
-  Ledger to change it back.
 - **To see a Bill's payment post without waiting,** give the Bill a first due
   day of tomorrow, then edit it to today.
 - **Balances settle once per day**: a day's deposits and expenses net out before

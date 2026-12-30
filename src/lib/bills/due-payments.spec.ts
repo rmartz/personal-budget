@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { billHorizon, duePaymentWrites } from "@/lib/bills/due-payments";
-import { calendarDayOf, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
   makeExpense,
   makeGoal,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
-import { latestReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 const now = new Date("2026-12-28T12:00:00.000Z");
 
@@ -42,30 +40,17 @@ const write = (
   );
 
 describe("billHorizon", () => {
-  it("is the end of the month after next", () => {
-    expect(billHorizon("2026-12-28")).toBe("2027-02-28");
-  });
-
-  it("reaches the month after the latest one Reconcile opens", () => {
-    const today = new Date(2026, 11, 28);
-    expect(billHorizon(calendarDayOf(today)).slice(0, 7)).toBe(
-      shiftIsoMonth(latestReconciliationMonth(today), 1),
-    );
+  it("is the end of next month", () => {
+    expect(billHorizon("2026-12-28")).toBe("2027-01-31");
   });
 });
 
 describe("duePaymentWrites (#1291)", () => {
-  it("writes each payment due through the horizon, and moves nextDueOn on", () => {
+  it("writes each payment due through the end of next month, and moves nextDueOn on", () => {
     expect(write([makeBill()])).toEqual({
-      "budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn": "2027-03-12",
+      "budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn": "2027-02-12",
       ...Object.fromEntries(
-        [
-          "2027-01-01",
-          "2027-01-15",
-          "2027-01-29",
-          "2027-02-12",
-          "2027-02-26",
-        ].map((day) => [
+        ["2027-01-01", "2027-01-15", "2027-01-29"].map((day) => [
           `budgetLedgerTransactions/ledger-1/phone_${day}`,
           {
             amount: 60,
@@ -97,11 +82,11 @@ describe("duePaymentWrites (#1291)", () => {
     expect(Object.keys(writes)).not.toContain(
       "budgetLedgerTransactions/ledger-1/phone_2027-01-15",
     );
-    expect(Object.keys(writes)).toHaveLength(5);
+    expect(Object.keys(writes)).toHaveLength(3);
   });
 
   it("writes nothing when the next payment is past the horizon", () => {
-    expect(write([makeBill({ bill: { nextDueOn: "2027-03-12" } })])).toEqual(
+    expect(write([makeBill({ bill: { nextDueOn: "2027-02-12" } })])).toEqual(
       {},
     );
   });
@@ -143,13 +128,7 @@ describe("duePaymentWrites (#1291)", () => {
     const days = Object.keys(writes)
       .filter((path) => path.startsWith("budgetLedgerTransactions/"))
       .map((path) => path.slice(-10));
-    expect(days).toEqual([
-      "2027-01-01",
-      "2027-01-15",
-      "2027-01-29",
-      "2027-02-12",
-      "2027-02-26",
-    ]);
+    expect(days).toEqual(["2027-01-01", "2027-01-15", "2027-01-29"]);
   });
 
   it("orders a payment after the transactions already on its day", () => {

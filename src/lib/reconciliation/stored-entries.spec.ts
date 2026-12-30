@@ -9,7 +9,6 @@ describe("storedEntries", () => {
       accountBalances: {},
       alreadyInvestedThisMonth: 0,
       cardBalances: {},
-      cashEnteredOn: {},
       holdingBalances: {},
     });
   });

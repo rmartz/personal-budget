@@ -137,7 +137,7 @@ describe("getMonthLedgerFigures", () => {
     );
   });
 
-  it("returns each Bill payment beside the figures that leave it out until it posts (#1291)", async () => {
+  it("returns each Bill payment beside the figures that already count it as paid (#1291)", async () => {
     vi.mocked(listLedgerRecords).mockResolvedValue([
       { id: "a", name: "Primary", cashCap: undefined },
     ]);
@@ -159,11 +159,11 @@ describe("getMonthLedgerFigures", () => {
         DECEMBER,
         today,
       );
-      return [ledgers[0]?.cashBalance, billPayments.map((p) => p.isPosted)];
+      return [ledgers[0]?.cashBalance, billPayments.map(({ id }) => id)];
     };
     expect([await onDay(TODAY), await onDay("2026-12-30")]).toEqual([
-      [50, [false]],
-      [20, [true]],
+      [20, ["rent_2026-12-30"]],
+      [20, ["rent_2026-12-30"]],
     ]);
   });
 });

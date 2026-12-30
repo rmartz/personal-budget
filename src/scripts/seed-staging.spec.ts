@@ -221,15 +221,6 @@ describe("seed-staging — data matches the Firebase schema", () => {
     ).toEqual(new Set([false, true]));
   });
 
-  it("enters this month's balance on a day of the user's own, not the 1st's", () => {
-    const now = new Date();
-    const month = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    const day = String(Math.min(15, now.getDate())).padStart(2, "0");
-    expect(dumpProfiles().active.reconciliations?.[month]).toMatchObject({
-      accountBalancesEnteredOn: { "pursue-checking": `${month}-${day}` },
-    });
-  });
-
   it("seeds the active account's investment accounts per schema", () => {
     const accounts = dumpProfiles().active.investmentAccounts ?? {};
     const parsed = Object.entries(accounts).map(([id, entry]) =>

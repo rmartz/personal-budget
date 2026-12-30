@@ -22,7 +22,8 @@ import { dueDaysBetween } from "@/lib/schedule";
 
 /**
  * Writes each Bill's payments as Ledger Expenses ahead of their due days,
- * through `billHorizon`, and moves each Bill's `nextDueOn` past them (#1291, design section 2, `duePaymentWrites`). A
+ * through the end of next month (`billHorizon`), and moves each Bill's
+ * `nextDueOn` past them (#1291, design section 2, `duePaymentWrites`). A
  * payment posts on its date as any scheduled transaction does (#1157), so
  * nothing has to run on the due day. With no daily job (#844), this is what
  * keeps payments written: it runs before every read of Ledger data and after
@@ -50,7 +51,7 @@ export async function writeDueBills(
       ),
     )
     .filter(writesPayments);
-  // Payments are written well ahead, so usually none is due: read no
+  // Payments are written a month ahead, so usually none is due: read no
   // transactions then.
   const horizon = billHorizon(today);
   if (!bills.some((bill) => (bill.bill?.nextDueOn ?? horizon) <= horizon))

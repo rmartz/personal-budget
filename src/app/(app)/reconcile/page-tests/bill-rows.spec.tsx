@@ -85,7 +85,6 @@ const entries = {
   accountBalances: { early: 1000, late: 100 },
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
-  cashEnteredOn: { early: "2026-05-20", late: "2026-05-20" },
   holdingBalances: {},
 } as const;
 
@@ -128,7 +127,7 @@ function Bills() {
   return (
     <>
       <ReconcileBillsView
-        {...bills}
+        bills={bills}
         month={MONTH}
         editedAmounts={edits.amounts}
         onAmountChange={edits.setAmount}

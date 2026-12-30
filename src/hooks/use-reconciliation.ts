@@ -109,7 +109,6 @@ export function useReconciliation(
         ]),
       ),
       ledgers: ledgers ?? [],
-      month,
       posture,
     }),
     [
@@ -127,10 +126,10 @@ export function useReconciliation(
   );
   const calculated = useMemo(() => calculateReconciliation(inputs), [inputs]);
 
-  // From the same counting as the outcome, so the page says what it held.
+  // From the same counting as the outcome, so the page lists what it held.
   const bills = useMemo(
-    () => monthBills(countedBills(inputs), inputs.accounts, month),
-    [inputs, month],
+    () => monthBills(countedBills(inputs), inputs.accounts),
+    [inputs],
   );
 
   const primaryAccountId =
@@ -172,7 +171,7 @@ export function useReconciliation(
 
   return {
     accounts,
-    /** The month's Bills, the next month's, and what is held (#1291). */
+    /** The month's Bills, all held in Everyday (#1291). */
     bills,
     /** Each card's statement owed, on the Everyday account that pays it. */
     cardPayments: payments,

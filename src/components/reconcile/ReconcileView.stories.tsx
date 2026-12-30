@@ -48,15 +48,12 @@ const rent = makeBillPayment({
   date: "2026-06-01",
   estimated: true,
   id: "rent_2026-06-01",
-  isPosted: false,
 });
 const bills = {
-  bills: [],
-  holds: [],
   onAmountChange: () => undefined,
   onLeave: () => undefined,
   onRetry: () => undefined,
-  upcoming: [
+  bills: [
     {
       billId: rent.billId,
       isBillDeleted: false,

@@ -1,15 +1,14 @@
 "use client";
 
-import { ReconcileBillHolds } from "@/components/reconcile/ReconcileBillHolds";
 import { ReconcileBillRow } from "@/components/reconcile/ReconcileBillsView/ReconcileBillRow";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
-import { UpcomingBills } from "@/components/reconcile/ReconcileBillsView/UpcomingBills";
 import { formatIsoMonthName } from "@/lib/dates";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
-import type { MonthBills } from "@/lib/reconciliation/month-bills";
+import type { MonthBill } from "@/lib/reconciliation/month-bills";
 
-export interface ReconcileBillsViewProps extends MonthBills {
+export interface ReconcileBillsViewProps {
+  bills: MonthBill[];
   /** What each edited input shows until its payment has it, by payment id. */
   editedAmounts?: Record<string, number | undefined>;
   /** `YYYY-MM` */
@@ -27,59 +26,49 @@ export interface ReconcileBillsViewProps extends MonthBills {
 
 /**
  * The month's Bill payments, from its 1st through its last day, each Bill
- * once, with what each account holds for Bills. The next month's are apart,
- * since they aren't closed with this month.
+ * once.
  */
 export function ReconcileBillsView({
   bills,
   editedAmounts = {},
-  holds,
   month,
   onAmountChange,
   onLeave,
   onRetry,
   saves = {},
-  upcoming,
 }: ReconcileBillsViewProps) {
   return (
-    <div className="space-y-4">
-      <section className="space-y-3">
+    <section className="space-y-3">
+      <div>
         <h3 className="text-sm font-semibold">{COPY.heading}</h3>
-        {bills.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {COPY.noneDueIn({ month: formatIsoMonthName(month) })}
-          </p>
-        ) : (
-          <ul aria-label={COPY.heading} className="space-y-2">
-            {bills.map((bill) => (
-              <ReconcileBillRow
-                key={bill.billId}
-                bill={bill}
-                amountProps={(payment) => ({
-                  amount:
-                    payment.id in editedAmounts
-                      ? editedAmounts[payment.id]
-                      : payment.amount,
-                  onAmountChange: (amount) => {
-                    onAmountChange(payment, amount);
-                  },
-                  onLeave: () => {
-                    onLeave(payment.id);
-                  },
-                  onRetry: () => {
-                    onRetry(payment.id);
-                  },
-                  save: saves[payment.id],
-                })}
-              />
-            ))}
-          </ul>
-        )}
-        <div>
-          <ReconcileBillHolds holds={holds} />
-        </div>
-      </section>
-      {upcoming.length > 0 && <UpcomingBills bills={upcoming} month={month} />}
-    </div>
+        <p className="text-xs text-muted-foreground">
+          {COPY.heldInFull({ month: formatIsoMonthName(month) })}
+        </p>
+      </div>
+      <ul aria-label={COPY.heading} className="space-y-2">
+        {bills.map((bill) => (
+          <ReconcileBillRow
+            key={bill.billId}
+            bill={bill}
+            amountProps={(payment) => ({
+              amount:
+                payment.id in editedAmounts
+                  ? editedAmounts[payment.id]
+                  : payment.amount,
+              onAmountChange: (amount) => {
+                onAmountChange(payment, amount);
+              },
+              onLeave: () => {
+                onLeave(payment.id);
+              },
+              onRetry: () => {
+                onRetry(payment.id);
+              },
+              save: saves[payment.id],
+            })}
+          />
+        ))}
+      </ul>
+    </section>
   );
 }

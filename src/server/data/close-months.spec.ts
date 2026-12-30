@@ -44,7 +44,7 @@ const rentPayment = {
 
 // The entries come from the stored month, as deriveLiveMonth reads them.
 const liveMonth: LiveMonth = {
-  bills: { holds: [], payments: [], placed: [rentPayment] },
+  bills: { payments: [rentPayment] },
   entries: storedEntries(makeReconciliation({ month: "2026-12" })),
   hasCashAccounts: true,
   holdingEstimates: {},

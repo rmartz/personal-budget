@@ -40,8 +40,7 @@ export const reconciliationPatchSchema = z
     /**
      * The user's today (#1080): a holding balance set or cleared is also
      * that day's entry in the holding's value history, when the day falls in
-     * the month. Without it, the server's today is used. A cash balance set
-     * is stored with it as the day it was entered (#1291, `cashEntryDays`).
+     * the month. Without it, the server's today is used.
      */
     valuesDate: calendarDaySchema.optional(),
   })

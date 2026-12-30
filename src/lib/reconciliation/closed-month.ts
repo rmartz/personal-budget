@@ -1,4 +1,3 @@
-import { calendarDayMonth } from "@/lib/dates";
 import type {
   ClosedMonth,
   ClosedMonthExpenseRow,
@@ -19,8 +18,8 @@ import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entr
 /** What a month was worked out from as it closes, and the outcome. */
 export interface ClosedMonthSource {
   accounts: ReconciliationAccount[];
-  /** The Bill payments, and what is held for them (`countedBills`). */
-  bills: Pick<CountedBills, "holds" | "placed">;
+  /** The month's Bill payments, all held (`countedBills`). */
+  bills: Pick<CountedBills, "payments">;
   cards: CreditCard[];
   entries: ReconciliationEntryValues;
   holdings: InvestmentAccount[];
@@ -29,8 +28,6 @@ export interface ClosedMonthSource {
    * `ReconciliationInputs.estimatedHoldingBalances`.
    */
   holdingEstimates?: Record<string, number>;
-  /** `YYYY-MM` */
-  month: string;
   outcome: ReconciliationOutcome;
   posture: Posture;
 }
@@ -38,8 +35,7 @@ export interface ClosedMonthSource {
 /**
  * The month as fixed history: each row it listed, with its name and the value
  * it counted at, and its outcome. Every Bill payment dated in the month is
- * kept as it was, with what each account held for Bills and for which month,
- * so later changes to a payment or its Bill don't reach it.
+ * kept as it was, so later changes to a payment or its Bill don't reach it.
  */
 export function buildClosedMonth(
   {
@@ -49,7 +45,6 @@ export function buildClosedMonth(
     entries,
     holdingEstimates,
     holdings,
-    month,
     outcome,
     posture,
   }: ClosedMonthSource,
@@ -62,16 +57,13 @@ export function buildClosedMonth(
       name,
     })),
     alreadyInvested: entries.alreadyInvestedThisMonth,
-    billHolds: bills.holds,
     cards: cards.map(({ id, name }) => ({
       ...entries.cardBalances[id],
       id,
       name,
     })),
     closedAt,
-    expenses: bills.placed
-      .filter(({ date }) => calendarDayMonth(date) === month)
-      .map(paymentRow),
+    expenses: bills.payments.map(paymentRow),
     // A holding counts at its estimate where no balance was entered, as a
     // Bill counts at its estimate, and is kept marked as such.
     holdings: holdings.map(({ id, name }) => {

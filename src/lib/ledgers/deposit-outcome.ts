@@ -1,4 +1,3 @@
-import { billWarningHorizon } from "@/lib/bills/due-payments";
 import { type CalendarDay, isCalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isPosted } from "@/lib/ledgers/scheduled";
@@ -55,8 +54,7 @@ function cashOnDays(
  * funded, warns of the deepest day it takes below zero, even one well after
  * it or with a deeper low elsewhere. Days before today are history, which,
  * as for a back-dated spend, isn't checked. A spend is checked only through
- * its own day for now (#1298). A Bill's payments after next month are left
- * out, since the deposits for them aren't in yet (`billWarningHorizon`). A cleared date or a blank amount
+ * its own day for now (#1298). A cleared date or a blank amount
  * changes nothing yet. Worked in whole cents.
  */
 export function depositChangeBelowZero({
@@ -64,10 +62,7 @@ export function depositChangeBelowZero({
   depositId,
   change,
 }: DepositChangeInput): number {
-  const horizon = billWarningHorizon(ledger.postedThrough);
-  const all = [...ledger.posted, ...ledger.scheduled].filter(
-    ({ billDueOn, date }) => billDueOn === undefined || date <= horizon,
-  );
+  const all = [...ledger.posted, ...ledger.scheduled];
   const deposit = all.find((tx) => tx.id === depositId);
   if (deposit === undefined) return 0;
   const cents = change === undefined ? 0 : dollarsToWholeCents(change.amount);

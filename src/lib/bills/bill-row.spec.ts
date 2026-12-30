@@ -63,17 +63,6 @@ describe("billRowFacts (#1291)", () => {
     expect(short.overdraws).toBe(true);
   });
 
-  it("isn't amber for a payment due after next month", () => {
-    const facts = billRowFacts(
-      makeFundedBill(),
-      LEDGER,
-      [makeDeposit("2027-01-01", 300), payment("2027-03-20")],
-      TODAY,
-    );
-    expect(facts.nextPayment.dueOn).toBe("2027-03-20");
-    expect(facts.overdraws).toBe(false);
-  });
-
   it("isn't amber when the Ledger's cash covers the payment", () => {
     const covered = billRowFacts(
       makeFundedBill(),

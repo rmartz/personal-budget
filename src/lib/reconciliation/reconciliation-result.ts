@@ -9,11 +9,7 @@ import {
   missingCardIds,
 } from "@/lib/reconciliation/card-expenses";
 import { calculateCashGap } from "@/lib/reconciliation/cash-gap";
-import {
-  billExpense,
-  countedBills,
-  heldByLedger,
-} from "@/lib/reconciliation/counted-bills";
+import { billExpense, countedBills } from "@/lib/reconciliation/counted-bills";
 import { checkDataCompleteness } from "@/lib/reconciliation/data-completeness";
 import { calculateInvestmentMargin } from "@/lib/reconciliation/investment-margin";
 import { plannedTierTargets } from "@/lib/reconciliation/planned-tier-targets";
@@ -50,10 +46,10 @@ function sumTier(
 
 /**
  * Runs a month's reconciliation from the entered balances and the Bills'
- * payments. A payment held for its account's larger month (`countedBills`,
- * #1291) counts in Everyday's target and is taken out of its ledger's part of
- * Long-term, so the two never keep the same dollar. One still at its Bill's
- * estimate is listed in `estimatedExpenseIds`.
+ * payments. Every Bill payment of the month (`countedBills`, #1291) counts in
+ * Everyday's target, and the ledgers' figures count it as paid, so the two
+ * never keep the same dollar. One still at its Bill's estimate is listed in
+ * `estimatedExpenseIds`.
  *
  * The investment margin compares the holdings' actual balances, less this
  * month's contributions, with the ledgers' investment portions at the month's
@@ -187,12 +183,11 @@ export function calculateReconciliation(
     recordedSettlements.reduce((sum, { amount }) => sum + amount, 0),
   );
   const cashAfterRecorded = totalCash - recordedTrades;
-  // One ledger's overspending doesn't free up cash another holds. Everyday
-  // holds the cash for the held Bill payments, so they leave their ledger's
-  // part, whether or not they have posted (#1291).
-  const held = heldByLedger(payments);
+  // One ledger's overspending doesn't free up cash another holds. The
+  // ledgers' cash already leaves out the month's Bill payments, which
+  // Everyday holds (#1291).
   const ledgerCash = inputs.ledgers.reduce(
-    (sum, l) => sum + Math.max(0, l.cashBalance - (held.get(l.ledgerId) ?? 0)),
+    (sum, l) => sum + Math.max(0, l.cashBalance),
     0,
   );
   const longTermMinimum = calculateLongTermMinimum(accounts, ledgerCash);

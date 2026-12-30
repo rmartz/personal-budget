@@ -1,4 +1,3 @@
-import type { CalendarDay } from "@/lib/dates";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
   InvestmentAccount,
@@ -51,15 +50,10 @@ export interface ReconciliationInputs {
    */
   chosenPrimaryAccountId?: string;
   /**
-   * The Bills' payments of the month and the next, card-charged ones left
-   * out. `countedBills` decides which of them are held (#1291).
+   * The Bills' payments of the month, card-charged ones left out. Everyday
+   * holds them all, and `ledgers` count them all as paid (#1291).
    */
   billPayments: LedgerBillPayment[];
-  /**
-   * The day each cash account's balance was entered, by account id. What is
-   * held for Bills never depends on it.
-   */
-  cashEnteredOn: Record<string, CalendarDay>;
   /**
    * Estimated balances of the holdings (#1080), keyed by holding id: what a
    * holding with no balance entered counts at, if it has one. Absent where
@@ -69,8 +63,6 @@ export interface ReconciliationInputs {
   /** Entered actual balances of the holdings, keyed by holding id. */
   holdingBalances: Record<string, number | undefined>;
   holdings: ReconciliationHolding[];
-  /** `YYYY-MM`: the month being reconciled. */
-  month: string;
   ledgers: ReconciliationLedgerFigures[];
   posture: Posture;
   /**

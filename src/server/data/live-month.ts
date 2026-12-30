@@ -64,7 +64,7 @@ export interface DerivedMonth {
 
 /** A month worked out live, with the setup it was worked out from. */
 export interface LiveMonth extends DerivedMonth {
-  /** The Bill payments, and what is held for them (#1291). */
+  /** The month's Bill payments, on the accounts that hold them (#1291). */
   bills: CountedBills;
   /**
    * The values the outcome counted: the stored inputs, with what was already
@@ -154,7 +154,6 @@ export async function deriveLiveMonth(
     ...entries,
     ...(chosenPrimaryAccountId !== undefined ? { chosenPrimaryAccountId } : {}),
     billPayments,
-    month,
   };
   const outcomeUnder = (p: Posture) =>
     calculateReconciliation({

@@ -82,17 +82,15 @@ const entries: LiveMonthEntries = {
   accountBalances: { checking: 1000 },
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
-  cashEnteredOn: { checking: "2026-05-20" },
   holdingBalances: {},
 };
 
 describe("useReconciliation — Bill payments (#1291)", () => {
   const electric = makeBillPayment({
     amount: 120,
-    date: "2026-06-05",
+    date: "2026-05-25",
     estimated: true,
-    id: "electric_2026-06-05",
-    isPosted: false,
+    id: "electric_2026-05-25",
   });
 
   function renderWithBill(monthEntries: LiveMonthEntries = entries) {
@@ -106,14 +104,12 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     );
   }
 
-  it("says what the outcome held, for next month's Bills", async () => {
+  it("lists the Bills the outcome held", async () => {
     const { result } = renderWithBill();
     await waitFor(() => {
-      expect(result.current.bills).toMatchObject({
-        bills: [],
-        holds: [{ accountId: "checking", amount: 120, month: "2026-06" }],
-        upcoming: [{ payments: [{ id: electric.id }] }],
-      });
+      expect(result.current.bills).toMatchObject([
+        { payments: [{ accountId: "checking", id: electric.id }] },
+      ]);
     });
     expect(result.current.outcome.result?.tierTargets.shortTerm).toBe(120);
     expect(result.current.outcome.estimatedExpenseIds).toEqual([electric.id]);
@@ -151,18 +147,5 @@ describe("useReconciliation — Bill payments (#1291)", () => {
       expect(everyday()).toBe(131.5);
     });
     expect(result.current.edits.amounts).toEqual({});
-  });
-
-  it("holds the same for an account whose balance isn't entered", async () => {
-    const { result } = renderWithBill({
-      ...entries,
-      accountBalances: {},
-      cashEnteredOn: {},
-    });
-    await waitFor(() => {
-      expect(result.current.bills.holds).toMatchObject([
-        { accountId: "checking", amount: 120, month: "2026-06" },
-      ]);
-    });
   });
 });

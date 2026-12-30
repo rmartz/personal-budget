@@ -59,7 +59,6 @@ export function makeBillPayment(
     id: "rent_2026-12-01",
     isBillDeleted: false,
     isFixed: false,
-    isPosted: true,
     ledgerId: "home",
     ledgerName: "Home",
     name: "Rent",
@@ -186,7 +185,6 @@ export function makeClosedMonth(
   return {
     accounts: [{ balance: 5000, id: "account-a", name: "Checking" }],
     alreadyInvested: 130,
-    billHolds: [],
     cards: [
       {
         id: "card-a",

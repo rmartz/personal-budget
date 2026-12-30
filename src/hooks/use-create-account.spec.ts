@@ -57,15 +57,11 @@ afterEach(() => {
 });
 
 describe("useCreateAccount", () => {
-  it("stamps the starting balance with the current month and day", async () => {
+  it("stamps the starting balance with the current month", async () => {
     const { result } = renderCreate();
     await attempt(result);
     expect(sentBodies()[0]).toMatchObject({
-      startingBalance: {
-        amount: 100,
-        enteredOn: "2026-11-30",
-        month: "2026-11",
-      },
+      startingBalance: { amount: 100, month: "2026-11" },
     });
   });
 
