@@ -9,6 +9,7 @@ import {
   tierSlots,
 } from "@/lib/reconciliation/account-slots";
 import {
+  accountStillWith,
   isMarkedPaid,
   outdatedAccountOf,
   standsAsNotPaid,
@@ -25,6 +26,11 @@ import {
 export interface PlacedBillPayment extends LedgerBillPayment {
   accountId: string;
   /**
+   * The Everyday account that holds its cash, when that isn't its payer: the
+   * `outdatedAccountId`, or a transfer could move money that has left (#1384).
+   */
+  heldOnAccountId?: string;
+  /**
    * It counts as paid (#1352): the user's correction, else
    * `isPaidByEntryDay`. No cash is held for it unless there is an
    * `outdatedAccountId`.
@@ -40,6 +46,8 @@ export interface PlacedBillPayment extends LedgerBillPayment {
    * (#1384) and may still have the money in it, so its cash stays held.
    */
   outdatedAccountId?: string;
+  /** Where the user's mark says the money may still be (`accountStillWith`). */
+  stillInAccountId?: string;
 }
 
 export interface CountedBills {
@@ -82,7 +90,8 @@ export type CountedBillsInputs = Pick<
  * and then on the one that makes the highest target. Each payment names its
  * account, so the targets can't put it anywhere else. Paid payments count here
  * too, each on its payer: what is paid, or held on the account it left (#1384),
- * never moves Primary to another account, and Primary can be settled before the entry day of the account it lands on.
+ * never moves Primary to another account, and Primary can be settled before the
+ * entry day of the account it lands on.
  */
 export function countedBills(inputs: CountedBillsInputs): CountedBills {
   const primaryId = billPrimaryId(inputs);
@@ -114,7 +123,6 @@ function placedOn(
     accounts,
     billPayments,
     cashEnteredOn = {},
-    chosenPrimaryAccountId,
     paidBillPayments = {},
   }: CountedBillsInputs,
   primaryId: string | undefined,
@@ -134,14 +142,23 @@ function placedOn(
         ? undefined
         : cashEnteredOn[accountId];
     const mark = paidBillPayments[payment.id];
-    const isPayerChosen =
-      accountId === payment.payingAccountId ||
-      accountId === chosenPrimaryAccountId;
+    const stillInAccountId = accountStillWith(mark, {
+      accounts,
+      cashEnteredOn,
+    });
     const outdatedAccountId = outdatedAccountOf(mark, {
       accounts,
       cashEnteredOn,
-      chosenPayerId: isPayerChosen ? accountId : undefined,
+      namedPayerId:
+        accountId === payment.payingAccountId ? accountId : undefined,
     });
+    const isHeldElsewhere =
+      outdatedAccountId !== accountId &&
+      accounts.some(
+        ({ id, tier }) =>
+          id === outdatedAccountId &&
+          tier === ReconciliationAccountTier.ShortTerm,
+      );
     const isPaidByEntryDay =
       enteredOn !== undefined && payment.date < enteredOn;
     return [
@@ -153,7 +170,9 @@ function placedOn(
           (isPaidByEntryDay &&
             !standsAsNotPaid(mark, accountId, cashEnteredOn)),
         isPaidByEntryDay,
+        ...(isHeldElsewhere ? { heldOnAccountId: outdatedAccountId } : {}),
         ...(outdatedAccountId !== undefined ? { outdatedAccountId } : {}),
+        ...(stillInAccountId !== undefined ? { stillInAccountId } : {}),
       },
     ];
   });
@@ -192,15 +211,12 @@ function billPrimaryId(inputs: CountedBillsInputs): string | undefined {
   return highestTarget(slots)?.accountId;
 }
 
-/**
- * The account a held payment's cash is kept on: the one whose balance may still
- * have it (#1384), or a transfer could move money that has left, else its payer.
- */
+/** The account a held payment's cash is kept on. */
 export function holdingAccountId({
   accountId,
-  outdatedAccountId,
+  heldOnAccountId = accountId,
 }: PlacedBillPayment): string {
-  return outdatedAccountId ?? accountId;
+  return heldOnAccountId;
 }
 
 /** A held payment as the tier targets take it, on the account that holds it. */

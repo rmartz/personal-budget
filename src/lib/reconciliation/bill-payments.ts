@@ -48,9 +48,9 @@ export interface LedgerBillPaymentsInput {
 /**
  * The Bill payments of `month`, its 1st through its last day, which Everyday
  * holds until they count as paid and their money is out of the balances
- * (`heldPayments`). A deleted Bill's payments
- * that posted stay, since the account paid them. A Bill charged to a card that
- * no longer exists counts as charged to none.
+ * (`heldPayments`). A deleted Bill's payments that posted stay, since the
+ * account paid them. A Bill charged to a card that no longer exists counts as
+ * charged to none.
  */
 export function ledgerBillPayments({
   cards,

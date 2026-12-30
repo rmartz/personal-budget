@@ -27,7 +27,7 @@ import {
  * good: money that has left stays gone. `paidOn` is the user's day they said so
  * and `accountId` the account that paid it then (#1384): a balance of that
  * account from before it may still have the money, so the cash stays held until
- * it is entered on that day or later. `true` is paid from before these were
+ * it is entered on that day or later (`outdatedAccountOf`). `true` is paid from before these were
  * kept, and holds nothing. Not paid says only that one balance still had the
  * money in it, the one of `accountId` entered on `enteredOn`, so it lapses once
  * that account's balance is entered on a later day (and, if another account

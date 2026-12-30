@@ -81,7 +81,12 @@ describe("useReconciliationInputs — setBillPaid (#1352)", () => {
     });
     act(() => {
       result.current.setBillPaid(
-        { accountId: "thrift", id: "rent", isPaidByEntryDay: true },
+        {
+          accountId: "thrift",
+          id: "rent",
+          isPaidByEntryDay: true,
+          stillInAccountId: "checking",
+        },
         true,
       );
     });

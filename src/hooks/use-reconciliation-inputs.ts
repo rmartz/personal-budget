@@ -184,7 +184,11 @@ export function useReconciliationInputs(uid: string, month: string) {
         accountId,
         id,
         isPaidByEntryDay,
-      }: Pick<PlacedBillPayment, "accountId" | "id" | "isPaidByEntryDay">,
+        stillInAccountId,
+      }: Pick<
+        PlacedBillPayment,
+        "accountId" | "id" | "isPaidByEntryDay" | "stillInAccountId"
+      >,
       isPaid: boolean,
     ) => {
       const mark = paidBoxMark({
@@ -192,7 +196,7 @@ export function useReconciliationInputs(uid: string, month: string) {
         cashEnteredOn: enteredAt.cashDays,
         isPaid,
         isPaidByEntryDay,
-        mark: shown.paidBillPayments[id],
+        stillInAccountId,
         today: todayCalendarDay(),
       });
       store.edit(month, paidBillKey(id), mark);

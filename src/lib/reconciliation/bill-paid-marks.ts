@@ -7,40 +7,57 @@ export function isMarkedPaid(mark: BillPaidMark | undefined): boolean {
   return mark === true || (mark !== undefined && "paidOn" in mark);
 }
 
-export interface PaidPayer {
+export interface MarkedBalances {
   accounts: readonly Pick<ReconciliationAccount, "id">[];
+  /** The entry day of each account's balance, where it is known. */
   cashEnteredOn: Record<string, CalendarDay | undefined>;
-  /**
-   * The account the user chose to pay the Bill, by the Bill or as Primary. An
-   * inferred Primary is left out: entering a balance can move it.
-   */
-  chosenPayerId: string | undefined;
 }
 
 /**
- * The account whose balance may still have a paid payment's money in it
- * (#1384): the one the payment was marked paid against, until its balance is
- * entered on that day or later. It stays that account when the inferred Primary
- * moves, or entering the new one's balance would free the money while this one
- * still shows it. When the user has chosen another payer since, that one's
- * balance must be from that day too. An account that is gone holds nothing, as
- * its balance is no longer in the cash, and neither does a payment marked
- * before the day was kept (`true`).
+ * The account a mark was made against, while its balance hasn't been entered
+ * since (#1384): that balance may still have the money, whoever pays the Bill
+ * now. An account that is gone has none, as its balance is no longer in the
+ * cash, and neither has a mark from before the account was kept (`true`).
+ */
+export function accountStillWith(
+  mark: BillPaidMark | undefined,
+  { accounts, cashEnteredOn }: MarkedBalances,
+): string | undefined {
+  if (mark === undefined || mark === true) return undefined;
+  if (!accounts.some(({ id }) => id === mark.accountId)) return undefined;
+  const enteredOn = cashEnteredOn[mark.accountId];
+  const isSince =
+    enteredOn !== undefined &&
+    ("paidOn" in mark ? enteredOn >= mark.paidOn : enteredOn > mark.enteredOn);
+  return isSince ? undefined : mark.accountId;
+}
+
+/**
+ * The account whose balance must be entered before a paid payment's cash is
+ * freed (#1384): the one it was marked paid against (`accountStillWith`). It
+ * stays that account when Primary moves, or entering the new one's balance would
+ * free the money while this one still shows it. When the Bill names another
+ * payer by now (`namedPayerId`), which may be who really paid, that one's
+ * balance must be from that day too.
  */
 export function outdatedAccountOf(
   mark: BillPaidMark | undefined,
-  { accounts, cashEnteredOn, chosenPayerId }: PaidPayer,
+  {
+    namedPayerId,
+    ...balances
+  }: MarkedBalances & { namedPayerId: string | undefined },
 ): string | undefined {
   if (mark === undefined || mark === true || !("paidOn" in mark)) {
     return undefined;
   }
-  const { accountId, paidOn } = mark;
-  if (!accounts.some(({ id }) => id === accountId)) return undefined;
-  return [accountId, chosenPayerId].find((id) => {
-    if (id === undefined) return false;
-    const enteredOn = cashEnteredOn[id];
-    return enteredOn === undefined || enteredOn < paidOn;
-  });
+  if (!balances.accounts.some(({ id }) => id === mark.accountId))
+    return undefined;
+  return (
+    accountStillWith(mark, balances) ??
+    (namedPayerId === undefined
+      ? undefined
+      : accountStillWith({ ...mark, accountId: namedPayerId }, balances))
+  );
 }
 
 /**
@@ -72,8 +89,8 @@ export interface PaidBoxChange {
   isPaid: boolean;
   /** What the entry day says without a mark. */
   isPaidByEntryDay: boolean;
-  /** The mark the payment has. */
-  mark: BillPaidMark | undefined;
+  /** Where the payment's mark says the money may still be. */
+  stillInAccountId: string | undefined;
   today: CalendarDay;
 }
 
@@ -92,39 +109,26 @@ export function paidBoxMark({
   cashEnteredOn,
   isPaid,
   isPaidByEntryDay,
-  mark,
+  stillInAccountId = payerId,
   today,
 }: PaidBoxChange): BillPaidMark | undefined {
-  const stillWithId = accountStillWith(mark, cashEnteredOn);
-  const accountId = stillWithId ?? payerId;
-  const enteredOn = cashEnteredOn[accountId];
+  const isStillElsewhere = stillInAccountId !== payerId;
+  const payerEnteredOn = cashEnteredOn[payerId];
   if (isPaid) {
     const needsNoMark =
       isPaidByEntryDay &&
-      accountId === payerId &&
-      enteredOn !== undefined &&
-      enteredOn >= today;
-    return needsNoMark ? undefined : { accountId, paidOn: today };
+      !isStillElsewhere &&
+      payerEnteredOn !== undefined &&
+      payerEnteredOn >= today;
+    return needsNoMark
+      ? undefined
+      : { accountId: stillInAccountId, paidOn: today };
   }
-  const isInOlderBalance =
-    isPaidByEntryDay || (stillWithId !== undefined && stillWithId !== payerId);
-  return isInOlderBalance && enteredOn !== undefined
-    ? { accountId, enteredOn }
+  const stillInEnteredOn = cashEnteredOn[stillInAccountId];
+  if (isStillElsewhere && stillInEnteredOn !== undefined) {
+    return { accountId: stillInAccountId, enteredOn: stillInEnteredOn };
+  }
+  return isPaidByEntryDay && payerEnteredOn !== undefined
+    ? { accountId: payerId, enteredOn: payerEnteredOn }
     : undefined;
-}
-
-/**
- * The account a mark was made against, while its balance hasn't been entered
- * since: that balance may still have the money, whoever pays the Bill now.
- */
-function accountStillWith(
-  mark: BillPaidMark | undefined,
-  cashEnteredOn: Record<string, CalendarDay | undefined>,
-): string | undefined {
-  if (mark === undefined || mark === true) return undefined;
-  const enteredOn = cashEnteredOn[mark.accountId];
-  const isSince =
-    enteredOn !== undefined &&
-    ("paidOn" in mark ? enteredOn >= mark.paidOn : enteredOn > mark.enteredOn);
-  return isSince ? undefined : mark.accountId;
 }

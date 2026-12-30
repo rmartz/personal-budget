@@ -178,24 +178,36 @@ describe("calculateReconciliation — Bills marked paid (#1352)", () => {
       expect(spare(result)).toEqual({ cashGap: 0, unallocatedCash: 0 });
     });
 
-    it.each<[string, Partial<ReconciliationInputs>]>([
-      ["as Primary", { chosenPrimaryAccountId: "thrift" }],
-      [
-        "on the Bill",
-        { billPayments: [{ ...rent, payingAccountId: "thrift" }] },
-      ],
-    ])(
-      "stays held for Thrift's older balance when the user picks it %s",
-      (_name, choice) => {
-        const result = thriftPays({
-          checking: [5000, "2026-12-10"],
-          thrift: [6000, "2026-12-01"],
-          ...choice,
-        });
-        expect(spare(result)).toEqual({ cashGap: 0, unallocatedCash: 0 });
-        expect(netInto(result, "thrift")).toBe(-4200);
-      },
-    );
+    it("isn't held again when the user picks another Primary", () => {
+      const result = thriftPays({
+        checking: [3200, "2026-12-10"],
+        chosenPrimaryAccountId: "thrift",
+        thrift: [6000, "2026-12-01"],
+      });
+      expect(spare(result)).toEqual({ cashGap: 0, unallocatedCash: 0 });
+    });
+
+    it("stays held for Thrift's older balance when the Bill names it", () => {
+      const result = thriftPays({
+        billPayments: [{ ...rent, payingAccountId: "thrift" }],
+        checking: [5000, "2026-12-10"],
+        thrift: [6000, "2026-12-01"],
+      });
+      expect(spare(result)).toEqual({ cashGap: 0, unallocatedCash: 0 });
+      expect(netInto(result, "thrift")).toBe(-4200);
+    });
+
+    it("stays held once Checking has left Everyday", () => {
+      const result = thriftPays({
+        accounts: [
+          { ...everyday("checking"), tier: LongTerm },
+          everyday("thrift"),
+        ],
+        checking: [5000, "2026-12-01"],
+        thrift: [6000, "2026-12-10"],
+      });
+      expect(spare(result)).toEqual({ cashGap: 0, unallocatedCash: 0 });
+    });
   });
 
   it("counts an estimate still held as estimated (#1384)", () => {

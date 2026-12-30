@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { BillPaidMark } from "@/lib/firebase/schema/reconciliations";
 import {
+  accountStillWith,
   outdatedAccountOf,
   paidBoxMark,
 } from "@/lib/reconciliation/bill-paid-marks";
@@ -10,6 +11,36 @@ const paidOnTheTenth: BillPaidMark = {
   accountId: "checking",
   paidOn: "2026-12-10",
 };
+
+describe("accountStillWith (#1384)", () => {
+  const notPaid: BillPaidMark = {
+    accountId: "checking",
+    enteredOn: "2026-12-03",
+  };
+  const accounts = [{ id: "checking" }];
+
+  it.each<[string, string | undefined, string | undefined]>([
+    ["the same day", "2026-12-03", "checking"],
+    ["a later day", "2026-12-04", undefined],
+    ["no known day", undefined, "checking"],
+  ])(
+    "is the account marked not paid against, with its balance from %s",
+    (_name, checking, expected) => {
+      expect(
+        accountStillWith(notPaid, { accounts, cashEnteredOn: { checking } }),
+      ).toBe(expected);
+    },
+  );
+
+  it("is none once that account is gone, though its day is still stored", () => {
+    expect(
+      accountStillWith(notPaid, {
+        accounts: [{ id: "thrift" }],
+        cashEnteredOn: { checking: "2026-12-03" },
+      }),
+    ).toBeUndefined();
+  });
+});
 
 describe("outdatedAccountOf (#1384)", () => {
   const accounts = [{ id: "checking" }, { id: "thrift" }];
@@ -34,7 +65,7 @@ describe("outdatedAccountOf (#1384)", () => {
       outdatedAccountOf(paidOnTheTenth, {
         accounts,
         cashEnteredOn: days,
-        chosenPayerId: undefined,
+        namedPayerId: undefined,
       }),
     ).toBe(expected);
   });
@@ -56,13 +87,13 @@ describe("outdatedAccountOf (#1384)", () => {
       undefined,
     ],
   ])(
-    "needs both balances once the user picks Thrift: %s",
+    "needs both balances once the Bill names Thrift: %s",
     (_name, days, expected) => {
       expect(
         outdatedAccountOf(paidOnTheTenth, {
           accounts,
           cashEnteredOn: days,
-          chosenPayerId: "thrift",
+          namedPayerId: "thrift",
         }),
       ).toBe(expected);
     },
@@ -73,7 +104,7 @@ describe("outdatedAccountOf (#1384)", () => {
       outdatedAccountOf(paidOnTheTenth, {
         accounts: [{ id: "thrift" }],
         cashEnteredOn: {},
-        chosenPayerId: undefined,
+        namedPayerId: undefined,
       }),
     ).toBeUndefined();
   });
@@ -87,7 +118,7 @@ describe("outdatedAccountOf (#1384)", () => {
       outdatedAccountOf(mark, {
         accounts,
         cashEnteredOn: { checking: "2026-12-01" },
-        chosenPayerId: "checking",
+        namedPayerId: "checking",
       }),
     ).toBeUndefined();
   });
@@ -99,7 +130,7 @@ describe("paidBoxMark (#1384)", () => {
     cashEnteredOn: { checking: "2026-12-10" },
     isPaid: true,
     isPaidByEntryDay: false,
-    mark: undefined,
+    stillInAccountId: undefined,
     today: "2026-12-10",
   };
 
@@ -117,14 +148,17 @@ describe("paidBoxMark (#1384)", () => {
         ...change,
         cashEnteredOn: { checking: "2026-12-06" },
         isPaidByEntryDay: true,
-        mark: { accountId: "checking", enteredOn: "2026-12-06" },
       }),
     ).toEqual(paidOnTheTenth);
   });
 
   it("takes the mark away when one its date holds is unchecked", () => {
     expect(
-      paidBoxMark({ ...change, isPaid: false, mark: paidOnTheTenth }),
+      paidBoxMark({
+        ...change,
+        isPaid: false,
+        stillInAccountId: "checking",
+      }),
     ).toBeUndefined();
   });
 
@@ -140,6 +174,7 @@ describe("paidBoxMark (#1384)", () => {
       ...change,
       accountId: "thrift",
       isPaidByEntryDay: true,
+      stillInAccountId: "checking",
     };
 
     it.each([
@@ -152,7 +187,6 @@ describe("paidBoxMark (#1384)", () => {
           paidBoxMark({
             ...paidByThrift,
             cashEnteredOn: { checking: "2026-12-03", thrift },
-            mark: notPaid,
           }),
         ).toEqual(paidOnTheTenth);
       },
@@ -163,7 +197,7 @@ describe("paidBoxMark (#1384)", () => {
         paidBoxMark({
           ...paidByThrift,
           cashEnteredOn: { checking: "2026-12-06", thrift: "2026-12-05" },
-          mark: notPaid,
+          stillInAccountId: undefined,
         }),
       ).toEqual({ accountId: "thrift", paidOn: "2026-12-10" });
     });
@@ -174,7 +208,6 @@ describe("paidBoxMark (#1384)", () => {
           ...paidByThrift,
           cashEnteredOn: { checking: "2026-12-03", thrift: "2026-12-10" },
           isPaid: false,
-          mark: paidOnTheTenth,
         }),
       ).toEqual(notPaid);
     });
@@ -186,9 +219,18 @@ describe("paidBoxMark (#1384)", () => {
           cashEnteredOn: { checking: "2026-12-03", thrift: "2026-12-02" },
           isPaid: false,
           isPaidByEntryDay: false,
-          mark: paidOnTheTenth,
         }),
       ).toEqual(notPaid);
+    });
+
+    it("ties one unchecked to Thrift when Checking's day isn't known", () => {
+      expect(
+        paidBoxMark({
+          ...paidByThrift,
+          cashEnteredOn: { thrift: "2026-12-10" },
+          isPaid: false,
+        }),
+      ).toEqual({ accountId: "thrift", enteredOn: "2026-12-10" });
     });
   });
 });
