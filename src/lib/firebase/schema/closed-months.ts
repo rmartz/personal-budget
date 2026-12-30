@@ -79,7 +79,7 @@ const resultSchema = z.object({
     .optional(),
   // Absent when nothing was scheduled, and on months closed before #1359.
   scheduledDeposits: z
-    .object({ amount: z.number(), stillToCome: z.number() })
+    .object({ amount: z.number(), notCovered: z.number() })
     .optional(),
   tierTargets: tierAmountsSchema,
   tierTransfers: listOf(

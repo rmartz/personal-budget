@@ -54,7 +54,7 @@ describe("ReconcileResultsView — Ledger money not invested (#1368)", () => {
 
   it("takes it off after the deposits scheduled for Ledgers", () => {
     renderNotInvested({
-      scheduledDeposits: { amount: 1500, stillToCome: 0 },
+      scheduledDeposits: { amount: 1500, notCovered: 0 },
       unallocatedCash: 6680,
     });
     expect(cardRows()).toEqual([

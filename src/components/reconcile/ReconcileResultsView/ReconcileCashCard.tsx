@@ -103,9 +103,9 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
         </div>
         {isGap && scheduledRow}
       </dl>
-      {scheduled !== undefined && scheduled.stillToCome > 0 && (
+      {scheduled !== undefined && scheduled.notCovered > 0 && (
         <p className="px-4 pb-3 text-muted-foreground">
-          {COPY.stillToCome({ amount: formatCurrency(scheduled.stillToCome) })}
+          {COPY.notCovered({ amount: formatCurrency(scheduled.notCovered) })}
         </p>
       )}
       <ReconcileWorkedFigures headingId={headingId}>

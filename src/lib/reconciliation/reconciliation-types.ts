@@ -119,8 +119,8 @@ export interface ReconciliationInputs {
 /** Deposits still scheduled for the Ledgers, against the cash there is. */
 export interface ScheduledDeposits {
   amount: number;
-  /** The part of `amount` still to come from income, 0 when none is. */
-  stillToCome: number;
+  /** The part of `amount` the accounts' cash doesn't cover, 0 when it covers all. */
+  notCovered: number;
 }
 
 export interface ReconciliationResult {
@@ -197,8 +197,8 @@ export interface ReconciliationResult {
   recordedSettlements?: AccountTrade[];
   /**
    * What is scheduled for the Ledgers through the month's end (#1359), taken
-   * off `unallocatedCash`, and the part of it (`stillToCome`) the accounts
-   * don't hold yet. Absent when nothing is, and from months closed before it.
+   * off `unallocatedCash`, and the part of it (`notCovered`) the accounts'
+   * cash doesn't cover. Absent when nothing is, and from months closed before it.
    */
   scheduledDeposits?: ScheduledDeposits;
   /** Each tier's full target, before any cash gap lowers it. */

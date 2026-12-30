@@ -58,7 +58,7 @@ export function affordableBuy(
 /**
  * The unallocated cash, and what is scheduled for the Ledgers when anything is
  * (#1359). It comes out of the cash no Ledger holds yet (`outsideLedgers`) and
- * never takes more than there is: income has to bring the rest. The Ledgers'
+ * never takes more than there is: the rest is `notCovered`. The Ledgers'
  * money not invested (#1368) isn't unallocated either.
  */
 export function unallocatedAfterDeposits({
@@ -76,7 +76,7 @@ export function unallocatedAfterDeposits({
     ? {
         scheduledDeposits: {
           amount,
-          stillToCome: Math.max(0, toCents(amount - outsideLedgers)),
+          notCovered: Math.max(0, toCents(amount - outsideLedgers)),
         },
         unallocatedCash: Math.max(
           0,

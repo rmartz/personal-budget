@@ -201,7 +201,7 @@ describe("useReconciliation — deposits scheduled for Ledgers (#1359)", () => {
     );
     await waitFor(() => {
       expect(result.current.outcome.result).toMatchObject({
-        scheduledDeposits: { amount: 300, stillToCome: 0 },
+        scheduledDeposits: { amount: 300, notCovered: 0 },
         unallocatedCash: 700,
       });
     });

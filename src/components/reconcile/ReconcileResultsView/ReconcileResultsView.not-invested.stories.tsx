@@ -57,7 +57,7 @@ export const NotInvestedAndScheduled: Story = {
     ...NotInvested.args,
     result: makeReconciliationResult({
       ...NotInvested.args?.result,
-      scheduledDeposits: { amount: 1500, stillToCome: 0 },
+      scheduledDeposits: { amount: 1500, notCovered: 0 },
       unallocatedCash: 6680,
     }),
   },

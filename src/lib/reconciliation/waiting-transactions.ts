@@ -11,7 +11,7 @@ const { Deposit, Expense } = BudgetLedgerTransactionType;
 
 /**
  * Whether a deposit waits for newer balances once its date has come (#1359):
- * an ordinary or one-off one, which income still has to pay for. A starting
+ * an ordinary or one-off one, whose money the balances don't show yet. A starting
  * balance is money the user already had, and an investment move brings none
  * in, so those count from their own date.
  */

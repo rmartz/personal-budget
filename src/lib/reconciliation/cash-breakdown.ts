@@ -45,10 +45,10 @@ export interface CashBreakdown {
   remainder: { amount: number; kind: "gap" | "unallocated" };
   /**
    * What is scheduled for the Ledgers (#1359), which comes out of the
-   * remainder, and the part of it still to come from income. Absent when
+   * remainder, and the part of it the cash doesn't cover. Absent when
    * nothing is scheduled.
    */
-  scheduled?: { amount: number; stillToCome: number };
+  scheduled?: { amount: number; notCovered: number };
   /** Absent when there is no trade. */
   trade?: { amount: number; kind: "buy" | "sell" };
   /** What of the remainder is unallocated: never below zero, zero in a gap. */
@@ -90,7 +90,7 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
     (scheduled === undefined
       ? 0
       : dollarsToWholeCents(scheduled.amount) -
-        dollarsToWholeCents(scheduled.stillToCome));
+        dollarsToWholeCents(scheduled.notCovered));
   const longTermFloats =
     dollarsToWholeCents(tierTargets.longTerm) - outsideLedgers - ledgerCash;
   const expensesAndReserves =
