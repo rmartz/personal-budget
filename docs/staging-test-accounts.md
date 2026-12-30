@@ -108,7 +108,7 @@ Good to know:
   the sample balances' entry day, the 1st: `/reconcile` lists it as "Scheduled for Ledgers"
   even once its date has passed. Entering every account's balance again counts the ones
   dated by today; **Still correct today** beside a balance does that in one click. To have
-  them lower a buy, enter Pursue Checking 3,200, Thrift Checking 3,000, Alley Savings
+  them lower a buy, choose it for Pursue Checking (3,200), enter Thrift Checking 3,000, Alley Savings
   20,000, 0 for the Store Card, Bonds 4,450 and US Stocks 7,200 (a $450 buy), then schedule
   $7,000 for tomorrow to lower it to $260, or $8,000 to remove it.
 - **Balances settle once per day**: a day's deposits and expenses net out before
