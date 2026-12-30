@@ -61,7 +61,7 @@ export const BUDGET_DIALOG_COPY = {
   secondDayInvalid: "Enter a different day of the month, 1 to 31.",
   secondDayLabel: "Second day of the month",
   startDateInvalid: "Enter a date.",
-  startDateLabel: "Starts on",
+  startDateLabel: "One of its start dates",
   startDateNote: ({ end, start }: { end: string; start: string }) =>
     `The current 2 weeks are ${start} to ${end}.`,
   startDatePlaceholder: "Select start date",

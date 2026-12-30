@@ -101,8 +101,13 @@ function spentWhenBegan(
  * How `before`'s spending counts in the current period once its cadence or
  * amount changes on `date`: what of the period's amount is already used,
  * what it had spent when the period started, and the spending it knows by day.
- * A new plan, or one that repeats another way, counts from `date`, so
- * spending before it never counts against a period it started afresh.
+ *
+ * - A new plan, or one that repeats another way, starts afresh from `date`.
+ * - Otherwise it keeps what the period had left, with what came over from the
+ *   periods before it, so moving it to other days changes nothing by itself.
+ * - Moved so that a new period has started since, it has that period's whole
+ *   amount less what was spent in it and any spending ahead before it, if
+ *   that is more.
  */
 function spendingKept(
   goalId: string,
@@ -113,9 +118,14 @@ function spendingKept(
 ): Pick<PeriodPlan, "spentBefore" | "spentByDay"> & { spentAlready: number } {
   const spent = state.balances.spent.get(goalId) ?? 0;
   const start = periodContaining(cadence, date)?.start;
+  const startBefore =
+    before === undefined
+      ? undefined
+      : periodContaining(before.cadence, date)?.start;
   if (
     before === undefined ||
     start === undefined ||
+    startBefore === undefined ||
     before.cadence.unit !== cadence.unit ||
     before.cadence.every !== cadence.every
   )
@@ -124,16 +134,24 @@ function spendingKept(
       spentBefore: spent,
       spentByDay: [{ date, spentCents: spent }],
     };
-  const spentBefore = spentWhenBegan(before.spentByDay, start, spent);
+  const { spentByDay } = before;
+  const left = plannedLeftCents(goalId, before, date, state);
+  const used = before.periodCents - left;
+  if (start <= startBefore)
+    return {
+      spentAlready: used,
+      // Its old period may start today, which `before` doesn't count yet.
+      spentBefore:
+        startBefore === before.periodStart ? before.spentBefore : spent,
+      spentByDay,
+    };
+  const spentBefore = spentWhenBegan(spentByDay, start, spent);
+  const spentSince = spent - spentBefore;
+  const aheadBefore = Math.max(0, -(left + spentSince));
   return {
-    // On the same schedule the period also keeps what came over from the
-    // periods before it. Moved to other days, it keeps what was spent since
-    // its new start, so moving it never makes money spent look unspent.
-    spentAlready: sameCadence(before.cadence, cadence)
-      ? before.periodCents - plannedLeftCents(goalId, before, date, state)
-      : spent - spentBefore,
+    spentAlready: Math.min(used, spentSince + aheadBefore),
     spentBefore,
-    spentByDay: before.spentByDay,
+    spentByDay,
   };
 }
 
@@ -142,8 +160,8 @@ function spendingKept(
  * amount changed on it. It keeps what it holds. Repeating another way starts
  * the current period afresh with its whole amount. A new amount changes the
  * current period's by the difference, and the same repeat on other days keeps
- * the spending since its new start (`spendingKept`). What it holds beyond
- * what the month still needs is left to spend.
+ * what was left (`spendingKept`). What it holds beyond what the month still
+ * needs is left to spend.
  */
 function planFrom(
   goal: BudgetLedgerSavingsGoal,

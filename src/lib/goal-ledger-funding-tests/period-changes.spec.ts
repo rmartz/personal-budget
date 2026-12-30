@@ -95,14 +95,38 @@ describe("computeLedgerGoalFunding — weeks moved to start on another day (#130
     cadence: { anchorOn, every: 1, unit: "week" } as const,
   });
 
-  it("counts what was spent since the week's new start", () => {
-    // From Sunday the 10th, so Tuesday the 12th's $90 is this week's.
+  it("keeps what was left when its week started earlier", () => {
+    // From Sunday the 10th, not Monday the 11th: $10 from each week.
     expect(
-      leftOn("2027-01-14", startingOn("2027-01-10"), spending)?.availableAmount,
-    ).toBe(10);
+      leftOn("2027-01-14", startingOn("2027-01-10"), spending),
+    ).toMatchObject({ availableAmount: 20, carriedOverAmount: 10 });
   });
 
-  it("starts afresh when nothing was spent since the week's new start", () => {
+  it("keeps what was carried over when its week was overspent", () => {
+    // $100 left from last week, then $220 spent.
+    expect(
+      leftOn("2027-01-14", startingOn("2027-01-08"), [["2027-01-12", 220]])
+        ?.availableAmount,
+    ).toBe(-20);
+  });
+
+  it("keeps the whole week under a $0 cap when it moves earlier", () => {
+    // $80 spent last week, since the new start on Friday the 8th.
+    expect(
+      leftOn("2027-01-14", startingOn("2027-01-08"), [["2027-01-09", 80]], 0)
+        ?.availableAmount,
+    ).toBe(100);
+  });
+
+  it("takes spending ahead off a week that has started since", () => {
+    // $130 over by the 12th, then a new week from Wednesday the 13th.
+    expect(
+      leftOn("2027-01-14", startingOn("2027-01-13"), [["2027-01-12", 330]])
+        ?.availableAmount,
+    ).toBe(-30);
+  });
+
+  it("has a whole week when one has started since with nothing spent in it", () => {
     // From Wednesday the 13th, after both.
     expect(
       leftOn("2027-01-14", startingOn("2027-01-13"), spending)?.availableAmount,
