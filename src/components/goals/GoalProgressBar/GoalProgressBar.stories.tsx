@@ -64,7 +64,7 @@ export const HalfSpentNarrow: Story = {
 export const FullySpent: Story = { args: barArgs(3000, 3000, 3000) };
 
 /**
- * Funded for purchases well past the target: blue past it, no red. Over
+ * Funded for purchases well past the target: blue past it, no amber. Over
  * target in the warning colour, and "Funding target reached" in green.
  */
 export const Overspent: Story = { args: barArgs(7228.96, 7228.96, 3000) };
@@ -99,17 +99,17 @@ export const Owed: Story = { args: owedArgs(400, 1000, 1000) };
 
 /**
  * Under target and owed: $900 funded, then a $3,000 purchase against a
- * $9,000 target. Blue, then grey, then the empty track.
+ * $9,000 target. Pale blue, then light amber, then the empty track.
  */
 export const OwedUnderTarget: Story = { args: owedArgs(900, 3000, 9000) };
 
-/** Spent ahead past its target: blue, grey to the target, then red. */
+/** Spent ahead past its target: pale blue, light amber to the target, then amber. */
 export const OwedOverTarget: Story = { args: owedArgs(400, 1500, 1000) };
 
-/** Over target and funded for all of it: blue all the way, no red. */
+/** Over target and funded for all of it: blue all the way, no amber. */
 export const FundedOverTarget: Story = { args: owedArgs(1500, 1500, 1000) };
 
-/** Funded past the target, $300 short of its spending: blue, then red. */
+/** Funded past the target, $300 short of its spending: pale blue, then amber. */
 export const PartlyFundedOverTarget: Story = {
   args: owedArgs(1200, 1500, 1000),
 };
