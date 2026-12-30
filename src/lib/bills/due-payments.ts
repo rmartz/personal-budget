@@ -58,18 +58,31 @@ export function writesPayments(goal: BudgetLedgerSavingsGoal): boolean {
   );
 }
 
-/** The last day payments are written through: the end of next month. */
+/**
+ * The last day payments are written through: the end of the month after next.
+ * Reconcile opens next month at the furthest (`latestReconciliationMonth`)
+ * and holds cash for the month after the one it reconciles (`countedBills`).
+ */
 export function billHorizon(today: CalendarDay): CalendarDay {
+  return lastCalendarDayOfIsoMonth(shiftIsoMonth(calendarDayMonth(today), 2));
+}
+
+/**
+ * The last day a Ledger's amber warnings look at Bill payments: the end of
+ * next month. Payments are written further ahead for Reconcile, well before
+ * the deposits that will fund them are entered.
+ */
+export function billWarningHorizon(today: CalendarDay): CalendarDay {
   return lastCalendarDayOfIsoMonth(shiftIsoMonth(calendarDayMonth(today), 1));
 }
 
 /**
  * The multi-path update, relative to `users/{uid}`, that writes every Bill
- * payment due from its Bill's `nextDueOn` through the end of the month after
- * `today`, and moves each `nextDueOn` past that. Each payment is an expense
- * dated on its due day for the Bill's period amount, whose `goalId` names the
- * Bill, under its own key (`billPaymentId`): one already stored is left as
- * it is, so writing twice changes nothing. A varying Bill's payments are
+ * payment due from its Bill's `nextDueOn` through `billHorizon`, and moves
+ * each `nextDueOn` past that. Each payment is an expense dated on its due day
+ * for the Bill's period amount, whose `goalId` names the Bill, under its own
+ * key (`billPaymentId`): one already stored is left as it is, so writing
+ * twice changes nothing. A varying Bill's payments are
  * estimated. A closed or deleted Bill writes nothing, and a due day before a
  * Bill was created, or while it was closed, is passed over. Empty when
  * nothing is due.
@@ -90,7 +103,7 @@ export function duePaymentWrites(
 ): Record<string, unknown> {
   const horizon = billHorizon(today);
   const afterHorizon = firstCalendarDayOfMonth(
-    shiftIsoMonth(calendarDayMonth(today), 2),
+    shiftIsoMonth(calendarDayMonth(horizon), 1),
   );
   const writes: Record<string, unknown> = {};
   const placed = new Map<string, BudgetLedgerTransaction[]>();

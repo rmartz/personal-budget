@@ -186,6 +186,7 @@ export function makeClosedMonth(
   return {
     accounts: [{ balance: 5000, id: "account-a", name: "Checking" }],
     alreadyInvested: 130,
+    billHolds: [],
     cards: [
       {
         id: "card-a",
@@ -202,7 +203,6 @@ export function makeClosedMonth(
     holdings: [
       { balance: 6650, estimated: false, id: "holding-a", name: "Index Fund" },
     ],
-    otherMonthExpenses: [],
     outcome: {
       completeness: { isComplete: true, missingAccountIds: [] },
       estimatedExpenseIds: ["electric"],

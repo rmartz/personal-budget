@@ -6,9 +6,9 @@ import {
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 
 /**
- * The day each entered cash balance was entered, by account id: where its
- * account's window of Bill payments starts (`billWindow`, #1291). It is the
- * user's own day, stored with the balance. A balance saved before the day was
+ * The day each entered cash balance was entered, by account id (#1291). What
+ * is held for Bills never depends on it (`countedBills`). It is the user's
+ * own day, stored with the balance. A balance saved before the day was
  * stored counts from its entry time, taken as the earliest day it was
  * anywhere so the browser and the server agree, and one with no time from the
  * month's first day. An account with no balance entered has no day.

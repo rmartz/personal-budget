@@ -33,9 +33,9 @@ export interface LedgerMonthFiguresInput {
   /**
    * The last day whose transactions have posted: the browser's today, or the
    * server's (`serverPostedThroughDay`) where no browser asked. In the
-   * current month the figures count only transactions dated by it, so a
-   * scheduled one counts from its date (#1157); a month that has ended is cut
-   * at its end.
+   * current month, and one that hasn't started, the figures count only
+   * transactions dated by it, so a scheduled one counts from its date
+   * (#1157); a month that has ended is cut at its end.
    */
   postedThrough: CalendarDay;
   /** The ledger's transactions; any dated after the month are ignored. */
@@ -56,17 +56,17 @@ export interface LedgerMonthFigures {
 }
 
 /**
- * Whether a month's figures count a transaction of `date`: any dated before
- * the month, posted or not, and the month's own once posted. What the figures
- * leave out is still in the Ledger's cash, so whatever says a payment has
- * left it asks this too (`LedgerBillPayment.isPosted`, #1291).
+ * Whether a month's figures count a transaction of `date`: any dated by the
+ * month's end, once posted. For a month opened before it starts, one dated
+ * between today and its 1st hasn't moved the bank's money yet, so it isn't
+ * counted either.
  */
 export function isInMonthFigures(
   date: CalendarDay,
   bounds: MonthBounds,
   postedThrough: CalendarDay,
 ): boolean {
-  return date < bounds.start || (date < bounds.end && date <= postedThrough);
+  return date < bounds.end && date <= postedThrough;
 }
 
 /**

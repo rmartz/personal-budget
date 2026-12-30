@@ -1,3 +1,4 @@
+import { calendarDayMonth } from "@/lib/dates";
 import type {
   ClosedMonth,
   ClosedMonthExpenseRow,
@@ -8,16 +9,18 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
-import { paymentsByMonth } from "@/lib/reconciliation/month-bills";
+import type {
+  CountedBills,
+  PlacedBillPayment,
+} from "@/lib/reconciliation/counted-bills";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 
 /** What a month was worked out from as it closes, and the outcome. */
 export interface ClosedMonthSource {
   accounts: ReconciliationAccount[];
-  /** The Bill payments around the month (`countedBills`). */
-  bills: readonly PlacedBillPayment[];
+  /** The Bill payments, and what is held for them (`countedBills`). */
+  bills: Pick<CountedBills, "holds" | "placed">;
   cards: CreditCard[];
   entries: ReconciliationEntryValues;
   holdings: InvestmentAccount[];
@@ -35,8 +38,8 @@ export interface ClosedMonthSource {
 /**
  * The month as fixed history: each row it listed, with its name and the value
  * it counted at, and its outcome. Every Bill payment dated in the month is
- * kept as it was, and apart from them the ones of other months it counted, so
- * later changes to a payment or its Bill don't reach it.
+ * kept as it was, with what each account held for Bills and for which month,
+ * so later changes to a payment or its Bill don't reach it.
  */
 export function buildClosedMonth(
   {
@@ -52,7 +55,6 @@ export function buildClosedMonth(
   }: ClosedMonthSource,
   closedAt: Date,
 ): ClosedMonth {
-  const { earlier, inMonth, upcoming } = paymentsByMonth(bills, month);
   return {
     accounts: accounts.map(({ id, name }) => ({
       balance: entries.accountBalances[id],
@@ -60,13 +62,16 @@ export function buildClosedMonth(
       name,
     })),
     alreadyInvested: entries.alreadyInvestedThisMonth,
+    billHolds: bills.holds,
     cards: cards.map(({ id, name }) => ({
       ...entries.cardBalances[id],
       id,
       name,
     })),
     closedAt,
-    expenses: inMonth.map(paymentRow),
+    expenses: bills.placed
+      .filter(({ date }) => calendarDayMonth(date) === month)
+      .map(paymentRow),
     // A holding counts at its estimate where no balance was entered, as a
     // Bill counts at its estimate, and is kept marked as such.
     holdings: holdings.map(({ id, name }) => {
@@ -80,7 +85,6 @@ export function buildClosedMonth(
         name,
       };
     }),
-    otherMonthExpenses: [...earlier, ...upcoming].map(paymentRow),
     outcome,
     posture,
   };
@@ -94,7 +98,6 @@ function paymentRow({
   id,
   ledgerId,
   name,
-  uncounted,
 }: PlacedBillPayment): ClosedMonthExpenseRow {
   return {
     amount,
@@ -104,6 +107,5 @@ function paymentRow({
     id,
     ledgerId,
     name,
-    ...(uncounted !== undefined ? { uncounted } : {}),
   };
 }

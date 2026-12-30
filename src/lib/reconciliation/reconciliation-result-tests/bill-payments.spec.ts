@@ -17,7 +17,7 @@ describe("calculateReconciliation — Bill payments", () => {
     ).toBeDefined();
   });
 
-  it("lists a counted payment that is an estimate by its transaction", () => {
+  it("lists a held payment that is an estimate by its transaction", () => {
     expect(
       calculateReconciliation(makeInputs({ billPayments: [estimatedRent] }))
         .estimatedExpenseIds,
@@ -30,38 +30,41 @@ describe("calculateReconciliation — Bill payments", () => {
     );
   });
 
-  it("lists no estimate that falls outside the window", () => {
+  it("lists no estimate that no account holds", () => {
     expect(
       calculateReconciliation(
         makeInputs({
-          billPayments: [{ ...estimatedRent, date: "2027-01-01" }],
+          billPayments: [
+            rent,
+            { ...estimatedRent, amount: 100, date: "2027-01-01" },
+          ],
         }),
       ).estimatedExpenseIds,
     ).toEqual([]);
   });
 
-  it("adds a counted payment to Everyday's target", () => {
+  it("adds a held payment to Everyday's target", () => {
     // The $1,000 float and the $1,600 payment.
     expect(resultOf().tierTargets.shortTerm).toBe(2600);
   });
 
-  it("takes an unposted counted payment out of its Ledger's cash", () => {
-    const upcoming = {
-      ...rent,
-      date: "2026-12-20",
-      isPosted: false,
-      ledgerId: "ledger",
-    };
-    const ledger = {
-      cashBalance: 2000,
-      investmentBalance: 500,
-      ledgerId: "ledger",
-      monthlyInvestmentTarget: 200,
-    };
-    expect(
-      resultOf({ billPayments: [upcoming], ledgers: [ledger] }).ledgerCash,
-    ).toBe(400);
-  });
+  it.each([true, false])(
+    "takes a held payment out of its Ledger's cash, posted: %s",
+    (isPosted) => {
+      const ledger = {
+        cashBalance: 2000,
+        investmentBalance: 500,
+        ledgerId: "home",
+        monthlyInvestmentTarget: 200,
+      };
+      expect(
+        resultOf({
+          billPayments: [{ ...rent, isPosted }],
+          ledgers: [ledger],
+        }).ledgerCash,
+      ).toBe(400);
+    },
+  );
 
   it("holds no less than nothing for a Ledger short of the payment", () => {
     const upcoming = {

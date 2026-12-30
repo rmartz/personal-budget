@@ -98,6 +98,21 @@ describe("ledgerBillPayments", () => {
     ).toEqual([["2026-12-23", false]]);
   });
 
+  it("reads the month and the next, and no other", () => {
+    expect(
+      paymentsOf(
+        [
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-31",
+          "2027-02-01",
+        ].map((date) => paid(date)),
+      ).map(({ date }) => date),
+    ).toEqual(["2026-12-01", "2026-12-31", "2027-01-01", "2027-01-31"]);
+  });
+
   it("leaves out an expense that isn't a Bill's payment", () => {
     expect(paymentsOf([paid("2026-12-20", { billDueOn: undefined })])).toEqual(
       [],

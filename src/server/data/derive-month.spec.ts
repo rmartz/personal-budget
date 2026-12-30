@@ -40,7 +40,7 @@ const tradeByPosture = {
 
 function liveWith(inputs: Reconciliation | undefined) {
   vi.mocked(deriveLiveMonth).mockResolvedValue({
-    billPayments: [],
+    bills: { holds: [], payments: [], placed: [] },
     entries: storedEntries(inputs),
     hasCashAccounts: true,
     holdingEstimates: {},

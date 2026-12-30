@@ -129,7 +129,7 @@ export function ReconcileView({
   saveStatus,
 }: ReconcileViewProps) {
   const inputsHeadingId = useId();
-  const hasBills = [bills.bills, bills.earlier, bills.upcoming].some(
+  const hasBills = [bills.bills, bills.upcoming].some(
     (list) => list.length > 0,
   );
   const missingCount =

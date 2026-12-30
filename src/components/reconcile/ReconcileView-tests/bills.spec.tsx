@@ -8,14 +8,14 @@ import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 afterEach(cleanup);
 
 describe("ReconcileView — Bills", () => {
-  it.each(["bills", "earlier", "upcoming"] as const)(
+  it.each(["bills", "upcoming"] as const)(
     "shows the Bills section with any Bill in %s",
     (list) => {
       const payment = { ...makeBillPayment(), accountId: "a1" };
       renderView({
         bills: {
           bills: [],
-          earlier: [],
+          holds: [],
           onAmountChange: vi.fn(),
           onLeave: vi.fn(),
           onRetry: vi.fn(),

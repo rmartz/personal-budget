@@ -19,6 +19,7 @@ describe("ReconcileClosedBills", () => {
     render(
       <ReconcileClosedBills
         heading="Bills"
+        holds={[]}
         rows={[phone("2027-01-05"), phone("2027-01-19")]}
       />,
     );
@@ -30,14 +31,23 @@ describe("ReconcileClosedBills", () => {
     ).toHaveLength(2);
   });
 
-  it("shows a note only when given one", () => {
+  it("says what each account held, and for which month", () => {
     render(
       <ReconcileClosedBills
         heading="Bills"
-        note="Kept cash for them."
+        holds={[
+          {
+            accountId: "pursue",
+            accountName: "Pursue Checking",
+            amount: 90,
+            month: "2027-02",
+          },
+        ]}
         rows={[phone("2027-01-05")]}
       />,
     );
-    expect(screen.getByText("Kept cash for them.")).toBeDefined();
+    expect(
+      screen.getByText("Pursue Checking held $90.00 for February's Bills"),
+    ).toBeDefined();
   });
 });

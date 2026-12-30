@@ -12,7 +12,7 @@ import { calculateCashGap } from "@/lib/reconciliation/cash-gap";
 import {
   billExpense,
   countedBills,
-  unpostedByLedger,
+  heldByLedger,
 } from "@/lib/reconciliation/counted-bills";
 import { checkDataCompleteness } from "@/lib/reconciliation/data-completeness";
 import { calculateInvestmentMargin } from "@/lib/reconciliation/investment-margin";
@@ -50,9 +50,9 @@ function sumTier(
 
 /**
  * Runs a month's reconciliation from the entered balances and the Bills'
- * payments. Each payment counts once (`countedBills`, #1291): in Everyday's
- * target while its date is in its account's window, and until it posts it is
- * taken out of its ledger's part of Long-term. One still at its Bill's
+ * payments. A payment held for its account's larger month (`countedBills`,
+ * #1291) counts in Everyday's target and is taken out of its ledger's part of
+ * Long-term, so the two never keep the same dollar. One still at its Bill's
  * estimate is listed in `estimatedExpenseIds`.
  *
  * The investment margin compares the holdings' actual balances, less this
@@ -187,13 +187,12 @@ export function calculateReconciliation(
     recordedSettlements.reduce((sum, { amount }) => sum + amount, 0),
   );
   const cashAfterRecorded = totalCash - recordedTrades;
-  // One ledger's overspending doesn't free up cash another holds. A counted
-  // Bill payment that hasn't posted is still in its ledger's cash, but
-  // Everyday holds the cash for it, so it leaves the ledger's part (#1291).
-  const unposted = unpostedByLedger(payments);
+  // One ledger's overspending doesn't free up cash another holds. Everyday
+  // holds the cash for the held Bill payments, so they leave their ledger's
+  // part, whether or not they have posted (#1291).
+  const held = heldByLedger(payments);
   const ledgerCash = inputs.ledgers.reduce(
-    (sum, l) =>
-      sum + Math.max(0, l.cashBalance - (unposted.get(l.ledgerId) ?? 0)),
+    (sum, l) => sum + Math.max(0, l.cashBalance - (held.get(l.ledgerId) ?? 0)),
     0,
   );
   const longTermMinimum = calculateLongTermMinimum(accounts, ledgerCash);

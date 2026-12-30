@@ -52,7 +52,7 @@ const rent = makeBillPayment({
 });
 const bills = {
   bills: [],
-  earlier: [],
+  holds: [],
   onAmountChange: () => undefined,
   onLeave: () => undefined,
   onRetry: () => undefined,

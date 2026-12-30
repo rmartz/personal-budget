@@ -26,6 +26,7 @@ export const Default: Story = {
 export const BillPayments: Story = {
   args: {
     closed: makeClosedMonth({
+      billHolds: [{ accountId: "account-a", amount: 2020, month: "2027-01" }],
       expenses: [
         {
           amount: 1900,
@@ -35,7 +36,6 @@ export const BillPayments: Story = {
           id: "rent_2027-01-15",
           ledgerId: "home",
           name: "Rent",
-          uncounted: "inBalance",
         },
         {
           amount: 120,
@@ -45,17 +45,6 @@ export const BillPayments: Story = {
           id: "electric_2027-01-20",
           ledgerId: "home",
           name: "Electric",
-        },
-      ],
-      otherMonthExpenses: [
-        {
-          amount: 1900,
-          billId: "rent",
-          dueOn: "2027-02-01",
-          estimated: false,
-          id: "rent_2027-02-01",
-          ledgerId: "home",
-          name: "Rent",
         },
       ],
     }),

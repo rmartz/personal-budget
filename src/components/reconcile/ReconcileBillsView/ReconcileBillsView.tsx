@@ -1,9 +1,10 @@
 "use client";
 
-import { OtherMonthBills } from "@/components/reconcile/ReconcileBillsView/OtherMonthBills";
+import { ReconcileBillHolds } from "@/components/reconcile/ReconcileBillHolds";
 import { ReconcileBillRow } from "@/components/reconcile/ReconcileBillsView/ReconcileBillRow";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
-import { formatIsoMonthName, shiftIsoMonth } from "@/lib/dates";
+import { UpcomingBills } from "@/components/reconcile/ReconcileBillsView/UpcomingBills";
+import { formatIsoMonthName } from "@/lib/dates";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import type { MonthBills } from "@/lib/reconciliation/month-bills";
@@ -26,13 +27,13 @@ export interface ReconcileBillsViewProps extends MonthBills {
 
 /**
  * The month's Bill payments, from its 1st through its last day, each Bill
- * once. Those of the months around it that the figures count are apart, since
- * they aren't closed with this month.
+ * once, with what each account holds for Bills. The next month's are apart,
+ * since they aren't closed with this month.
  */
 export function ReconcileBillsView({
   bills,
-  earlier,
   editedAmounts = {},
+  holds,
   month,
   onAmountChange,
   onLeave,
@@ -74,23 +75,11 @@ export function ReconcileBillsView({
             ))}
           </ul>
         )}
+        <div>
+          <ReconcileBillHolds holds={holds} />
+        </div>
       </section>
-      {earlier.length > 0 && (
-        <OtherMonthBills
-          bills={earlier}
-          dueIn={shiftIsoMonth(month, -1)}
-          heading={COPY.earlierHeading}
-          month={month}
-        />
-      )}
-      {upcoming.length > 0 && (
-        <OtherMonthBills
-          bills={upcoming}
-          dueIn={shiftIsoMonth(month, 1)}
-          heading={COPY.upcomingHeading}
-          month={month}
-        />
-      )}
+      {upcoming.length > 0 && <UpcomingBills bills={upcoming} month={month} />}
     </div>
   );
 }

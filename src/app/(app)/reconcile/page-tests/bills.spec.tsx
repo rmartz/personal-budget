@@ -62,7 +62,7 @@ beforeEach(() => {
           payments: [{ ...electric, accountId: "a1" }],
         },
       ],
-      earlier: [],
+      holds: [],
       upcoming: [],
     },
   });

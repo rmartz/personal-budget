@@ -58,6 +58,7 @@ export function makeInputs(
         monthlyInvestmentTarget: 200,
       },
     ],
+    month: "2026-12",
     posture: Posture.Balanced,
     ...overrides,
   };

@@ -49,7 +49,7 @@ function renderView(props: Partial<ReconcileBillsViewProps> = {}) {
   render(
     <ReconcileBillsView
       bills={[billOf(electric)]}
-      earlier={[]}
+      holds={[]}
       month="2027-01"
       upcoming={[]}
       {...handlers}
@@ -102,20 +102,25 @@ describe("ReconcileBillsView", () => {
     ).toEqual(["Jan 20", "Jan 27"]);
   });
 
-  it.each([
-    ["inBalance", COPY.inBalance, COPY.inBalanceHint],
-    ["notCovered", COPY.notCovered, COPY.notCoveredHint],
-  ] as const)("marks a payment not counted: %s", (uncounted, label, hint) => {
-    renderView({ bills: [billOf({ ...electric, uncounted })] });
+  it("says what each account holds for Bills", () => {
+    renderView({
+      holds: [
+        {
+          accountId: "thrift",
+          accountName: "Thrift Checking",
+          amount: 4200,
+          month: "2027-02",
+        },
+      ],
+    });
     expect(
-      screen.getByRole("button", { name: `${label} ${hint}` }),
+      screen.getByText("Thrift Checking holds $4,200.00 for February's Bills"),
     ).toBeDefined();
   });
 
-  it("lists other months' Bills apart, to read only", () => {
+  it("lists the next month's Bills apart, to read only", () => {
     renderView({
       bills: [],
-      earlier: [billOf({ ...electric, date: "2026-12-30" })],
       upcoming: [
         billOf(
           { ...electric, date: "2027-02-03" },
@@ -124,18 +129,12 @@ describe("ReconcileBillsView", () => {
       ],
     });
     expect(screen.queryByRole("textbox")).toBeNull();
-    expect(itemsIn(COPY.earlierHeading)[0]?.textContent).toContain("Dec 30");
     const [upcoming] = itemsIn(COPY.upcomingHeading);
     expect(upcoming?.textContent).toContain("Feb 3, Feb 10 · Home");
     expect(upcoming?.textContent).toContain("$240.00");
     expect(
       screen.getByText(
-        COPY.otherMonthNote({ dueIn: "February", month: "January" }),
-      ),
-    ).toBeDefined();
-    expect(
-      screen.getByText(
-        COPY.otherMonthNote({ dueIn: "December", month: "January" }),
+        COPY.upcomingNote({ dueIn: "February", month: "January" }),
       ),
     ).toBeDefined();
   });

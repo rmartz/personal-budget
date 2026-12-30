@@ -51,14 +51,13 @@ export interface ReconciliationInputs {
    */
   chosenPrimaryAccountId?: string;
   /**
-   * The Bills' payments around the month, card-charged ones left out. Which
-   * of them count follows `cashEnteredOn` (`countedBills`, #1291).
+   * The Bills' payments of the month and the next, card-charged ones left
+   * out. `countedBills` decides which of them are held (#1291).
    */
   billPayments: LedgerBillPayment[];
   /**
-   * The day each cash account's balance was entered, by account id: where
-   * the account's window of Bill payments starts (`billWindow`). An account
-   * without one counts none.
+   * The day each cash account's balance was entered, by account id. What is
+   * held for Bills never depends on it.
    */
   cashEnteredOn: Record<string, CalendarDay>;
   /**
@@ -70,6 +69,8 @@ export interface ReconciliationInputs {
   /** Entered actual balances of the holdings, keyed by holding id. */
   holdingBalances: Record<string, number | undefined>;
   holdings: ReconciliationHolding[];
+  /** `YYYY-MM`: the month being reconciled. */
+  month: string;
   ledgers: ReconciliationLedgerFigures[];
   posture: Posture;
   /**

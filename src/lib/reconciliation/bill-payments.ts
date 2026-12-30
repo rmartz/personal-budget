@@ -54,9 +54,8 @@ export interface LedgerBillPaymentsInput {
 }
 
 /**
- * The Bill payments that a balance entered for `month` could count: those
- * dated from the month before it, for a balance entered ahead, through two
- * months after, for one entered as late as the next month. A deleted Bill's
+ * The Bill payments of `month` and the month after it, which each account
+ * holds the larger of (`countedBills`). A deleted Bill's
  * payments that posted stay, since the account paid them. A Bill charged to a
  * card that no longer exists counts as charged to none.
  */
@@ -68,8 +67,8 @@ export function ledgerBillPayments({
   month,
   transactions,
 }: LedgerBillPaymentsInput): LedgerBillPayment[] {
-  const from = firstCalendarDayOfMonth(shiftIsoMonth(month, -1));
-  const to = lastCalendarDayOfIsoMonth(shiftIsoMonth(month, 2));
+  const from = firstCalendarDayOfMonth(month);
+  const to = lastCalendarDayOfIsoMonth(shiftIsoMonth(month, 1));
   return transactions.flatMap((tx): LedgerBillPayment[] => {
     const billId = tx.goalId;
     const ledger = ledgers.find(({ id }) => id === tx.ledgerId);

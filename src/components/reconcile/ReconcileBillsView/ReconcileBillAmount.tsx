@@ -8,7 +8,6 @@ import {
   SAVE_MARK_CLASS,
 } from "@/components/reconcile/amount-row-columns";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
-import { UncountedMark } from "@/components/reconcile/ReconcileBillsView/UncountedMark";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { formatCurrency } from "@/lib/formatters";
 import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
@@ -33,7 +32,7 @@ export function ReconcileBillAmount({
   onAmountChange,
   onLeave,
   onRetry,
-  payment: { amount: storedAmount, estimated, id, isFixed, name, uncounted },
+  payment: { amount: storedAmount, estimated, id, isFixed, name },
   save,
 }: ReconcileBillAmountProps) {
   return (
@@ -53,7 +52,7 @@ export function ReconcileBillAmount({
           onBlur={onLeave}
         />
       )}
-      <span className={cn(AMOUNT_ASIDE_CLASS, "flex-col items-center")}>
+      <span className={AMOUNT_ASIDE_CLASS}>
         {estimated && (
           <InfoTooltip
             className="text-xs text-muted-foreground"
@@ -62,7 +61,6 @@ export function ReconcileBillAmount({
             {COPY.estimatedMarker}
           </InfoTooltip>
         )}
-        {uncounted !== undefined && <UncountedMark reason={uncounted} />}
       </span>
       {isFixed ? (
         <span aria-hidden="true" className={SAVE_MARK_CLASS} />

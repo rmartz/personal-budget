@@ -106,12 +106,12 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     );
   }
 
-  it("lists what the outcome counted, next month's apart", async () => {
+  it("says what the outcome held, for next month's Bills", async () => {
     const { result } = renderWithBill();
     await waitFor(() => {
       expect(result.current.bills).toMatchObject({
         bills: [],
-        earlier: [],
+        holds: [{ accountId: "checking", amount: 120, month: "2026-06" }],
         upcoming: [{ payments: [{ id: electric.id }] }],
       });
     });
@@ -153,19 +153,15 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     expect(result.current.edits.amounts).toEqual({});
   });
 
-  it("shows a blank account's Bills from today", async () => {
-    vi.useFakeTimers({
-      now: new Date(2026, 5, 1, 12),
-      toFake: ["Date"],
-    });
+  it("holds the same for an account whose balance isn't entered", async () => {
     const { result } = renderWithBill({
       ...entries,
       accountBalances: {},
       cashEnteredOn: {},
     });
     await waitFor(() => {
-      expect(result.current.bills.upcoming).toMatchObject([
-        { payments: [{ id: electric.id }] },
+      expect(result.current.bills.holds).toMatchObject([
+        { accountId: "checking", amount: 120, month: "2026-06" },
       ]);
     });
   });

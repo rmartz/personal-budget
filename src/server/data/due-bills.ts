@@ -8,7 +8,7 @@ import {
 import {
   type CalendarDay,
   isCalendarDay,
-  serverPostedThroughDay,
+  latestTodayCalendarDay,
 } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { readOrReport } from "@/lib/firebase/read-or-report";
@@ -22,8 +22,7 @@ import { dueDaysBetween } from "@/lib/schedule";
 
 /**
  * Writes each Bill's payments as Ledger Expenses ahead of their due days,
- * through the end of the month after `today`, and moves each Bill's
- * `nextDueOn` past them (#1291, design section 2, `duePaymentWrites`). A
+ * through `billHorizon`, and moves each Bill's `nextDueOn` past them (#1291, design section 2, `duePaymentWrites`). A
  * payment posts on its date as any scheduled transaction does (#1157), so
  * nothing has to run on the due day. With no daily job (#844), this is what
  * keeps payments written: it runs before every read of Ledger data and after
@@ -51,7 +50,7 @@ export async function writeDueBills(
       ),
     )
     .filter(writesPayments);
-  // Payments are written a month ahead, so usually none is due: read no
+  // Payments are written well ahead, so usually none is due: read no
   // transactions then.
   const horizon = billHorizon(today);
   if (!bills.some((bill) => (bill.bill?.nextDueOn ?? horizon) <= horizon))
@@ -211,7 +210,9 @@ async function removeOffSchedule(
 /**
  * `writeDueBills` before a server read of Ledger data (#1291): in every API
  * GET (`withIdentity`), every MCP tool call (`defineTool`) and
- * `closeEndedMonths`. It never fails the read it runs before: an error is
+ * `closeEndedMonths`. The day is the latest it is anywhere: on the 1st, the
+ * browser can already open a month further ahead than the server's own day
+ * would write for. It never fails the read it runs before: an error is
  * logged and the read goes on.
  */
 export async function writeDueBillsBeforeRead(
@@ -219,7 +220,7 @@ export async function writeDueBillsBeforeRead(
   now: Date,
 ): Promise<void> {
   try {
-    await writeDueBills(uid, serverPostedThroughDay(now), now);
+    await writeDueBills(uid, latestTodayCalendarDay(now), now);
   } catch (error) {
     console.error(`Couldn't write the due Bills: ${String(error)}`);
   }

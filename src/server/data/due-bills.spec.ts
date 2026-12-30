@@ -111,7 +111,7 @@ beforeEach(() => {
 
 describe("writeDueBills (#1291)", () => {
   it("reads only the Ledgers' records and writes nothing when no payment is due", async () => {
-    storeBill("2027-02-12");
+    storeBill("2027-03-12");
     await writeDueBills("uid-1", "2026-12-28", now);
     expect({ reads, writes }).toEqual({
       reads: ["users/uid-1/budgetLedgerSavingsGoals"],
@@ -147,6 +147,8 @@ describe("writeDueBills (#1291)", () => {
       "users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-01-01",
       "users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-01-15",
       "users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-01-29",
+      "users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-02-12",
+      "users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-02-26",
     ]);
   });
 
@@ -155,7 +157,7 @@ describe("writeDueBills (#1291)", () => {
     await writeDueBills("uid-1", "2026-12-28", now);
     expect(
       at("users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn"),
-    ).toBe("2027-02-12");
+    ).toBe("2027-03-12");
   });
 
   it("never writes over a payment stored after it read", async () => {
@@ -178,13 +180,13 @@ describe("writeDueBills (#1291)", () => {
     meanwhile = () => {
       put(
         "users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn",
-        "2027-03-01",
+        "2027-04-01",
       );
     };
     await writeDueBills("uid-1", "2026-12-28", now);
     expect(
       at("users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn"),
-    ).toBe("2027-03-01");
+    ).toBe("2027-04-01");
   });
 
   it("leaves no stub of a Bill deleted after it read", async () => {
@@ -228,7 +230,7 @@ describe("writeDueBills (#1291)", () => {
     meanwhile = () => {
       put(
         "users/uid-1/budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn",
-        "2027-03-01",
+        "2027-04-01",
       );
     };
     await writeDueBills("uid-1", "2026-12-28", now);
@@ -236,6 +238,12 @@ describe("writeDueBills (#1291)", () => {
       Object.keys(
         at("users/uid-1/budgetLedgerTransactions/ledger-1") as object,
       ),
-    ).toEqual(["phone_2027-01-01", "phone_2027-01-15", "phone_2027-01-29"]);
+    ).toEqual([
+      "phone_2027-01-01",
+      "phone_2027-01-15",
+      "phone_2027-01-29",
+      "phone_2027-02-12",
+      "phone_2027-02-26",
+    ]);
   });
 });

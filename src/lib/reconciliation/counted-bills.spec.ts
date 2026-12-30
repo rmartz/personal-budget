@@ -27,14 +27,20 @@ function counted(overrides: Partial<CountedBillsInputs> = {}) {
     billPayments: [],
     cardBalances: {},
     cards: [],
-    cashEnteredOn: { early: "2027-01-01", late: "2027-01-15" },
     chosenPrimaryAccountId: "early",
+    month: "2027-01",
     ...overrides,
   });
 }
 
-function payment(id: string, date: string, payingAccountId?: string) {
+function payment(
+  id: string,
+  date: string,
+  amount: number,
+  payingAccountId?: string,
+) {
   return makeBillPayment({
+    amount,
     billId: id,
     date,
     id,
@@ -43,138 +49,165 @@ function payment(id: string, date: string, payingAccountId?: string) {
   });
 }
 
-/** `account: payment ids` for what was counted. */
-function placed(overrides: Partial<CountedBillsInputs>) {
-  return counted(overrides).payments.map((p) => `${p.accountId}: ${p.id}`);
-}
+const heldIds = (overrides: Partial<CountedBillsInputs>) =>
+  counted(overrides).payments.map(({ id }) => id);
 
-describe("countedBills — each account's own window", () => {
-  it("counts a payment by its paying account's window, not another's", () => {
-    // Early covers Jan 1 – 31, Late Jan 15 – Feb 14.
-    expect(
-      placed({
-        billPayments: [
-          payment("early-jan-10", "2027-01-10", "early"),
-          payment("early-feb-10", "2027-02-10", "early"),
-          payment("late-jan-10", "2027-01-10", "late"),
-          payment("late-feb-10", "2027-02-10", "late"),
-        ],
-      }),
-    ).toEqual(["early: early-jan-10", "late: late-feb-10"]);
+describe("countedBills — the larger month", () => {
+  it("holds the reconciled month's payments when they are the larger", () => {
+    const { holds, payments } = counted({
+      billPayments: [
+        payment("rent-jan", "2027-01-01", 1800),
+        payment("tax-jan", "2027-01-31", 600),
+        payment("rent-feb", "2027-02-01", 1800),
+      ],
+    });
+    expect(holds).toEqual([
+      { accountId: "early", amount: 2400, month: "2027-01" },
+    ]);
+    expect(payments.map(({ id }) => id)).toEqual(["rent-jan", "tax-jan"]);
   });
 
-  it("counts a payment of a Bill naming no account on the Primary", () => {
+  it("holds the next month's payments when they are the larger", () => {
+    const { holds, payments } = counted({
+      billPayments: [
+        payment("rent-jan", "2027-01-01", 1800),
+        payment("rent-feb", "2027-02-01", 1800),
+        payment("tax-feb", "2027-02-28", 600),
+      ],
+    });
+    expect(holds).toEqual([
+      { accountId: "early", amount: 2400, month: "2027-02" },
+    ]);
+    expect(payments.map(({ id }) => id)).toEqual(["rent-feb", "tax-feb"]);
+  });
+
+  it("holds the reconciled month's on a tie, to the cent", () => {
     expect(
-      placed({
-        billPayments: [payment("water", "2027-02-10")],
+      heldIds({
+        billPayments: [
+          // 0.1 + 0.2 is more than 0.3 in floating point.
+          payment("jan", "2027-01-05", 0.3),
+          payment("feb-1", "2027-02-05", 0.1),
+          payment("feb-2", "2027-02-06", 0.2),
+        ],
+      }),
+    ).toEqual(["jan"]);
+  });
+
+  it("holds a yearly Bill in the reconciled month only", () => {
+    expect(
+      heldIds({ billPayments: [payment("yearly", "2027-01-20", 900)] }),
+    ).toEqual(["yearly"]);
+  });
+
+  it("holds a yearly Bill in the next month only", () => {
+    expect(
+      counted({ billPayments: [payment("yearly", "2027-02-20", 900)] }).holds,
+    ).toEqual([{ accountId: "early", amount: 900, month: "2027-02" }]);
+  });
+
+  it("holds all five payments of a weekly Bill's longer month", () => {
+    const weekly = [
+      ...["01", "08", "15", "22", "29"].map((day) => `2027-01-${day}`),
+      ...["05", "12", "19", "26"].map((day) => `2027-02-${day}`),
+    ].map((date) => payment(date, date, 40));
+    expect(counted({ billPayments: weekly }).holds).toEqual([
+      { accountId: "early", amount: 200, month: "2027-01" },
+    ]);
+  });
+
+  it("holds a different month for each of two accounts", () => {
+    const { holds, payments } = counted({
+      billPayments: [
+        payment("early-jan", "2027-01-10", 100, "early"),
+        payment("early-feb", "2027-02-10", 50, "early"),
+        payment("late-jan", "2027-01-10", 100, "late"),
+        payment("late-feb", "2027-02-10", 150, "late"),
+      ],
+    });
+    expect(holds).toEqual([
+      { accountId: "early", amount: 100, month: "2027-01" },
+      { accountId: "late", amount: 150, month: "2027-02" },
+    ]);
+    expect(payments.map(({ id }) => id)).toEqual(["early-jan", "late-feb"]);
+  });
+
+  it("lists every payment of both months, and none of another", () => {
+    const { placed } = counted({
+      billPayments: [
+        payment("mar", "2027-03-01", 5000),
+        payment("feb", "2027-02-28", 20),
+        payment("jan", "2027-01-01", 10),
+        payment("dec", "2026-12-31", 5000),
+      ],
+    });
+    expect(placed.map(({ id }) => id)).toEqual(["jan", "feb"]);
+  });
+});
+
+describe("countedBills — the account that pays", () => {
+  const accountOf = (overrides: Partial<CountedBillsInputs>) =>
+    counted(overrides).payments.map(({ accountId }) => accountId);
+
+  it("holds a Bill naming no account on the Primary", () => {
+    expect(
+      accountOf({
+        billPayments: [payment("water", "2027-01-10", 30)],
         chosenPrimaryAccountId: "late",
       }),
-    ).toEqual(["late: water"]);
+    ).toEqual(["late"]);
   });
 
-  it("puts a Bill whose account left Everyday on the Primary", () => {
+  it("holds a Bill whose account left Everyday on the Primary", () => {
     expect(
-      placed({
+      accountOf({
         accounts: [account("early"), account("late", LongTerm)],
-        billPayments: [payment("water", "2027-01-20", "late")],
+        billPayments: [payment("water", "2027-01-20", 30, "late")],
       }),
-    ).toEqual(["early: water"]);
-  });
-
-  it("counts nothing on an account with no balance entered", () => {
-    const { payments, placed: all } = counted({
-      billPayments: [payment("rent", "2027-01-20", "late")],
-      cashEnteredOn: { early: "2027-01-01" },
-    });
-    expect(payments).toEqual([]);
-    expect(all).toMatchObject([{ id: "rent", uncounted: "notCovered" }]);
-  });
-
-  it("counts both payments of a Bill due twice in the window", () => {
-    expect(
-      placed({
-        billPayments: [
-          payment("phone-1", "2027-01-05"),
-          payment("phone-2", "2027-01-19"),
-          payment("phone-3", "2027-02-02"),
-        ],
-      }),
-    ).toEqual(["early: phone-1", "early: phone-2"]);
-  });
-
-  it("counts a payment due the 31st in a short month once", () => {
-    // Entered January 31: through February 28, where the payment falls.
-    expect(
-      placed({
-        billPayments: [
-          payment("jan", "2027-01-31"),
-          payment("feb", "2027-02-28"),
-          payment("mar", "2027-03-31"),
-        ],
-        cashEnteredOn: { early: "2027-01-31" },
-      }),
-    ).toEqual(["early: jan", "early: feb"]);
-  });
-
-  it("orders the payments by date", () => {
-    expect(
-      placed({
-        billPayments: [
-          payment("b", "2027-01-20"),
-          payment("a", "2027-01-20"),
-          payment("c", "2027-01-05"),
-        ],
-      }),
-    ).toEqual(["early: c", "early: a", "early: b"]);
-  });
-
-  it("says why it leaves out a payment before or after the window", () => {
-    // Late covers Jan 15 – Feb 14.
-    expect(
-      counted({
-        billPayments: [
-          payment("before", "2027-01-14", "late"),
-          payment("first", "2027-01-15", "late"),
-          payment("last", "2027-02-14", "late"),
-          payment("after", "2027-02-15", "late"),
-        ],
-      }).placed.map(({ id, uncounted }) => [id, uncounted]),
-    ).toEqual([
-      ["before", "inBalance"],
-      ["first", undefined],
-      ["last", undefined],
-      ["after", "notCovered"],
-    ]);
+    ).toEqual(["early"]);
   });
 });
 
 describe("countedBills — with no Primary chosen", () => {
-  const inferred = { chosenPrimaryAccountId: undefined };
+  const primaryOf = (overrides: Partial<CountedBillsInputs>) =>
+    counted({ chosenPrimaryAccountId: undefined, ...overrides })
+      .primaryAccountId;
 
-  it("uses the window of the account with the highest target", () => {
-    // Late has the smaller balance but the $2,000 float, so it is Primary.
+  it("picks the account with the highest target", () => {
+    // Late has the smaller balance but the $2,000 float.
     expect(
-      placed({
-        ...inferred,
+      primaryOf({
         accounts: [account("early"), account("late", ShortTerm, 2000)],
-        billPayments: [payment("water", "2027-02-10")],
+        billPayments: [payment("water", "2027-02-10", 30)],
       }),
-    ).toEqual(["late: water"]);
+    ).toBe("late");
+  });
+
+  it("goes by what each account holds, not by both its months", () => {
+    // Late pays $160 over the two months but holds only $80 at once.
+    expect(
+      primaryOf({
+        billPayments: [
+          payment("early-jan", "2027-01-10", 100, "early"),
+          payment("late-jan", "2027-01-10", 80, "late"),
+          payment("late-feb", "2027-02-10", 80, "late"),
+        ],
+      }),
+    ).toBe("early");
   });
 
   it("starts from the largest balance when the targets tie", () => {
     expect(
-      placed({ ...inferred, billPayments: [payment("water", "2027-01-20")] }),
-    ).toEqual(["early: water"]);
+      primaryOf({ billPayments: [payment("water", "2027-01-20", 30)] }),
+    ).toBe("early");
   });
 
-  it("counts on another account when there is no Everyday one", () => {
+  it("holds on another account when there is no Everyday one", () => {
     expect(
-      placed({
-        ...inferred,
+      primaryOf({
         accounts: [account("early", LongTerm), account("late", LongTerm)],
-        billPayments: [payment("water", "2027-01-20")],
+        billPayments: [payment("water", "2027-01-20", 30)],
       }),
-    ).toEqual(["early: water"]);
+    ).toBe("early");
   });
 });

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
+import type {
+  AccountBillHold,
+  PlacedBillPayment,
+} from "@/lib/reconciliation/counted-bills";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import { monthBills } from "@/lib/reconciliation/month-bills";
 
@@ -21,9 +24,13 @@ function payment(
   };
 }
 
-function january(placed: PlacedBillPayment[], primaryAccountId = "a") {
+function january(
+  placed: PlacedBillPayment[],
+  primaryAccountId = "a",
+  holds: AccountBillHold[] = [],
+) {
   return monthBills(
-    { payments: [], placed, primaryAccountId },
+    { holds, payments: [], placed, primaryAccountId },
     accounts,
     "2027-01",
   );
@@ -33,27 +40,21 @@ const ids = (bills: { payments: { id: string }[] }[]) =>
   bills.map(({ payments }) => payments.map(({ id }) => id));
 
 describe("monthBills", () => {
-  it("lists the month from its 1st through its last day", () => {
-    const { bills, earlier, upcoming } = january([
-      payment("dec", "2026-12-31"),
+  it("lists the month from its 1st through its last day, the next apart", () => {
+    const { bills, upcoming } = january([
       payment("first", "2027-01-01"),
       payment("last", "2027-01-31"),
       payment("feb", "2027-02-01"),
     ]);
     expect(ids(bills)).toEqual([["first_2027-01-01"], ["last_2027-01-31"]]);
-    expect(ids(earlier)).toEqual([["dec_2026-12-31"]]);
     expect(ids(upcoming)).toEqual([["feb_2027-02-01"]]);
   });
 
-  it("lists the month's payments it didn't count, but no other month's", () => {
-    const { bills, earlier, upcoming } = january([
-      payment("dec", "2026-12-10", { uncounted: "inBalance" }),
-      payment("rent", "2027-01-01", { uncounted: "inBalance" }),
-      payment("feb", "2027-02-20", { uncounted: "notCovered" }),
+  it("names the account of each hold", () => {
+    const hold = { accountId: "b", amount: 4200, month: "2027-02" };
+    expect(january([], "a", [hold]).holds).toEqual([
+      { ...hold, accountName: "Thrift Checking" },
     ]);
-    expect(ids(bills)).toEqual([["rent_2027-01-01"]]);
-    expect(earlier).toEqual([]);
-    expect(upcoming).toEqual([]);
   });
 
   it("groups a Bill's payments, in the place of its first", () => {

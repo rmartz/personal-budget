@@ -38,13 +38,12 @@ function makeTransaction(
 
 // Each amount is distinct, so a total says exactly which payments are in it.
 const PAYMENTS = [
-  { amount: 1, date: "2027-01-10" },
-  { amount: 2, date: "2027-01-20" },
+  { amount: 1, date: "2026-12-30" },
+  { amount: 2, date: "2027-01-10" },
   { amount: 4, date: "2027-01-25" },
   { amount: 8, date: "2027-02-10" },
   { amount: 16, date: "2027-02-19" },
-  { amount: 32, date: "2027-02-20" },
-  { amount: 64, date: "2027-03-20" },
+  { amount: 32, date: "2027-03-20" },
 ];
 
 beforeEach(() => {
@@ -71,7 +70,7 @@ beforeEach(() => {
 });
 
 /** What `month`'s plan keeps for the Bills, its figures read on `today`. */
-async function keptIn(month: string, today: string, enteredOn: string) {
+async function keptIn(month: string, today: string) {
   const { billPayments, ledgers } = await getMonthLedgerFigures(
     "uid-1",
     monthBounds(month)!,
@@ -92,26 +91,30 @@ async function keptIn(month: string, today: string, enteredOn: string) {
       },
     ],
     billPayments,
-    cashEnteredOn: { checking: enteredOn, mm: enteredOn },
     holdingBalances: {},
     holdings: [],
     ledgers,
+    month,
   });
   return { everyday: tierTargets.shortTerm, ledger: ledgerCash };
 }
 
-describe("getMonthLedgerFigures — each Bill payment counts once", () => {
+describe("getMonthLedgerFigures — cash held for Bills", () => {
   it.each([
-    ["the current month", "2027-01", "2027-01-20", 1],
-    ["the current month, once some have posted", "2027-01", "2027-01-31", 1],
-    // January 25's payment is before the month but not yet posted: the
-    // month's figures leave it out of the Ledger, so Long-term must not
-    // take it out again.
-    ["the next month, entered ahead", "2027-02", "2027-01-20", 1],
-    ["a month that has ended", "2027-01", "2027-02-15", 1],
-  ])("in %s", async (_name, month, today, paidBefore) => {
-    const kept = await keptIn(month, today, "2027-01-20");
-    expect(kept.everyday).toBe(2 + 4 + 8 + 16);
-    expect(kept.everyday + kept.ledger).toBe(OPENING - paidBefore);
+    // February's 8 + 16 is more than January's 2 + 4.
+    ["January before it starts", "2027-01", "2026-12-29", 24],
+    ["January before any of it posts", "2027-01", "2027-01-01", 24],
+    ["January at its end", "2027-01", "2027-01-31", 24],
+    // March's 32 is more than February's 24.
+    ["February, opened ahead", "2027-02", "2027-01-20", 32],
+  ])("holds the larger month in %s", async (_name, month, today, held) => {
+    expect((await keptIn(month, today)).everyday).toBe(held);
+  });
+
+  it("keeps an earlier month's payment in the Ledger until it posts", async () => {
+    const before = await keptIn("2027-01", "2026-12-29");
+    const after = await keptIn("2027-01", "2026-12-30");
+    expect(before.everyday + before.ledger).toBe(OPENING);
+    expect(after.everyday + after.ledger).toBe(OPENING - 1);
   });
 });

@@ -108,15 +108,8 @@ export function useReconciliation(
           amount,
         ]),
       ),
-      // A balance not entered yet is entered today once it is, so its
-      // account's Bills show ahead of it.
-      cashEnteredOn: Object.fromEntries(
-        monthSetup.accounts.map(({ id }) => [
-          id,
-          entries.cashEnteredOn[id] ?? postedThrough,
-        ]),
-      ),
       ledgers: ledgers ?? [],
+      month,
       posture,
     }),
     [
@@ -128,14 +121,13 @@ export function useReconciliation(
       ledgers,
       month,
       monthSetup,
-      postedThrough,
       posture,
       tradesQuery.trades,
     ],
   );
   const calculated = useMemo(() => calculateReconciliation(inputs), [inputs]);
 
-  // From the same counting as the outcome, so the rows say what it counted.
+  // From the same counting as the outcome, so the page says what it held.
   const bills = useMemo(
     () => monthBills(countedBills(inputs), inputs.accounts, month),
     [inputs, month],
@@ -180,7 +172,7 @@ export function useReconciliation(
 
   return {
     accounts,
-    /** The month's Bills, and those of other months it counts (#1291). */
+    /** The month's Bills, the next month's, and what is held (#1291). */
     bills,
     /** Each card's statement owed, on the Everyday account that pays it. */
     cardPayments: payments,

@@ -8,7 +8,7 @@ import type { MonthBill } from "@/lib/reconciliation/month-bills";
 interface SampleBill {
   accountName?: string;
   amount: number;
-  /** The days it is due; one before the 15th is in the balance already. */
+  /** The days it is due; one before the 15th has its actual amount. */
   dates: string[];
   isFixed?: boolean;
   ledgerName?: string;
@@ -30,20 +30,19 @@ function sampleBill({
     ledgerName,
     name,
     payments: dates.map((date) => {
-      const isInBalance = date < "2026-12-15";
+      const isEntered = date < "2026-12-15";
       return {
         ...makeBillPayment({
           amount,
           billId: name,
           date,
-          estimated: !isFixed && !isInBalance,
+          estimated: !isFixed && !isEntered,
           id: `${name}_${date}`,
           isFixed,
           ledgerName,
           name,
         }),
         accountId: "pursue",
-        ...(isInBalance ? { uncounted: "inBalance" as const } : {}),
       };
     }),
   };
@@ -82,7 +81,20 @@ const meta: Meta<typeof ReconcileBillsView> = {
     onAmountChange: fn(),
     onLeave: fn(),
     onRetry: fn(),
-    earlier: [],
+    holds: [
+      {
+        accountId: "thrift",
+        accountName: "Thrift Checking",
+        amount: 1800,
+        month: "2026-12",
+      },
+      {
+        accountId: "pursue",
+        accountName: "Pursue Checking",
+        amount: 460,
+        month: "2026-12",
+      },
+    ],
     upcoming: [
       sampleBill({
         accountName: "Thrift Checking",
@@ -122,55 +134,11 @@ type Story = StoryObj<typeof ReconcileBillsView>;
 
 export const MonthAndUpcoming: Story = {};
 
-export const NoneDue: Story = { args: { bills: [], upcoming: [] } };
+export const NoneDue: Story = { args: { bills: [], holds: [], upcoming: [] } };
 
 export const SaveFailed: Story = {
   args: {
     editedAmounts: { "Electric Bill_2026-12-20": 131.5 },
     saves: { "Electric Bill_2026-12-20": { edit: 1, state: "failed" } },
-  },
-};
-
-/** January, with a balance entered on December 29. */
-export const EnteredAhead: Story = {
-  args: {
-    bills: [
-      sampleBill({
-        amount: 1800,
-        dates: ["2027-01-01"],
-        isFixed: true,
-        name: "Rent",
-      }),
-      {
-        ...sampleBill({
-          amount: 75,
-          dates: ["2027-01-29"],
-          isFixed: true,
-          name: "Internet",
-        }),
-        payments: [
-          {
-            ...makeBillPayment({
-              amount: 75,
-              date: "2027-01-29",
-              isFixed: true,
-              name: "Internet",
-            }),
-            accountId: "pursue",
-            uncounted: "notCovered",
-          },
-        ],
-      },
-    ],
-    earlier: [
-      sampleBill({
-        amount: 40,
-        dates: ["2026-12-30"],
-        ledgerName: "Household",
-        name: "Cleaning",
-      }),
-    ],
-    month: "2027-01",
-    upcoming: [],
   },
 };

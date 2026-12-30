@@ -34,7 +34,7 @@ function makeSource(
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
-    bills: [rent, electric],
+    bills: { holds: [], placed: [rent, electric] },
     cards: [{ id: "card-a", name: "Rewards Card" }],
     entries: {
       accountBalances: { a1: 5000 },
@@ -82,40 +82,23 @@ describe("buildClosedMonth", () => {
     ]);
   });
 
-  it("says why it didn't count one of the month's payments", () => {
+  it("keeps no payment of another month", () => {
+    const next = { ...rent, date: "2027-01-01", id: "rent_2027-01-01" };
     const closed = buildClosedMonth(
-      makeSource({ bills: [{ ...rent, uncounted: "inBalance" }, electric] }),
+      makeSource({ bills: { holds: [], placed: [rent, next] } }),
       CLOSED_AT,
     );
-    expect(closed.expenses.map(({ uncounted }) => uncounted)).toEqual([
-      "inBalance",
-      undefined,
-    ]);
+    expect(closed.expenses.map(({ id }) => id)).toEqual(["rent_2026-12-01"]);
   });
 
-  it("keeps the counted payments of other months apart", () => {
-    const at = (date: string, uncounted?: "notCovered") => ({
-      ...rent,
-      date,
-      id: date,
-      ...(uncounted !== undefined ? { uncounted } : {}),
-    });
-    const closed = buildClosedMonth(
-      makeSource({
-        bills: [
-          at("2026-11-30"),
-          at("2026-12-01"),
-          at("2027-01-01"),
-          at("2027-02-01", "notCovered"),
-        ],
-      }),
-      CLOSED_AT,
-    );
-    expect(closed.expenses.map(({ id }) => id)).toEqual(["2026-12-01"]);
-    expect(closed.otherMonthExpenses.map(({ id }) => id)).toEqual([
-      "2026-11-30",
-      "2027-01-01",
-    ]);
+  it("keeps what each account held, and for which month", () => {
+    const holds = [{ accountId: "a1", amount: 2100, month: "2027-01" }];
+    expect(
+      buildClosedMonth(
+        makeSource({ bills: { holds, placed: [rent] } }),
+        CLOSED_AT,
+      ).billHolds,
+    ).toEqual(holds);
   });
 
   it("keeps each account's balance with its name", () => {

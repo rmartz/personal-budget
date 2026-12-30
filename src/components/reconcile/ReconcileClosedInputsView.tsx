@@ -38,8 +38,8 @@ const HEADING = "mb-3 text-sm font-semibold";
 
 /**
  * A closed month's inputs, as text: each row with the name and value it had
- * when the month closed. A Bill's payments keep their dates, and those of other
- * months that it kept cash for are apart. A bill never entered
+ * when the month closed. A Bill's payments keep their dates, with what
+ * each account held for Bills. A bill never entered
  * shows the expected amount the month counted, marked "est.", as does a card
  * total left blank, which counted as the statement balance. A holding never
  * entered shows the estimate the month counted, marked "est." too.
@@ -48,9 +48,11 @@ export function ReconcileClosedInputsView({
   closed,
 }: ReconcileClosedInputsViewProps) {
   // Since #1291 each row is one payment of a Bill, with its date.
-  const billsHeading = closed.expenses.some(({ dueOn }) => dueOn !== undefined)
-    ? COPY.billsHeading
-    : COPY.expensesHeading;
+  const billsHeading =
+    closed.billHolds.length > 0 ||
+    closed.expenses.some(({ dueOn }) => dueOn !== undefined)
+      ? COPY.billsHeading
+      : COPY.expensesHeading;
   return (
     <div className="space-y-6">
       {closed.accounts.length > 0 && (
@@ -66,14 +68,16 @@ export function ReconcileClosedInputsView({
           </ul>
         </section>
       )}
-      {closed.expenses.length > 0 && (
-        <ReconcileClosedBills heading={billsHeading} rows={closed.expenses} />
-      )}
-      {closed.otherMonthExpenses.length > 0 && (
+      {closed.expenses.length + closed.billHolds.length > 0 && (
         <ReconcileClosedBills
-          heading={COPY.otherMonthBillsHeading}
-          note={COPY.otherMonthBillsNote}
-          rows={closed.otherMonthExpenses}
+          heading={billsHeading}
+          holds={closed.billHolds.map((hold) => ({
+            ...hold,
+            accountName:
+              closed.accounts.find(({ id }) => id === hold.accountId)?.name ??
+              "",
+          }))}
+          rows={closed.expenses}
         />
       )}
       {closed.cards.length > 0 && (

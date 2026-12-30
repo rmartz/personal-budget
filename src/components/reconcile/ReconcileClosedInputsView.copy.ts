@@ -13,9 +13,6 @@ export const RECONCILE_CLOSED_INPUTS_VIEW_COPY = {
   expensesHeading: "Bill amounts",
   holdingsHeading: "Investment balances",
   notEntered: "Not entered",
-  otherMonthBillsHeading: "Bills in other months",
-  otherMonthBillsNote:
-    "This month kept cash for them. They were due before or after it.",
   statementBalanceLabel: "Statement",
   totalBalanceLabel: "Total",
 } as const;

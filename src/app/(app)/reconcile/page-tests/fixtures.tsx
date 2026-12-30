@@ -53,7 +53,7 @@ export function reconciliationState(complete: boolean) {
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
-    bills: { bills: [], earlier: [], upcoming: [] } as MonthBills,
+    bills: { bills: [], holds: [], upcoming: [] } as MonthBills,
     cards: [],
     error: undefined,
     hasNoLedgers: false,

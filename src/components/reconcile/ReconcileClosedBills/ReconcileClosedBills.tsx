@@ -1,13 +1,15 @@
 import { InfoTooltip } from "@/components/info-tooltip";
-import { UncountedMark } from "@/components/reconcile/ReconcileBillsView";
+import { ReconcileBillHolds } from "@/components/reconcile/ReconcileBillHolds";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import { formatCalendarDayNoYear } from "@/lib/dates";
 import type { ClosedMonthExpenseRow } from "@/lib/firebase/schema/closed-months";
 import { formatCurrency } from "@/lib/formatters";
+import type { NamedBillHold } from "@/lib/reconciliation/month-bills";
 
 export interface ReconcileClosedBillsProps {
   heading: string;
-  note?: string;
+  /** What each account held for Bills; none for a month closed before it. */
+  holds: NamedBillHold[];
   rows: ClosedMonthExpenseRow[];
 }
 
@@ -34,28 +36,25 @@ function PaymentFigures({ row }: PaymentFiguresProps) {
           {COPY.estimatedMarker}
         </InfoTooltip>
       )}
-      {row.uncounted !== undefined && <UncountedMark reason={row.uncounted} />}
       <span>{formatCurrency(row.amount)}</span>
     </>
   );
 }
 
 /**
- * A closed month's Bills, each once with its payments under it. A month closed
+ * A closed month's Bills, each once with its payments under it, and what its
+ * accounts held for Bills. A month closed
  * before #1291 has one row a Bill, with no date.
  */
 export function ReconcileClosedBills({
   heading,
-  note,
+  holds,
   rows,
 }: ReconcileClosedBillsProps) {
   const bills = Map.groupBy(rows, ({ billId, id }) => billId ?? id);
   return (
     <section>
       <h3 className="text-sm font-semibold">{heading}</h3>
-      {note !== undefined && (
-        <p className="text-xs text-muted-foreground">{note}</p>
-      )}
       <ul aria-label={heading} className="mt-3 space-y-2">
         {[...bills].map(([billId, payments]) => {
           const [first] = payments;
@@ -79,6 +78,9 @@ export function ReconcileClosedBills({
           );
         })}
       </ul>
+      <div className="mt-3">
+        <ReconcileBillHolds holds={holds} isClosed />
+      </div>
     </section>
   );
 }

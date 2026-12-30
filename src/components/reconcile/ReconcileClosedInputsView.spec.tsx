@@ -1,7 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { RECONCILE_BILLS_VIEW_COPY as BILLS_COPY } from "@/components/reconcile/ReconcileBillsView";
 import { ReconcileClosedInputsView } from "@/components/reconcile/ReconcileClosedInputsView";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
@@ -51,34 +50,34 @@ describe("ReconcileClosedInputsView", () => {
     expect(
       listText(
         makeClosedMonth({
-          expenses: [
-            { ...phone("2027-01-05"), uncounted: "inBalance" },
-            phone("2027-01-19"),
-          ],
+          expenses: [phone("2027-01-05"), phone("2027-01-19")],
         }),
         COPY.billsHeading,
       ),
-    ).toBe(
-      `PhoneJan 5${BILLS_COPY.inBalance} ${BILLS_COPY.inBalanceHint}$60.00Jan 19$60.00`,
-    );
+    ).toBe("PhoneJan 5$60.00Jan 19$60.00");
   });
 
-  it("lists apart the Bills of other months it kept cash for", () => {
+  it("says what an account held, with none due in the month", () => {
+    render(
+      <ReconcileClosedInputsView
+        closed={makeClosedMonth({
+          billHolds: [
+            { accountId: "account-a", amount: 1800, month: "2026-11" },
+          ],
+          expenses: [],
+        })}
+      />,
+    );
     expect(
-      listText(
-        makeClosedMonth({ otherMonthExpenses: [phone("2027-02-02")] }),
-        COPY.otherMonthBillsHeading,
-      ),
-    ).toBe("PhoneFeb 2$60.00");
+      screen.getByText("Checking held $1,800.00 for November's Bills"),
+    ).toBeDefined();
   });
 
   it("shows a month closed before Bills had due dates as it did", () => {
     expect(listText(makeClosedMonth(), COPY.expensesHeading)).toBe(
       `Rent$1,900.00Electric${COPY.estimatedMarker} ${COPY.estimatedHint}$95.00`,
     );
-    expect(
-      screen.queryByRole("list", { name: COPY.otherMonthBillsHeading }),
-    ).toBeNull();
+    expect(screen.queryByText(/ held /)).toBeNull();
   });
 
   it("shows both of a card's balances", () => {
