@@ -6,10 +6,10 @@ import { InfoTooltip } from "@/components/info-tooltip";
 import {
   GAP_AMOUNT,
   ReconcileCashBreakdown,
-  remainderTerm,
 } from "@/components/reconcile/ReconcileResultsView/ReconcileCashBreakdown";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconcileWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileWorkedFigures";
+import { remainderTerm } from "@/components/reconcile/ReconcileResultsView/remainder-term";
 import { WorkedFigureRow } from "@/components/reconcile/WorkedFigureRow";
 import { formatCurrency } from "@/lib/formatters";
 import { cashBreakdown } from "@/lib/reconciliation/cash-breakdown";

@@ -75,8 +75,8 @@ export interface TradeBreakdown {
   rule: TradeRule;
   /**
    * How much of the sale the Ledgers call for was left out as already in cash,
-   * because investments were behind by at least as much (#1368). Absent when none, and
-   * on months closed before it, whose sale wasn't lowered.
+   * because investments were behind by at least as much (#1368). Absent
+   * when none, and on months closed before it, whose sale wasn't lowered.
    */
   saleAlreadyInCash?: number;
   /**

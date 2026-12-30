@@ -37,8 +37,8 @@ such as a Bill's Paid box, are optional.
 `calculateReconciliation` works a month out, in the browser for /reconcile and on the server for
 the dashboard's data, /investments, the MCP tools and closing a month, so all of them agree. Cash
 in the accounts covers, in order: Bills and Reserves, the Ledgers' cash, the deposits scheduled for
-Ledgers, then a recommended buy, then the Ledgers' money not invested. What is left is **unallocated cash**, never "free"
-([Copy style](ux/guidelines.md#copy-style)).
+Ledgers, a recommended buy, then the Ledgers' money not invested. What is left is **unallocated
+cash**, never "free" ([Copy style](ux/guidelines.md#copy-style)).
 
 How Bills are held and when they count as paid is in the
 [database schema](database-schema.md) ("Holding cash for Bills" and "Which Bills count as paid").
@@ -83,12 +83,13 @@ that gain and the deposit's cash too, since the gain may be a buy that wasn't re
 ## Ledger money not invested
 
 The Holdings can be worth less than the Ledgers count as invested: a market drop, a buy the user
-didn't make, or one cut because cash was short. Nothing recorded tells these apart, so **every
+didn't make, one cut because cash was short, or a sale beyond what the Ledgers called for, such as
+one that covered a cash shortfall. Nothing recorded tells these apart, so **every
 shortfall is treated alike** ([#1368](https://github.com/rmartz/personal-budget/issues/1368),
 decided by the owner). That money belongs to the Ledgers, so it is never unallocated.
 
-- **A sale the Ledgers call for is smaller by the shortfall**, down to no sale, as far
-  as that money is in cash (`saleAlreadyInCash`).
+- **A sale the Ledgers call for is smaller by the shortfall**, down to no sale, as far as
+  that money is in cash (`saleAlreadyInCash`).
 - **What is still short after the trade is its own line** on the Cash card (`notInvested`), as far
   as the cash goes once the scheduled deposits have theirs. It never causes a sale, a transfer or a
   cash gap.

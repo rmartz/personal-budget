@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { remainderTerm } from "@/components/reconcile/ReconcileResultsView/remainder-term";
 import { WorkedFigureRow } from "@/components/reconcile/WorkedFigureRow";
 import { formatCurrency } from "@/lib/formatters";
 import type { CashBreakdown } from "@/lib/reconciliation/cash-breakdown";
@@ -30,30 +31,14 @@ export const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
 export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
 
 /**
- * What the cash left after the Ledgers' is called. It is all unallocated unless
- * the card takes something off it first; money a Ledger counts as invested
- * (#1368) is in a Ledger, so it can't be "not yet" in one.
- */
-export function remainderTerm({
-  notInvested,
-  scheduled,
-}: Pick<CashBreakdown, "notInvested" | "scheduled">) {
-  if (notInvested !== undefined) {
-    return { hint: COPY.notInLedgerHint, label: COPY.afterLedgerCash };
-  }
-  return scheduled === undefined
-    ? { hint: COPY.unallocatedCashHint, label: COPY.unallocatedCash }
-    : { hint: COPY.notInLedgerHint, label: COPY.notInLedger };
-}
-
-/**
  * The cash in the accounts, less the trade, the expenses and the reserves (one
  * combined row for a month closed before accounts had targets), down to the
  * free cash, which is then compared with the ledger cash: what is left is the
  * unallocated cash, or the cash gap when the ledgers hold more. With deposits
  * scheduled (#1359) or Ledger money not invested (#1368) it is the cash left
- * before them, which the card above takes them off. A gap's amount is negative and amber, a warning; its label
- * keeps the normal colour, with an info tooltip saying what it is. Red stays for
+ * before them, which the card above takes them off. A gap's amount is negative
+ * and amber, a warning; its label keeps the normal colour, with an info
+ * tooltip saying what it is. Red stays for
  * the "bad" state, a negative ledger balance.
  *
  * A buy, the expenses and the reserves show their own sign: positive in the

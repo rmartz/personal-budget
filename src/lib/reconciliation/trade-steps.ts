@@ -25,9 +25,8 @@ export type TradeLimit =
 /**
  * How a month's trade adds up, each step signed so a buy is positive and a
  * sale negative: `ledgers + alreadyInvested + saleAlreadyInCash + posture =
- * planned`, then
- * `planned + plannedDropped + cashShortfall + beyondFreeCash = needed`
- * (#1213). The trade is the needed one unless the holdings' worth caps a sale
+ * planned`, then `planned + plannedDropped + cashShortfall + beyondFreeCash =
+ * needed` (#1213). The trade is the needed one unless the holdings' worth caps a sale
  * at less (`limit`): no sale raises more than the holdings are worth.
  */
 export interface TradeSteps {

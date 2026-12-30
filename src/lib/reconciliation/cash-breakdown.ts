@@ -38,8 +38,9 @@ export interface CashBreakdown {
   notInvested?: number;
   /**
    * What is left: the cash the Ledgers don't hold as cash, all of it
-   * `unallocated` unless some is `scheduled` or `notInvested`, or the cash gap as a positive amount when
-   * the rows above need more than there is. Zero is unallocated.
+   * `unallocated` unless some is `scheduled` or `notInvested`, or the cash
+   * gap as a positive amount when the rows above need more than there is. Zero
+   * is unallocated.
    */
   remainder: { amount: number; kind: "gap" | "unallocated" };
   /**

@@ -252,6 +252,16 @@ describe("recommendTrade — Ledger money not invested (#1368)", () => {
     ).toBe(200);
   });
 
+  it("asks for nothing more once the smaller sale is recorded", () => {
+    expect(
+      breakdown({
+        alreadyInvestedThisMonth: -300,
+        ledgerTarget: -500,
+        margin: -200,
+      }),
+    ).toMatchObject({ amount: 0, saleAlreadyInCash: 200 });
+  });
+
   it("counts a sale the user made beyond the Ledgers'", () => {
     expect(breakdown({ alreadyInvestedThisMonth: -250 }).notInvested).toBe(250);
   });

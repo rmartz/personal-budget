@@ -62,96 +62,82 @@ interface Case {
   cap: number;
   cash: number;
   holdings: number;
-  /** What each posture trades, leaves not invested and leaves unallocated. */
-  plans: [Posture, [number, number, number]][];
+  name: string;
+  /** Aggressive's plan. */
+  aggressive: Expected;
+  /** Balanced's and Conservative's plan. */
+  others: Expected;
   transactions: BudgetLedgerTransaction[];
 }
 
-const same = (plan: [number, number, number]): Case["plans"] =>
-  [Aggressive, Balanced, Conservative].map((posture) => [posture, plan]);
+interface Expected {
+  notInvested: number;
+  trade: number;
+  unallocated: number;
+}
 
-/** Only Aggressive buys `amount` back; the others leave it not invested. */
-const boughtBack = (amount: number, unallocated: number): Case["plans"] => [
-  [Aggressive, [amount, 0, unallocated]],
-  [Balanced, [0, amount, unallocated]],
-  [Conservative, [0, amount, unallocated]],
-];
-
-const cases: Record<string, Case> = {
-  "a buy from the month before that wasn't made": {
+// The first two are the issue's examples. How far the amounts go in every
+// other case is in the specs of `not-invested.ts` and `recommendTrade`.
+const cases: Case[] = [
+  {
+    aggressive: { notInvested: 0, trade: 800, unallocated: 1200 },
     cap: 1000,
     cash: 3000,
     holdings: 0,
-    plans: boughtBack(800, 1200),
+    name: "a buy from the month before that wasn't made",
+    others: { notInvested: 800, trade: 0, unallocated: 1200 },
     transactions: [
       makeDeposit(1000, "2026-11-01"),
       makeDeposit(800, "2026-12-05"),
     ],
   },
-  "a buy cut short that a Bill then calls to sell": {
+  {
+    aggressive: { notInvested: 0, trade: -500, unallocated: 500 },
     cap: 500,
     cash: 2000,
     holdings: 3000,
-    plans: same([-500, 0, 500]),
+    name: "a buy cut short that a Bill then calls to sell",
+    others: { notInvested: 0, trade: -500, unallocated: 500 },
     transactions: [
       makeDeposit(4500, "2026-12-01"),
       makeBill(2000, "2027-01-01"),
     ],
   },
-  "a market drop": {
+  {
+    aggressive: { notInvested: 0, trade: 1000, unallocated: 1000 },
     cap: 500,
     cash: 2500,
     holdings: 3000,
-    plans: boughtBack(1000, 1000),
+    name: "a market drop",
+    others: { notInvested: 1000, trade: 0, unallocated: 1000 },
     transactions: [ledger],
   },
-  "a market drop bigger than the cash left": {
+  {
+    aggressive: { notInvested: 0, trade: 600, unallocated: 0 },
     cap: 500,
     cash: 1100,
     holdings: 3000,
-    plans: boughtBack(600, 0),
+    name: "a market drop bigger than the cash left",
+    others: { notInvested: 600, trade: 0, unallocated: 0 },
     transactions: [ledger],
   },
-  "a market drop smaller than the sale a Bill calls for": {
-    cap: 500,
-    cash: 2500,
-    holdings: 3000,
-    plans: same([-500, 0, 1000]),
-    transactions: [ledger, makeBill(2000, "2027-01-10")],
-  },
-  "a market drop bigger than the sale a Bill calls for": {
-    cap: 500,
-    cash: 2500,
-    holdings: 1000,
-    plans: boughtBack(500, 0),
-    transactions: [ledger, makeBill(2000, "2027-01-10")],
-  },
-  "a market drop with cash short": {
-    cap: 500,
-    cash: 500,
-    holdings: 3000,
-    plans: same([-1500, 0, 0]),
-    transactions: [ledger, makeBill(2000, "2027-01-10")],
-  },
-  "a market drop with deposits scheduled": {
-    cap: 500,
-    cash: 2500,
-    holdings: 3000,
-    plans: boughtBack(500, 0),
-    transactions: [ledger, makeDeposit(1500, "2027-01-20")],
-  },
-};
-
-const rows = Object.entries(cases).flatMap(([name, { plans, ...setup }]) =>
-  plans.map(([posture, plan]) => ({ name, plan, posture, setup })),
-);
+];
 
 describe("getMonthLedgerFigures — Ledger money not invested (#1368)", () => {
-  it.each(rows)("$name, $posture", async ({ plan, posture, setup }) => {
-    const [trade, notInvested, unallocated] = plan;
-    store(setup.transactions, setup.cap);
-    expect(
-      await planFor(posture, setup.cash, { holdings: setup.holdings }),
-    ).toEqual({ cashGap: 0, notInvested, trade, unallocated });
-  });
+  describe.each(cases)(
+    "$name",
+    ({ aggressive, cap, cash, holdings, others, transactions }) => {
+      it.each([
+        [Aggressive, aggressive],
+        [Balanced, others],
+        [Conservative, others],
+      ])("%s", async (posture, expected) => {
+        store(transactions, cap);
+        expect(await planFor(posture, cash, { holdings })).toEqual({
+          cashGap: 0,
+          ...expected,
+        });
+      });
+    },
+  );
 });

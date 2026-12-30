@@ -121,7 +121,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     "Cash left after Bills, Reserves, Ledger cash and any trade.",
   notInvested: "Ledger money not invested",
   notInvestedHint:
-    "Cash your Ledgers count as invested after a market drop or a buy not made.",
+    "Cash your Ledgers count as invested. A market drop or a buy not made can cause it.",
   noTrade: "No trade this month",
   noTradeAfterRecorded: "No further trades needed",
   noTradeAfterRecordedHint:
