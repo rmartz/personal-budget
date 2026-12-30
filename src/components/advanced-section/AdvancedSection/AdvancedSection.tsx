@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 
 import { ADVANCED_SECTION_COPY } from "@/components/advanced-section/AdvancedSection/AdvancedSection.copy";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import {
   Collapsible,
   CollapsibleContent,
@@ -79,12 +80,16 @@ export function AdvancedSection({
           />
           {ADVANCED_SECTION_COPY.title}
         </CollapsibleTrigger>
-        {showsSummary && (
-          <div id={summaryId} className="pl-5 text-xs text-muted-foreground">
-            {summaryLines.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-          </div>
+        {!expanded && (
+          <NoteSlot className="pl-5 text-xs text-muted-foreground">
+            {showsSummary && (
+              <div id={summaryId}>
+                {summaryLines.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </div>
+            )}
+          </NoteSlot>
         )}
       </div>
       <CollapsibleContent

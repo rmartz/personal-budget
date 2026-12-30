@@ -67,6 +67,22 @@ describe("AdvancedSection", () => {
     expect(document.getElementById(described)?.textContent).toBe("Due Feb 1");
   });
 
+  it("says a note after its summary", () => {
+    render(
+      <AdvancedSection
+        hasError={false}
+        summary="Due Feb 1"
+        summaryNote="Wait to save."
+      >
+        <p>Inside</p>
+      </AdvancedSection>,
+    );
+    const described = trigger().getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(described)?.textContent).toBe(
+      "Due Feb 1Wait to save.",
+    );
+  });
+
   it("leaves the summary out while open", () => {
     render(summarized);
     fireEvent.click(trigger());
