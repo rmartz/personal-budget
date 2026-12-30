@@ -150,8 +150,8 @@ Good to know:
   The test-user page offers only the sample data, not the seeded `edge` profile.
 - **To fill both tabs on a Ledger,** add a Budget and a Goal to Home, which has
   only Bills. For the warning mark on its Bills tab, add a $5,000 monthly Bill.
-- **To edit a Budget on Household,** add one first: the sample data's weekly
-  Groceries can't be saved with a monthly amount.
+- **To test a Budget that repeats weekly,** use Groceries on Household. Its weeks
+  start on the weekday of the month's 1st.
 - **To see a yearly Bill partly paid for by earlier months,** add one on Home
   due next month with "Already set aside" filled in.
 - **To reorder rows with the keyboard,** focus a "Reorder <name>" button, press
