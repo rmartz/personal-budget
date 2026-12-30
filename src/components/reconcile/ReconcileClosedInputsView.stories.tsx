@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { ReconcileClosedInputsView } from "@/components/reconcile/ReconcileClosedInputsView";
-import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
-import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
+import {
+  makeClosedMonth,
+  makeReconciliationResult,
+} from "@/lib/reconciliation/fixtures";
 
 const meta: Meta<typeof ReconcileClosedInputsView> = {
   component: ReconcileClosedInputsView,

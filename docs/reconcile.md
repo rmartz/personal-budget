@@ -76,8 +76,9 @@ already left can, as they change the cash itself.
 **Known limits**
 
 - A Bill due just before the month that clears late isn't held once every balance is entered after
-  its due day, and it has no Paid box to correct that (#1373). Its cash then reads as unallocated. If the user had marked it not paid against
-  the paying account's balance, entering another account's again can drop that mark too.
+  its due day, and it has no Paid box to correct that (#1373). Its cash then reads as unallocated.
+  If the user had marked it not paid against the paying account's balance, entering another
+  account's again can drop that mark too.
 - With one of the balances' entry days unknown, no Bill due before the month is held.
 - **The next month can overstate what is unallocated** (#1368). When this month's buy is made
   smaller to keep the cash for a Bill, the holdings end the month behind what the Ledgers count as

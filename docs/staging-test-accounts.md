@@ -81,10 +81,10 @@ Good to know:
   to the rewards card, so Reconcile never lists it). Household has the Phone and
   Water Bills. A Ledger's page lists its Bills on their own tab
   (`/ledgers/[id]?tab=bills`). The app writes their payments on its first server
-  read. On `/reconcile` Thrift Checking holds the month's Rent and Pursue
-  Checking the rest of its Bills, until each counts as Paid: dated before the day
-  that account's balance was entered (the sample enters Pursue Checking's on the
-  1st). Older closed months have only their old
+  read. On `/reconcile` Thrift Checking holds the month's Rent and next month's,
+  due on the 1st, and Pursue Checking the rest of its Bills, until each counts
+  as Paid: dated before the day that account's balance was entered (the sample
+  enters Pursue Checking's on the 1st). Older closed months have only their old
   monthly bills, so `/reconcile` shows them closed with no result. To see the
   load error, on `/bills` make `window.fetch` reject URLs containing
   `/api/bills`, click a Bill and wait about 10 seconds for the retries.
@@ -98,12 +98,12 @@ Good to know:
   stops naming it, and no row moves.
 - **To see a Bill's payment post without waiting,** set the Bill's
   **Next due** to tomorrow, then edit it to today.
-- **To try Reconcile's Paid boxes late in the month,** add a Bill due tomorrow or
-  later: by then every sample payment of the month's own is in the past. What happens when a balance
-  is entered on a later day shows only after a real midnight, so leave
-  `/reconcile` open across it. To enter the same amount again, press its digits as
-  separate keys: a browser tool that types the whole number at once changes
-  nothing.
+- **To try Reconcile's Paid boxes late in the month,** add a Bill due tomorrow
+  or later: by then every sample payment of the month's own is in the past. What
+  happens when a balance is entered on a later day shows only after a real
+  midnight, so leave `/reconcile` open across it. To enter the same amount
+  again, press its digits as separate keys: a browser tool that types the whole
+  number at once changes nothing.
 - **To see Bills just outside the month on Reconcile,** open this month: Rent is due on the 1st
   of the next, from Thrift Checking, and Home holds enough for it. Raise Rent past what Home
   holds and lower the balances to see part of it still to come. For one due before a month

@@ -5,8 +5,10 @@ import { RECONCILE_CLOSED_BILLS_COPY as BILLS_COPY } from "@/components/reconcil
 import { ReconcileClosedInputsView } from "@/components/reconcile/ReconcileClosedInputsView";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
-import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
-import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
+import {
+  makeClosedMonth,
+  makeReconciliationResult,
+} from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
 

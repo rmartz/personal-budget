@@ -88,7 +88,10 @@ export async function getMonthLedgerFigures(
         calendarDayFromNumber(calendarDayNumber(date) + 1),
       ]),
   );
-  /** For balances entered before a day, or for ones entered today. */
+  /**
+   * For balances entered before a day, or for ones entered today. A nearby
+   * payment not posted yet is left out of both: its Ledger still has the money.
+   */
   const countsWith = (enteredBefore?: CalendarDay) =>
     ledgerCounts({
       ...counting,
@@ -96,7 +99,9 @@ export async function getMonthLedgerFigures(
       ledgers,
       transactions:
         enteredBefore === undefined
-          ? transactions
+          ? transactions.filter(
+              (tx) => !paidFrom.has(tx.id) || isInMonthFigures(tx, counting),
+            )
           : transactions.filter(
               ({ id }) => (paidFrom.get(id) ?? "") < enteredBefore,
             ),

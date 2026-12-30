@@ -57,50 +57,63 @@ export function ReconcileBillsView({
   saves = {},
 }: ReconcileBillsViewProps) {
   const lists = [
-    { bills, heading: COPY.heading, hint: COPY.holdsUntilPaid },
+    { bills, heading: COPY.heading, hints: [COPY.holdsUntilPaid] },
     {
       bills: nearbyBills,
       heading: COPY.nearbyHeading,
       held: nearbyHeld,
-      hint: COPY.nearbyHint,
+      // The first list explains the Paid boxes.
+      hints:
+        bills.length === 0
+          ? [COPY.nearbyHint, COPY.holdsUntilPaid]
+          : [COPY.nearbyHint],
     },
   ].filter((list) => list.bills.length > 0);
-  return lists.map((list) => (
-    <section key={list.heading} className="space-y-3">
-      <div>
-        <h3 className="text-sm font-semibold">{list.heading}</h3>
-        <p className="text-xs text-muted-foreground">{list.hint}</p>
-      </div>
-      <ul aria-label={list.heading} className="space-y-2">
-        {list.bills.map((bill) => (
-          <ReconcileBillRow
-            key={bill.billId}
-            bill={bill}
-            held={list.held}
-            onPaidChange={onPaidChange}
-            amountProps={(payment) => ({
-              amount:
-                payment.id in editedAmounts
-                  ? editedAmounts[payment.id]
-                  : payment.amount,
-              isEdited: payment.id in editedAmounts,
-              onAmountChange: (amount) => {
-                onAmountChange(payment, amount);
-              },
-              onLeave: () => {
-                onLeave(payment.id);
-              },
-              // One mark for the row: its amount's save comes first, since a
-              // failed Paid mark also has the month's toast.
-              onRetry: () => {
-                if (saves[payment.id] === undefined) onRetrySave?.();
-                else onRetry(payment.id);
-              },
-              save: saves[payment.id] ?? fieldSaves[paidBillKey(payment.id)],
-            })}
-          />
-        ))}
-      </ul>
-    </section>
-  ));
+  return (
+    <>
+      {lists.map((list) => (
+        <section key={list.heading} className="space-y-3">
+          <div>
+            <h3 className="text-sm font-semibold">{list.heading}</h3>
+            {list.hints.map((hint) => (
+              <p key={hint} className="text-xs text-muted-foreground">
+                {hint}
+              </p>
+            ))}
+          </div>
+          <ul aria-label={list.heading} className="space-y-2">
+            {list.bills.map((bill) => (
+              <ReconcileBillRow
+                key={bill.billId}
+                bill={bill}
+                held={list.held}
+                onPaidChange={onPaidChange}
+                amountProps={(payment) => ({
+                  amount:
+                    payment.id in editedAmounts
+                      ? editedAmounts[payment.id]
+                      : payment.amount,
+                  isEdited: payment.id in editedAmounts,
+                  onAmountChange: (amount) => {
+                    onAmountChange(payment, amount);
+                  },
+                  onLeave: () => {
+                    onLeave(payment.id);
+                  },
+                  // One mark for the row: its amount's save comes first, since a
+                  // failed Paid mark also has the month's toast.
+                  onRetry: () => {
+                    if (saves[payment.id] === undefined) onRetrySave?.();
+                    else onRetry(payment.id);
+                  },
+                  save:
+                    saves[payment.id] ?? fieldSaves[paidBillKey(payment.id)],
+                })}
+              />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
 }

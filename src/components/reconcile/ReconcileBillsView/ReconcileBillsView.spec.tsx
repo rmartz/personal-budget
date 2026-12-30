@@ -254,6 +254,14 @@ describe("ReconcileBillsView — Bills just outside the month (#1360)", () => {
     expect(itemsIn(COPY.nearbyHeading)).toHaveLength(1);
   });
 
+  it.each([
+    ["the month's own", [billOf(rent)]],
+    ["the nearby ones, with none of its own", []],
+  ])("explains the Paid boxes once, above %s", (_, bills) => {
+    renderView({ bills, nearbyBills: [billOf(nextRent)] });
+    expect(screen.getAllByText(COPY.holdsUntilPaid)).toHaveLength(1);
+  });
+
   /** What the row says under Rent, $1,900, with `hold` held for it. */
   function rentNote(hold: { amount: number; invested?: number }) {
     renderView({

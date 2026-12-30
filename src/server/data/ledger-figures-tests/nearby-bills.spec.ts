@@ -21,7 +21,7 @@ vi.mock("@/server/data/savings-goals", () => ({
 vi.mock("@/server/data/ledgers", () => ({ listLedgerRecords: vi.fn() }));
 vi.mock("@/server/data/transactions", () => ({ listAllTransactions: vi.fn() }));
 
-const { Deposit } = BudgetLedgerTransactionType;
+const { Deposit, Expense } = BudgetLedgerTransactionType;
 
 const makeDeposit = (amount: number, date: string) =>
   makeTransaction(Deposit, amount, date);
@@ -328,6 +328,42 @@ describe("getMonthLedgerFigures — a month opened before it starts (#1360)", ()
       }
     });
   });
+
+  // A deposit on the 5th pays for a transfer out of the same Ledger on the 6th.
+  it.each([
+    ["the Ledger it leaves", { car: undefined, home: 0 }, 2000, 0],
+    ["the Ledger it reaches", { car: 0, home: undefined }, 1000, -1000],
+  ])(
+    "reads the same as it posts beside a scheduled transfer, with %s investing",
+    async (_, caps, holdings, trade) => {
+      const transferId = "to-car";
+      store(
+        [
+          makeDeposit(1000, "2026-11-01"),
+          makeDeposit(1000, "2027-01-05"),
+          makeTransaction(Expense, 1000, "2027-01-06", { transferId }),
+          makeTransaction(Deposit, 1000, "2027-01-06", {
+            ledgerId: "car",
+            transferId,
+          }),
+          makeBill(1000, "2026-12-30"),
+        ],
+        caps.home,
+        [{ cashCap: caps.car, id: "car", name: "Car" }],
+      );
+      for (const today of ["2026-12-28", "2026-12-30"]) {
+        expect(
+          await cashOf({
+            ...early,
+            entered: { checking: 1000, mm: 2000 },
+            holdings,
+            posture: Posture.Conservative,
+            today,
+          }),
+        ).toMatchObject({ trade });
+      }
+    },
+  );
 
   it("sells nothing for one due on the entry day either", async () => {
     store([makeDeposit(500, "2026-11-01"), makeBill(2000, "2026-12-28")]);

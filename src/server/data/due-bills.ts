@@ -23,14 +23,15 @@ import { dueDaysBetween } from "@/lib/schedule";
 /**
  * Writes each Bill's payments as Ledger Expenses ahead of their due days,
  * through `billHorizon`, and moves each Bill's `nextDueOn` past them (#1291,
- * design section 2, `duePaymentWrites`). A payment posts on its date as any scheduled transaction does (#1157), so
- * nothing has to run on the due day. With no daily job (#844), this is what
- * keeps payments written: it runs before every read of Ledger data and after
- * a Bill is saved. Safe to run any number of times, at once too: a payment
- * already written is left alone (`applyDueWrites`), a deleted one (a
- * skipped payment) isn't written again, because `nextDueOn` has moved on,
- * and a run that read a Bill before its schedule changed undoes nothing.
- * When nothing is due it reads only the Ledgers' records.
+ * design section 2, `duePaymentWrites`). A payment posts on its date as any
+ * scheduled transaction does (#1157), so nothing has to run on the due day.
+ * With no daily job (#844), this is what keeps payments written: it runs before
+ * every read of Ledger data and after a Bill is saved. Safe to run any number
+ * of times, at once too: a payment already written is left alone
+ * (`applyDueWrites`), a deleted one (a skipped payment) isn't written again,
+ * because `nextDueOn` has moved on, and a run that read a Bill before its
+ * schedule changed undoes nothing. When nothing is due it reads only the
+ * Ledgers' records.
  */
 export async function writeDueBills(
   uid: string,
