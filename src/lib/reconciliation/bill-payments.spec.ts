@@ -8,7 +8,10 @@ import type {
   BudgetLedgerSavingsGoal,
   SavingsGoalBill,
 } from "@/lib/firebase/schema/savings-goals";
-import { ledgerBillPayments } from "@/lib/reconciliation/bill-payments";
+import {
+  ledgerBillPayments,
+  nearbyBillPayments,
+} from "@/lib/reconciliation/bill-payments";
 
 function bill(
   part: Partial<SavingsGoalBill> = {},
@@ -137,5 +140,33 @@ describe("ledgerBillPayments", () => {
     expect(paymentsOf([paid("2026-12-20")], [])[0]?.name).toBe(
       "Electric payment",
     );
+  });
+});
+
+describe("nearbyBillPayments (#1360)", () => {
+  it("takes the month before and the next month's first 5 days", () => {
+    expect(
+      nearbyBillPayments({
+        cards: [],
+        goals: [bill()],
+        ledgers: [{ id: "home", name: "Home" }],
+        month: "2027-01",
+        transactions: [
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-31",
+          "2027-01-01",
+          "2027-01-31",
+          "2027-02-01",
+          "2027-02-05",
+          "2027-02-06",
+        ].map((date) => paid(date)),
+      }).map(({ date, due }) => [date, due]),
+    ).toEqual([
+      ["2026-12-01", "before"],
+      ["2026-12-31", "before"],
+      ["2027-02-01", "after"],
+      ["2027-02-05", "after"],
+    ]);
   });
 });

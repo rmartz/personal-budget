@@ -45,4 +45,36 @@ describe("ReconcileView — Bills", () => {
       }),
     ).toBeNull();
   });
+
+  it("shows the section with only Bills just outside the month (#1360)", () => {
+    const payment = {
+      ...makeBillPayment({ date: "2027-02-01" }),
+      accountId: "a1",
+      isPaid: false,
+      isPaidByEntryDay: false,
+    };
+    renderView({
+      bills: {
+        bills: [],
+        nearbyBills: [
+          {
+            billId: payment.billId,
+            isBillDeleted: false,
+            ledgerName: payment.ledgerName,
+            name: payment.name,
+            payments: [payment],
+          },
+        ],
+        onAmountChange: vi.fn(),
+        onLeave: vi.fn(),
+        onPaidChange: vi.fn(),
+        onRetry: vi.fn(),
+      },
+    });
+    expect(
+      screen.getByRole("list", {
+        name: RECONCILE_BILLS_VIEW_COPY.nearbyHeading,
+      }),
+    ).toBeDefined();
+  });
 });

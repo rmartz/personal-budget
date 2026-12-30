@@ -137,3 +137,24 @@ describe("ledgerCounts — a sale the waiting deposits would prevent", () => {
     expect(targets).toEqual([0, -400, 400]);
   });
 });
+
+describe("ledgerCounts — what is scheduled for each Ledger (#1360)", () => {
+  it("gives the cash part by Ledger, and leaves out one with none", () => {
+    expect(
+      ledgerCounts({
+        billPaymentIds: new Set(),
+        bounds: { end: "2027-01-01", start: "2026-12-01" },
+        ledgers: [
+          { cashCap: 200, id: "home", name: "Home" },
+          { id: "car", name: "Car" },
+          { id: "trips", name: "Trips" },
+        ],
+        postedThrough: "2026-12-10",
+        transactions: [
+          makeTransaction(),
+          makeTransaction({ amount: 80, id: "fuel", ledgerId: "car" }),
+        ],
+      }).scheduledCash,
+    ).toEqual({ car: 80, home: 200 });
+  });
+});

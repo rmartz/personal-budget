@@ -1,3 +1,5 @@
+import { RECONCILE_BILLS_VIEW_COPY } from "@/components/reconcile/ReconcileBillsView";
+
 export const RECONCILE_CLOSED_INPUTS_VIEW_COPY = {
   accountsHeading: "Account balances",
   alreadyInvestedLabel: "Already invested this month",
@@ -12,7 +14,7 @@ export const RECONCILE_CLOSED_INPUTS_VIEW_COPY = {
   expensesHeading: "Bill amounts",
   holdingsHeading: "Investment balances",
   /** The payments due just outside the month, which it held too (#1360). */
-  nearbyBillsHeading: "Bills just outside the month",
+  nearbyBillsHeading: RECONCILE_BILLS_VIEW_COPY.nearbyHeading,
   notEntered: "Not entered",
   statementBalanceLabel: "Statement",
   totalBalanceLabel: "Total",

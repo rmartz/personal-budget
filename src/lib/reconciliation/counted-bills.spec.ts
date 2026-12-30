@@ -295,3 +295,38 @@ describe("countedBills — the entry day (#1352)", () => {
     ).toMatchObject([{ accountId: "late", isPaid: false }]);
   });
 });
+
+describe("countedBills — just outside the month (#1360)", () => {
+  const nearby = (id: string, date: string, due: "after" | "before") => ({
+    ...payment(id, date, 100),
+    due,
+  });
+  const nearbyWith = (cashEnteredOn: Record<string, string>) =>
+    counted({
+      cashEnteredOn,
+      nearbyBillPayments: [
+        nearby("next", "2027-02-01", "after"),
+        nearby("28th", "2026-12-28", "before"),
+        nearby("29th", "2026-12-29", "before"),
+      ],
+    }).nearby.map(({ id, isPaid }) => [id, isPaid]);
+
+  it("lists those before it from the day the balances were entered", () => {
+    expect(nearbyWith({ early: "2026-12-29", late: "2026-12-29" })).toEqual([
+      ["29th", false],
+      ["next", false],
+    ]);
+  });
+
+  it("goes by the oldest day, and counts as paid by the payer's own", () => {
+    expect(nearbyWith({ early: "2026-12-29", late: "2026-12-28" })).toEqual([
+      ["28th", true],
+      ["29th", false],
+      ["next", false],
+    ]);
+  });
+
+  it("lists none before it when a balance's day isn't known", () => {
+    expect(nearbyWith({ early: "2026-12-28" })).toEqual([["next", false]]);
+  });
+});

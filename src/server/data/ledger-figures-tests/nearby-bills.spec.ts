@@ -273,4 +273,75 @@ describe("getMonthLedgerFigures — a month opened before it starts (#1360)", ()
       await cashOf({ ...early, enteredAt: "2027-01-02", today: "2027-01-02" }),
     ).toMatchObject({ everyday: 0, ledgerCash: 1000 });
   });
+
+  it("counts one as paid when only its own account was entered after it", async () => {
+    store([makeDeposit(3000, "2026-11-01"), makeBill(2000, "2026-12-30")]);
+    expect(
+      await cashOf({
+        ...early,
+        entered: { checking: 0, mm: 3000 },
+        enteredAt: "2026-12-31",
+        mmEnteredAt: "2026-12-28",
+        today: "2026-12-31",
+      }),
+    ).toMatchObject({ everyday: 0, ledgerCash: 1000, unallocated: 2000 });
+  });
+
+  describe.each([
+    ["no cash cap", 500, undefined],
+    ["the rest invested over a cash cap", 2500, 500],
+  ])("a Ledger short of cash, %s", (_, deposited, cashCap) => {
+    it.each(
+      // A lead with no cap to invest over is Conservative's to sell anyway.
+      [Posture.Aggressive, Posture.Balanced, Posture.Conservative].filter(
+        (posture) => cashCap !== undefined || posture !== Posture.Conservative,
+      ),
+    )("reads the same before, on and after its day, %s", async (posture) => {
+      store(
+        [makeDeposit(deposited, "2026-11-01"), makeBill(2000, "2026-12-30")],
+        cashCap,
+      );
+      for (const today of ["2026-12-28", "2026-12-30", "2027-01-03"]) {
+        expect(
+          await cashOf({
+            ...early,
+            entered: { checking: 200, mm: 500 },
+            holdings: 2000,
+            posture,
+            today,
+          }),
+        ).toEqual({
+          cashGap: 0,
+          everyday: 700,
+          ledgerCash: 0,
+          stillToCome: 1300,
+          trade: 0,
+          unallocated: 0,
+        });
+      }
+    });
+  });
+
+  it("sells nothing for one due on the entry day either", async () => {
+    store([makeDeposit(500, "2026-11-01"), makeBill(2000, "2026-12-28")]);
+    expect(
+      await cashOf({
+        ...early,
+        entered: { checking: 200, mm: 500 },
+        holdings: 2000,
+      }),
+    ).toMatchObject({ cashGap: 0, stillToCome: 1300, trade: 0 });
+  });
+});
+
+describe("getMonthLedgerFigures — a month already short of cash (#1360)", () => {
+  it("keeps the same gap and sale with a nearby Bill", async () => {
+    const own = [makeDeposit(500, "2026-11-01"), makeBill(2000, "2026-12-05")];
+    const short = { entered: { checking: 200, mm: 500 }, holdings: 800 };
+    store(own);
+    const without = await cashOf(short);
+    store([...own, makeBill(900, "2027-01-02", "car")]);
+    expect(await cashOf(short)).toEqual({ ...without, stillToCome: 900 });
+    expect([without.trade, without.cashGap]).toEqual([-800, 500]);
+  });
 });

@@ -233,8 +233,8 @@ export interface ClosedMonth {
   /**
    * Since #1291, every Bill payment dated in the month, each held in
    * Everyday unless it is `paid`. Those due just outside it are in
-   * `nearbyExpenses`. A month that holds another month's Bills (#1342) can say
-   * so in an optional field of its own: absent means this month's.
+   * `nearbyExpenses`. A month that holds all of the next month's Bills (#1342)
+   * can say so in an optional field of its own: absent means this month's.
    */
   expenses: ClosedMonthExpenseRow[];
   holdings: ClosedMonthHoldingRow[];

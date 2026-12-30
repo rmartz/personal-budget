@@ -1,6 +1,8 @@
 import {
   type CalendarDay,
+  calendarDayFromNumber,
   calendarDayMonth,
+  calendarDayNumber,
   firstCalendarDayOfMonth,
   shiftIsoMonth,
 } from "@/lib/dates";
@@ -47,7 +49,10 @@ import { listAllTransactions } from "@/server/data/transactions";
  * can be entered. `countsOnEntryDay` picks from them.
  *
  * `nearbyBillPayments` are the ones due around the month, which it may hold too
- * (#1360). The figures count only those that have posted before it starts.
+ * (#1360). The figures count one from before the month only for balances
+ * entered after its date, which are without it. For older ones the month holds
+ * it, so its posting changes nothing, and one its Ledger can't cover never
+ * makes it sell.
  */
 export async function getMonthLedgerFigures(
   uid: string,
@@ -73,27 +78,46 @@ export async function getMonthLedgerFigures(
     billPaymentIds: new Set(billPayments.map(({ id }) => id)),
     postedThrough,
   };
-  const countsWith = (depositsBefore?: CalendarDay) =>
-    ledgerCounts({ ...counting, depositsBefore, ledgers, transactions });
+  const nearby = nearbyBillPayments(billsInput);
+  // By payment, the first day a balance is entered without its money in it.
+  const paidFrom = new Map(
+    nearby
+      .filter(({ due }) => due === "before")
+      .map(({ date, id }) => [
+        id,
+        calendarDayFromNumber(calendarDayNumber(date) + 1),
+      ]),
+  );
+  /** For balances entered before a day, or for ones entered today. */
+  const countsWith = (enteredBefore?: CalendarDay) =>
+    ledgerCounts({
+      ...counting,
+      depositsBefore: enteredBefore,
+      ledgers,
+      transactions:
+        enteredBefore === undefined
+          ? transactions
+          : transactions.filter(
+              ({ id }) => (paidFrom.get(id) ?? "") < enteredBefore,
+            ),
+    });
   const earliestEntry = firstCalendarDayOfMonth(
     shiftIsoMonth(calendarDayMonth(bounds.start), -1),
   );
-  const depositDays = new Set(
+  const changeDays = new Set(
     transactions
-      .filter(
-        (tx) =>
-          tx.date > earliestEntry &&
-          waitsForBalances(tx) &&
-          isInMonthFigures(tx, counting),
-      )
-      .map(({ date }) => date),
+      .filter((tx) => isInMonthFigures(tx, counting))
+      .flatMap((tx) => {
+        const day = waitsForBalances(tx) ? tx.date : paidFrom.get(tx.id);
+        return day !== undefined && day > earliestEntry ? [day] : [];
+      }),
   );
   return {
     billPayments,
     ...countsWith(),
-    enteredEarlier: [...depositDays]
+    enteredEarlier: [...changeDays]
       .toSorted()
       .map((before) => ({ before, ...countsWith(before) })),
-    nearbyBillPayments: nearbyBillPayments(billsInput, postedThrough),
+    nearbyBillPayments: nearby,
   };
 }

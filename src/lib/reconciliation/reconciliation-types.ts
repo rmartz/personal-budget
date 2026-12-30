@@ -144,7 +144,10 @@ export interface NearbyBills {
    * transaction id: less than its amount while some is still to come.
    */
   held: { amount: number; id: string }[];
-  /** What neither the Ledgers nor the accounts have for them yet. */
+  /**
+   * What neither the Ledgers' cash nor the cash left covers yet. A Ledger over
+   * its cash cap may have it invested, which this month doesn't sell.
+   */
   stillToCome: number;
 }
 
@@ -227,8 +230,8 @@ export interface ReconciliationResult {
   recordedSettlements?: AccountTrade[];
   /**
    * What is scheduled for the Ledgers through the month's end (#1359), less
-   * what of it pays for a nearby Bill (#1360), taken off `unallocatedCash`, and the part of it (`stillToCome`) the accounts
-   * don't hold yet. Absent when nothing is, and from months closed before it.
+   * what of it pays for a nearby Bill (#1360), taken off `unallocatedCash`,
+   * and the part of it (`stillToCome`) the accounts don't hold yet. Absent when nothing is, and from months closed before it.
    */
   scheduledDeposits?: ScheduledDeposits;
   /** Each tier's full target, before any cash gap lowers it. */

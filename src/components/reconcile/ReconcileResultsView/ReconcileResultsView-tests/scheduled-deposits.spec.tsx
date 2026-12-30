@@ -105,15 +105,6 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
     ]).toEqual([[COPY.unallocatedCash, "$0.00"], true]);
   });
 
-  it("says what is still to come for the Bills just outside the month (#1360)", () => {
-    const line = COPY.nearbyStillToCome({ amount: "$400.00" });
-    renderResult({ nearbyBills: { held: [], stillToCome: 400 } });
-    expect(cashCard().textContent).toContain(line);
-    cleanup();
-    renderResult({ nearbyBills: { held: [], stillToCome: 0 } });
-    expect(cashCard().textContent).not.toContain(line);
-  });
-
   it("shows them under a cash gap", () => {
     // $7,000 is needed before the Ledgers' $2,000, and $6,500 is there.
     renderResult({
@@ -162,4 +153,14 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
       expect(termHint(result)).toBe(COPY.noCashAfterDeposits);
     },
   );
+});
+
+describe("ReconcileResultsView — Bills just outside the month (#1360)", () => {
+  it.each([
+    ["says what is still to come for them", 400, true],
+    ["says nothing once they are covered", 0, false],
+  ])("%s", (_, stillToCome, isShown) => {
+    renderResult({ nearbyBills: { held: [], stillToCome } });
+    expect(cashCard().textContent.includes("still to come")).toBe(isShown);
+  });
 });

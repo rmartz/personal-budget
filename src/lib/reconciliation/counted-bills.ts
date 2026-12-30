@@ -15,6 +15,7 @@ import type {
   NearbyBillPayment,
 } from "@/lib/reconciliation/bill-payments";
 import { cardExpenses } from "@/lib/reconciliation/card-expenses";
+import { oldestEntryDay } from "@/lib/reconciliation/ledgers-in-month";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 import {
   calculateTierTargets,
@@ -45,8 +46,9 @@ export interface PlacedNearbyPayment extends NearbyBillPayment, Placement {}
 export interface CountedBills {
   /**
    * The payments due just outside the month that it holds too (#1360), by date:
-   * the next month's first days', and those due since the paying account's
-   * balance was entered in a month opened before it starts.
+   * the next month's first days', and in a month opened before it starts, those
+   * due since the oldest balance was entered. The Ledger figures count none of
+   * them (`getMonthLedgerFigures`), whether or not they have posted.
    */
   nearby: PlacedNearbyPayment[];
   /** Every payment of the month, paid or not, each on one account, by date. */
@@ -92,12 +94,12 @@ export type CountedBillsInputs = Pick<
  */
 export function countedBills(inputs: CountedBillsInputs): CountedBills {
   const primaryId = billPrimaryId(inputs);
+  const enteredOn = oldestEntryDay(inputs);
   return {
     nearby: placedOn(inputs, inputs.nearbyBillPayments ?? [], primaryId)
       .filter(
-        ({ accountId, due, isPaidByEntryDay }) =>
-          due === "after" ||
-          (entryDayOf(inputs, accountId) !== undefined && !isPaidByEntryDay),
+        ({ date, due }) =>
+          due === "after" || (enteredOn !== undefined && date >= enteredOn),
       )
       .toSorted(byDate),
     payments: placedOn(inputs, inputs.billPayments, primaryId).toSorted(byDate),

@@ -81,3 +81,23 @@ export const EstimatedHolding: Story = {
     }),
   },
 };
+
+/** It also held part of a Bill due on the next month's 1st (#1360). */
+export const BillsJustOutside: Story = {
+  args: {
+    closed: makeClosedMonth({
+      nearbyExpenses: [
+        {
+          amount: 1900,
+          billId: "rent",
+          dueOn: "2027-02-01",
+          estimated: false,
+          held: 700,
+          id: "rent_2027-02-01",
+          ledgerId: "home",
+          name: "Rent",
+        },
+      ],
+    }),
+  },
+};

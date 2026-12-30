@@ -177,7 +177,6 @@ describe("buildClosedMonth — Bills just outside the month (#1360)", () => {
     date: "2027-01-01",
     due: "after" as const,
     id: "rent_2027-01-01",
-    isInLedgerFigures: false,
   };
   const closeWith = (held: number) => {
     const source = makeSource({

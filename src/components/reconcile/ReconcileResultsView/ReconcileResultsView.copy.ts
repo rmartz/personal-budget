@@ -109,7 +109,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   marginBreakdown: "How the margin adds up",
   /** Below the card's figures, when they can't cover the Bills just outside. */
   nearbyStillToCome: ({ amount }: { amount: string }) =>
-    `${amount} for Bills just outside the month is still to come from income.`,
+    `${amount} for Bills just outside the month is still to come.`,
   neededSaleStep: "Needed sale",
   neededSaleStepHint:
     "The sale the steps above call for, before the Holdings' worth.",

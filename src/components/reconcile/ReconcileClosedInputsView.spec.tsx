@@ -123,3 +123,29 @@ describe("ReconcileClosedInputsView", () => {
     ).toBeNull();
   });
 });
+
+describe("ReconcileClosedInputsView — Bills just outside the month (#1360)", () => {
+  it("lists them apart", () => {
+    expect(
+      listText(
+        makeClosedMonth({
+          nearbyExpenses: [
+            {
+              amount: 1900,
+              dueOn: "2027-02-01",
+              estimated: false,
+              id: "rent_2027-02-01",
+              name: "Rent",
+            },
+          ],
+        }),
+        COPY.nearbyBillsHeading,
+      ),
+    ).toBe("RentFeb 1$1,900.00");
+  });
+
+  it("shows no such list for a month that held none", () => {
+    render(<ReconcileClosedInputsView closed={makeClosedMonth()} />);
+    expect(screen.queryByText(COPY.nearbyBillsHeading)).toBeNull();
+  });
+});

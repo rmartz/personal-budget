@@ -1,7 +1,3 @@
-import {
-  type ReconciliationAccount,
-  ReconciliationAccountTier,
-} from "@/lib/firebase/schema/reconciliation-accounts";
 import { calculateAccountPlan } from "@/lib/reconciliation/account-plan";
 import { distributeInvestmentAllocation } from "@/lib/reconciliation/allocation-distribution";
 import {
@@ -14,6 +10,7 @@ import {
   countedBills,
   heldPayments,
 } from "@/lib/reconciliation/counted-bills";
+import { countedHoldings } from "@/lib/reconciliation/counted-holdings";
 import { checkDataCompleteness } from "@/lib/reconciliation/data-completeness";
 import { calculateInvestmentMargin } from "@/lib/reconciliation/investment-margin";
 import {
@@ -27,7 +24,6 @@ import type {
   ReconciliationOutcome,
 } from "@/lib/reconciliation/reconciliation-types";
 import {
-  holdingsAfterRecorded,
   recordedSettlementsOf,
   tradesSinceCashEntered,
 } from "@/lib/reconciliation/recorded-trade-cash";
@@ -36,25 +32,13 @@ import {
   scheduledAfterBuys,
   unallocatedAfterDeposits,
 } from "@/lib/reconciliation/scheduled-deposits";
+import { tierCashBalances } from "@/lib/reconciliation/tier-cash-balances";
 import {
   calculateLongTermMinimum,
   calculateTierTargets,
 } from "@/lib/reconciliation/tier-targets";
-import {
-  calculateTierTransfers,
-  type TierCurrentBalances,
-} from "@/lib/reconciliation/tier-transfers";
+import { calculateTierTransfers } from "@/lib/reconciliation/tier-transfers";
 import { toCents } from "@/lib/reconciliation/to-cents";
-
-function sumTier(
-  accounts: ReconciliationAccount[],
-  accountBalances: Record<string, number | undefined>,
-  tier: ReconciliationAccountTier,
-): number {
-  return accounts
-    .filter((a) => a.tier === tier)
-    .reduce((sum, a) => sum + (accountBalances[a.id] ?? 0), 0);
-}
 
 /**
  * What every change here must keep is in `docs/reconcile.md`.
@@ -64,6 +48,8 @@ function sumTier(
  * Everyday's target until it counts as paid (#1352), and the ledgers'
  * figures count it as paid either way, so the two never keep the same dollar.
  * A held one still at its Bill's estimate is listed in `estimatedExpenseIds`.
+ * Those due just outside the month are held as far as the cash goes, and never
+ * add to a sale or a gap (`nearbyClaims`, #1360).
  *
  * The investment margin compares the holdings' actual balances, less this
  * month's contributions, with the ledgers' investment portions at the month's
@@ -78,42 +64,11 @@ export function calculateReconciliation(
   inputs: ReconciliationInputs,
 ): ReconciliationOutcome {
   const { accountBalances, accounts, alreadyInvestedThisMonth } = inputs;
-  // An entered holding balance counts the trades of it recorded since
-  // (#1210); an estimate already counts them (#1202).
-  const enteredHoldings = holdingsAfterRecorded(
-    inputs.holdingBalances,
-    inputs.holdingEnteredAt ?? {},
-    inputs.recordedTradesThisMonth ?? [],
-  );
-  // A holding with no balance entered counts at its estimate, if it has one.
-  const estimatedHoldingIds = inputs.holdings
-    .filter(
-      ({ id }) =>
-        inputs.holdingBalances[id] === undefined &&
-        inputs.estimatedHoldingBalances?.[id] !== undefined,
-    )
-    .map(({ id }) => id);
-  const holdingBalances: Record<string, number | undefined> = {
-    ...enteredHoldings.balances,
-    ...Object.fromEntries(
-      estimatedHoldingIds.map((id) => [
-        id,
-        inputs.estimatedHoldingBalances?.[id],
-      ]),
-    ),
-  };
-  const estimatedHoldings =
-    estimatedHoldingIds.length > 0 ? { estimatedHoldingIds } : {};
+  const { enteredHoldings, estimatedHoldings, holdingBalances } =
+    countedHoldings(inputs);
   const completeness = checkDataCompleteness({ accountBalances, accounts });
   const bills = countedBills(inputs);
-  // One due before the month that has posted is off its Ledger's figures, so
-  // it is held like the month's own (#1360).
-  const held = heldPayments({
-    payments: [
-      ...bills.payments,
-      ...bills.nearby.filter(({ isInLedgerFigures }) => isInLedgerFigures),
-    ],
-  });
+  const held = heldPayments(bills);
   const estimatedExpenseIds = heldPayments({
     payments: [...bills.payments, ...bills.nearby],
   })
@@ -172,23 +127,7 @@ export function calculateReconciliation(
   });
   const investmentMargin = margin - alreadyInvestedThisMonth;
 
-  const cashBalances: TierCurrentBalances = {
-    longTerm: sumTier(
-      accounts,
-      accountBalances,
-      ReconciliationAccountTier.LongTerm,
-    ),
-    reserve: sumTier(
-      accounts,
-      accountBalances,
-      ReconciliationAccountTier.Reserve,
-    ),
-    shortTerm: sumTier(
-      accounts,
-      accountBalances,
-      ReconciliationAccountTier.ShortTerm,
-    ),
-  };
+  const cashBalances = tierCashBalances(accounts, accountBalances);
   const totalCash =
     cashBalances.longTerm + cashBalances.reserve + cashBalances.shortTerm;
   // Trades recorded since the balances were entered have already moved cash

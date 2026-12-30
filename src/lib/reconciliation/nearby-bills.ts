@@ -37,10 +37,9 @@ export interface NearbyClaimsInput {
 
 /**
  * What the Bill payments due just outside the month need (#1360). The Ledgers'
- * figures don't count them, so that one the Ledger hasn't collected for can't
- * make it sell: what the Ledger holds moves to Everyday, and the rest waits for
- * the cash no Ledger holds (`holdNearbyBills`). One the figures do count is held
- * in full like the month's own, so it isn't here.
+ * figures don't count them, posted or not, so that one the Ledger hasn't
+ * collected for can't make it sell: what the Ledger holds moves to Everyday,
+ * and the rest waits for the cash no Ledger holds (`holdNearbyBills`).
  */
 export function nearbyClaims({
   ledgers,
@@ -62,22 +61,20 @@ export function nearbyClaims({
   );
   let scheduledLeft = Math.max(0, dollarsToWholeCents(scheduledCashTotal));
   let fromScheduled = 0;
-  const claims = nearby
-    .filter(({ isInLedgerFigures }) => !isInLedgerFigures)
-    .map((payment): NearbyClaim => {
-      const { ledgerId } = payment;
-      const amount = dollarsToWholeCents(payment.amount);
-      const held = cashLeft.get(ledgerId) ?? 0;
-      const fromLedger = Math.min(amount, held);
-      cashLeft.set(ledgerId, held - fromLedger);
-      const missing = amount - fromLedger;
-      const arriving = toArrive.get(ledgerId) ?? 0;
-      const scheduled = Math.min(missing, arriving, scheduledLeft);
-      toArrive.set(ledgerId, arriving - scheduled);
-      scheduledLeft -= scheduled;
-      fromScheduled += scheduled;
-      return { fromLedger, missing, payment };
-    });
+  const claims = nearby.map((payment): NearbyClaim => {
+    const { ledgerId } = payment;
+    const amount = dollarsToWholeCents(payment.amount);
+    const held = cashLeft.get(ledgerId) ?? 0;
+    const fromLedger = Math.min(amount, held);
+    cashLeft.set(ledgerId, held - fromLedger);
+    const missing = amount - fromLedger;
+    const arriving = toArrive.get(ledgerId) ?? 0;
+    const scheduled = Math.min(missing, arriving, scheduledLeft);
+    toArrive.set(ledgerId, arriving - scheduled);
+    scheduledLeft -= scheduled;
+    fromScheduled += scheduled;
+    return { fromLedger, missing, payment };
+  });
   return {
     claims,
     fromLedgers: claims.reduce((sum, c) => sum + c.fromLedger, 0) / 100,
@@ -91,8 +88,8 @@ export function nearbyClaims({
 
 /**
  * What Everyday holds for each nearby payment not paid: its Ledger's part, then
- * as much of the rest as `spare`, the cash no Ledger holds, covers. Income has
- * to bring what is still to come, so nothing is sold for it.
+ * as much of the rest as `spare`, the cash no Ledger holds, covers. Nothing is
+ * sold for what is still to come.
  */
 export function holdNearbyBills(
   { claims }: Pick<NearbyClaims, "claims">,

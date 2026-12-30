@@ -29,9 +29,12 @@ export interface LedgerCounts {
   scheduledToInvest: number;
 }
 
-/** The counts for balances entered before a deposit's date. */
+/** The counts for balances entered before a day. */
 export interface EarlierLedgerCounts extends LedgerCounts {
-  /** The deposit's date: these are for balances entered before it. */
+  /**
+   * These are for balances entered before this day: a deposit's date, or the
+   * day after a Bill payment's from before the month.
+   */
   before: CalendarDay;
 }
 
@@ -52,7 +55,8 @@ export interface LedgersInMonth extends LedgerCounts {
 }
 
 /**
- * The day the oldest of the month's cash balances was entered. A deposit
+ * The day the oldest of the month's cash balances was entered. A Bill payment
+ * from before the month dated on it or later is held (#1360), and a deposit
  * dated after it may not be in the accounts yet, and nothing says which one it
  * goes into, so it stays scheduled until every balance is newer (#1359).
  * Undefined with no balance, or one whose day isn't known.

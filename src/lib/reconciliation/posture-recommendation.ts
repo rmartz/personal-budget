@@ -72,8 +72,9 @@ export interface TradeRecommendationInput {
  *   reconciliation needs: when it would, it buys less or sells enough to cover
  *   the shortfall, up to what the holdings are worth.
  * - A buy also leaves the cash scheduled for the Ledgers (#1359) and for Bills
- *   due just outside the month (#1360), down to no buy. That never adds to a sale. Conservative doesn't sell the part of a
- *   lead that is scheduled to invest.
+ *   due just outside the month (#1360), down to no buy. That never adds to a
+ *   sale. Conservative doesn't sell the part of a lead that is scheduled to
+ *   invest.
  *
  * Without any ledgers there is nothing to be ahead of, so no posture trades.
  */

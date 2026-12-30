@@ -124,7 +124,6 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     const rent = {
       ...makeBillPayment({ date: "2026-06-01", id: "rent_2026-06-01" }),
       due: "after" as const,
-      isInLedgerFigures: false,
     };
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [electric],

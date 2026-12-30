@@ -41,8 +41,6 @@ export interface LedgerBillPayment {
 export interface NearbyBillPayment extends LedgerBillPayment {
   /** Whether it is due before the month starts or after it ends. */
   due: "after" | "before";
-  /** It has posted, so the month's Ledger figures already count it as paid. */
-  isInLedgerFigures: boolean;
 }
 
 /** How many days of the next month a month holds Bills for. */
@@ -86,11 +84,10 @@ export function ledgerBillPayments(
  * The Bill payments due around `month` that it may hold too (#1360): those of
  * the next month's first days, and those of the month before, the earliest a
  * month's balances can be entered. `countedBills` keeps of the latter only those
- * due since the paying account's balance was entered.
+ * due since the balances were entered.
  */
 export function nearbyBillPayments(
   input: LedgerBillPaymentsInput,
-  postedThrough: CalendarDay,
 ): NearbyBillPayment[] {
   const { month } = input;
   const monthBefore = shiftIsoMonth(month, -1);
@@ -102,7 +99,6 @@ export function nearbyBillPayments(
     ).map((payment) => ({
       ...payment,
       due: "before" as const,
-      isInLedgerFigures: payment.date <= postedThrough,
     })),
     ...paymentsBetween(
       input,
@@ -111,7 +107,6 @@ export function nearbyBillPayments(
     ).map((payment) => ({
       ...payment,
       due: "after" as const,
-      isInLedgerFigures: false,
     })),
   ];
 }

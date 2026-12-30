@@ -25,6 +25,7 @@ export interface ReconcileCashCardProps {
  * amber; its label keeps the normal colour, with an info tooltip. With
  * deposits scheduled for the Ledgers (#1359) it also shows them: taken off the
  * cash no Ledger holds yet, down to what is unallocated, or under the gap.
+ * It says what the Bills just outside the month still need (#1360).
  */
 export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
   const headingId = useId();

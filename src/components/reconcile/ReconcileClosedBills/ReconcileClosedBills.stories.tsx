@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { RECONCILE_BILLS_VIEW_COPY } from "@/components/reconcile/ReconcileBillsView";
 import { ReconcileClosedBills } from "@/components/reconcile/ReconcileClosedBills";
 
 const phone = (dueOn: string) => ({
@@ -59,7 +60,7 @@ export const BeforeLedgers: Story = {
 /** A Bill due just after the month, which it held only part of (#1360). */
 export const HeldInPart: Story = {
   args: {
-    heading: "Bills just outside the month",
+    heading: RECONCILE_BILLS_VIEW_COPY.nearbyHeading,
     rows: [{ ...phone("2027-02-01"), held: 25 }],
   },
 };
