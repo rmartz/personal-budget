@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export interface ReconcileBillPaidProps {
   /** The due day, as shown. */
   day: string;
-  /** On a phone, show the box alone: a dated line has no room for the word. */
+  /** On a phone, show the box alone, under a "Paid" its Bill shows once. */
   isCompact?: boolean;
   onPaidChange: (isPaid: boolean) => void;
   payment: PlacedBillPayment;

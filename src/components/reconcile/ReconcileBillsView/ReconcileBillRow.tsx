@@ -1,15 +1,22 @@
 "use client";
 
 import {
+  AMOUNT_ASIDE_CLASS,
+  AMOUNT_WIDTH_CLASS,
+  SAVE_MARK_CLASS,
+} from "@/components/reconcile/amount-row-columns";
+import {
   ReconcileBillAmount,
   type ReconcileBillAmountProps,
 } from "@/components/reconcile/ReconcileBillsView/ReconcileBillAmount";
 import { ReconcileBillDetail } from "@/components/reconcile/ReconcileBillsView/ReconcileBillDetail";
 import { ReconcileBillName } from "@/components/reconcile/ReconcileBillsView/ReconcileBillName";
 import { ReconcileBillPaid } from "@/components/reconcile/ReconcileBillsView/ReconcileBillPaid";
+import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
 import { formatCalendarDayNoYear } from "@/lib/dates";
 import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import type { MonthBill } from "@/lib/reconciliation/month-bills";
+import { cn } from "@/lib/utils";
 
 export interface ReconcileBillRowProps {
   /** What a payment's amount needs besides the payment and its day. */
@@ -73,6 +80,17 @@ export function ReconcileBillRow({
     <li>
       <ReconcileBillName bill={bill} />
       <ReconcileBillDetail parts={[ledgerName, accountName]} />
+      {/* A phone's dated lines have no room for the word beside each box, so
+          it stands once above them. Each box has its own full name. */}
+      <div
+        aria-hidden
+        className="flex gap-3 text-xs text-muted-foreground sm:hidden"
+      >
+        <span className="flex-1 text-right">{COPY.paidLabel}</span>
+        <span className={cn(AMOUNT_WIDTH_CLASS, "shrink-0")} />
+        <span className={AMOUNT_ASIDE_CLASS} />
+        <span className={SAVE_MARK_CLASS} />
+      </div>
       <ul aria-label={bill.name} className="mt-1 space-y-1">
         {payments.map((payment) => (
           <li key={payment.id} className="flex items-center gap-3">
