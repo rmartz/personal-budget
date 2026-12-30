@@ -260,3 +260,40 @@ describe("budgetAvailableAmounts", () => {
     ).toEqual({ food: -150 });
   });
 });
+
+describe("computeBudgetFigures — a Budget with a cadence (#1307)", () => {
+  const weekly = {
+    collected: [
+      { amount: 434.82, month: "2027-03" },
+      { amount: 217.41, month: "2027-04" },
+    ],
+    fundedAmount: 900,
+    period: {
+      availableAmount: 64,
+      carriedOverAmount: 44,
+      end: "2027-03-14",
+      nextMonthTarget: 434.82,
+      start: "2027-03-08",
+    },
+  };
+
+  it("shows what its current period has left", () => {
+    expect(computeBudgetFigures(weekly, 300, "2027-03", 300)).toMatchObject({
+      availableAmount: 64,
+      carriedOverAmount: 44,
+      collectingAmount: 217.41,
+      fundedPercent: 50,
+    });
+  });
+
+  it("never takes spending ahead from next month", () => {
+    const period = { ...weekly.period, availableAmount: -50 };
+    expect(
+      computeBudgetFigures({ ...weekly, period }, 300, "2027-03", 300),
+    ).toMatchObject({
+      nextMonthAmount: 217.41,
+      spentAheadAmount: 50,
+      spentAheadPercent: 0,
+    });
+  });
+});

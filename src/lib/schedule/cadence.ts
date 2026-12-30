@@ -10,6 +10,7 @@ import {
   calendarDayMonth,
   calendarDayNumber,
   calendarDayOfMonth,
+  dayAfter,
   firstCalendarDayOfMonth,
   isCalendarDay,
   isoMonthsBetween,
@@ -204,10 +205,7 @@ export function periodContaining(
   );
   const start = dueDaysBetween(cadence, from, day).at(-1);
   if (start === undefined) return undefined;
-  const next = nextDueDay(
-    cadence,
-    calendarDayFromNumber(calendarDayNumber(day) + 1),
-  );
+  const next = nextDueDay(cadence, dayAfter(day));
   return { end: calendarDayFromNumber(calendarDayNumber(next) - 1), start };
 }
 

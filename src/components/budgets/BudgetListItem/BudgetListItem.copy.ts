@@ -5,6 +5,9 @@ export const BUDGET_LIST_ITEM_COPY = {
   carriedOverLabel: ({ amount }: { amount: string }) =>
     `${amount} carried over`,
   collectingLabel: (amount: string) => `${amount} set aside for next month`,
+  comesOffNextPeriod: ({ day }: { day: string }) =>
+    `Comes off the next amount on ${day}`,
+  comesOffNextWeek: "Comes off next week",
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:
@@ -13,14 +16,29 @@ export const BUDGET_LIST_ITEM_COPY = {
   deleteUnusedDescription:
     "Nothing was spent from it, so its money goes back to the Ledger.",
   editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
+  leftThisWeek: "left this week",
+  leftThrough: ({ day }: { day: string }) => `left through ${day}`,
   monthlyLabel: (amount: string) => `${amount} a month`,
   monthlyValueText: (percent: number, monthly: string) =>
     `${percent.toString()}% of next month's ${monthly}`,
+  /** A faster Budget's amount for each time (#1307). */
+  periodLabels: {
+    twiceMonthly: ({ amount }: { amount: string }) => `${amount} twice a month`,
+    twoWeeks: ({ amount }: { amount: string }) => `${amount} every 2 weeks`,
+    week: ({ amount }: { amount: string }) => `${amount} a week`,
+  },
+  periodSpentAhead: "spent ahead",
   // Read before the name, so a screen reader says "Budget: Eating Out".
   screenReaderPrefix: "Budget: ",
   spentAheadHint: (collected: string, spentAhead: string) =>
     `${collected} collected, less ${spentAhead} spent ahead this month`,
   spentAheadValueText: (base: string, amount: string) =>
     `${base}, less ${amount} spent ahead`,
+  /** What a faster Budget collects a month, and why it isn't 4 weeks' worth. */
+  steadyHints: {
+    twoWeeks: "Some months have 3 starts so it collects more than 2 of them.",
+    week: "Some months have 5 weeks so it collects more than 4 weeks' worth.",
+  },
+  steadyLabel: ({ amount }: { amount: string }) => `About ${amount} a month`,
   uncappedLabel: "No carryover cap",
 } as const;

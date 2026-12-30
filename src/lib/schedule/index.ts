@@ -17,3 +17,4 @@ export {
   steadyMonthlyCents,
 } from "@/lib/schedule/funding";
 export { type FundingMonth, projectFunding } from "@/lib/schedule/projection";
+export { sameSchedule } from "@/lib/schedule/same-schedule";

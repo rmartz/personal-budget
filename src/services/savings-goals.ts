@@ -1,5 +1,6 @@
 import { get, getDatabase, push, ref, runTransaction } from "firebase/database";
 
+import { assertBudgetRepeats } from "@/lib/budgets/budget-repeat";
 import { todayCalendarDay } from "@/lib/calendar-day";
 import { formatIsoTimestamp } from "@/lib/dates";
 import { getClientApp } from "@/lib/firebase/client";
@@ -94,6 +95,7 @@ export async function createSavingsGoal(
     position?: "first" | "last";
   } = {},
 ): Promise<BudgetLedgerSavingsGoal> {
+  assertBudgetRepeats(undefined, data);
   const goalsRef = savingsGoalsRef(uid, ledgerId);
   const id = push(goalsRef).key;
   if (!id) {

@@ -86,6 +86,78 @@ export const DeleteUnused: Story = {
   args: { deleteDialogOpen: true, removedOutright: true, spentAmount: 0 },
 };
 
+/** $100 a week, in the week from Monday March 9 (#1307). */
+const weekly: FundedBudget = {
+  ...budget,
+  cadence: { anchorOn: "2026-03-02", every: 1, unit: "week" },
+  collected: [
+    { amount: 434.82, month: "2026-03" },
+    { amount: 217.41, month: "2026-04" },
+  ],
+  id: "groceries",
+  monthlyAmount: undefined,
+  name: "Groceries",
+  period: {
+    availableAmount: 64,
+    carriedOverAmount: 44,
+    end: "2026-03-15",
+    nextMonthTarget: 434.82,
+    start: "2026-03-09",
+  },
+  periodAmount: 100,
+  targetAmount: undefined,
+};
+
+export const Weekly: Story = { args: { budget: weekly } };
+
+/** Spending past the week comes off the next one, never a warning. */
+export const WeeklySpentAhead: Story = {
+  args: {
+    budget: {
+      ...weekly,
+      period: {
+        availableAmount: -50,
+        carriedOverAmount: 0,
+        end: "2026-03-15",
+        nextMonthTarget: 434.82,
+        start: "2026-03-09",
+      },
+    },
+  },
+};
+
+export const EveryTwoWeeks: Story = {
+  args: {
+    budget: {
+      ...weekly,
+      cadence: { anchorOn: "2026-03-02", every: 2, unit: "week" },
+      periodAmount: 200,
+      targetAmount: 50,
+    },
+  },
+};
+
+export const TwiceAMonth: Story = {
+  args: {
+    budget: {
+      ...weekly,
+      cadence: {
+        anchorOn: "2026-03-01",
+        every: 1,
+        secondDay: 15,
+        unit: "twiceMonthly",
+      },
+      periodAmount: 80,
+      targetAmount: 0,
+    },
+  },
+};
+
+export const WeeklyNarrowCard: Story = {
+  args: { budget: weekly },
+  parameters: { narrowCard: true },
+};
+
 /**
  * In a narrow card, such as on a phone, the row's bar and amounts show under
  * its name, so the table fits without scrolling sideways (#1262).

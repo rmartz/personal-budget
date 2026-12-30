@@ -1,0 +1,64 @@
+"use client";
+
+import { BUDGET_LIST_ITEM_COPY as COPY } from "@/components/budgets/BudgetListItem/BudgetListItem.copy";
+import type { BudgetFigures } from "@/lib/budgets/budget-figures";
+import { budgetRepeatOf } from "@/lib/budgets/budget-repeat";
+import { dayAfter, formatCalendarDayNoYear } from "@/lib/dates";
+import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
+import { formatCurrency } from "@/lib/formatters";
+
+const NOTE = "text-xs text-muted-foreground @3xl:whitespace-nowrap";
+
+export interface BudgetRowAvailableProps {
+  budget: Pick<FundedBudget, "cadence" | "period">;
+  figures: BudgetFigures;
+}
+
+/**
+ * What a budget can spend now: this month, or in its current period when it
+ * repeats faster (#1307). Spending past that is told neutrally, with where
+ * it comes off, never as a warning.
+ */
+export function BudgetRowAvailable({
+  budget: { cadence, period },
+  figures,
+}: BudgetRowAvailableProps) {
+  const isWeekly = budgetRepeatOf(cadence) === "week";
+  const isAhead = period !== undefined && figures.spentAheadAmount > 0;
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <span>
+        {formatCurrency(
+          isAhead ? figures.spentAheadAmount : figures.availableAmount,
+        )}
+      </span>
+      {period !== undefined && (
+        <span className={NOTE}>
+          {isAhead
+            ? COPY.periodSpentAhead
+            : isWeekly
+              ? COPY.leftThisWeek
+              : COPY.leftThrough({ day: formatCalendarDayNoYear(period.end) })}
+        </span>
+      )}
+      {isAhead && (
+        <span className={NOTE}>
+          {isWeekly
+            ? COPY.comesOffNextWeek
+            : COPY.comesOffNextPeriod({
+                day: formatCalendarDayNoYear(dayAfter(period.end)),
+              })}
+        </span>
+      )}
+      {/* The part it carried over, which its carryover cap limits
+          (#1156). */}
+      {figures.carriedOverAmount > 0 && (
+        <span className={NOTE}>
+          {COPY.carriedOverLabel({
+            amount: formatCurrency(figures.carriedOverAmount),
+          })}
+        </span>
+      )}
+    </div>
+  );
+}

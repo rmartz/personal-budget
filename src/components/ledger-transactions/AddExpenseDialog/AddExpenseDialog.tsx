@@ -75,7 +75,7 @@ export function AddExpenseDialog({
 
   // What the spend does past what the Ledger and its Budget hold, said
   // before it is saved, as the Goal purchase form does (#1217).
-  const { outcome, pickedBudgetId, budgetName } = expenseSpendOf({
+  const { outcome, pickedBudgetId, budgetName, budgetNextOn } = expenseSpendOf({
     amount,
     budgetAvailable,
     budgetId,
@@ -209,6 +209,7 @@ export function AddExpenseDialog({
                   id={spendNoteId}
                   outcome={outcome}
                   budgetName={budgetName}
+                  budgetNextOn={budgetNextOn}
                 />
               )}
               {submitError !== undefined && (

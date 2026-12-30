@@ -1,3 +1,4 @@
+import { assertBudgetRepeats } from "@/lib/budgets/budget-repeat";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
@@ -76,6 +77,8 @@ function overStoredGoal(
   delete base["closedByPurchase"];
   delete base["closedPeriods"];
   delete base["deletedAt"];
+  // Absent on a budget changed to a cadence (#1307), which can't have one.
+  delete base["monthlyAmount"];
   delete base["movedGoalId"];
   // Cleared when "Already saved" is set to $0 (#849).
   delete base["openingAmount"];
@@ -122,7 +125,7 @@ function overStoredGoal(
  * given to `change` and is written back as stored, as is a stored goal the
  * app cannot read. `removedId` names a goal being removed: one the app
  * cannot read is removed outright, and one already deleted declines the
- * rewrite.
+ * rewrite. Throws for a cadence a Budget can't have (`assertBudgetRepeats`).
  *
  * @returns The ledger's goals to store, or `undefined` when `change` declined
  *   or `removedId` was already deleted.
@@ -153,6 +156,7 @@ export function rewriteLedgerGoals(
   const next = change(goals);
   if (next === undefined) return undefined;
   const before = new Map(goals.map((goal) => [goal.id, goal]));
+  for (const goal of next) assertBudgetRepeats(before.get(goal.id), goal);
   return {
     ...untouched,
     ...Object.fromEntries(

@@ -1,13 +1,17 @@
 import type { CalendarDay } from "@/lib/calendar-day";
 import { calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
+import type {
+  BudgetPeriodFigures,
+  FundedBudget,
+} from "@/lib/firebase/schema/savings-goals";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
  * What a budget shows (#759): what it can spend this month, how much of that
- * it carried over (#1156), and what it is collecting for next month.
+ * it carried over (#1156), and what it is collecting for next month. With a
+ * cadence (#1307), what it can spend is for its current period.
  */
 export interface BudgetFigures {
   /** Everything spent from the budget so far. */
@@ -87,6 +91,46 @@ export function budgetSpentAmounts(
   );
 }
 
+/** What it has collected for the months after `month`, in cents. */
+function collectingCentsAfter(
+  { collected }: Pick<FundedBudget, "collected">,
+  month: string,
+): number {
+  return (collected ?? [])
+    .filter((collection) => collection.month > month)
+    .reduce(
+      (sum, collection) => sum + dollarsToWholeCents(collection.amount),
+      0,
+    );
+}
+
+/**
+ * The figures of a budget with a cadence (#1307): what its current period
+ * has left (`periodFigures`). Spending ahead comes off its next period, so
+ * next month still starts with all it collects.
+ */
+function periodBudgetFigures(
+  budget: Pick<FundedBudget, "collected">,
+  period: BudgetPeriodFigures,
+  spentAmount: number,
+  month: string,
+): BudgetFigures {
+  const collectingCents = collectingCentsAfter(budget, month);
+  return {
+    availableAmount: period.availableAmount,
+    carriedOverAmount: period.carriedOverAmount,
+    collectingAmount: collectingCents / 100,
+    fundedPercent: wholePercent(
+      collectingCents,
+      dollarsToWholeCents(period.nextMonthTarget),
+    ),
+    nextMonthAmount: collectingCents / 100,
+    spentAheadAmount: Math.max(0, -period.availableAmount),
+    spentAheadPercent: 0,
+    spentAmount,
+  };
+}
+
 /**
  * A budget's figures in `month` (`YYYY-MM`, the current month), from its
  * replayed funding, everything it has spent, and what it spent in `month`.
@@ -94,12 +138,14 @@ export function budgetSpentAmounts(
 export function computeBudgetFigures(
   budget: Pick<
     FundedBudget,
-    "collected" | "fundedAmount" | "monthlyAmount" | "targetAmount"
+    "collected" | "fundedAmount" | "monthlyAmount" | "period" | "targetAmount"
   >,
   spentAmount: number,
   month: string,
   spentThisMonth: number,
 ): BudgetFigures {
+  if (budget.period !== undefined)
+    return periodBudgetFigures(budget, budget.period, spentAmount, month);
   // A budget with no cap (#1082) never fills: it measures against its
   // monthly amount.
   const capCents =
@@ -110,12 +156,7 @@ export function computeBudgetFigures(
     dollarsToWholeCents(budget.fundedAmount) - dollarsToWholeCents(spentAmount);
   // What it collected for a later month isn't spendable yet; what it
   // collected for this one, catching up a short month (#1156), is.
-  const collectingCents = (budget.collected ?? [])
-    .filter((collection) => collection.month > month)
-    .reduce(
-      (sum, collection) => sum + dollarsToWholeCents(collection.amount),
-      0,
-    );
+  const collectingCents = collectingCentsAfter(budget, month);
   const availableCents = heldCents - collectingCents;
   const spentAheadCents = Math.max(0, -availableCents);
   // This month's allowance, less this month's spending, is spent first; the
@@ -170,14 +211,14 @@ export function canSpendFromBudgetOn(
 }
 
 /**
- * What each budget can spend in `month` (`YYYY-MM`, the current month), keyed
- * by its id: its `availableAmount`, as its row shows it, from the ledger's
- * posted transactions.
+ * What each budget can spend in `month` (`YYYY-MM`, the current month), or in
+ * its current period with a cadence, keyed by its id: its `availableAmount`,
+ * as its row shows it, from the ledger's posted transactions.
  */
 export function budgetAvailableAmounts(
   budgets: readonly (Pick<
     FundedBudget,
-    "collected" | "fundedAmount" | "monthlyAmount" | "targetAmount"
+    "collected" | "fundedAmount" | "monthlyAmount" | "period" | "targetAmount"
   > & { id: string })[],
   transactions: Parameters<typeof budgetSpentAmounts>[0],
   month: string,
