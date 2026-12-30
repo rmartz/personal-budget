@@ -36,8 +36,8 @@ export function paidBillKey(transactionId: string): InputFieldKey {
 }
 
 /**
- * An amount, or a correction to whether a Bill payment is paid; `undefined` is a blank
- * (cleared) input or a payment with no correction.
+ * An amount, or a correction to whether a Bill payment is paid; `undefined` is
+ * a blank (cleared) input or a payment with no correction.
  */
 export type InputValue = BillPaidMark | number | undefined;
 

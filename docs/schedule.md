@@ -88,7 +88,8 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
   Budgets (94 ms before the period counts were remembered).
 
 Which of a Bill's payments Reconcile holds cash for is in
-[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills").
+[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills" and
+"Which Bills count as paid").
 
 Each Bill's payments are written ahead, through the end of next month
 (`billHorizon`, the latest month Reconcile opens), by `writeDueBills`

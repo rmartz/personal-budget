@@ -149,7 +149,7 @@ describe("buildClosedMonth", () => {
     expect(buildClosedMonth(makeSource(), CLOSED_AT).closedAt).toBe(CLOSED_AT);
   });
 
-  it("keeps which Bill payments were marked paid (#1352)", () => {
+  it("keeps which Bill payments counted as paid (#1352)", () => {
     const source = makeSource();
     const closed = buildClosedMonth(
       {

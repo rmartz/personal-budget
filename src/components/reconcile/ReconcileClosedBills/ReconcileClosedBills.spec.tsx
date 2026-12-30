@@ -33,7 +33,7 @@ describe("ReconcileClosedBills", () => {
     ).toHaveLength(2);
   });
 
-  it("shows which payments were marked paid, read-only (#1352)", () => {
+  it("shows which payments counted as paid, read-only (#1352)", () => {
     render(
       <ReconcileClosedBills
         heading="Bills"

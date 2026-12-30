@@ -287,6 +287,21 @@ describe("MonthBalanceDialog", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("saves an unchanged amount that counts as entered again (#1352)", async () => {
+    const { onSubmit } = renderDialog({
+      fields: [
+        { amount: 500, key: "balance", label: "Balance", savesUnchanged: true },
+      ],
+    });
+    save();
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+        { balance: 500 },
+        "2026-12",
+      );
+    });
+  });
+
   it("closes once the balances are saved", async () => {
     const { onClose } = renderDialog();
     type(STATEMENT, "1");

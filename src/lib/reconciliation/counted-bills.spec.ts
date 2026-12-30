@@ -217,6 +217,17 @@ describe("countedBills — the entry day (#1352)", () => {
     ).toBe(false);
   });
 
+  it("never brings a lapsed mark back when another account pays it", () => {
+    expect(
+      paidOn({
+        cashEnteredOn: { early: "2027-01-15", late: "2027-01-15" },
+        paidBillPayments: {
+          water: { accountId: "late", enteredOn: "2027-01-14" },
+        },
+      }),
+    ).toBe(true);
+  });
+
   it.each([
     [
       "holds it for the balance it was made against",

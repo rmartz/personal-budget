@@ -12,7 +12,7 @@ import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 /**
- * The amounts changed in the dialog, by field key. `null` clears a recorded
+ * The amounts to save from the dialog, by field key. `null` clears a recorded
  * amount, which only a field that may be blank can do.
  */
 export type MonthBalanceChanges = Record<string, number | null>;
@@ -31,13 +31,15 @@ function mayBeBlank(field: MonthBalanceFieldView, amounts: Amounts): boolean {
   );
 }
 
-/** The amount to save for a field, `undefined` when it hasn't changed. */
+/** The amount to save for a field, `undefined` when there is nothing to. */
 function changedAmount(
   field: MonthBalanceFieldView,
   amounts: Amounts,
 ): number | null | undefined {
   const amount = amounts[field.key];
-  if (amount === field.amount) return undefined;
+  if (amount === field.amount && field.savesUnchanged !== true) {
+    return undefined;
+  }
   if (amount !== undefined) return amount;
   return mayBeBlank(field, amounts) ? null : undefined;
 }
@@ -69,7 +71,8 @@ export interface MonthBalanceDialogProps {
  * Enters or corrects a month's balances for one account, card or holding.
  * Mount it to open it, so each opening starts from the stored amounts. Only
  * the amounts changed here are saved, compared with those it opened with, so
- * a field left alone never overwrites an edit made meanwhile on Reconcile.
+ * a field left alone never overwrites an edit made meanwhile on Reconcile. A
+ * field that `savesUnchanged` is saved even so, as entering it again counts.
  *
  * A field needs a value unless it is `optional` (a card's statement balance)
  * or names a `fallbackKey` whose field has one (a card's total, which then

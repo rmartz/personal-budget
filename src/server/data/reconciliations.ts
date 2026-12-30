@@ -18,6 +18,7 @@ import {
 import {
   entryDayPaths,
   entryTimePaths,
+  paidMarkPaths,
 } from "@/server/data/balance-entry-paths";
 import { holdingValuePaths } from "@/server/data/holding-value-paths";
 
@@ -200,6 +201,7 @@ export async function patchReconciliation(
       ...entryTimePaths("accountBalances", patch.accountBalances, updatedAt),
       ...entryTimePaths("holdingBalances", patch.holdingBalances, updatedAt),
       ...entryDayPaths(patch, updatedAt),
+      ...paidMarkPaths(patch, updatedAt),
       updatedAt: formatIsoTimestamp(updatedAt),
     }).map(([path, value]) => [`reconciliations/${month}/${path}`, value]),
   );

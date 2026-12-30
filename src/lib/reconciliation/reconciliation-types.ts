@@ -5,8 +5,10 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { BillPaidMark } from "@/lib/firebase/schema/reconciliations";
-import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import type {
+  BillPaidMark,
+  CardBalances,
+} from "@/lib/firebase/schema/reconciliations";
 import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import type { AccountTransfer } from "@/lib/reconciliation/account-transfers";
 import type { AllocationResult } from "@/lib/reconciliation/allocation-distribution";
@@ -69,8 +71,9 @@ export interface ReconciliationInputs {
   ledgers: ReconciliationLedgerFigures[];
   /**
    * The user's corrections to which Bill payments count as paid (#1352), by
-   * transaction id. One with none, or one that has lapsed, goes by `cashEnteredOn`. One that is no
-   * payment of the month does nothing. Absent counts as none.
+   * transaction id. One with none, or one that has lapsed, goes by
+   * `cashEnteredOn`. One that is no payment of the month does nothing. Absent
+   * counts as none.
    */
   paidBillPayments?: Record<string, BillPaidMark | undefined>;
   posture: Posture;
@@ -157,7 +160,7 @@ export interface ReconciliationResult {
   /** The account every account transfer goes to or from. */
   primaryAccountId?: string;
   /**
-   * The primary account was worked out (the highest target) rather than
+   * The primary account was worked out (`countedBills`) rather than
    * chosen by the user. Always true until there is a setting to choose it.
    */
   primaryInferred?: boolean;

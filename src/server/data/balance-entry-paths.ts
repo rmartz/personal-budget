@@ -4,6 +4,7 @@ import {
   latestTodayCalendarDay,
 } from "@/lib/calendar-day";
 import { formatIsoTimestamp } from "@/lib/dates";
+import type { BillPaidMark } from "@/lib/firebase/schema/reconciliations";
 import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
 
 /** The entry-time paths of the balances a patch sets or clears (#1210). */
@@ -16,6 +17,30 @@ export function entryTimePaths(
     Object.keys(balances ?? {}).map((id) => [
       `${field}UpdatedAt/${id}`,
       formatIsoTimestamp(at),
+    ]),
+  );
+}
+
+/** `day`, or the latest day it is anywhere if a clock ahead sent a later one. */
+function notAfterToday(day: CalendarDay, at: Date): CalendarDay {
+  const latest = latestTodayCalendarDay(at);
+  return day > latest ? latest : day;
+}
+
+/**
+ * The path of each mark a patch sets or clears (#1352), a "not paid" one's day
+ * bounded as its balance's is, or a clock ahead would keep it from lapsing.
+ */
+export function paidMarkPaths(
+  { paidBillPayments = {} }: Pick<ReconciliationPatch, "paidBillPayments">,
+  at: Date,
+): Record<string, BillPaidMark | null> {
+  return Object.fromEntries(
+    Object.entries(paidBillPayments).map(([id, mark]) => [
+      `paidBillPayments/${id}`,
+      mark === null || mark === true
+        ? mark
+        : { ...mark, enteredOn: notAfterToday(mark.enteredOn, at) },
     ]),
   );
 }
@@ -34,12 +59,11 @@ export function entryDayPaths(
   }: Pick<ReconciliationPatch, "accountBalances" | "valuesDate">,
   at: Date,
 ): Record<string, CalendarDay | null> {
-  const latest = latestTodayCalendarDay(at);
-  const day = valuesDate ?? earliestTodayCalendarDay(at);
+  const day = notAfterToday(valuesDate ?? earliestTodayCalendarDay(at), at);
   return Object.fromEntries(
     Object.entries(accountBalances).map(([id, amount]) => [
       `accountBalancesEnteredOn/${id}`,
-      amount === null ? null : day > latest ? latest : day,
+      amount === null ? null : day,
     ]),
   );
 }

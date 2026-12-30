@@ -74,6 +74,27 @@ describe("patchReconciliation", () => {
     });
   });
 
+  it("bounds the day of a not paid mark sent by a clock ahead (#1352)", async () => {
+    await patchReconciliation(
+      "uid-1",
+      "2026-11",
+      {
+        paidBillPayments: {
+          "rent_2026-11-01": { accountId: "a1", enteredOn: "2026-12-25" },
+        },
+      },
+      updatedAt,
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        "reconciliations/2026-11/paidBillPayments/rent_2026-11-01": {
+          accountId: "a1",
+          enteredOn: "2026-12-01",
+        },
+      }),
+    );
+  });
+
   const daySent = async (
     accountBalance: number | null,
     valuesDate?: string,

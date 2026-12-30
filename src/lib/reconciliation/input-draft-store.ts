@@ -1,4 +1,8 @@
-import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
+import { todayCalendarDay } from "@/lib/calendar-day";
+import {
+  batchesByDay,
+  patchMadeOn,
+} from "@/lib/reconciliation/input-draft-batches";
 import {
   type Draft,
   type DraftState,
@@ -6,11 +10,10 @@ import {
   mapDrafts,
   type SendPatch,
 } from "@/lib/reconciliation/input-drafts";
-import {
-  type InputFieldKey,
-  type InputValue,
-  type InputValues,
-  toPatch,
+import type {
+  InputFieldKey,
+  InputValue,
+  InputValues,
 } from "@/lib/reconciliation/input-fields";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
@@ -22,27 +25,11 @@ export const SAVE_DEBOUNCE_MS = 800;
 export const SAVED_MARK_MS = 2000;
 
 /**
- * The patch for `values`, whose earliest edit was made on `day`. One sent on a
- * later day names it, so a balance typed before midnight, or retried days
- * later, keeps the day it was typed (#1352). A send otherwise means today.
- */
-function patchMadeOn(
-  values: InputValues,
-  day: CalendarDay | undefined,
-): ReconciliationPatch {
-  const patch = toPatch(values);
-  const hasBalance =
-    patch.accountBalances !== undefined || patch.holdingBalances !== undefined;
-  return hasBalance && day !== undefined && day < todayCalendarDay()
-    ? { ...patch, valuesDate: day }
-    : patch;
-}
-
-/**
  * The edits made on /reconcile that the month's stored inputs don't show yet.
  * Each edit is held as a draft over the stored value and sent after typing
  * pauses, or at once on `flush` (blur, month change, page hide). One request
- * carries every waiting field of a month. A draft stays shown until the stored
+ * carries every waiting field of a month, apart from balances typed on
+ * different days (`batchesByDay`). A draft stays shown until the stored
  * inputs catch up with it (`settle`), so nothing flickers back to the old
  * value, and a newer edit of the same field always wins over a late response.
  */
@@ -179,16 +166,20 @@ export class InputDraftStore {
         draft.status === "pending" ||
         (keepalive && (draft.status === "failed" || draft.status === "saving")),
     );
-    if (waiting.length === 0) return;
-    const sent = new Map(waiting.map(([key, draft]) => [key, draft.edit]));
-    const values: InputValues = Object.fromEntries(
-      waiting.map(([key, draft]) => [key, draft.value]),
-    );
-    const day = waiting.map(([, draft]) => draft.day).sort()[0];
-    this.update(month, sent, { status: "saving" });
+    const batches = batchesByDay(waiting);
     // A page-leaving send is never waited on, so it doesn't hold the month.
-    if (!keepalive) this.sending.add(month);
-    void this.deliver(month, patchMadeOn(values, day), sent, keepalive);
+    // Otherwise the later days' edits wait for the first request to return.
+    for (const { day, drafts: batch } of keepalive
+      ? batches
+      : batches.slice(0, 1)) {
+      const sent = new Map(batch.map(([key, draft]) => [key, draft.edit]));
+      const values: InputValues = Object.fromEntries(
+        batch.map(([key, draft]) => [key, draft.value]),
+      );
+      this.update(month, sent, { status: "saving" });
+      if (!keepalive) this.sending.add(month);
+      void this.deliver(month, patchMadeOn(values, day), sent, keepalive);
+    }
   }
 
   private async deliver(

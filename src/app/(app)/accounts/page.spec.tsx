@@ -426,6 +426,17 @@ describe("AccountsPage — updating a balance", () => {
     });
   });
 
+  it("saves the balance it already had as entered again (#1352)", async () => {
+    mocks.patch.mockResolvedValue(new Date());
+    renderPage();
+    updateCheckingTo("1500");
+    await waitFor(() => {
+      expect(mocks.patch).toHaveBeenCalledExactlyOnceWith(expect.any(String), {
+        accountBalances: { a1: 1500 },
+      });
+    });
+  });
+
   it("never sends a blank balance", () => {
     renderPage();
     updateCheckingTo("");

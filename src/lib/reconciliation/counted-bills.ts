@@ -91,22 +91,19 @@ export function heldPayments({
 }
 
 /**
- * Whether a payment is still marked not paid: until its account's balance is
- * entered on a day after the one the mark was made against. A mark made
- * against another account, as when the Bill's payer or Primary has changed,
- * stands, as holding too much is the safe side (#1335 would keep a posted
- * payment on the account that paid it).
+ * Whether a payment is still marked not paid: until the balance the mark was
+ * made against is entered on a later day. It goes by that account even if the
+ * Bill's payer or Primary has changed since: a mark that stands then holds the
+ * payment, the safe side, and one that has lapsed never comes back. (#1335
+ * would keep a posted payment on the account that paid it.)
  */
 function standsAsNotPaid(
   mark: BillPaidMark | undefined,
-  accountId: string,
-  enteredOn: CalendarDay,
+  cashEnteredOn: Record<string, CalendarDay | undefined>,
 ): boolean {
-  return (
-    mark !== undefined &&
-    mark !== true &&
-    (mark.accountId !== accountId || enteredOn <= mark.enteredOn)
-  );
+  if (mark === undefined || mark === true) return false;
+  const enteredOn = cashEnteredOn[mark.accountId];
+  return enteredOn === undefined || enteredOn <= mark.enteredOn;
 }
 
 /** Each payment on its account, the unassigned ones on `primaryId`. */
@@ -143,7 +140,7 @@ function placedOn(
         accountId,
         isPaid:
           mark === true ||
-          (isPaidByEntryDay && !standsAsNotPaid(mark, accountId, enteredOn)),
+          (isPaidByEntryDay && !standsAsNotPaid(mark, cashEnteredOn)),
         isPaidByEntryDay,
       },
     ];
