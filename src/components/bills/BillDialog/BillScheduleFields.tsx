@@ -10,12 +10,18 @@ import {
   type BillRepeat,
   defaultSecondDay,
 } from "@/lib/bills/bill-repeat";
-import { isCalendarDay } from "@/lib/dates";
+import {
+  type CalendarDay,
+  formatCalendarDayNoYear,
+  isCalendarDay,
+} from "@/lib/dates";
 
 export interface BillScheduleFieldsProps {
   idPrefix: string;
   repeat: BillRepeat;
   firstDue: string;
+  /** The day an empty `firstDue` stands for; without one, a day is required. */
+  defaultFirstDue: CalendarDay | undefined;
   /** What saving does to the Bill's day of the month, when a shorter month moved `firstDue`. */
   monthEndDay: MonthEndDueDay | undefined;
   secondDay: string;
@@ -26,6 +32,9 @@ export interface BillScheduleFieldsProps {
   onSecondDayChange: (secondDay: string) => void;
 }
 
+/** The id of the "Next due" field. */
+export const nextDueFieldId = (idPrefix: string) => `${idPrefix}-next-due`;
+
 /**
  * A Bill's schedule (#1291, design section 3): how often it repeats, the
  * day it is next due, and, twice a month, its second day of the month.
@@ -34,6 +43,7 @@ export function BillScheduleFields({
   idPrefix,
   repeat,
   firstDue,
+  defaultFirstDue,
   monthEndDay,
   secondDay,
   firstDueError,
@@ -43,7 +53,15 @@ export function BillScheduleFields({
   onSecondDayChange,
 }: BillScheduleFieldsProps) {
   const repeatId = `${idPrefix}-repeat`;
-  const monthEndNoteId = `${idPrefix}-month-end`;
+  const dueNoteId = `${idPrefix}-next-due-note`;
+  const dueNote =
+    monthEndDay !== undefined
+      ? monthEndDay.kind === "kept"
+        ? COPY.monthEndKept(monthEndDay)
+        : COPY.monthEndMoved(monthEndDay)
+      : defaultFirstDue !== undefined && firstDue === ""
+        ? COPY.nextDueDefault({ day: formatCalendarDayNoYear(defaultFirstDue) })
+        : undefined;
   return (
     <>
       <div className="flex flex-col gap-1">
@@ -64,20 +82,17 @@ export function BillScheduleFields({
         </Select>
       </div>
       <GoalFormField
-        id={`${idPrefix}-next-due`}
+        id={nextDueFieldId(idPrefix)}
         label={COPY.nextDueLabel}
+        optional={defaultFirstDue !== undefined}
         type="date"
         placeholder={COPY.dueDatePlaceholder}
         value={firstDue}
-        aria-describedby={
-          monthEndDay === undefined ? undefined : monthEndNoteId
-        }
+        aria-describedby={dueNote === undefined ? undefined : dueNoteId}
         note={
-          monthEndDay !== undefined && (
-            <p id={monthEndNoteId} className="text-xs text-muted-foreground">
-              {monthEndDay.kind === "kept"
-                ? COPY.monthEndKept(monthEndDay)
-                : COPY.monthEndMoved(monthEndDay)}
+          dueNote !== undefined && (
+            <p id={dueNoteId} className="text-xs text-muted-foreground">
+              {dueNote}
             </p>
           )
         }

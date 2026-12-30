@@ -81,7 +81,8 @@ Good to know:
   to the rewards card, so Reconcile never lists it). Household has the Phone and
   Water Bills. The app writes their payments on its first server read. On
   `/reconcile` Thrift Checking holds the month's Rent and Pursue Checking the
-  rest of its Bills. Older closed months have only their old monthly bills, so
+  rest of its Bills. A Ledger's page lists its Bills on their own tab
+  (`/ledgers/[id]?tab=bills`). Older closed months have only their old monthly bills, so
   `/reconcile` shows them closed with no result. To see the load
   error, on `/bills` make `window.fetch` reject URLs containing `/api/bills`,
   click a Bill and wait about 10 seconds for the retries.

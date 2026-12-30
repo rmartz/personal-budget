@@ -10,6 +10,7 @@ import {
   formFigures,
   replannedEdited,
 } from "@/components/bills/BillDialog/bill-form";
+import { defaultFirstDue } from "@/components/bills/BillDialog/bill-form-schedule";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
 import type { ProjectedFrom } from "@/lib/bills/edit-projection";
@@ -64,10 +65,17 @@ export function useBillForm({
     if (open) reset();
   }
 
+  const defaultDue = defaultFirstDue(form, today);
+  // An empty "Next due" counts as its default everywhere but in its field.
+  const dated: BillForm = {
+    ...form,
+    firstDue: form.firstDue === "" ? (defaultDue ?? "") : form.firstDue,
+  };
+
   // Each row mounts its Edit dialog closed: its 36-month projection waits
   // until it opens.
   const { hint, setAside } = open
-    ? formFigures(form, {
+    ? formFigures(dated, {
         freeMoney,
         projectedFrom,
         isEdit,
@@ -75,7 +83,7 @@ export function useBillForm({
         setAsideTouched,
       })
     : { hint: undefined, setAside: form.setAside };
-  const shown = { ...form, setAside };
+  const shown = { ...dated, setAside };
 
   const update = (change: Partial<BillForm>) => {
     setForm((current) => ({ ...current, ...change }));
@@ -88,10 +96,12 @@ export function useBillForm({
     onOpenChange(next);
   };
 
-  const handleSubmit = async () => {
+  /** `hasPartialDue`: "Next due" is half typed, which its value calls empty. */
+  const handleSubmit = async (hasPartialDue: boolean) => {
     if (isSubmitting) return;
     const found = {
       ...billFormErrors(shown, isEdit, today, freeMoney, formatCurrency),
+      ...(hasPartialDue ? { firstDue: COPY.nextDueInvalid } : {}),
       ...(lacksLedger
         ? {
             ledger: FORM_ERRORS_COPY.requiredField({ field: COPY.ledgerLabel }),
@@ -114,6 +124,7 @@ export function useBillForm({
   };
 
   return {
+    defaultDue,
     errors,
     form,
     handleOpenChange,

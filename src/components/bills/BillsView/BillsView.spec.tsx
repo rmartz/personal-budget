@@ -8,6 +8,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BILL_DUE_LINE_COPY } from "@/components/bills/BillDueLine/BillDueLine.copy";
+import { BILL_SUMMARY_COPY } from "@/components/bills/BillSummary";
 import {
   BILLS_VIEW_COPY as COPY,
   BillsView,
@@ -35,7 +36,16 @@ const vet = makeBillEntry({
 
 function renderView(props: Partial<BillsViewProps> = {}) {
   const handlers = { onAdd: vi.fn(), onDelete: vi.fn(), onEdit: vi.fn() };
-  render(<BillsView bills={[insurance, rent, vet]} {...handlers} {...props} />);
+  render(
+    <BillsView
+      accounts={[]}
+      bills={[insurance, rent, vet]}
+      cards={[]}
+      today="2027-01-10"
+      {...handlers}
+      {...props}
+    />,
+  );
   return handlers;
 }
 
@@ -52,12 +62,33 @@ describe("BillsView", () => {
     ).toEqual(["/bills/vet", "/bills/insurance", "/bills/rent"]);
   });
 
-  it("gives a Bill's Ledger, next due date and amount", () => {
+  it.each([
+    ["Ledger", COPY.ledger({ name: "Pets" })],
+    ["next due date", COPY.due({ day: "Feb 10" })],
+    ["amount", "$600.00"],
+    ["paid from", BILL_SUMMARY_COPY.paidFromPrimary],
+    ["period", "Every 6 months"],
+  ])("gives a Bill's %s", (_name, text) => {
     renderView();
-    expect(rowOf("Vet Plan")).toContain("Pets");
-    expect(rowOf("Vet Plan")).toContain("Feb 10");
-    expect(rowOf("Vet Plan")).toContain("$600.00");
+    expect(rowOf("Vet Plan")).toContain(text);
   });
+
+  it("gives the year of a payment that could be taken for this year's", () => {
+    const warehouse = makeBillEntry({
+      bill: { id: "club", name: "Warehouse Club" },
+      facts: dueOn("2028-01-03"),
+    });
+    renderView({ bills: [warehouse] });
+    expect(rowOf("Warehouse Club")).toContain("Jan 3, 2028");
+  });
+
+  it.each(["accounts", "cards"])(
+    "leaves out what pays a Bill until the %s load",
+    (missing) => {
+      renderView({ [missing]: undefined });
+      expect(rowOf("Rent")).not.toContain(BILL_SUMMARY_COPY.paidFromPrimary);
+    },
+  );
 
   it("marks an amount that is an estimate, and no other", () => {
     const water = makeBillEntry({

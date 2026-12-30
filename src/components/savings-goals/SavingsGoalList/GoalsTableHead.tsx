@@ -1,7 +1,7 @@
 "use client";
 
 import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
-import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
+import { SAVINGS_GOAL_LIST_COPY as COPY } from "@/components/savings-goals/copy";
 import {
   GOALS_ACTIONS_CELL,
   GOALS_CELL,
@@ -10,46 +10,57 @@ import {
 import { cn } from "@/lib/utils";
 
 export interface GoalsTableHeadProps {
-  /** Budgets are listed too: the headings name both. */
-  listsBudgets: boolean;
+  /** What the rows are, which the headings name. */
+  lists: GoalsTableContent;
 }
 
+type GoalsTableContent = "bills" | "budgets-goals" | "goals";
+
+const COLUMNS = {
+  bills: {
+    amount: COPY.columnSetAside,
+    name: COPY.columnNameBill,
+    progress: COPY.columnNextPayment,
+    target: COPY.columnRepeats,
+  },
+  "budgets-goals": {
+    amount: COPY.columnAvailableWithBudgets,
+    name: COPY.columnNameWithBudgets,
+    progress: COPY.columnProgress,
+    target: COPY.columnTargetWithBudgets,
+  },
+  goals: {
+    amount: COPY.columnFunded,
+    name: COPY.columnName,
+    progress: COPY.columnProgress,
+    target: COPY.columnTarget,
+  },
+} satisfies Record<GoalsTableContent, Record<string, string>>;
+
 /**
- * The Budgets & Goals table's headings. In a narrow card Progress and
- * Target are hidden with their columns, as is Priority (#1262).
+ * The headings of a Ledger's Budgets & Goals table, or of its Bills table
+ * (#1346). In a narrow card the Priority column and the last two are hidden
+ * (#1262).
  */
-export function GoalsTableHead({ listsBudgets }: GoalsTableHeadProps) {
+export function GoalsTableHead({ lists }: GoalsTableHeadProps) {
+  const columns = COLUMNS[lists];
   return (
     <thead>
       <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
         {/* The drag handles' column (#1171). */}
         <th className="w-0 p-0 pl-1">
-          <span className="sr-only">
-            {SAVINGS_GOAL_LIST_COPY.columnReorder}
-          </span>
+          <span className="sr-only">{COPY.columnReorder}</span>
         </th>
         <th className={cn(GOALS_WIDE_ONLY_CELL, "text-center")}>
-          {SAVINGS_GOAL_LIST_COPY.columnPriority}
+          {COPY.columnPriority}
         </th>
-        <th className={GOALS_CELL}>
-          {listsBudgets
-            ? SAVINGS_GOAL_LIST_COPY.columnNameWithBudgets
-            : SAVINGS_GOAL_LIST_COPY.columnName}
-        </th>
-        <th className={cn(GOALS_CELL, "text-right")}>
-          {listsBudgets
-            ? SAVINGS_GOAL_LIST_COPY.columnAvailableWithBudgets
-            : SAVINGS_GOAL_LIST_COPY.columnFunded}
-        </th>
-        <th className={GOALS_WIDE_ONLY_CELL}>
-          {SAVINGS_GOAL_LIST_COPY.columnProgress}
-        </th>
+        <th className={GOALS_CELL}>{columns.name}</th>
+        <th className={cn(GOALS_CELL, "text-right")}>{columns.amount}</th>
+        <th className={GOALS_WIDE_ONLY_CELL}>{columns.progress}</th>
         {/* Target comes last: what a goal has and how far along it is
             matter most (#826 UAT). */}
         <th className={cn(GOALS_WIDE_ONLY_CELL, "text-right")}>
-          {listsBudgets
-            ? SAVINGS_GOAL_LIST_COPY.columnTargetWithBudgets
-            : SAVINGS_GOAL_LIST_COPY.columnTarget}
+          {columns.target}
         </th>
         {/* The actions take no column width with a pointer that can hover:
             they float over the row's end (#826 UAT). So the heading is for
@@ -62,9 +73,7 @@ export function GoalsTableHead({ listsBudgets }: GoalsTableHeadProps) {
             HOVER_ROW_ACTIONS_CELL,
           )}
         >
-          <span className="sr-only">
-            {SAVINGS_GOAL_LIST_COPY.columnActions}
-          </span>
+          <span className="sr-only">{COPY.columnActions}</span>
         </th>
       </tr>
     </thead>

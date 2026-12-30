@@ -13,8 +13,11 @@ import {
 } from "@/lib/bills/bill-repeat";
 import {
   type CalendarDay,
+  calendarDayMonth,
   calendarDayOfMonth,
+  firstCalendarDayOfMonth,
   isCalendarDay,
+  shiftIsoMonth,
 } from "@/lib/dates";
 import type { Cadence } from "@/lib/schedule";
 
@@ -55,6 +58,20 @@ export function loadedSchedule(
     repeat: repeatOf(cadence) ?? "month",
     secondDay: otherDay === undefined ? "" : String(otherDay),
   };
+}
+
+/**
+ * The day an empty "Next due" stands for: the 1st of next month on a new
+ * monthly Bill (#1346). Undefined on every other schedule and on an edit,
+ * which must name their day.
+ */
+export function defaultFirstDue(
+  form: Pick<ScheduleForm, "loaded" | "repeat">,
+  today: CalendarDay,
+): CalendarDay | undefined {
+  return form.loaded === undefined && form.repeat === "month"
+    ? firstCalendarDayOfMonth(shiftIsoMonth(calendarDayMonth(today), 1))
+    : undefined;
 }
 
 /** The second day of the month a twice-a-month Bill falls due on, as typed. */

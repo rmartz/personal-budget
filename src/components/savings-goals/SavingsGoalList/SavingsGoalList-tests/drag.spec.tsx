@@ -300,3 +300,61 @@ describe("SavingsGoalListView — dragging (#1171)", () => {
     ]);
   });
 });
+
+describe("SavingsGoalListView — dragging around Bills not listed (#1346)", () => {
+  const bill: FundedBudget["bill"] = { nextDueOn: "2027-01-15" };
+
+  /** Budgets and Bills in one order; the Bills are on the other tab. */
+  function renderBudgets(items: FundedBudget[], lists?: "bills") {
+    const onReorder = vi.fn().mockResolvedValue(undefined);
+    renderWideLayout(
+      <SavingsGoalListView
+        budgets={{ items, onEdit: vi.fn(), spent: {}, spentThisMonth: {} }}
+        goals={[]}
+        lists={lists}
+        onDelete={vi.fn()}
+        onEdit={vi.fn()}
+        onReorder={onReorder}
+      />,
+    );
+    return { onReorder };
+  }
+
+  it("saves the whole shared order, the Bills between included", async () => {
+    const { onReorder } = renderBudgets([
+      makeBudget("food", "Food", 1),
+      { ...makeBudget("rent", "Rent", 2), bill },
+      makeBudget("fuel", "Fuel", 3),
+    ]);
+    await dragWithKeys("Fuel", -1);
+    await waitFor(() => {
+      expect(onReorder).toHaveBeenCalledWith("fuel", ["fuel", "food", "rent"]);
+    });
+  });
+
+  it("puts a budget dropped on the first row ahead of a Bill that shares its priority", async () => {
+    const { onReorder } = renderBudgets([
+      { ...makeBudget("rent", "Rent", 1), bill },
+      makeBudget("food", "Food", 1),
+      makeBudget("fuel", "Fuel", 2),
+    ]);
+    await dragWithKeys("Fuel", -1);
+    await waitFor(() => {
+      expect(onReorder).toHaveBeenCalledWith("fuel", ["fuel", "food", "rent"]);
+    });
+  });
+
+  it("keeps a row's number in the shared order", () => {
+    renderBudgets([
+      makeBudget("food", "Food", 1),
+      { ...makeBudget("rent", "Rent", 2), bill },
+      makeBudget("fuel", "Fuel", 3),
+    ]);
+    expect(
+      screen
+        .getAllByRole("row")
+        .slice(1)
+        .map(({ textContent }) => /\d/.exec(textContent)?.[0]),
+    ).toEqual(["1", "3"]);
+  });
+});

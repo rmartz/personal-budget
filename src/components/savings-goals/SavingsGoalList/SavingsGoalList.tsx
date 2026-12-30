@@ -13,7 +13,11 @@ import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListI
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import { Card } from "@/components/ui/card";
-import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type FundedBudget,
+  type FundedGoal,
+  isBill,
+} from "@/lib/firebase/schema/savings-goals";
 import { groupRanks, reorderedPriorities } from "@/lib/goal-reorder";
 import type { GoalEtas } from "@/lib/ledger-goal-etas";
 
@@ -30,6 +34,12 @@ export interface SavingsGoalListViewProps {
    * themselves (#1064).
    */
   budgets?: SavingsGoalListBudgets;
+  /**
+   * Which of them to list (#1346): the budgets that aren't Bills with the
+   * goals, or the Bills alone. Bills and the other budgets still share one
+   * order, so each keeps its number and its place in it.
+   */
+  lists?: "bills" | "budgets-goals";
   /**
    * Show only the first this many goals in priority order: a positive whole
    * number. A goal dragged within them keeps its place ahead of the hidden
@@ -50,8 +60,18 @@ export interface SavingsGoalListViewProps {
   onReorder: (goalId: string, order: readonly string[]) => Promise<void>;
 }
 
-function byPriority<T extends { priority: number }>(items: T[]): T[] {
-  return [...items].sort((a, b) => a.priority - b.priority);
+/**
+ * `items` by priority. Among those that share one, the rows `isShown` keeps
+ * come first, so a row dropped above them never lands after a hidden one.
+ */
+function byPriority<T extends { priority: number }>(
+  items: T[],
+  isShown: (item: T) => boolean = () => true,
+): T[] {
+  return [...items].sort(
+    (a, b) =>
+      a.priority - b.priority || Number(isShown(b)) - Number(isShown(a)),
+  );
 }
 
 /** A move still saving: the dropped id and its group's order (#864). */
@@ -85,6 +105,7 @@ export function SavingsGoalListView({
   goalEtas,
   ledger,
   budgets,
+  lists = "budgets-goals",
   limit,
   onDelete,
   onEdit,
@@ -98,15 +119,18 @@ export function SavingsGoalListView({
   const [pendingMove, setPendingMove] = useState<PendingMove>();
   // One row of the table swiped open at a time, budget or goal.
   const swipeRow = useSwipeOpenRow();
+  const listsBills = lists === "bills";
+  const isShownBudget = (budget: FundedBudget) => isBill(budget) === listsBills;
   const budgetItems = byPriority(
     withPendingMove(budgets?.items ?? [], pendingMove),
+    isShownBudget,
   );
+  const shownBudgets = budgetItems.filter(isShownBudget);
   const goalItems = byPriority(withPendingMove(goals, pendingMove));
   // The # column numbers each group from 1 (#1064).
   const ranks = new Map([...groupRanks(budgetItems), ...groupRanks(goalItems)]);
-  const shownGoals =
-    limit === undefined ? goalItems : goalItems.slice(0, limit);
-  const listsBudgets = budgetItems.length > 0;
+  const shownGoals = listsBills ? [] : goalItems.slice(0, limit);
+  const hasBudgets = shownBudgets.length > 0;
 
   async function handleMove(goalId: string, order: string[]) {
     if (reorderSavingRef.current) return;
@@ -123,9 +147,11 @@ export function SavingsGoalListView({
   }
   const reorderSaving = pendingMove !== undefined;
 
-  return budgetItems.length + goalItems.length === 0 ? (
+  return shownBudgets.length + shownGoals.length === 0 ? (
     <p className="py-8 text-center text-muted-foreground">
-      {SAVINGS_GOAL_LIST_COPY.emptyStateMessage}
+      {listsBills
+        ? SAVINGS_GOAL_LIST_COPY.emptyBillsMessage
+        : SAVINGS_GOAL_LIST_COPY.emptyStateMessage}
     </p>
   ) : (
     // The card is a size container, so the table's narrow layout follows
@@ -136,11 +162,15 @@ export function SavingsGoalListView({
     <Card className="@container overflow-hidden">
       <div className="relative overflow-x-auto" data-goals-scroller>
         <table className="w-full">
-          <GoalsTableHead listsBudgets={listsBudgets} />
+          <GoalsTableHead
+            lists={
+              listsBills ? "bills" : hasBudgets ? "budgets-goals" : "goals"
+            }
+          />
           {/* A budget is only listed when `budgets` is given. */}
-          {budgets !== undefined && listsBudgets && (
+          {budgets !== undefined && hasBudgets && (
             <SortableGroup
-              items={budgetItems}
+              items={shownBudgets}
               groupIds={budgetItems.map((budget) => budget.id)}
               disabled={reorderSaving}
               onMove={(id, order) => {

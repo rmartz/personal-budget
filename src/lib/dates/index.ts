@@ -24,6 +24,7 @@ export {
   calendarDayNumber,
   calendarDayOfMonth,
   daysInIsoMonth,
+  formatCalendarDayNear,
   lastCalendarDayOfIsoMonth,
 } from "@/lib/dates/days";
 export {

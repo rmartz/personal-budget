@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import type { BillDialogProps } from "@/components/bills/BillDialog";
 import type { LedgerDetailBills } from "@/components/ledger-detail/ledger-budgets-list";
+import type { LedgerTab } from "@/components/ledger-detail/ledger-tab";
 import { useCreditCards } from "@/hooks/use-credit-cards";
 import {
   type OpeningFreeMoneyInput,
@@ -15,12 +16,14 @@ import { createBill, updateBill } from "@/services/bills";
 /**
  * A Ledger page's Bills (#1291): its Add bill dialog, and what its Bill rows
  * edit with. The dialog's "Already set aside" defaults from the Ledger's
- * free money when it opened, as a new Budget's opening does.
+ * free money when it opened, as a new Budget's opening does. `selectTab` opens
+ * the Bills tab once one is added (#1346).
  */
 export function useLedgerBills(
   uid: string,
   ledgerId: string,
   freeMoneyInput: OpeningFreeMoneyInput,
+  selectTab: (tab: LedgerTab) => void,
 ): { addDialog: BillDialogProps; bills: LedgerDetailBills } {
   const { loadedCards } = useCreditCards(uid);
   const { loadedAccounts } = useReconciliationAccounts(uid);
@@ -36,7 +39,10 @@ export function useLedgerBills(
       onOpenChange: (open) => {
         if (!open) setOpenedAt(undefined);
       },
-      onSubmit: (input) => createBill(uid, ledgerId, input),
+      onSubmit: async (input) => {
+        await createBill(uid, ledgerId, input);
+        selectTab("bills");
+      },
     },
     bills: {
       accounts: loadedAccounts,

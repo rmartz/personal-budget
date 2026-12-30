@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 describe("BillDueLine", () => {
   it("shows the payment's amount and day", () => {
-    render(<BillDueLine facts={makeBillEntry().facts} />);
+    render(<BillDueLine facts={makeBillEntry().facts} today="2027-01-10" />);
     expect(
       screen.getByText(
         BILL_DUE_LINE_COPY.dueLabel({ amount: "$600.00", day: "Mar 3" }),
@@ -25,7 +25,7 @@ describe("BillDueLine", () => {
         nextPayment: { amount: 60, dueOn: "2027-03-03", estimated: true },
       },
     });
-    render(<BillDueLine facts={facts} />);
+    render(<BillDueLine facts={facts} today="2027-01-10" />);
     expect(
       screen.getByText(
         BILL_DUE_LINE_COPY.estimatedDueLabel({
@@ -36,8 +36,19 @@ describe("BillDueLine", () => {
     ).toBeDefined();
   });
 
+  it("gives the year of a day far into next year", () => {
+    render(<BillDueLine facts={makeBillEntry().facts} today="2026-06-10" />);
+    expect(
+      screen.getByText(
+        BILL_DUE_LINE_COPY.dueLabel({ amount: "$600.00", day: "Mar 3, 2027" }),
+      ),
+    ).toBeDefined();
+  });
+
   it("offers the warning only when the payment overdraws its Ledger", () => {
-    const { rerender } = render(<BillDueLine facts={makeBillEntry().facts} />);
+    const { rerender } = render(
+      <BillDueLine facts={makeBillEntry().facts} today="2027-01-10" />,
+    );
     expect(screen.queryByRole("button")).toBeNull();
     rerender(
       <BillDueLine

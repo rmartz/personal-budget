@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useBillActions, useBills } from "@/hooks/use-bills";
 import { useCreditCards } from "@/hooks/use-credit-cards";
 import { useLedgers } from "@/hooks/use-ledgers";
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
 import type { BillEntry } from "@/lib/bills/bill-entry";
 
@@ -18,6 +19,7 @@ export default function BillsPage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const { bills, error, isLoading } = useBills(uid);
+  const today = usePostedThroughDay();
   const { deleteBill, editBill } = useBillActions(uid);
   const { ledgers } = useLedgers(uid);
   const { loadedCards } = useCreditCards(uid);
@@ -41,7 +43,9 @@ export default function BillsPage() {
   return (
     <>
       <BillsView
+        accounts={loadedAccounts}
         bills={bills}
+        cards={loadedCards}
         hasError={error !== undefined}
         isLoading={isLoading}
         onAdd={
@@ -53,6 +57,7 @@ export default function BillsPage() {
         }
         onDelete={setDeleting}
         onEdit={setEditing}
+        today={today}
       />
       {addingSince !== undefined && (
         <AddBillDialog

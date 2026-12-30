@@ -26,6 +26,7 @@ export const BILL_DIALOG_COPY = {
     "Each payment is written to the Ledger ahead of its due day. The Ledger sets money aside for it every month.",
   newTitle: "New Bill",
   nextDueBeforeToday: "The next payment can't be due before today.",
+  nextDueDefault: ({ day }: { day: string }) => `${day} unless you pick a day.`,
   nextDueInvalid: "Enter a date.",
   nextDueLabel: "Next due",
   repeatLabel: "Repeats",

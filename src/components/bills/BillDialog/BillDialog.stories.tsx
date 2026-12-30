@@ -38,14 +38,16 @@ export const NewChoosingLedger: Story = {
   },
 };
 
-/** The tab for a Bill that costs the same every time. */
-export const NewSameEveryTime: Story = {
+/** The tab for a Bill whose amount varies. */
+export const NewVaries: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      await body.findByRole("tab", { name: BILL_DIALOG_COPY.fixedLabel }),
+      await body.findByRole("tab", { name: BILL_DIALOG_COPY.variesLabel }),
     );
-    await expect(body.getByText(BILL_DIALOG_COPY.fixedHint)).toBeDefined();
+    await expect(
+      body.getByText(BILL_DIALOG_COPY.estimatedAmountHint),
+    ).toBeDefined();
   },
 };
 
@@ -63,7 +65,7 @@ export const NewEverySixMonths: Story = {
       "Car Insurance",
     );
     await userEvent.type(
-      body.getByLabelText(BILL_DIALOG_COPY.estimatedAmountLabel),
+      body.getByLabelText(BILL_DIALOG_COPY.amountLabel),
       "600",
     );
     await userEvent.selectOptions(
@@ -139,6 +141,7 @@ function renderMonthEndDay(monthEndDay: MonthEndDueDay) {
       idPrefix="bill"
       repeat="month"
       firstDue="2027-02-28"
+      defaultFirstDue={undefined}
       monthEndDay={monthEndDay}
       secondDay=""
       firstDueError={undefined}

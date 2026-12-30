@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BILL_DUE_LINE_COPY } from "@/components/bills/BillDueLine";
 import {
@@ -11,7 +11,14 @@ import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { SavingsGoalBill } from "@/lib/firebase/schema/savings-goals";
 
-afterEach(cleanup);
+// Whether a due day shows its year is told from today.
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2027-01-10T12:00:00"), toFake: ["Date"] });
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const accounts = [
   {

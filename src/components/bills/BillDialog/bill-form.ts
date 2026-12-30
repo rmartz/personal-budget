@@ -54,7 +54,8 @@ export function billFormOf(
   return {
     amount: bill === undefined ? "" : String(bill.periodAmount),
     firstDue: loaded?.firstDue ?? "",
-    isFixed: bill?.isFixed ?? false,
+    // Most Bills are the same every time, so a new one starts so (#1346).
+    isFixed: bill?.isFixed ?? true,
     loaded,
     name: bill?.name ?? "",
     paidFrom: paidFromOf(bill ?? {}),
