@@ -49,6 +49,15 @@ describe("ReconcileBalanceInputsView — the entry day (#1352)", () => {
     expect(onReenter).toHaveBeenCalledExactlyOnceWith("thrift");
   });
 
+  it("keeps the focus on its line, as the button then goes", () => {
+    renderEntered({ thrift: "2026-12-01" });
+    fireEvent.click(stillCorrect()!);
+    expect(document.activeElement?.textContent).toContain(
+      COPY.enteredOn({ day: "Dec 1" }),
+    );
+    expect(document.activeElement?.tagName).toBe("P");
+  });
+
   it("offers nothing for a balance entered today", () => {
     renderEntered({ thrift: "2026-12-10" });
     expect(screen.getByText(COPY.enteredToday)).toBeDefined();

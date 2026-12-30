@@ -15,6 +15,7 @@ const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.clearAllMocks();
 });
 
@@ -114,7 +115,6 @@ describe("patchReconciliation", () => {
     vi.useFakeTimers({ now: new Date(2026, 9, 12, 23, 30) });
     fetchMock.mockResolvedValue(jsonResponse({ updatedAt }));
     await patchReconciliation("2026-10", { accountBalances: { a1: 5 } });
-    vi.useRealTimers();
     const [, request] = fetchMock.mock.lastCall as [string, { body: string }];
     expect(JSON.parse(request.body)).toEqual({
       accountBalances: { a1: 5 },

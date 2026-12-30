@@ -95,19 +95,17 @@ export function heldPayments({
  * made against is entered on a later day. If the Bill's payer or Primary has
  * changed since, the balance of the account that now pays it must be later
  * too, or a balance the user never looked at again could count the payment as
- * paid. Until then it is held, the safe side. A deleted account's balance can
- * never be entered again, so only the payer's counts then. (#1335 would keep a
- * posted payment on the account that paid it.)
+ * paid. Until then it is held, the safe side. A deleted account's day never
+ * moves on, so its payment is held until the user checks its box. (#1335 would
+ * keep a posted payment on the account that paid it.)
  */
 function standsAsNotPaid(
   mark: BillPaidMark | undefined,
   accountId: string,
-  accounts: ReconciliationAccount[],
   cashEnteredOn: Record<string, CalendarDay | undefined>,
 ): boolean {
   if (mark === undefined || mark === true) return false;
-  const marked = accounts.filter(({ id }) => id === mark.accountId);
-  return [accountId, ...marked.map(({ id }) => id)].some((id) => {
+  return [accountId, mark.accountId].some((id) => {
     const enteredOn = cashEnteredOn[id];
     return enteredOn === undefined || enteredOn <= mark.enteredOn;
   });
@@ -148,7 +146,7 @@ function placedOn(
         isPaid:
           mark === true ||
           (isPaidByEntryDay &&
-            !standsAsNotPaid(mark, accountId, accounts, cashEnteredOn)),
+            !standsAsNotPaid(mark, accountId, cashEnteredOn)),
         isPaidByEntryDay,
       },
     ];

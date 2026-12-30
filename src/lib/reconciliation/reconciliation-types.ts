@@ -160,8 +160,8 @@ export interface ReconciliationResult {
   /** The account every account transfer goes to or from. */
   primaryAccountId?: string;
   /**
-   * The primary account was worked out (`countedBills`) rather than
-   * chosen by the user. Always true until there is a setting to choose it.
+   * The primary account was worked out (`countedBills`) rather than chosen by
+   * the user.
    */
   primaryInferred?: boolean;
   /** Still to invest this month (+ buy) or to sell (−), after posture. */

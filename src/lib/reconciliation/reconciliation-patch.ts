@@ -47,10 +47,11 @@ export const reconciliationPatchSchema = z
       .record(idSchema, billPaidMarkSchema.nullable())
       .optional(),
     /**
-     * The user's today (#1080): a holding balance set or cleared is also
-     * that day's entry in the holding's value history, when the day falls in
-     * the month, and a cash balance keeps it as the day it was entered
-     * (#1352). Without it, the server's today is used.
+     * The user's own day the balances were entered (#1080): today, or an
+     * earlier one for an edit only being sent now (#1352). A holding balance
+     * set or cleared is also that day's entry in the holding's value history,
+     * when the day falls in the month, and a cash balance keeps it as the day
+     * it was entered. Without it, the earliest day it is anywhere is used.
      */
     valuesDate: calendarDaySchema.optional(),
   })
@@ -68,14 +69,13 @@ export function patchPaths(
 ): Record<string, number | null> {
   const { alreadyInvestedThisMonth, cardBalances } = patch;
   // `valuesDate` names a day, not an input, so it is no path of the month's.
-  // Paid marks have their days bounded, by `paidMarkPaths` on the server.
-  const byId = {
+  const amounts = {
     accountBalances: patch.accountBalances ?? {},
     holdingBalances: patch.holdingBalances ?? {},
   };
   return {
     ...Object.fromEntries(
-      Object.entries(byId).flatMap(([group, values]) =>
+      Object.entries(amounts).flatMap(([group, values]) =>
         Object.entries(values).map(([id, value]) => [`${group}/${id}`, value]),
       ),
     ),
