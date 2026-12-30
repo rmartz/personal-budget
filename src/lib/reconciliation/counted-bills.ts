@@ -1,7 +1,9 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import type { BillPaidMark } from "@/lib/firebase/schema/reconciliations";
 import {
   highestTarget,
   tierAnchor,
@@ -56,7 +58,8 @@ export type CountedBillsInputs = Pick<
  * on the Everyday account its Bill names, or else on the Primary account.
  * Everyday holds each in full (`heldPayments`) until it counts as paid (#1352):
  * when it is dated before the day its account's balance was entered, or when
- * the user says so. A correction either way outlasts a newer balance. One
+ * the user says so. A payment marked paid stays paid. One marked not paid is
+ * held until that account's balance is entered on a later day. One
  * dated on the entry day is held, since holding too much is safer than showing
  * cash that isn't spare. The month's Ledger figures already count them all as
  * paid (`isInMonthFigures`), so Long-term never holds the same money. The day
@@ -87,6 +90,25 @@ export function heldPayments({
   return payments.filter(({ isPaid }) => !isPaid);
 }
 
+/**
+ * Whether a payment is still marked not paid: until its account's balance is
+ * entered on a day after the one the mark was made against. A mark made
+ * against another account, as when the Bill's payer or Primary has changed,
+ * stands, as holding too much is the safe side (#1335 would keep a posted
+ * payment on the account that paid it).
+ */
+function standsAsNotPaid(
+  mark: BillPaidMark | undefined,
+  accountId: string,
+  enteredOn: CalendarDay,
+): boolean {
+  return (
+    mark !== undefined &&
+    mark !== true &&
+    (mark.accountId !== accountId || enteredOn <= mark.enteredOn)
+  );
+}
+
 /** Each payment on its account, the unassigned ones on `primaryId`. */
 function placedOn(
   {
@@ -112,13 +134,16 @@ function placedOn(
       accountBalances[accountId] === undefined
         ? undefined
         : cashEnteredOn[accountId];
+    const mark = paidBillPayments[payment.id];
     const isPaidByEntryDay =
       enteredOn !== undefined && payment.date < enteredOn;
     return [
       {
         ...payment,
         accountId,
-        isPaid: paidBillPayments[payment.id] ?? isPaidByEntryDay,
+        isPaid:
+          mark === true ||
+          (isPaidByEntryDay && !standsAsNotPaid(mark, accountId, enteredOn)),
         isPaidByEntryDay,
       },
     ];

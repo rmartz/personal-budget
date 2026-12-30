@@ -22,6 +22,22 @@ import {
  * the Ledgers (#1291), are dropped on read.
  */
 
+/**
+ * A correction to whether a Bill payment counts as paid (#1352). `true` is
+ * paid, for good: money that has left stays gone. Not paid says only that one
+ * balance still had the money in it, the one of `accountId` entered on
+ * `enteredOn`, so it lapses once that account's balance is entered on a later
+ * day.
+ */
+export const billPaidMarkSchema = z.union([
+  z.literal(true),
+  z
+    .object({ accountId: z.string().min(1), enteredOn: calendarDaySchema })
+    .strict(),
+]);
+
+export type BillPaidMark = z.infer<typeof billPaidMarkSchema>;
+
 const amountsSchema = z.record(z.string(), z.number());
 
 // Either balance is absent while the month is only partly entered.
@@ -45,7 +61,7 @@ const FirebaseReconciliationSchema = z.object({
   holdingBalancesUpdatedAt: z.record(z.string(), z.iso.datetime()).optional(),
   // A mark that can't be read counts as none, as an entry day does.
   paidBillPayments: z
-    .record(z.string(), z.boolean().optional().catch(undefined))
+    .record(z.string(), billPaidMarkSchema.optional().catch(undefined))
     .optional(),
   updatedAt: z.iso.datetime().optional(),
 });
@@ -106,11 +122,11 @@ export interface Reconciliation {
   month: string;
   /**
    * The user's corrections to which Bill payments count as paid (#1352), by
-   * transaction id: `true` for paid, `false` for not. A payment with none goes
+   * transaction id. A payment with none, or whose correction has lapsed, goes
    * by the day its account's balance was entered (`countedBills`). One whose
    * payment was deleted or moved to another month does nothing.
    */
-  paidBillPayments?: Record<string, boolean | undefined>;
+  paidBillPayments?: Record<string, BillPaidMark | undefined>;
   /** When an input was last written; absent on a record that predates it. */
   updatedAt?: Date;
 }

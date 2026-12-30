@@ -114,7 +114,12 @@ describe("cardBalancesPatch", () => {
 describe("paidBillPayments (#1352)", () => {
   it.each([
     ["marks a payment paid", true, true],
-    ["marks one not paid", false, true],
+    [
+      "marks one not paid",
+      { accountId: "checking", enteredOn: "2026-12-06" },
+      true,
+    ],
+    ["refuses not paid without its balance", false, false],
     ["takes a mark away with null", null, true],
     ["refuses anything else", 1, false],
   ])("%s", (_name, mark, valid) => {

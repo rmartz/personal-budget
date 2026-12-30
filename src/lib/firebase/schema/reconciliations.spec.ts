@@ -101,11 +101,14 @@ describe("firebaseToReconciliation — Bills marked paid (#1352)", () => {
     expect(
       firebaseToReconciliation("2026-11", {
         paidBillPayments: {
-          "phone_2026-11-01": false,
+          "phone_2026-11-01": { accountId: "a1", enteredOn: "2026-11-06" },
           "rent_2026-11-01": true,
         },
       }).paidBillPayments,
-    ).toEqual({ "phone_2026-11-01": false, "rent_2026-11-01": true });
+    ).toEqual({
+      "phone_2026-11-01": { accountId: "a1", enteredOn: "2026-11-06" },
+      "rent_2026-11-01": true,
+    });
   });
 
   it("keeps the month when a mark can't be read", () => {

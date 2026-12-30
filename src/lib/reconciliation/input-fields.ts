@@ -1,4 +1,5 @@
 import type {
+  BillPaidMark,
   CardBalances,
   Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
@@ -35,10 +36,10 @@ export function paidBillKey(transactionId: string): InputFieldKey {
 }
 
 /**
- * An amount, or whether a Bill payment is paid; `undefined` is a blank
+ * An amount, or a correction to whether a Bill payment is paid; `undefined` is a blank
  * (cleared) input or a payment with no correction.
  */
-export type InputValue = boolean | number | undefined;
+export type InputValue = BillPaidMark | number | undefined;
 
 /** A value per input. */
 export type InputValues = Record<InputFieldKey, InputValue>;
@@ -62,7 +63,7 @@ export function toPatch(values: InputValues): ReconciliationPatch {
     } else if (group === "paidBillPayments" && id) {
       patch.paidBillPayments = {
         ...patch.paidBillPayments,
-        [id]: typeof value === "boolean" ? value : null,
+        [id]: typeof value === "number" ? null : (value ?? null),
       };
     }
   }
@@ -77,7 +78,7 @@ export interface ShownInputs {
   cardBalances: Record<string, CardBalances | undefined>;
   holdingBalances: Record<string, number | undefined>;
   /** Corrections to which Bill payments are paid, by transaction id (#1352). */
-  paidBillPayments: Record<string, boolean | undefined>;
+  paidBillPayments: Record<string, BillPaidMark | undefined>;
 }
 
 /**
@@ -107,7 +108,7 @@ export function shownInputs(
       shown[group][id] = amount;
     } else if (group === "paidBillPayments" && id) {
       shown.paidBillPayments[id] =
-        typeof value === "boolean" ? value : undefined;
+        typeof value === "number" ? undefined : value;
     }
   }
   return shown;

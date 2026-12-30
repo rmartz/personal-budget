@@ -145,6 +145,15 @@ describe("deriveLiveMonth — paid Bills (#1352)", () => {
       "dated before its balance's entry day",
       { accountBalancesEnteredOn: { checking: "2026-11-06" } },
     ],
+    [
+      "marked not paid against an earlier balance",
+      {
+        accountBalancesEnteredOn: { checking: "2026-11-09" },
+        paidBillPayments: {
+          "rent_2026-11-05": { accountId: "checking", enteredOn: "2026-11-06" },
+        },
+      },
+    ],
   ])("holds nothing for a Bill payment %s", async (_name, inputs) => {
     useUser({
       budgetLedgerTransactions: {

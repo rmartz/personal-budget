@@ -50,13 +50,21 @@ const sentPatch = () => vi.mocked(patchReconciliation).mock.lastCall?.[1];
 describe("useReconciliationInputs — setBillPaid (#1352)", () => {
   it.each([
     ["marks one held by its date as paid", false, true, true],
-    ["marks one paid by its date as not paid", true, false, false],
+    [
+      "ties one marked not paid to the balance it is still in",
+      true,
+      false,
+      { accountId: "checking", enteredOn: "2026-12-01" },
+    ],
     ["takes the mark away when set back to paid by its date", true, true, null],
     ["takes the mark away when set back to held", false, false, null],
   ])("%s", (_name, isPaidByEntryDay, isPaid, sent) => {
     const result = renderInputs();
     act(() => {
-      result.current.setBillPaid({ id: "rent", isPaidByEntryDay }, isPaid);
+      result.current.setBillPaid(
+        { accountId: "checking", id: "rent", isPaidByEntryDay },
+        isPaid,
+      );
     });
     expect(sentPatch()).toEqual({ paidBillPayments: { rent: sent } });
   });

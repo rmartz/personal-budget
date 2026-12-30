@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { calendarDaySchema } from "@/lib/calendar-day";
+import { billPaidMarkSchema } from "@/lib/firebase/schema/reconciliations";
 
 /**
  * Input contract for `PATCH /api/reconciliations/{month}`: the inputs that
@@ -39,10 +40,12 @@ export const reconciliationPatchSchema = z
     holdingBalances: amountsPatchSchema.optional(),
     /**
      * Corrections to which Bill payments count as paid (#1352), by
-     * transaction id: paid, not paid, or `null` to go by the day the balance
-     * was entered again. None changes the payment itself.
+     * transaction id: a mark (`billPaidMarkSchema`), or `null` to go by the
+     * day the balance was entered. None changes the payment itself.
      */
-    paidBillPayments: z.record(idSchema, z.boolean().nullable()).optional(),
+    paidBillPayments: z
+      .record(idSchema, billPaidMarkSchema.nullable())
+      .optional(),
     /**
      * The user's today (#1080): a holding balance set or cleared is also
      * that day's entry in the holding's value history, when the day falls in

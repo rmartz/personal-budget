@@ -115,10 +115,11 @@ describe("shownInputs", () => {
 });
 
 describe("a payment marked not paid (#1352)", () => {
-  const edits = { [paidBillKey("rent")]: false };
+  const notPaid = { accountId: "checking", enteredOn: "2026-12-06" };
+  const edits = { [paidBillKey("rent")]: notPaid };
 
-  it("is sent as false, not cleared", () => {
-    expect(toPatch(edits)).toEqual({ paidBillPayments: { rent: false } });
+  it("is sent with the balance it is about", () => {
+    expect(toPatch(edits)).toEqual({ paidBillPayments: { rent: notPaid } });
   });
 
   it("shows over a stored mark", () => {
@@ -127,6 +128,6 @@ describe("a payment marked not paid (#1352)", () => {
         makeReconciliation({ paidBillPayments: { rent: true } }),
         edits,
       ).paidBillPayments,
-    ).toEqual({ rent: false });
+    ).toEqual({ rent: notPaid });
   });
 });

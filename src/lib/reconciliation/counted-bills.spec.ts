@@ -217,13 +217,28 @@ describe("countedBills — the entry day (#1352)", () => {
     ).toBe(false);
   });
 
-  it("lets a mark hold what the entry day counts as paid", () => {
+  it.each([
+    [
+      "holds it for the balance it was made against",
+      "early",
+      "2027-01-15",
+      false,
+    ],
+    ["holds it for an earlier entry day", "early", "2027-01-20", false],
+    [
+      "lapses once the balance is entered on a later day",
+      "early",
+      "2027-01-14",
+      true,
+    ],
+    ["holds it when another account now pays it", "late", "2027-01-14", false],
+  ])("marked not paid: %s", (_name, accountId, enteredOn, isPaid) => {
     expect(
       paidOn({
-        cashEnteredOn: { early: "2027-01-31" },
-        paidBillPayments: { water: false },
+        cashEnteredOn: { early: "2027-01-15" },
+        paidBillPayments: { water: { accountId, enteredOn } },
       }),
-    ).toBe(false);
+    ).toBe(isPaid);
   });
 
   it("lets a mark pay what the entry day holds", () => {

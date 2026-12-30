@@ -172,18 +172,24 @@ export function useReconciliationInputs(uid: string, month: string) {
     /**
      * Checks or unchecks a Bill payment's Paid box (#1352), and saves it at
      * once. Setting it to what the entry day says takes the correction away.
+     * Not paid is tied to the balance the payment is still in, so it lapses
+     * once that account's balance is entered on a later day.
      */
     setBillPaid: (
       {
+        accountId,
         id,
         isPaidByEntryDay,
-      }: Pick<PlacedBillPayment, "id" | "isPaidByEntryDay">,
+      }: Pick<PlacedBillPayment, "accountId" | "id" | "isPaidByEntryDay">,
       isPaid: boolean,
     ) => {
+      const enteredOn = enteredAt.cashDays[accountId];
+      const notPaid =
+        enteredOn === undefined ? undefined : { accountId, enteredOn };
       store.edit(
         month,
         paidBillKey(id),
-        isPaid === isPaidByEntryDay ? undefined : isPaid,
+        isPaid === isPaidByEntryDay ? undefined : isPaid || notPaid,
       );
       store.flush(month);
     },
