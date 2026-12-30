@@ -171,6 +171,11 @@ Good to know:
 - **Each browser signs in separately:** Chrome and the app's built-in browser each
   need their own click on **Keep existing data**.
 - **There is no dark theme,** so there is nothing to check in dark mode.
+- **To see a new Bill's "Already set aside" fill in by itself,** add a yearly one to
+  Long-term Savings, which has money free. Home has only $40.00 free, so any larger
+  amount there is refused.
+- **Enter on a focused dropdown in the built-in browser** submits the form. To change it
+  from the keyboard, type its option's first letter.
 - **Date fields in the built-in browser:** the `type` action does nothing in a native
   date input. Set it with `form_input` and a `YYYY-MM-DD` value, or half-type a date with the
   `key` action, one digit at a time (`1 2 1 5`).
