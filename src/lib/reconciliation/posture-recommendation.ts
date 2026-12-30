@@ -33,6 +33,11 @@ export interface TradeRecommendationInput {
    */
   scheduledDeposits?: number;
   /**
+   * The part of `scheduledDeposits` that is to invest. Investments that are
+   * ahead by it are only early, so it comes off the lead (#1359).
+   */
+  scheduledToInvest?: number;
+  /**
    * What this month's recorded trades sold, in all (#1210), so a sale already
    * made comes off the lead a Conservative posture sells. Absent counts as
    * the net sale in `alreadyInvestedThisMonth`, if any.
@@ -141,6 +146,7 @@ export function recommendTrade({
   margin: exactMargin,
   posture,
   scheduledDeposits = 0,
+  scheduledToInvest = 0,
   soldThisMonth,
 }: TradeRecommendationInput): TradeBreakdown {
   const alreadyInvestedThisMonth = toCents(exactInvested);
@@ -172,7 +178,10 @@ export function recommendTrade({
     0,
     toCents(sold - Math.max(0, -ledgerTarget)),
   );
-  const ahead = Math.max(0, toCents(margin - soldBeyondLedgers));
+  const ahead = Math.max(
+    0,
+    toCents(margin - soldBeyondLedgers - scheduledToInvest),
+  );
   const behind = Math.max(0, -after);
   const { amount: chosen, rule: chosenRule } = postureTradeOf({
     ahead,

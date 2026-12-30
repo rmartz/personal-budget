@@ -1,0 +1,166 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { Posture } from "@/lib/firebase/schema/investments";
+import {
+  makeBill,
+  makeTransaction,
+  type Plan,
+  planOf,
+  store,
+} from "@/server/data/ledger-figures-tests/fixtures";
+
+vi.mock("@/server/data/credit-cards", () => ({
+  listCreditCards: vi.fn(() => Promise.resolve([])),
+}));
+vi.mock("@/server/data/ledgers", () => ({ listLedgerRecords: vi.fn() }));
+vi.mock("@/server/data/savings-goals", () => ({
+  listAllSavingsGoals: vi.fn(() => Promise.resolve([])),
+}));
+vi.mock("@/server/data/transactions", () => ({ listAllTransactions: vi.fn() }));
+
+const { Deposit, Expense } = BudgetLedgerTransactionType;
+
+const depositTo = (ledgerId: string, amount: number, date: string) =>
+  makeTransaction(Deposit, amount, date, {
+    id: `${ledgerId}_${date}`,
+    ledgerId,
+  });
+
+/** Both halves of a transfer between Ledgers. */
+const transfer = (amount: number, date: string, from: string, to: string) =>
+  [
+    { ledgerId: from, type: Expense },
+    { ledgerId: to, type: Deposit },
+  ].map(({ ledgerId, type }) =>
+    makeTransaction(type, amount, date, {
+      id: `move_${ledgerId}`,
+      ledgerId,
+      transferId: "move",
+    }),
+  );
+
+const TRIPS = { cashCap: 1000, id: "trips", name: "Trips" };
+
+/** $1,000 of cash and $3,000 invested, at a $1,000 cash cap. */
+const invested = depositTo("home", 4000, "2026-11-01");
+
+/** The trade on each day, with $3,000 of holdings and plenty of cash. */
+async function tradesOn(days: string[], plan: Partial<Plan> = {}) {
+  const trades: number[] = [];
+  for (const today of days) {
+    const { recommendedInvestment } = await planOf({
+      entered: { checking: 5000, mm: 5000 },
+      holdings: 3000,
+      ...plan,
+      today,
+    });
+    trades.push(recommendedInvestment);
+  }
+  return trades;
+}
+
+describe("deposits scheduled for Ledgers never cause a sale (#1359)", () => {
+  it.each([
+    ["an expense", makeTransaction(Expense, 1700, "2026-12-20")],
+    ["a Bill", makeBill(1700, "2026-12-20")],
+  ])(
+    "nets one Ledger's scheduled deposit against %s in another",
+    async (_name, spending) => {
+      store(
+        [
+          invested,
+          depositTo("trips", 1000, "2026-11-01"),
+          depositTo("trips", 700, "2026-12-05"),
+          spending,
+        ],
+        1000,
+        [TRIPS],
+      );
+      expect(
+        await tradesOn(["2026-12-05", "2026-12-20", "2026-12-31"]),
+      ).toEqual([0, 0, 0]);
+    },
+  );
+
+  const january = {
+    enteredAt: "2026-12-27",
+    month: "2027-01",
+    posture: Posture.Conservative,
+  };
+  const januaryDays = ["2026-12-28", "2026-12-30", "2027-01-05"];
+
+  it("sells no gain that spending before an early month makes", async () => {
+    store(
+      [
+        invested,
+        depositTo("home", 500, "2026-12-28"),
+        makeTransaction(Expense, 1500, "2026-12-30"),
+      ],
+      1000,
+    );
+    expect(await tradesOn(januaryDays, january)).toEqual([0, 0, 0]);
+  });
+
+  it("doesn't sell back what was bought for a deposit before an early month", async () => {
+    store([invested, depositTo("home", 800, "2026-12-28")], 1000);
+    expect(await tradesOn(januaryDays, { ...january, holdings: 3800 })).toEqual(
+      [0, 0, 0],
+    );
+  });
+
+  it("doesn't sell back an unrecorded buy, but sells a gain beyond it", async () => {
+    store([invested, depositTo("home", 800, "2026-12-10")], 1000);
+    const conservative = { posture: Posture.Conservative };
+    expect(
+      await tradesOn(["2026-12-11"], { ...conservative, holdings: 3800 }),
+    ).toEqual([0]);
+    expect(
+      await tradesOn(["2026-12-11"], { ...conservative, holdings: 4000 }),
+    ).toEqual([-200]);
+  });
+});
+
+describe("a buy recorded for a scheduled deposit (#1359)", () => {
+  it("isn't taken off the unallocated cash twice", async () => {
+    store([invested, depositTo("home", 800, "2026-12-10")], 1000);
+    const plan = { entered: { checking: 0, mm: 3000 }, today: "2026-12-11" };
+    const before = await planOf({ ...plan, holdings: 3000 });
+    const after = await planOf({ ...plan, bought: 800, holdings: 3800 });
+    expect(before.unallocatedCash).toBe(1200);
+    expect(after.unallocatedCash).toBe(1200);
+    expect(after.scheduledDeposits).toBeUndefined();
+  });
+
+  it("still counts a deposit whose money a catch-up buy didn't cover", async () => {
+    store([invested, depositTo("home", 800, "2026-12-10")], 1000);
+    const { scheduledDeposits } = await planOf({
+      bought: 800,
+      entered: { checking: 0, mm: 3000 },
+      // $800 behind before the buy, so it only brought them level.
+      holdings: 3000,
+      today: "2026-12-11",
+    });
+    expect(scheduledDeposits?.amount).toBe(800);
+  });
+});
+
+describe("a transfer between Ledgers while a deposit is scheduled (#1359)", () => {
+  it("counts from its date when its Ledger already holds the money", async () => {
+    store(
+      [
+        depositTo("trips", 500, "2026-11-01"),
+        depositTo("trips", 100, "2026-12-10"),
+        makeBill(500, "2026-12-13"),
+        ...transfer(500, "2026-12-12", "trips", "home"),
+      ],
+      undefined,
+      [TRIPS],
+    );
+    expect(
+      await tradesOn(["2026-12-12", "2026-12-20"], {
+        entered: { checking: 500, mm: 0 },
+      }),
+    ).toEqual([0, 0]);
+  });
+});

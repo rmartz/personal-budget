@@ -1,32 +1,44 @@
-import {
-  type BudgetLedgerTransaction,
-  isPlainDeposit,
-} from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
-type DepositFields = Pick<
-  BudgetLedgerTransaction,
-  "kind" | "transferId" | "type"
->;
-
-/**
- * Whether a deposit waits for newer balances once its date has come (#1359):
- * an ordinary or one-off one, which income still has to pay for. A starting
- * balance is money the user already had, and an investment move brings none
- * in, so those count from their own date.
- */
-export function waitsForBalances(tx: DepositFields): boolean {
-  return isPlainDeposit(tx) && tx.kind !== "startingBalance";
+export interface ScheduledAfterBuysInput {
+  /** The month's buys less its sales. */
+  alreadyInvestedThisMonth: number;
+  holdingsTotal: number;
+  /** What the Ledgers have invested once their month's trades are made. */
+  ledgerInvested: number;
+  ledgerTarget: number;
+  scheduledDeposits?: number;
+  /** The part of `scheduledDeposits` that is to invest. */
+  scheduledToInvest?: number;
 }
 
 /**
- * Whether a transaction dated from a waiting deposit on waits with it: the
- * later deposits, and both halves of a transfer between Ledgers, which may
- * move the very money that hasn't arrived.
+ * What is scheduled for the Ledgers, less what the user has already bought
+ * for it (#1359): that cash is gone from the accounts, so it isn't taken off
+ * twice. Only buys beyond the Ledgers' own trades count, and only as far as
+ * they left the holdings ahead of the Ledgers.
  */
-export function waitsWithDeposits(tx: DepositFields): boolean {
-  return waitsForBalances(tx) || tx.transferId !== undefined;
+export function scheduledAfterBuys({
+  alreadyInvestedThisMonth,
+  holdingsTotal,
+  ledgerInvested,
+  ledgerTarget,
+  scheduledDeposits = 0,
+  scheduledToInvest = 0,
+}: ScheduledAfterBuysInput) {
+  const bought = Math.max(
+    0,
+    Math.min(
+      scheduledToInvest,
+      alreadyInvestedThisMonth - Math.max(0, ledgerTarget),
+      holdingsTotal - ledgerInvested,
+    ),
+  );
+  return {
+    scheduledDeposits: Math.max(0, toCents(scheduledDeposits - bought)),
+    scheduledToInvest: toCents(scheduledToInvest - bought),
+  };
 }
 
 /**

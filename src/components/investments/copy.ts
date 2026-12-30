@@ -4,7 +4,7 @@ export const INVESTMENTS_VIEW_COPY = {
   recordTradesButton: "Record trades",
   refreshFailed: "Couldn't refresh your figures. Reload the page to try again.",
   scheduledDeposits: ({ amount }: { amount: string }) =>
-    `${amount} is scheduled for your Ledgers. It counts once you enter balances after the deposit dates.`,
+    `${amount} is scheduled for your Ledgers. It counts once you enter balances on or after the deposit dates.`,
   tagline:
     "What to buy or sell this month, from your Ledgers and your Posture.",
   title: "Investments",

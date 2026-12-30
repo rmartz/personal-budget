@@ -56,10 +56,10 @@ export interface DerivedMonth {
    */
   inputs: Reconciliation | undefined;
   ledgerFigures: LedgerMonthFigures[];
-  /** Ledger deposits `ledgerFigures` doesn't count yet (#1359). */
-  scheduledDeposits?: number;
   outcome: ReconciliationOutcome;
   posture: Posture;
+  /** Ledger deposits `ledgerFigures` doesn't count yet (#1359). */
+  scheduledDeposits?: number;
   /**
    * The trade the month would recommend under each posture: to buy (+) or to
    * sell (−). Absent while the month has no recommendation, and once it has
@@ -157,7 +157,7 @@ export async function deriveLiveMonth(
   );
   // A deposit dated after the balances stays scheduled until they are newer
   // (#1359).
-  const { ledgers: ledgerFigures, scheduledDeposits } = countsOnEntryDay(
+  const counts = countsOnEntryDay(
     ledgersInMonth,
     oldestEntryDay({ ...entries, accounts: setup.accounts }),
   );
@@ -172,15 +172,15 @@ export async function deriveLiveMonth(
       ...shared,
       estimatedHoldingBalances: holdingEstimates,
       holdings,
-      ledgers: ledgerFigures,
+      ...counts,
       posture: p,
-      scheduledDeposits,
     });
   const outcomes: Record<Posture, ReconciliationOutcome> = {
     [Posture.Aggressive]: outcomeUnder(Posture.Aggressive),
     [Posture.Balanced]: outcomeUnder(Posture.Balanced),
     [Posture.Conservative]: outcomeUnder(Posture.Conservative),
   };
+  const { result } = outcomes[posture];
   const aggressive = outcomes[Posture.Aggressive].result;
   const balanced = outcomes[Posture.Balanced].result;
   const conservative = outcomes[Posture.Conservative].result;
@@ -191,10 +191,14 @@ export async function deriveLiveMonth(
     holdingEstimates,
     holdings,
     inputs: stored,
-    ledgerFigures,
+    ledgerFigures: counts.ledgers,
     outcome: outcomes[posture],
     posture,
-    scheduledDeposits,
+    // As Reconcile shows it, once there is a result.
+    scheduledDeposits:
+      result === undefined
+        ? counts.scheduledDeposits
+        : result.scheduledDeposits?.amount,
     setup,
     ...(aggressive && balanced && conservative
       ? {

@@ -124,9 +124,8 @@ export function useReconciliation(
           amount,
         ]),
       ),
-      ledgers: counts?.ledgers ?? [],
+      ...(counts ?? { ledgers: [] }),
       posture,
-      scheduledDeposits: counts?.scheduledDeposits,
     }),
     [
       billPayments,

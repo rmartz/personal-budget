@@ -77,7 +77,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 
 - **Avoid unnecessary commas.** Commas break the reader's flow, so leave out any that grammar doesn't require. Rewrite a sentence that needs several commas so it flows directly.
 - **Capitalise primary app concepts:** Accounts, Ledgers, Bills, Expenses, Investments, Budgets, Goals, Holdings, Primary account and the like. Use lower case only for the general meaning of the word, not the app concept.
-- **Money no Ledger holds is "unallocated", never "free".** Older copy that says "free" is [#1311](https://github.com/rmartz/personal-budget/issues/1311).
+- **Cash is never "free".** Cash no Ledger holds is "Not yet in a Ledger". What the deposits scheduled for Ledgers leave of it is "Unallocated cash". Older copy that says "free" is [#1311](https://github.com/rmartz/personal-budget/issues/1311).
 - **Mechanics first, details after (if at all).** "Every transfer goes to or from Alley Checking, your primary account." becomes "Every transfer goes to or from your Primary account (Alley Checking)". It may also drop the account name from the copy and show it only in a tooltip.
 
 ## Level of detail

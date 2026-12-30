@@ -11,7 +11,7 @@ import {
   type MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
 import type { LedgersInMonth } from "@/lib/reconciliation/ledgers-in-month";
-import { waitsForBalances } from "@/lib/reconciliation/scheduled-deposits";
+import { waitsForBalances } from "@/lib/reconciliation/waiting-transactions";
 import { listCreditCards } from "@/server/data/credit-cards";
 import { listLedgerRecords } from "@/server/data/ledgers";
 import { listAllSavingsGoals } from "@/server/data/savings-goals";

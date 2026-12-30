@@ -63,6 +63,8 @@ export function store(
 }
 
 export interface Plan {
+  /** A buy recorded after the balances, which `holdings` includes. */
+  bought?: number;
   /** When the balances were entered. */
   enteredAt?: string;
   entered?: { checking: number; mm: number };
@@ -78,6 +80,7 @@ export interface Plan {
 
 /** The month's whole result, viewed on `today`. */
 export async function planOf({
+  bought = 0,
   entered = { checking: 2000, mm: 3000 },
   enteredAt = "2026-12-01",
   holdings = 0,
@@ -90,9 +93,20 @@ export async function planOf({
   const bounds = monthBounds(month);
   if (!bounds) throw new Error(`Not a month: ${month}`);
   const inMonth = await getMonthLedgerFigures("uid-1", bounds, today);
-  const { ledgers, scheduledDeposits } = countsOnEntryDay(inMonth, enteredAt);
   const at = new Date(`${enteredAt}T12:00:00.000Z`);
   return resultOf({
+    alreadyInvestedThisMonth: bought,
+    recordedTradesThisMonth:
+      bought === 0
+        ? []
+        : [
+            {
+              amount: bought,
+              createdAt: new Date(`${today}T18:00:00.000Z`),
+              date: today,
+              holdingId: "index",
+            },
+          ],
     accountBalances: entered,
     accounts: [
       {
@@ -112,9 +126,8 @@ export async function planOf({
     cashEnteredOn: { checking: enteredAt, mm: enteredAt },
     holdingBalances: { index: holdings },
     holdings: [{ id: "index", targetPercent: 100 }],
-    ledgers,
+    ...countsOnEntryDay(inMonth, enteredAt),
     paidBillPayments: Object.fromEntries(paid.map((id) => [id, true as const])),
     posture,
-    scheduledDeposits,
   });
 }

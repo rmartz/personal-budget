@@ -28,7 +28,10 @@ import {
   tradesSinceCashEntered,
 } from "@/lib/reconciliation/recorded-trade-cash";
 import { distributeInvestmentSale } from "@/lib/reconciliation/sale-distribution";
-import { unallocatedAfterDeposits } from "@/lib/reconciliation/scheduled-deposits";
+import {
+  scheduledAfterBuys,
+  unallocatedAfterDeposits,
+} from "@/lib/reconciliation/scheduled-deposits";
 import {
   calculateLongTermMinimum,
   calculateTierTargets,
@@ -220,6 +223,15 @@ export function calculateReconciliation(
     });
   };
 
+  const scheduled = scheduledAfterBuys({
+    alreadyInvestedThisMonth,
+    holdingsTotal,
+    ledgerInvested: ledgerInvestedTotal + grossInvestmentTarget,
+    ledgerTarget: grossInvestmentTarget,
+    scheduledDeposits: inputs.scheduledDeposits,
+    scheduledToInvest: inputs.scheduledToInvest,
+  });
+
   const before = targetsWith(cashAfterRecorded);
   const trade = recommendTrade({
     alreadyInvestedThisMonth,
@@ -231,7 +243,7 @@ export function calculateReconciliation(
     ledgerTarget: inputs.ledgers.length > 0 ? grossInvestmentTarget : undefined,
     margin: investmentMargin,
     posture: inputs.posture,
-    scheduledDeposits: inputs.scheduledDeposits,
+    ...scheduled,
     ...(inputs.soldThisMonth !== undefined && {
       soldThisMonth: inputs.soldThisMonth,
     }),
@@ -325,7 +337,7 @@ export function calculateReconciliation(
       ...(recordedSettlements.length > 0 && { recordedSettlements }),
       ...unallocatedAfterDeposits({
         outsideLedgers: tierTargets.longTerm - longTermMinimum,
-        scheduledDeposits: inputs.scheduledDeposits,
+        scheduledDeposits: scheduled.scheduledDeposits,
       }),
       tierTargets,
       tierTransfers: calculateTierTransfers({

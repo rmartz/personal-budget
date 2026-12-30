@@ -104,6 +104,8 @@ export interface ReconciliationInputs {
    * and the unallocated cash, and changes nothing else. Absent counts as none.
    */
   scheduledDeposits?: number;
+  /** The part of `scheduledDeposits` that is to invest. */
+  scheduledToInvest?: number;
   /**
    * What the month's recorded trades sold, in all (#1210). Absent counts as
    * the net sale in `alreadyInvestedThisMonth`, if any.

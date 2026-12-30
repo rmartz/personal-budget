@@ -4,7 +4,6 @@ import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledge
 import { cashCapBefore, type LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
-import { waitsWithDeposits } from "@/lib/reconciliation/scheduled-deposits";
 
 export interface MonthBounds {
   /** The month's first calendar day, as `YYYY-MM-DD`. */
@@ -35,12 +34,6 @@ export interface LedgerMonthFiguresInput {
    * transaction id. They count before they post too (#1291).
    */
   billPaymentIds?: ReadonlySet<string>;
-  /**
-   * For balances entered before this day, the date of a deposit they can't
-   * include: that deposit, and what waits with it (`waitsWithDeposits`), isn't
-   * counted, even once its date has come (#1359).
-   */
-  depositsBefore?: CalendarDay;
   ledger: LedgerMonthFiguresLedger;
   /**
    * The last day whose transactions have posted: the browser's today, or the
@@ -73,33 +66,22 @@ export interface LedgerMonthFigures {
  * today and its 1st hasn't moved the bank's money yet, so it isn't counted
  * either. The month's Bill payments, held or paid, count whatever today is, so
  * their money is never kept in a Ledger too, and nothing changes as they post.
- * A deposit dated after the balances were entered waits for newer ones
- * (`depositsBefore`, #1359): it can't be in them, so counting it could show a
- * shortfall no new entry caused. A transfer between Ledgers after it waits too.
+ * Reconcile leaves some of these out until newer balances are entered
+ * (`waitingTransactions`, #1359).
  */
 export function isInMonthFigures(
-  tx: Pick<
-    BudgetLedgerTransaction,
-    "date" | "id" | "kind" | "transferId" | "type"
-  >,
+  tx: Pick<BudgetLedgerTransaction, "date" | "id">,
   {
     bounds,
     billPaymentIds,
-    depositsBefore,
     postedThrough,
   }: Pick<
     LedgerMonthFiguresInput,
-    "bounds" | "billPaymentIds" | "depositsBefore" | "postedThrough"
+    "bounds" | "billPaymentIds" | "postedThrough"
   >,
 ): boolean {
   if (tx.date >= bounds.end) return false;
-  if (billPaymentIds?.has(tx.id) === true) return true;
-  return (
-    tx.date <= postedThrough &&
-    (depositsBefore === undefined ||
-      tx.date < depositsBefore ||
-      !waitsWithDeposits(tx))
-  );
+  return billPaymentIds?.has(tx.id) === true || tx.date <= postedThrough;
 }
 
 /**
@@ -111,7 +93,6 @@ export function isInMonthFigures(
 export function calculateLedgerMonthFigures({
   bounds,
   billPaymentIds,
-  depositsBefore,
   ledger,
   postedThrough,
   transactions,
@@ -120,7 +101,6 @@ export function calculateLedgerMonthFigures({
     isInMonthFigures(tx, {
       bounds,
       billPaymentIds,
-      depositsBefore,
       postedThrough,
     }),
   );

@@ -55,13 +55,15 @@ isn't known, a deposit counts from its own date.
 - They come off the cash no Ledger holds yet, never below $0. The rest is "still to come from
   income".
 - They can lower or remove a buy. They never cause a sale, a transfer or a shortfall. A Bill or
-  expense may count before the deposit that pays for it. The Ledger then sells only what it would
-  sell with the month's deposits in, and its cash is lower by the rest until they count
-  (`withoutEarlySale`).
+  expense may count before the deposit that pays for it, so together the Ledgers sell only what
+  they would with the scheduled deposits in (`withoutEarlySale`). Investments that are ahead by
+  what is scheduled to invest aren't sold as a gain either.
+- A buy already recorded for a scheduled deposit has left the accounts, so it comes off what is
+  scheduled (`scheduledAfterBuys`).
 - A starting balance is money already there, so it counts from its own date. Before that, its
   cash part is scheduled. An investment move brings no money in and also counts from its own date.
-- A transfer between Ledgers brings no money in either, so it is never scheduled. One dated on or
-  after a waiting deposit waits with it, since it may move that money (`waitsWithDeposits`).
+- A transfer between Ledgers brings no money in either, so it is never scheduled. One that moves
+  money a waiting deposit still has to bring waits with it (`waitingTransactions`).
 - `GET /api/ledger-figures` returns the counts for each day the balances could have been entered
   (`enteredEarlier`), so the page switches as a balance is typed (`countsOnEntryDay`).
 
@@ -70,3 +72,6 @@ are entered again. If that is only in the next month, Balanced and Conservative 
 and the money reads as unallocated, as it did before for a user who didn't look again.
 [#1368](https://github.com/rmartz/personal-budget/issues/1368) is to settle both. Money assigned on
 the entry day counts at once.
+
+**Known limit ([#1369](https://github.com/rmartz/personal-budget/issues/1369)):** an expense dated
+after the balances still raises the unallocated cash when its date comes.
