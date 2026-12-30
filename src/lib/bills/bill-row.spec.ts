@@ -3,12 +3,15 @@ import { describe, expect, it } from "vitest";
 import { fundingHint } from "@/lib/bills/bill-funding";
 import { billRowFacts } from "@/lib/bills/bill-row";
 import { calendarDayMonth } from "@/lib/dates";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
+import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   makeDeposit,
   makeExpense,
   makeGoal,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
+import { availableLedgerMoney } from "@/lib/ledgers/available-money";
 
 const LEDGER = {};
 const TODAY = "2027-01-10";
@@ -91,6 +94,46 @@ describe("billRowFacts (#1291)", () => {
       TODAY,
     );
     expect(facts.heldAmount).toBe(300);
+  });
+
+  // The owner's case (#1340): a weekly $100 Bill due the day it was added, on
+  // a Ledger with nothing free.
+  describe("a payment the Ledger couldn't cover", () => {
+    const gym = makeGoal({
+      bill: { nextDueOn: "2027-01-17" },
+      cadence: { anchorOn: TODAY, every: 1, unit: "week" },
+      createdAt: TODAY,
+      id: "rent",
+      periodAmount: 100,
+      refills: true,
+    });
+    delete gym.targetAmount;
+
+    function figures(deposits: BudgetLedgerTransaction[], today: string) {
+      const transactions = [payment(TODAY, 100), ...deposits];
+      const funding = computeLedgerGoalFunding([gym], transactions);
+      const facts = billRowFacts(
+        makeFundedBill({ ...gym, fundedAmount: funding.funded["rent"] ?? 0 }),
+        LEDGER,
+        transactions,
+        today,
+      );
+      return {
+        free: availableLedgerMoney(funding),
+        setAside: facts.heldAmount,
+      };
+    }
+
+    it("shows nothing set aside, and takes the shortfall off the free money once", () => {
+      expect(figures([], TODAY)).toEqual({ free: -100, setAside: 0 });
+    });
+
+    it("is repaid by a later deposit before anything is set aside", () => {
+      expect(figures([makeDeposit("2027-01-11", 130)], "2027-01-11")).toEqual({
+        free: 0,
+        setAside: 30,
+      });
+    });
   });
 
   it("collects for next month what the replay set aside for it", () => {

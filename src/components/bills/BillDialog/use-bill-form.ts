@@ -40,7 +40,8 @@ export function useBillForm({
   onSubmit,
 }: UseBillFormOptions) {
   const isEdit = bill !== undefined;
-  const [form, setForm] = useState<BillForm>(() => billFormOf(bill));
+  const today = todayCalendarDay();
+  const [form, setForm] = useState<BillForm>(() => billFormOf(bill, today));
   // "Already set aside" follows its default until the user types in it.
   const [setAsideTouched, setSetAsideTouched] = useState(false);
   const [errors, setErrors] = useState<ReturnType<typeof billFormErrors>>({});
@@ -48,7 +49,7 @@ export function useBillForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const reset = () => {
-    setForm(billFormOf(bill));
+    setForm(billFormOf(bill, today));
     setSetAsideTouched(false);
     setErrors({});
     setSubmitError(undefined);
@@ -59,7 +60,6 @@ export function useBillForm({
     if (open) reset();
   }
 
-  const today = todayCalendarDay();
   // Each row mounts its Edit dialog closed: its 36-month projection waits
   // until it opens.
   const { hint, setAside } = open

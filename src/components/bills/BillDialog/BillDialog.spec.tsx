@@ -33,16 +33,20 @@ function renderDialog(props: Partial<Parameters<typeof BillDialog>[0]> = {}) {
   return { onSubmit };
 }
 
+function openTab(name: string) {
+  fireEvent.click(screen.getByRole("tab", { name }));
+}
+
 function fill(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
-/** A $600 Bill due every 6 months, first due in March. */
+/** A $600 Bill due every 6 months, next due in March. */
 function fillInsurance() {
   fill(BILL_DIALOG_COPY.nameLabel, "Car Insurance");
-  fill(BILL_DIALOG_COPY.amountLabel, "600");
+  fill(BILL_DIALOG_COPY.estimatedAmountLabel, "600");
   fill(BILL_DIALOG_COPY.repeatLabel, "halfYear");
-  fill(BILL_DIALOG_COPY.firstDueLabel, "2027-03-03");
+  fill(BILL_DIALOG_COPY.nextDueLabel, "2027-03-03");
 }
 
 function submit() {
@@ -117,8 +121,8 @@ describe("BillDialog (#1291)", () => {
 
   it.each([
     BILL_DIALOG_COPY.nameLabel,
-    BILL_DIALOG_COPY.amountLabel,
-    BILL_DIALOG_COPY.firstDueLabel,
+    BILL_DIALOG_COPY.estimatedAmountLabel,
+    BILL_DIALOG_COPY.nextDueLabel,
   ])("requires %s", (field) => {
     renderDialog({ freeMoney: 0 });
     submit();
@@ -133,14 +137,48 @@ describe("BillDialog (#1291)", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("refuses a new Bill first due before today", () => {
+  it("refuses a new Bill next due before today", () => {
     renderDialog({ freeMoney: 0 });
     fillInsurance();
-    fill(BILL_DIALOG_COPY.firstDueLabel, "2027-01-01");
+    fill(BILL_DIALOG_COPY.nextDueLabel, "2027-01-01");
     submit();
+    expect(screen.getByText(BILL_DIALOG_COPY.nextDueBeforeToday)).toBeDefined();
+  });
+
+  it("keeps the amount when the tab changes", () => {
+    renderDialog({ freeMoney: 0 });
+    fillInsurance();
+    openTab(BILL_DIALOG_COPY.fixedLabel);
     expect(
-      screen.getByText(BILL_DIALOG_COPY.firstDueBeforeToday),
+      screen.getByLabelText<HTMLInputElement>(BILL_DIALOG_COPY.amountLabel)
+        .value,
+    ).toBe("600.00");
+  });
+
+  it("saves the open tab's kind of Bill", async () => {
+    const { onSubmit } = renderDialog({ freeMoney: 0 });
+    fillInsurance();
+    openTab(BILL_DIALOG_COPY.fixedLabel);
+    submit();
+    await vi.waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ isFixed: true }),
+      );
+    });
+  });
+
+  it("says a varying Bill's amount is an estimate", () => {
+    renderDialog({ freeMoney: 0 });
+    openTab(BILL_DIALOG_COPY.fixedLabel);
+    openTab(BILL_DIALOG_COPY.variesLabel);
+    expect(
+      screen.getByText(BILL_DIALOG_COPY.estimatedAmountHint),
     ).toBeDefined();
+  });
+
+  it("leaves a new Bill's due date to be selected", () => {
+    renderDialog({ freeMoney: 0 });
+    expect(screen.getByText(BILL_DIALOG_COPY.dueDatePlaceholder)).toBeDefined();
   });
 
   it("asks for the second day of a twice-a-month Bill", () => {
@@ -174,6 +212,57 @@ describe("BillDialog (#1291)", () => {
     });
   });
 
+  describe("a Bill due on the 31st, edited in February", () => {
+    const cadence = {
+      anchorOn: "2026-08-31",
+      every: 1,
+      unit: "month",
+    } as const;
+
+    function renderEdit() {
+      vi.setSystemTime(new Date("2027-02-10T12:00:00"));
+      return renderDialog({
+        bill: { cadence, isFixed: true, name: "Rent", periodAmount: 1800 },
+        projectedFrom: () => 0,
+      });
+    }
+
+    it("shows its next due day", () => {
+      renderEdit();
+      expect(
+        screen.getByLabelText<HTMLInputElement>(BILL_DIALOG_COPY.nextDueLabel)
+          .value,
+      ).toBe("2027-02-28");
+    });
+
+    it("says it is still due on the 31st", () => {
+      renderEdit();
+      expect(
+        screen.getByText(BILL_DIALOG_COPY.monthEndKept({ day: 31 })),
+      ).toBeDefined();
+    });
+
+    it("says when a new schedule moves it off the 31st", () => {
+      renderEdit();
+      fill(BILL_DIALOG_COPY.repeatLabel, "twiceMonthly");
+      expect(
+        screen.getByText(BILL_DIALOG_COPY.monthEndMoved({ day: 28, from: 31 })),
+      ).toBeDefined();
+    });
+
+    it("saves its schedule unchanged", async () => {
+      const { onSubmit } = renderEdit();
+      fireEvent.click(
+        screen.getByRole("button", { name: BILL_DIALOG_COPY.saveButton }),
+      );
+      await vi.waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledWith(
+          expect.objectContaining({ cadence }),
+        );
+      });
+    });
+  });
+
   describe("a new schedule over edited payments", () => {
     const rent = {
       cadence: { anchorOn: "2026-12-01", every: 1, unit: "month" as const },
@@ -188,7 +277,7 @@ describe("BillDialog (#1291)", () => {
         editedUpcomingCount: 1,
         projectedFrom: () => 0,
       });
-      fill(BILL_DIALOG_COPY.firstDueLabel, "2026-12-03");
+      fill(BILL_DIALOG_COPY.nextDueLabel, "2027-02-03");
       expect(
         screen.getByText(BILL_DIALOG_COPY.replansPayments({ edited: 1 })),
       ).toBeDefined();
@@ -200,7 +289,7 @@ describe("BillDialog (#1291)", () => {
         editedUpcomingCount: 0,
         projectedFrom: () => 0,
       });
-      fill(BILL_DIALOG_COPY.firstDueLabel, "2026-12-03");
+      fill(BILL_DIALOG_COPY.nextDueLabel, "2027-02-03");
       expect(
         screen.getByText(BILL_DIALOG_COPY.replansPayments({ edited: 0 })),
       ).toBeDefined();
@@ -212,7 +301,7 @@ describe("BillDialog (#1291)", () => {
         editedUpcomingCount: 1,
         projectedFrom: () => 0,
       });
-      fill(BILL_DIALOG_COPY.amountLabel, "1850");
+      fill(BILL_DIALOG_COPY.estimatedAmountLabel, "1850");
       expect(
         screen.queryByText(BILL_DIALOG_COPY.replansPayments({ edited: 1 })),
       ).toBeNull();

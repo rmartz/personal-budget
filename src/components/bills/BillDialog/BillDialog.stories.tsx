@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 import { BILL_DIALOG_COPY, BillDialog } from "@/components/bills/BillDialog";
+import type { MonthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
+import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
 
 const meta = {
   title: "Bills/BillDialog",
@@ -21,6 +23,17 @@ type Story = StoryObj<typeof meta>;
 
 export const New: Story = {};
 
+/** The tab for a Bill that costs the same every time. */
+export const NewSameEveryTime: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await body.findByRole("tab", { name: BILL_DIALOG_COPY.fixedLabel }),
+    );
+    await expect(body.getByText(BILL_DIALOG_COPY.fixedHint)).toBeDefined();
+  },
+};
+
 /**
  * A $600 Bill due every 6 months: "Already set aside" defaults to what it
  * would hold on its steady schedule, capped at the free money.
@@ -35,7 +48,7 @@ export const NewEverySixMonths: Story = {
       "Car Insurance",
     );
     await userEvent.type(
-      body.getByLabelText(BILL_DIALOG_COPY.amountLabel),
+      body.getByLabelText(BILL_DIALOG_COPY.estimatedAmountLabel),
       "600",
     );
     await userEvent.selectOptions(
@@ -102,4 +115,32 @@ export const EditTwiceAMonth: Story = {
     freeMoney: undefined,
     projectedFrom: () => 0,
   },
+};
+
+/** The schedule fields alone: the dialog works out its date from today. */
+function renderMonthEndDay(monthEndDay: MonthEndDueDay) {
+  return (
+    <BillScheduleFields
+      idPrefix="bill"
+      repeat="month"
+      firstDue="2027-02-28"
+      monthEndDay={monthEndDay}
+      secondDay=""
+      firstDueError={undefined}
+      secondDayError={undefined}
+      onRepeatChange={fn()}
+      onFirstDueChange={fn()}
+      onSecondDayChange={fn()}
+    />
+  );
+}
+
+/** A Bill due on the 31st whose next payment is on February 28th says so. */
+export const NextDueOnShorterMonthsEnd: Story = {
+  render: () => renderMonthEndDay({ day: 31, kind: "kept" }),
+};
+
+/** A new schedule that can't keep the 31st says the day moves. */
+export const DueDayMoved: Story = {
+  render: () => renderMonthEndDay({ day: 28, from: 31, kind: "moved" }),
 };

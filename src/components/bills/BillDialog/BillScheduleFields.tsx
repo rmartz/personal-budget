@@ -1,5 +1,6 @@
 "use client";
 
+import type { MonthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import { Label } from "@/components/ui/label";
@@ -15,6 +16,8 @@ export interface BillScheduleFieldsProps {
   idPrefix: string;
   repeat: BillRepeat;
   firstDue: string;
+  /** What saving does to the Bill's day of the month, when a shorter month moved `firstDue`. */
+  monthEndDay: MonthEndDueDay | undefined;
   secondDay: string;
   firstDueError: string | undefined;
   secondDayError: string | undefined;
@@ -25,12 +28,13 @@ export interface BillScheduleFieldsProps {
 
 /**
  * A Bill's schedule (#1291, design section 3): how often it repeats, the
- * day it is first due, and, twice a month, its second day of the month.
+ * day it is next due, and, twice a month, its second day of the month.
  */
 export function BillScheduleFields({
   idPrefix,
   repeat,
   firstDue,
+  monthEndDay,
   secondDay,
   firstDueError,
   secondDayError,
@@ -39,6 +43,7 @@ export function BillScheduleFields({
   onSecondDayChange,
 }: BillScheduleFieldsProps) {
   const repeatId = `${idPrefix}-repeat`;
+  const monthEndNoteId = `${idPrefix}-month-end`;
   return (
     <>
       <div className="flex flex-col gap-1">
@@ -59,10 +64,23 @@ export function BillScheduleFields({
         </Select>
       </div>
       <GoalFormField
-        id={`${idPrefix}-first-due`}
-        label={COPY.firstDueLabel}
+        id={`${idPrefix}-next-due`}
+        label={COPY.nextDueLabel}
         type="date"
+        placeholder={COPY.dueDatePlaceholder}
         value={firstDue}
+        aria-describedby={
+          monthEndDay === undefined ? undefined : monthEndNoteId
+        }
+        note={
+          monthEndDay !== undefined && (
+            <p id={monthEndNoteId} className="text-xs text-muted-foreground">
+              {monthEndDay.kind === "kept"
+                ? COPY.monthEndKept(monthEndDay)
+                : COPY.monthEndMoved(monthEndDay)}
+            </p>
+          )
+        }
         error={firstDueError}
         onValueChange={onFirstDueChange}
       />
