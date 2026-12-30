@@ -52,9 +52,9 @@ export interface LedgerGoalFunding {
    */
   collected: Record<string, BudgetCollection[]>;
   /**
-   * What each budget held when the month the replay ran through began,
-   * before its allowance for it (`monthStartTracker`), keyed by budget
-   * id. Below zero for one that owed. Empty for a replay through no month.
+   * What each Bill still has of what it held when the month the replay ran
+   * through began (`monthStartTracker`), keyed by its id. Below zero for one
+   * that owed. Empty for a replay through no month.
    */
   heldAtMonthStart: Record<string, number>;
   /**

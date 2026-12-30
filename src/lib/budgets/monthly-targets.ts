@@ -32,9 +32,9 @@ type TargetCents = readonly [thisMonth: number, nextMonth: number];
 
 /**
  * A Bill's allowances for `month` and the next, projected from what it held
- * when `month` began (`BillRowFacts.projectedFromAmount`), as the replay
- * works them out (`cadenceAllowance`): a Bill that earlier months mostly
- * paid for adds only the rest.
+ * when `month` began (`BillRowFacts.projectedFromAmount`): a Bill that
+ * earlier months mostly paid for adds only the rest. The replay collects the
+ * same (`cadenceAllowance`), except after some lowered amounts (#1358).
  */
 function billTarget(
   { cadence, periodAmount }: FundedBudget,

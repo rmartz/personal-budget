@@ -79,13 +79,14 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
   Bills apart from Budgets. A Bill adds its allowances, projected from what it held when the month
   began. A Budget adds its monthly amount, or its steady one with a cadence, even at its carryover
   cap; one saved with neither is left out. Deposits never move a target. Next month's keeps its
-  value when the month turns, unless a Bill's month ended short: the next one then makes up what is
-  missing. The Bills line is left out while a record of the Ledger can't be read.
+  value when the month turns, unless a Bill's month ended short (the next one then makes up what is
+  missing) or its amount changed after a payment (#1362). Neither line shows while a record of the
+  Ledger can't be read.
 - **What a Bill held when the month began** (`monthStartTracker`) is recorded by the replay,
-  less what a lowered cap gave back since, and a Bill's row, its Edit dialog and its target
+  plus an opening taken since and less what a lowered cap gave back, and a Bill's row, its Edit dialog and its target
   project from it. `cadenceAllowance` still works it back from the collections
-  (`heldBeforeAllowanceCents`), so the two can differ in a month whose deposits came before a
-  lowered amount.
+  (`heldBeforeAllowanceCents`), so the two can differ when an amount is lowered after money
+  was collected for that month, even by a deposit in the month before (#1358).
 - **The funding order** (`fundingTier`) sorts each collection pass: Bills due in the month the
   pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
   A Bill whose old schedule had a payment written in the month, on or before a mid-month

@@ -63,10 +63,8 @@ describe("ledgerBudgetsList (#1291)", () => {
     });
   });
 
-  it("leaves out the Bills' target when a record couldn't be read", () => {
-    const { monthlyTargets } = listOf(true, false);
-    expect(monthlyTargets?.bills).toBeUndefined();
-    expect(monthlyTargets?.budgets).toBeDefined();
+  it("leaves out the monthly targets when a record couldn't be read", () => {
+    expect(listOf(true, false).monthlyTargets).toBeUndefined();
   });
 
   it("has no Bills part when the page passes none", () => {

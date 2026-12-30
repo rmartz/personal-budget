@@ -30,7 +30,7 @@ export type ProjectedFrom = (edit: BillScheduleEdit) => number;
  * held when this month began, less what a lower cap would give back, plus
  * the passed-over amount of the Bill as the save would record it
  * (`withSettingsRecorded`). The replay does the same once it is saved
- * (`monthStartTracker`).
+ * (`monthStartTracker`), except for a second edit on one day (#1363).
  */
 export function projectedFromAfterEdit(
   bill: BudgetLedgerSavingsGoal,

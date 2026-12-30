@@ -184,4 +184,18 @@ describe("billRowFacts (#1291)", () => {
       ),
     ).toEqual({ amount: 100 });
   });
+
+  it("counts what it paid earlier this month, not today or last month", () => {
+    const { paidThisMonthAmount } = billRowFacts(
+      makeFundedBill(),
+      LEDGER,
+      [
+        payment("2026-12-20", 100),
+        payment("2027-01-05", 30),
+        payment(TODAY, 7),
+      ],
+      TODAY,
+    );
+    expect(paidThisMonthAmount).toBe(30);
+  });
 });

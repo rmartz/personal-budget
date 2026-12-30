@@ -31,8 +31,7 @@ export interface LedgerBudgetsListInput {
   postedThrough: CalendarDay;
   /**
    * Whether every transaction and record of the ledger was read: without
-   * them a Bill's target can't be known, so none is totaled (#1354).
-   * A Budget's never depends on transactions, so its line stays.
+   * them a monthly target could be wrong, so none is shown (#1354).
    */
   isFundingKnown: boolean;
   unused: ReadonlySet<string>;
@@ -59,11 +58,9 @@ export function ledgerBudgetsList({
     postedThrough,
   );
   return {
-    monthlyTargets: monthlyTargets(
-      openBudgets,
-      isFundingKnown ? facts : new Map(),
-      month,
-    ),
+    monthlyTargets: isFundingKnown
+      ? monthlyTargets(openBudgets, facts, month)
+      : undefined,
     items: openBudgets,
     spent: budgetSpentAmounts(posted),
     spentThisMonth: budgetSpentAmounts(posted, month),
