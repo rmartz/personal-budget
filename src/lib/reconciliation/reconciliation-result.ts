@@ -28,6 +28,7 @@ import {
   tradesSinceCashEntered,
 } from "@/lib/reconciliation/recorded-trade-cash";
 import { distributeInvestmentSale } from "@/lib/reconciliation/sale-distribution";
+import { unallocatedAfterDeposits } from "@/lib/reconciliation/scheduled-deposits";
 import {
   calculateLongTermMinimum,
   calculateTierTargets,
@@ -237,10 +238,6 @@ export function calculateReconciliation(
   const availableCash = cashAfterRecorded - recommendedInvestment;
   const tierTargets = targetsWith(availableCash);
   const cashGap = gapWith(availableCash);
-  // The cash no Ledger holds yet, which what is scheduled for them comes out
-  // of first (#1359). It never takes more than there is.
-  const outsideLedgers = tierTargets.longTerm - longTermMinimum;
-  const scheduled = toCents(inputs.scheduledDeposits ?? 0);
   // The targets to plan around: lowered by any gap, so they add up to the cash
   // there is. The stored targets stay full.
   const plannedTargets = plannedTierTargets({ cashGap, tierTargets });
@@ -324,11 +321,9 @@ export function calculateReconciliation(
         recordedHoldingTrades: enteredHoldings.recorded,
       }),
       ...(recordedSettlements.length > 0 && { recordedSettlements }),
-      ...(scheduled > 0 && {
-        scheduledDeposits: {
-          amount: scheduled,
-          stillToCome: Math.max(0, toCents(scheduled - outsideLedgers)),
-        },
+      ...unallocatedAfterDeposits({
+        outsideLedgers: tierTargets.longTerm - longTermMinimum,
+        scheduledDeposits: inputs.scheduledDeposits,
       }),
       tierTargets,
       tierTransfers: calculateTierTransfers({
@@ -338,10 +333,6 @@ export function calculateReconciliation(
         targets: plannedTargets,
       }),
       trade,
-      unallocatedCash:
-        scheduled > 0
-          ? Math.max(0, toCents(outsideLedgers - scheduled))
-          : outsideLedgers,
     },
   };
 }

@@ -75,6 +75,19 @@ describe("tradeSteps", () => {
     });
   });
 
+  it("limits a buy to the cash not scheduled for the Ledgers (#1359)", () => {
+    // $2,000 is left over, and $1,500 of it is scheduled.
+    expect(
+      tradeSteps(
+        tradeOf({ freeCash: 2000, ledgerTarget: 800, scheduledDeposits: 1500 }),
+      ),
+    ).toMatchObject({
+      amount: 500,
+      beyondFreeCash: -300,
+      limit: { amount: 500, by: "scheduledDeposits" },
+    });
+  });
+
   it("limits a trade to the raw cash shortfall, the planned buy absorbed", () => {
     // $2,565 short before any trade, with a $600 buy planned.
     expect(

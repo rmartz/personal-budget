@@ -100,3 +100,45 @@ export const ExpensesAndReservesSplit: Story = {
     );
   },
 };
+
+/**
+ * $1,500 of deposits scheduled for the Ledgers come off the cash no Ledger
+ * holds yet.
+ */
+export const ScheduledForLedgers: Story = {
+  args: {
+    ...Buy.args,
+    result: makeReconciliationResult({
+      scheduledDeposits: { amount: 1500, stillToCome: 0 },
+      unallocatedCash: 7680,
+    }),
+  },
+};
+
+/** More is scheduled than the accounts hold, so $600 is still to come. */
+export const ScheduledBeyondTheCash: Story = {
+  args: {
+    ...Buy.args,
+    result: makeReconciliationResult({
+      scheduledDeposits: { amount: 9780, stillToCome: 600 },
+      unallocatedCash: 0,
+    }),
+  },
+};
+
+/** Cash is already short, so what is scheduled only stands beside the gap. */
+export const ScheduledInACashGap: Story = {
+  args: {
+    ...Buy.args,
+    result: makeReconciliationResult({
+      cashBalances: { longTerm: 2000, reserve: 3000, shortTerm: 1500 },
+      cashGap: 500,
+      holdingAllocations: [],
+      recommendedInvestment: 0,
+      scheduledDeposits: { amount: 300, stillToCome: 300 },
+      tierTargets: { longTerm: 2000, reserve: 3200, shortTerm: 1800 },
+      tierTransfers: [],
+      unallocatedCash: 0,
+    }),
+  },
+};

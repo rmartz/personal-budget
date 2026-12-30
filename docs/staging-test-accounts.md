@@ -104,6 +104,10 @@ Good to know:
   `/reconcile` open across it. To enter the same amount again, press its digits as
   separate keys: a browser tool that types the whole number at once changes
   nothing.
+- **To see deposits scheduled for Ledgers on Reconcile,** add a Ledger deposit dated after
+  the sample balances' entry day, the 1st: `/reconcile` lists it as "Scheduled for Ledgers"
+  even once its date has passed. Entering every account's balance again counts the ones
+  dated by today.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
   a day never changes a balance.

@@ -6,6 +6,7 @@ import {
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
 /**
@@ -76,4 +77,28 @@ function heldBy(
     transactions,
   });
   return Math.max(0, cashBalance) + investmentBalance;
+}
+
+/**
+ * The unallocated cash, and what is scheduled for the Ledgers when anything is
+ * (#1359). It comes out of the cash no Ledger holds yet (`outsideLedgers`) and
+ * never takes more than there is: income has to bring the rest.
+ */
+export function unallocatedAfterDeposits({
+  outsideLedgers,
+  scheduledDeposits = 0,
+}: {
+  outsideLedgers: number;
+  scheduledDeposits?: number;
+}): Pick<ReconciliationResult, "scheduledDeposits" | "unallocatedCash"> {
+  const amount = toCents(scheduledDeposits);
+  return amount > 0
+    ? {
+        scheduledDeposits: {
+          amount,
+          stillToCome: Math.max(0, toCents(amount - outsideLedgers)),
+        },
+        unallocatedCash: Math.max(0, toCents(outsideLedgers - amount)),
+      }
+    : { unallocatedCash: outsideLedgers };
 }

@@ -163,3 +163,38 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     expect(result.current.outcome.result?.tierTargets.shortTerm).toBe(0);
   });
 });
+
+describe("useReconciliation — deposits scheduled for Ledgers (#1359)", () => {
+  it("counts a past deposit as soon as its balances are entered again", async () => {
+    vi.mocked(getLedgerMonthFigures).mockResolvedValue({
+      billPayments: [],
+      enteredEarlier: [
+        { before: "2026-05-10", ledgers: [], scheduledDeposits: 300 },
+      ],
+      ledgers: [],
+      scheduledDeposits: 0,
+    });
+    const enteredOn = (day: string) => ({
+      cash: {},
+      cashDays: { checking: day },
+      holdings: {},
+    });
+    const { rerender, result } = renderHook(
+      ({ day }) =>
+        useReconciliation("uid-1", "2026-05", entries, enteredOn(day)),
+      {
+        initialProps: { day: "2026-05-01" },
+        wrapper: sharedWrapper(),
+      },
+    );
+    await waitFor(() => {
+      expect(result.current.outcome.result).toMatchObject({
+        scheduledDeposits: { amount: 300, stillToCome: 0 },
+        unallocatedCash: 700,
+      });
+    });
+    rerender({ day: "2026-05-10" });
+    expect(result.current.outcome.result?.scheduledDeposits).toBeUndefined();
+    expect(vi.mocked(getLedgerMonthFigures).mock.calls.length).toBe(1);
+  });
+});

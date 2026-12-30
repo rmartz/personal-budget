@@ -83,11 +83,9 @@ export async function planOf({
   reserve = 0,
   today,
 }: Plan) {
-  const inMonth = await getMonthLedgerFigures(
-    "uid-1",
-    monthBounds(month)!,
-    today,
-  );
+  const bounds = monthBounds(month);
+  if (!bounds) throw new Error(`Not a month: ${month}`);
+  const inMonth = await getMonthLedgerFigures("uid-1", bounds, today);
   const { ledgers, scheduledDeposits } = countsOnEntryDay(inMonth, enteredAt);
   const at = new Date(`${enteredAt}T12:00:00.000Z`);
   return resultOf({
