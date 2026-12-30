@@ -6,6 +6,7 @@ import { InfoTooltip } from "@/components/info-tooltip";
 import { ReconcileMarginBreakdown } from "@/components/reconcile/ReconcileResultsView/ReconcileMarginBreakdown";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconcileTradeBreakdown } from "@/components/reconcile/ReconcileResultsView/ReconcileTradeBreakdown";
+import { limitHintOf } from "@/components/reconcile/ReconcileResultsView/ReconcileTradeLimitRows";
 import { ReconcileWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileWorkedFigures";
 import type {
   InvestmentAccount,
@@ -48,13 +49,17 @@ export function ReconcileInvestmentsCard({
           traded
           ? COPY.noTradeAfterRecorded
           : COPY.noTrade;
-  // A result says what it means; only one left after recorded trades needs it.
-  const outcomeHint = !traded
-    ? undefined
-    : trade === 0
-      ? COPY.noTradeAfterRecordedHint
-      : COPY.tradeLeftHint;
   const steps = tradeSteps(result.trade);
+  // A result says what it means, except one left after recorded trades and one
+  // a limit left nothing of, such as cash scheduled for the Ledgers (#1359).
+  const outcomeHint =
+    trade === 0 && steps?.limit
+      ? limitHintOf(steps.limit)
+      : !traded
+        ? undefined
+        : trade === 0
+          ? COPY.noTradeAfterRecordedHint
+          : COPY.tradeLeftHint;
   // A shortfall the holdings can't cover sells every one of them (#1213).
   const sellsEvery = steps?.sellsEveryHolding;
   // A buy's split, or a sale's (#1193): what to buy or sell of each holding.

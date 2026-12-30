@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   recommendTrade,
-  type TradeBreakdown,
   type TradeRecommendationInput,
 } from "@/lib/reconciliation/posture-recommendation";
+import type { TradeBreakdown } from "@/lib/reconciliation/trade-breakdown";
 import { tradeSteps } from "@/lib/reconciliation/trade-steps";
 
 const { Aggressive, Balanced, Conservative } = Posture;
@@ -72,6 +72,19 @@ describe("tradeSteps", () => {
       amount: 150,
       limit: { amount: 150, by: "freeCash" },
       planned: 500,
+    });
+  });
+
+  it("limits a buy to the cash not scheduled for the Ledgers (#1359)", () => {
+    // $2,000 is left over, and $1,500 of it is scheduled.
+    expect(
+      tradeSteps(
+        tradeOf({ freeCash: 2000, ledgerTarget: 800, scheduledDeposits: 1500 }),
+      ),
+    ).toMatchObject({
+      amount: 500,
+      beyondFreeCash: -300,
+      limit: { amount: 500, by: "scheduledDeposits" },
     });
   });
 

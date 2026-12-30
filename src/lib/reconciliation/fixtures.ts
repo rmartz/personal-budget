@@ -19,8 +19,8 @@ import type {
   Recommendation,
 } from "@/lib/reconciliation/investments-summary";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
-import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import type { TradeBreakdown } from "@/lib/reconciliation/trade-breakdown";
 
 export function makeInvestmentAccount(
   overrides: Partial<InvestmentAccount> = {},

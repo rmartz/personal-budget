@@ -7,7 +7,8 @@ stored data (in `src/server/data/`, a service or an API route as much as in `src
 is a schema change: read its [Schema Migrations](lib/firebase/AGENTS.md#schema-migrations)
 before making it.** The judgment calls that no rule enforces, which reviews check, are in
 [`docs/review-checklist.md`](../docs/review-checklist.md):
-read it before writing code, not after review flags it.
+read it before writing code, not after review flags it. Before changing Reconcile or its figures,
+read [what it is for](../docs/reconcile.md).
 
 ## TypeScript
 

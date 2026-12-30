@@ -15,6 +15,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   beyondFreeCashStep: "Beyond your free cash",
   beyondFreeCashStepHint:
     "A buy can't spend more than the cash left after Bills, Reserves and Ledger cash.",
+  beyondUnallocatedCashStep: "Beyond your unallocated cash",
+  beyondUnallocatedCashStepHint:
+    "A buy can't spend cash scheduled for Ledgers.",
   buyFromAccountHint: {
     afterTransfers: ({
       account,
@@ -106,9 +109,15 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   neededSaleStep: "Needed sale",
   neededSaleStepHint:
     "The sale the steps above call for, before the Holdings' worth.",
-  /** An amount taken away in the cash rows. */
+  noCashAfterDeposits: "All the cash left is scheduled for Ledgers.",
   noFreeCash: "No cash is free for a buy this month.",
   noHoldingsToSell: "There are no holdings to sell.",
+  /** Below the card's figures, when the accounts can't cover every deposit. */
+  notCovered: ({ amount }: { amount: string }) =>
+    `${amount} of the scheduled deposits isn't covered by your cash.`,
+  notInLedger: "Not yet in a Ledger",
+  notInLedgerHint:
+    "Cash left after Bills, Reserves, Ledger cash and any trade.",
   noTrade: "No trade this month",
   noTradeAfterRecorded: "No further trades needed",
   noTradeAfterRecordedHint:
@@ -153,6 +162,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   reserves: "Reserves",
   reservesHint: "Set for each Account on the Accounts page.",
   salesHeading: "Sell by holding",
+  scheduledForLedgers: "Scheduled for Ledgers",
+  scheduledForLedgersHint:
+    "Deposits dated after your oldest balance. They count once newer balances are entered.",
   sellHint: {
     beforeTransfers: (amount: string) =>
       `Sell ${amount} into Long-term cash before the transfers below. Targets are after the sale.`,
@@ -199,6 +211,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     `Cash is ${amount} short of Bills, Reserves and Ledger cash.`,
   setByFreeCash: ({ amount }: { amount: string }) =>
     `Set by the ${amount} of free cash.`,
+  setByUnallocatedCash: ({ amount }: { amount: string }) =>
+    `Set by the ${amount} not scheduled for Ledgers.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
   tierTargetsHeading: "Cash tiers",
   toInvest: "To invest",
@@ -215,6 +229,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   tradeThisMonthHint: "Set by your Ledgers, Posture and cash.",
   transfersHeading: "Transfers",
   unallocatedCash: "Unallocated cash",
-  unallocatedCashHint: "Account cash no Ledger holds.",
+  unallocatedCashHint: "Account cash no Ledger holds or has scheduled.",
   workedFigures: "Worked figures",
 } as const;

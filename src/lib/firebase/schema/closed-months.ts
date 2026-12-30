@@ -4,11 +4,11 @@ import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { TRADE_RULES } from "@/lib/reconciliation/posture-recommendation";
 import type {
   ReconciliationOutcome,
   ReconciliationResult,
 } from "@/lib/reconciliation/reconciliation-types";
+import { TRADE_RULES } from "@/lib/reconciliation/trade-breakdown";
 
 /*
  * A month kept as fixed history: `users/{uid}/reconciliations/{YYYY-MM}/closed`,
@@ -77,6 +77,10 @@ const resultSchema = z.object({
   recordedSettlements: z
     .array(z.object({ accountId: z.string(), amount: z.number() }))
     .optional(),
+  // Absent when nothing was scheduled, and on months closed before #1359.
+  scheduledDeposits: z
+    .object({ amount: z.number(), notCovered: z.number() })
+    .optional(),
   tierTargets: tierAmountsSchema,
   tierTransfers: listOf(
     z.object({ amount: z.number(), from: tierSchema, to: tierSchema }),
@@ -93,6 +97,8 @@ const resultSchema = z.object({
       margin: z.number(),
       posture: z.enum(Posture),
       rule: z.enum(TRADE_RULES),
+      scheduledDeposits: z.number().optional(),
+      scheduledToInvest: z.number().optional(),
     })
     .optional(),
   tradeAccountId: z.string().optional(),

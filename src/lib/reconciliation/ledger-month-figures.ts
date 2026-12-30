@@ -66,9 +66,11 @@ export interface LedgerMonthFigures {
  * today and its 1st hasn't moved the bank's money yet, so it isn't counted
  * either. The month's Bill payments, held or paid, count whatever today is, so
  * their money is never kept in a Ledger too, and nothing changes as they post.
+ * Reconcile leaves some of these out until newer balances are entered
+ * (`splitWaiting`, #1359).
  */
 export function isInMonthFigures(
-  { date, id }: Pick<BudgetLedgerTransaction, "date" | "id">,
+  tx: Pick<BudgetLedgerTransaction, "date" | "id">,
   {
     bounds,
     billPaymentIds,
@@ -78,10 +80,8 @@ export function isInMonthFigures(
     "bounds" | "billPaymentIds" | "postedThrough"
   >,
 ): boolean {
-  return (
-    date < bounds.end &&
-    (date <= postedThrough || billPaymentIds?.has(id) === true)
-  );
+  if (tx.date >= bounds.end) return false;
+  return billPaymentIds?.has(tx.id) === true || tx.date <= postedThrough;
 }
 
 /**
@@ -98,7 +98,11 @@ export function calculateLedgerMonthFigures({
   transactions,
 }: LedgerMonthFiguresInput): LedgerMonthFigures {
   const counted = transactions.filter((tx) =>
-    isInMonthFigures(tx, { bounds, billPaymentIds, postedThrough }),
+    isInMonthFigures(tx, {
+      bounds,
+      billPaymentIds,
+      postedThrough,
+    }),
   );
   const before = counted.filter((tx) => tx.date < bounds.start);
   const during = counted.filter((tx) => tx.date >= bounds.start);

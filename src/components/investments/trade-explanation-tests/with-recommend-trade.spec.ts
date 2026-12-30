@@ -57,6 +57,27 @@ describe("explainTrade — with recommendTrade's own figures", () => {
       ],
     ],
     [
+      "a buy lowered by deposits scheduled for the Ledgers",
+      { freeCash: 2000, ledgerTarget: 800, scheduledDeposits: 1500 },
+      [
+        COPY.ledgersBuy("$800.00"),
+        COPY.marginEven,
+        COPY.cashLeft("$2,000.00"),
+        COPY.scheduledDeposits({ amount: "$1,500.00" }),
+        rule.cashShortfall(outcome.buy("$500.00")),
+      ],
+    ],
+    [
+      "a gain Conservative keeps for deposits scheduled to invest",
+      { margin: 800, posture: Conservative, scheduledToInvest: 800 },
+      [
+        COPY.ledgersNone,
+        COPY.marginAhead("$800.00"),
+        COPY.leadScheduled({ amount: "$800.00" }),
+        rule.ledgersOnly.conservative(outcome.hold),
+      ],
+    ],
+    [
       "a Conservative sale of the gain left after a buy",
       { ledgerTarget: 150, margin: 400, posture: Conservative },
       [
