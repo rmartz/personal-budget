@@ -83,6 +83,7 @@ const entries: LiveMonthEntries = {
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
   holdingBalances: {},
+  paidBillPayments: {},
 };
 
 describe("useReconciliation — Bill payments (#1291)", () => {
@@ -147,5 +148,18 @@ describe("useReconciliation — Bill payments (#1291)", () => {
       expect(everyday()).toBe(131.5);
     });
     expect(result.current.edits.amounts).toEqual({});
+  });
+
+  it("holds nothing for a payment marked paid (#1352)", async () => {
+    const { result } = renderWithBill({
+      ...entries,
+      paidBillPayments: { [electric.id]: true },
+    });
+    await waitFor(() => {
+      expect(result.current.bills).toMatchObject([
+        { payments: [{ id: electric.id, isPaid: true }] },
+      ]);
+    });
+    expect(result.current.outcome.result?.tierTargets.shortTerm).toBe(0);
   });
 });

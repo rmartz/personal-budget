@@ -1,10 +1,14 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import type {
+  BillPaidMark,
+  CardBalances,
+} from "@/lib/firebase/schema/reconciliations";
 import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import type { AccountTransfer } from "@/lib/reconciliation/account-transfers";
 import type { AllocationResult } from "@/lib/reconciliation/allocation-distribution";
@@ -51,7 +55,8 @@ export interface ReconciliationInputs {
   chosenPrimaryAccountId?: string;
   /**
    * The Bills' payments of the month, card-charged ones left out. Everyday
-   * holds them all, and `ledgers` count them all as paid (#1291).
+   * holds each until it counts as paid (`countedBills`), and `ledgers` count
+   * them all as paid (#1291).
    */
   billPayments: LedgerBillPayment[];
   /**
@@ -64,6 +69,13 @@ export interface ReconciliationInputs {
   holdingBalances: Record<string, number | undefined>;
   holdings: ReconciliationHolding[];
   ledgers: ReconciliationLedgerFigures[];
+  /**
+   * The user's corrections to which Bill payments count as paid (#1352), by
+   * transaction id. One with none, or one that has lapsed, goes by
+   * `cashEnteredOn`. One that is no payment of the month does nothing. Absent
+   * counts as none.
+   */
+  paidBillPayments?: Record<string, BillPaidMark | undefined>;
   posture: Posture;
   /**
    * When each cash account's balance was last written, by account id
@@ -72,6 +84,12 @@ export interface ReconciliationInputs {
    * every trade being in them.
    */
   cashEnteredAt?: Record<string, Date>;
+  /**
+   * The calendar day each cash account's balance was entered, by account id
+   * (#1352): a Bill payment dated before it has left that balance. Absent
+   * counts as none having left.
+   */
+  cashEnteredOn?: Record<string, CalendarDay>;
   /**
    * When each holding's balance was last written, by holding id (#1210): an
    * entered balance counts the holding's trades recorded since
@@ -128,8 +146,9 @@ export interface ReconciliationResult {
   investmentMargin: number;
   /**
    * Ledger cash portions at the month's end, earmarked in long-term cash,
-   * each less its Bill payments that Everyday already holds cash for (since
-   * #1291). A ledger with less than those, or overspent, counts as zero.
+   * each less its Bill payments of the month (since #1291), which Everyday
+   * holds or counts as paid. A ledger with less than those, or
+   * overspent, counts as zero.
    */
   ledgerCash: number;
   /**
@@ -141,8 +160,8 @@ export interface ReconciliationResult {
   /** The account every account transfer goes to or from. */
   primaryAccountId?: string;
   /**
-   * The primary account was worked out (the highest target) rather than
-   * chosen by the user. Always true until there is a setting to choose it.
+   * The primary account was worked out (`countedBills`) rather than chosen by
+   * the user.
    */
   primaryInferred?: boolean;
   /** Still to invest this month (+ buy) or to sell (−), after posture. */
@@ -188,9 +207,9 @@ export interface ReconciliationResult {
 export interface ReconciliationOutcome {
   completeness: DataCompletenessResult;
   /**
-   * The counted Bill payments still at their Bill's estimate, by transaction
-   * id. In a month closed before #1291, the ids of the varying expenses that
-   * counted at their expected amount.
+   * The held Bill payments still at their Bill's estimate, by transaction id:
+   * none that counts as paid (#1352). In a month closed before #1291, the ids
+   * of the varying expenses that counted at their expected amount.
    */
   estimatedExpenseIds: string[];
   /**

@@ -15,13 +15,13 @@ import {
   estimateHoldingValues,
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
+import type { BalanceEntryTimes } from "@/lib/reconciliation/balance-entry-times";
 import { cardPayments } from "@/lib/reconciliation/card-payments";
 import { countedBills } from "@/lib/reconciliation/counted-bills";
 import { monthBills } from "@/lib/reconciliation/month-bills";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
-import type { BalanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 
 /**
@@ -49,7 +49,8 @@ export function useReconciliation(
   const postureQuery = useReconciliationPosture(uid);
   const primaryQuery = usePrimaryAccountSetting(uid);
   // The month's figures count the transactions dated by the browser's today
-  // (#1157), and the month's held Bill payments whatever their day (#1291).
+  // (#1157), and the month's Bill payments, held or paid, whatever their day
+  // (#1291).
   const postedThrough = usePostedThroughDay();
   const figuresQuery = useLedgersInMonth(uid, month, postedThrough);
 
@@ -171,7 +172,7 @@ export function useReconciliation(
 
   return {
     accounts,
-    /** The month's Bills, all held in Everyday (#1291). */
+    /** The month's Bills, held in Everyday until paid (#1291). */
     bills,
     /** Each card's statement owed, on the Everyday account that pays it. */
     cardPayments: payments,

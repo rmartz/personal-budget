@@ -1,7 +1,10 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { ReconcileClosedBills } from "@/components/reconcile/ReconcileClosedBills";
+import {
+  RECONCILE_CLOSED_BILLS_COPY as COPY,
+  ReconcileClosedBills,
+} from "@/components/reconcile/ReconcileClosedBills";
 
 afterEach(cleanup);
 
@@ -28,5 +31,20 @@ describe("ReconcileClosedBills", () => {
         "listitem",
       ),
     ).toHaveLength(2);
+  });
+
+  it("shows which payments counted as paid, read-only (#1352)", () => {
+    render(
+      <ReconcileClosedBills
+        heading="Bills"
+        rows={[{ ...phone("2027-01-05"), paid: true }, phone("2027-01-19")]}
+      />,
+    );
+    const [early, late] = within(
+      screen.getByRole("list", { name: "Phone" }),
+    ).getAllByRole("listitem");
+    expect(within(early!).getByText(COPY.paidMarker)).toBeDefined();
+    expect(within(late!).queryByText(COPY.paidMarker)).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 });

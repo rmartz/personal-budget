@@ -70,6 +70,8 @@ interface Plan {
   entered?: { checking: number; mm: number };
   holdings?: number;
   month?: string;
+  /** The payments marked paid, by transaction id (#1352). */
+  paid?: string[];
   today: string;
 }
 
@@ -79,6 +81,7 @@ async function planOf({
   enteredAt = "2026-12-01",
   holdings = 0,
   month = "2026-12",
+  paid = [],
   today,
 }: Plan) {
   const { billPayments, ledgers } = await getMonthLedgerFigures(
@@ -103,17 +106,18 @@ async function planOf({
     ],
     billPayments,
     cashEnteredAt: { checking: at, mm: at },
+    cashEnteredOn: { checking: enteredAt, mm: enteredAt },
     holdingBalances: { index: holdings },
     holdings: [{ id: "index", targetPercent: 100 }],
     ledgers,
+    paidBillPayments: Object.fromEntries(paid.map((id) => [id, true as const])),
     posture: Posture.Balanced,
   });
 }
 
-const ENTERED = ["2026-12-01", "2026-12-15", "2026-12-31"];
-const VIEWED = [...ENTERED, "2027-01-20"];
+const VIEWED = ["2026-12-01", "2026-12-15", "2026-12-31", "2027-01-20"];
 
-describe("getMonthLedgerFigures — the month's Bills, held in full", () => {
+describe("getMonthLedgerFigures — the month's Bills, held until paid", () => {
   // The Ledger and the bank both hold $5,000 on December 1.
   it("frees no cash as a Bill posts", async () => {
     store([opening, bill(1800, "2026-12-05")]);
@@ -134,18 +138,55 @@ describe("getMonthLedgerFigures — the month's Bills, held in full", () => {
     }
   });
 
-  it("is short by a Bill already gone from the balances entered", async () => {
+  it("holds a Bill dated on the day the balances were entered", async () => {
     store([opening, bill(1800, "2026-12-05")]);
     const { cashGap } = await planOf({
       entered: { checking: 200, mm: 3000 },
+      enteredAt: "2026-12-05",
       today: "2026-12-10",
     });
     expect(cashGap).toBe(1800);
   });
 
-  it.each(ENTERED)(
-    "gives one result for balances entered on %s, on whatever day",
-    async (enteredAt) => {
+  it("isn't short by a Bill gone before they were entered, on whatever day (#1352)", async () => {
+    store([opening, bill(1800, "2026-12-05")]);
+    for (const today of VIEWED) {
+      const { cashGap, ledgerCash, unallocatedCash } = await planOf({
+        entered: { checking: 200, mm: 3000 },
+        enteredAt: "2026-12-10",
+        today,
+      });
+      expect({ cashGap, ledgerCash, unallocatedCash }).toEqual({
+        cashGap: 0,
+        ledgerCash: 3200,
+        unallocatedCash: 0,
+      });
+    }
+  });
+
+  it("isn't short by it once it is marked paid, on whatever day (#1352)", async () => {
+    store([opening, bill(1800, "2026-12-05")]);
+    for (const today of VIEWED) {
+      const { cashGap, ledgerCash, unallocatedCash } = await planOf({
+        entered: { checking: 200, mm: 3000 },
+        paid: ["rent_2026-12-05"],
+        today,
+      });
+      expect({ cashGap, ledgerCash, unallocatedCash }).toEqual({
+        cashGap: 0,
+        ledgerCash: 3200,
+        unallocatedCash: 0,
+      });
+    }
+  });
+
+  it.each([
+    { enteredAt: "2026-12-01", held: 1980 },
+    { enteredAt: "2026-12-15", held: 180 },
+    { enteredAt: "2026-12-31", held: 60 },
+  ])(
+    "holds $held for balances entered on $enteredAt, on whatever day",
+    async ({ enteredAt, held }) => {
       store([
         opening,
         bill(1800, "2026-12-01"),
@@ -153,9 +194,9 @@ describe("getMonthLedgerFigures — the month's Bills, held in full", () => {
         bill(60, "2026-12-31", "phone"),
         bill(9000, "2027-01-01"),
       ]);
-      const expected = await planOf({ today: "2026-12-01" });
-      expect(expected.tierTargets.shortTerm).toBe(1980);
-      expect(expected.tierTargets.shortTerm + expected.ledgerCash).toBe(5000);
+      const expected = await planOf({ enteredAt, today: "2026-12-01" });
+      expect(expected.tierTargets.shortTerm).toBe(held);
+      expect(expected.ledgerCash).toBe(3020);
       for (const today of VIEWED) {
         expect(await planOf({ enteredAt, today })).toEqual(expected);
       }

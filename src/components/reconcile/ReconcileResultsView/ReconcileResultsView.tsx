@@ -23,7 +23,6 @@ import {
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { formatCurrency } from "@/lib/formatters";
-import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import { plannedTierTargets } from "@/lib/reconciliation/planned-tier-targets";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
@@ -33,8 +32,10 @@ export interface ReconcileResultsViewProps {
   accountBalances?: Record<string, number | undefined>;
   /** Names by id: the month's accounts, or a closed month's snapshot rows. */
   accounts?: Pick<ReconciliationAccount, "id" | "name">[];
-  /** Each card's statement on the account paying it; absent for a closed month. */
-  cardPayments?: CardPayment[];
+  /** What Everyday holds for each account's Bills. Absent once closed. */
+  billTotals?: Record<string, number>;
+  /** The card statements each account pays. Absent for a closed month. */
+  cardTotals?: Record<string, number>;
   /** Bill payments counted at their Bill's estimate. */
   estimatedBillCount?: number;
   holdings: Pick<InvestmentAccount, "id" | "name">[];
@@ -48,7 +49,8 @@ const GAP_NOTE_ID = "reconcile-gap-note";
 export function ReconcileResultsView({
   accountBalances = {},
   accounts = [],
-  cardPayments,
+  billTotals,
+  cardTotals,
   estimatedBillCount = 0,
   holdings,
   posture,
@@ -146,7 +148,8 @@ export function ReconcileResultsView({
           accountBalances={accountBalances}
           accountTargets={result.accountTargets}
           accounts={accounts}
-          cardPayments={cardPayments}
+          billTotals={billTotals}
+          cardTotals={cardTotals}
           describedBy={hasGap ? GAP_NOTE_ID : undefined}
           primaryAccountId={result.primaryAccountId}
           primaryInferred={result.primaryInferred}

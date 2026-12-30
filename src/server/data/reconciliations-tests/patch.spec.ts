@@ -61,6 +61,67 @@ describe("patchReconciliation", () => {
     );
   });
 
+  it("writes only the Paid mark, leaving the balances alone (#1352)", async () => {
+    await patchReconciliation(
+      "uid-1",
+      "2026-11",
+      { paidBillPayments: { "rent_2026-11-01": true } },
+      updatedAt,
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "reconciliations/2026-11/paidBillPayments/rent_2026-11-01": true,
+      "reconciliations/2026-11/updatedAt": "2026-11-30T18:00:00.000Z",
+    });
+  });
+
+  it("bounds the day of a not paid mark sent by a clock ahead (#1352)", async () => {
+    await patchReconciliation(
+      "uid-1",
+      "2026-11",
+      {
+        paidBillPayments: {
+          "rent_2026-11-01": { accountId: "a1", enteredOn: "2026-12-25" },
+        },
+      },
+      updatedAt,
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        "reconciliations/2026-11/paidBillPayments/rent_2026-11-01": {
+          accountId: "a1",
+          enteredOn: "2026-12-01",
+        },
+      }),
+    );
+  });
+
+  const daySent = async (
+    accountBalance: number | null,
+    valuesDate?: string,
+  ): Promise<unknown> => {
+    await patchReconciliation(
+      "uid-1",
+      "2026-11",
+      { accountBalances: { a1: accountBalance }, valuesDate },
+      new Date("2026-11-30T03:00:00.000Z"),
+    );
+    const [paths] = update.mock.calls[0] as [Record<string, unknown>];
+    return paths["reconciliations/2026-11/accountBalancesEnteredOn/a1"];
+  };
+
+  it.each([
+    ["the user's own day", 5, "2026-11-30", "2026-11-30"],
+    ["the earliest day when none is sent", 5, undefined, "2026-11-29"],
+    ["the latest real day for a clock ahead", 5, "2026-12-25", "2026-11-30"],
+    ["the day typed for a late retry", 5, "2026-11-20", "2026-11-20"],
+    ["no day for a cleared balance", null, "2026-11-30", null],
+  ])(
+    "stores %s with a cash balance (#1352)",
+    async (_name, amount, sent, day) => {
+      expect(await daySent(amount, sent)).toBe(day);
+    },
+  );
+
   it("stamps when each cash balance was written (#1210)", async () => {
     await patchReconciliation(
       "uid-1",

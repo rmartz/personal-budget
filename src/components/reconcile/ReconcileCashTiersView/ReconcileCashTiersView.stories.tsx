@@ -69,31 +69,12 @@ export const PerAccount: Story = {
   },
 };
 
-/** Expand Everyday: each card's statement shows under the account paying it. */
-export const WithCardPayments: Story = {
+/** Expand Everyday: what each account pays shows under it, in two sums. */
+export const WithBillsAndCards: Story = {
   args: {
     ...PerAccount.args,
-    cardPayments: [
-      {
-        accountId: "checking",
-        accountName: "Pursue Checking",
-        amount: 640,
-        cardId: "rewards",
-        chosen: true,
-        primaryKnown: false,
-        dueDay: 15,
-        name: "Rewards Card",
-      },
-      {
-        accountId: "thrift",
-        accountName: "Thrift Checking",
-        amount: 80,
-        cardId: "store",
-        chosen: false,
-        primaryKnown: true,
-        name: "Store card",
-      },
-    ],
+    billTotals: { checking: 1920 },
+    cardTotals: { checking: 640, thrift: 80 },
   },
 };
 

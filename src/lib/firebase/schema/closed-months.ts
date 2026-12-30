@@ -126,6 +126,7 @@ const expenseRowSchema = z.object({
   billId: z.string().optional().catch(undefined),
   dueOn: calendarDaySchema.optional().catch(undefined),
   ledgerId: z.string().optional().catch(undefined),
+  paid: z.literal(true).optional().catch(undefined),
 });
 
 const FirebaseClosedMonthSchema = z.object({
@@ -190,6 +191,11 @@ export interface ClosedMonthExpenseRow extends ClosedMonthRow {
   estimated: boolean;
   /** The Ledger that paid it. */
   ledgerId?: string;
+  /**
+   * It counted as paid (#1352), so Everyday held no cash for it.
+   * Absent when it was held, and on months closed before it.
+   */
+  paid?: true;
 }
 
 export interface ClosedMonth {
@@ -199,9 +205,10 @@ export interface ClosedMonth {
   cards: ClosedMonthCardRow[];
   closedAt: Date;
   /**
-   * Since #1291, every Bill payment dated in the month, all of them held in
-   * Everyday. A month that holds another month's Bills (#1342) can say so in
-   * an optional field of its own: absent means this month's.
+   * Since #1291, every Bill payment dated in the month, each held in
+   * Everyday unless it is `paid`. A month that holds another month's Bills
+   * (#1342) can say so in an optional field of its own: absent means this
+   * month's.
    */
   expenses: ClosedMonthExpenseRow[];
   holdings: ClosedMonthHoldingRow[];

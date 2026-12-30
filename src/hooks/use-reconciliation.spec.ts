@@ -127,6 +127,7 @@ const entries = {
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
   holdingBalances: { stocks: 300 },
+  paidBillPayments: {},
 };
 
 describe("useReconciliation", () => {
