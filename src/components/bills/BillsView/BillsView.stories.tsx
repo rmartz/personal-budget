@@ -5,6 +5,33 @@ import { BillsView } from "@/components/bills/BillsView";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 
+/** Name, Ledger, next due date and amount; "est." marks a varying Bill's. */
+const SAMPLE_BILLS = (
+  [
+    ["Rent", "Home", "2027-01-01", 1800, false],
+    ["Phone", "Household", "2027-01-02", 60, false],
+    ["Cleaning", "Household", "2027-01-06", 40, true],
+    ["Gym Membership", "Household", "2027-01-08", 35, false],
+    ["Internet", "Home", "2027-01-08", 75, false],
+    ["Water", "Home", "2027-01-10", 90, true],
+    ["Streaming Service", "Household", "2027-01-12", 15.99, false],
+    ["Gas", "Home", "2027-01-15", 110, true],
+    ["Electric Bill", "Home", "2027-01-20", 120, true],
+    ["Renters Insurance", "Home", "2027-01-22", 18, false],
+    ["Car Insurance", "Car Maintenance", "2027-03-03", 600, false],
+    ["Vehicle Registration", "Car Maintenance", "2027-05-14", 145, true],
+  ] as const
+).map(([name, ledgerName, dueOn, amount, estimated], index) =>
+  makeBillEntry({
+    bill: { id: `bill-${String(index)}`, name, periodAmount: amount },
+    facts: {
+      nextPayment: { amount, dueOn, estimated },
+      overdraws: name === "Water",
+    },
+    ledgerName,
+  }),
+);
+
 const meta: Meta<typeof BillsView> = {
   args: {
     accounts: [
@@ -14,42 +41,7 @@ const meta: Meta<typeof BillsView> = {
         tier: ReconciliationAccountTier.ShortTerm,
       },
     ],
-    bills: [
-      makeBillEntry({
-        bill: {
-          bill: {
-            isFixed: true,
-            nextDueOn: "2027-02-01",
-            payingAccountId: "thrift",
-          },
-          cadence: { anchorOn: "2027-01-01", every: 1, unit: "month" },
-          id: "rent",
-          name: "Rent",
-          periodAmount: 1800,
-        },
-        facts: {
-          heldAmount: 1800,
-          nextPayment: { amount: 1800, dueOn: "2027-02-01", estimated: false },
-        },
-      }),
-      makeBillEntry(),
-      makeBillEntry({
-        bill: {
-          bill: { nextDueOn: "2027-02-10" },
-          cadence: { anchorOn: "2027-02-10", every: 3, unit: "month" },
-          id: "water",
-          ledgerId: "household",
-          name: "Water",
-          periodAmount: 90,
-        },
-        facts: {
-          heldAmount: 30,
-          nextPayment: { amount: 90, dueOn: "2027-02-10", estimated: true },
-          overdraws: true,
-        },
-        ledgerName: "Household",
-      }),
-    ],
+    bills: SAMPLE_BILLS,
     cards: [],
     onAdd: fn(),
     onDelete: fn(),
@@ -63,7 +55,7 @@ const meta: Meta<typeof BillsView> = {
 export default meta;
 type Story = StoryObj<typeof BillsView>;
 
-export const TwoLedgers: Story = {};
+export const ManyBills: Story = {};
 
 export const Empty: Story = { args: { bills: [] } };
 

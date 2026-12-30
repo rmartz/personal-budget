@@ -6,6 +6,7 @@ export const BILLS_VIEW_COPY = {
   editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
   editButton: "Edit",
   emptyState: "No Bills yet.",
+  estimatedMarker: "est.",
   loadError: "Couldn't load your Bills. Refresh the page to try again.",
   loading: "Loading Bills…",
   tagline: "What your Ledgers pay on a schedule, such as rent or insurance.",

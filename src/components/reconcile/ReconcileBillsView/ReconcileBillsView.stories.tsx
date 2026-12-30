@@ -3,55 +3,106 @@ import { fn } from "storybook/test";
 
 import { ReconcileBillsView } from "@/components/reconcile/ReconcileBillsView";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
+import type { MonthBill } from "@/lib/reconciliation/month-bills";
 
-const electric = {
-  ...makeBillPayment({
-    amount: 120,
-    billId: "electric",
-    date: "2027-01-20",
-    estimated: true,
-    id: "electric_2027-01-20",
-    name: "Electric Bill",
-  }),
-  accountId: "pursue",
-};
-const phone = (date: string) => ({
-  ...makeBillPayment({
-    amount: 60,
-    billId: "phone",
-    date,
-    id: `phone_${date}`,
-    isFixed: true,
-    ledgerName: "Household",
-    name: "Phone",
-  }),
-  accountId: "pursue",
-});
-const rent = {
-  ...makeBillPayment({ amount: 1800, date: "2027-02-01", isFixed: true }),
-  accountId: "thrift",
-};
+interface SampleBill {
+  accountName?: string;
+  amount: number;
+  /** The days it is due; one before the 15th is in the balance already. */
+  dates: string[];
+  isFixed?: boolean;
+  ledgerName?: string;
+  name: string;
+}
+
+function sampleBill({
+  accountName,
+  amount,
+  dates,
+  isFixed = false,
+  ledgerName = "Home",
+  name,
+}: SampleBill): MonthBill {
+  return {
+    ...(accountName !== undefined ? { accountName } : {}),
+    billId: name,
+    isBillDeleted: false,
+    ledgerName,
+    name,
+    payments: dates.map((date) => {
+      const isInBalance = date < "2026-12-15";
+      return {
+        ...makeBillPayment({
+          amount,
+          billId: name,
+          date,
+          estimated: !isFixed && !isInBalance,
+          id: `${name}_${date}`,
+          isFixed,
+          ledgerName,
+          name,
+        }),
+        isInBalance,
+      };
+    }),
+  };
+}
 
 const meta: Meta<typeof ReconcileBillsView> = {
   args: {
-    accountBills: [
-      {
-        accountId: "pursue",
-        accountName: "Pursue Checking",
-        payments: [phone("2027-01-15"), electric, phone("2027-01-29")],
-        window: { from: "2027-01-15", to: "2027-02-14" },
-      },
-      {
-        accountId: "thrift",
+    bills: [
+      sampleBill({
         accountName: "Thrift Checking",
-        payments: [rent],
-        window: { from: "2027-01-28", to: "2027-02-27" },
-      },
+        amount: 1800,
+        dates: ["2026-12-01"],
+        isFixed: true,
+        name: "Rent",
+      }),
+      sampleBill({
+        amount: 60,
+        dates: ["2026-12-01", "2026-12-15", "2026-12-29"],
+        isFixed: true,
+        ledgerName: "Household",
+        name: "Phone",
+      }),
+      sampleBill({
+        amount: 40,
+        dates: ["2026-12-09", "2026-12-16", "2026-12-23", "2026-12-30"],
+        ledgerName: "Household",
+        name: "Cleaning",
+      }),
+      sampleBill({
+        amount: 120,
+        dates: ["2026-12-20"],
+        name: "Electric Bill",
+      }),
     ],
+    month: "2026-12",
     onAmountChange: fn(),
-    onFocusChange: fn(),
     onLeave: fn(),
     onRetry: fn(),
+    upcomingBills: [
+      sampleBill({
+        accountName: "Thrift Checking",
+        amount: 1800,
+        dates: ["2027-01-01"],
+        isFixed: true,
+        name: "Rent",
+      }),
+      sampleBill({
+        amount: 40,
+        dates: ["2027-01-06", "2027-01-13"],
+        ledgerName: "Household",
+        name: "Cleaning",
+      }),
+      sampleBill({
+        amount: 60,
+        dates: ["2027-01-12"],
+        isFixed: true,
+        ledgerName: "Household",
+        name: "Phone",
+      }),
+    ],
   },
   component: ReconcileBillsView,
   decorators: [
@@ -67,31 +118,13 @@ const meta: Meta<typeof ReconcileBillsView> = {
 export default meta;
 type Story = StoryObj<typeof ReconcileBillsView>;
 
-export const TwoAccounts: Story = {};
+export const MonthAndUpcoming: Story = {};
 
-export const NoBillsDue: Story = {
-  args: {
-    accountBills: [
-      {
-        accountId: "pursue",
-        accountName: "Pursue Checking",
-        payments: [],
-        window: { from: "2027-01-15", to: "2027-02-14" },
-      },
-    ],
-  },
-};
-
-export const Saving: Story = {
-  args: {
-    editedAmounts: { [electric.id]: 131.5 },
-    saves: { [electric.id]: { edit: 1, state: "saving" } },
-  },
-};
+export const NoneDue: Story = { args: { bills: [], upcomingBills: [] } };
 
 export const SaveFailed: Story = {
   args: {
-    editedAmounts: { [electric.id]: 131.5 },
-    saves: { [electric.id]: { edit: 1, state: "failed" } },
+    editedAmounts: { "Electric Bill_2026-12-20": 131.5 },
+    saves: { "Electric Bill_2026-12-20": { edit: 1, state: "failed" } },
   },
 };

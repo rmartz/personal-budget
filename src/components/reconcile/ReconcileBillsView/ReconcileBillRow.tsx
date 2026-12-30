@@ -1,114 +1,78 @@
 "use client";
 
-import Link from "next/link";
-import { useId } from "react";
-
-import { AMOUNT_TEXT_CLASS, CurrencyInput } from "@/components/currency-input";
-import { InfoTooltip } from "@/components/info-tooltip";
 import {
-  AMOUNT_ASIDE_CLASS,
-  AMOUNT_WIDTH_CLASS,
-  SAVE_MARK_CLASS,
-} from "@/components/reconcile/amount-row-columns";
+  ReconcileBillAmount,
+  type ReconcileBillAmountProps,
+} from "@/components/reconcile/ReconcileBillsView/ReconcileBillAmount";
+import {
+  ReconcileBillDetail,
+  ReconcileBillName,
+} from "@/components/reconcile/ReconcileBillsView/ReconcileBillHeading";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
-import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
-import { Label } from "@/components/ui/label";
 import { formatCalendarDayNoYear } from "@/lib/dates";
-import { formatCurrency } from "@/lib/formatters";
-import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
-import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
-import { cn } from "@/lib/utils";
+import type {
+  MonthBill,
+  MonthBillPayment,
+} from "@/lib/reconciliation/month-bills";
 
 export interface ReconcileBillRowProps {
-  /** What its input shows; undefined when blank. */
-  amount: number | undefined;
-  onAmountChange: (amount: number | undefined) => void;
-  onLeave: () => void;
-  onRetry: () => void;
-  payment: LedgerBillPayment;
-  save?: FieldSave;
+  /** What a payment's amount needs besides the payment and its day. */
+  amountProps: (
+    payment: MonthBillPayment,
+  ) => Omit<ReconcileBillAmountProps, "day" | "payment">;
+  bill: MonthBill;
 }
 
+const ROW = "flex items-center gap-3";
+
 /**
- * One counted Bill payment: its date, Ledger and amount. A varying Bill's
- * amount can be entered here, which edits the payment in its Ledger. A Bill
- * that is the same every time shows its amount, with a link to the Bill.
+ * A Bill and what it pays in the month: one line when it is due once, else a
+ * heading with a line for each due date.
  */
-export function ReconcileBillRow({
-  amount,
-  onAmountChange,
-  onLeave,
-  onRetry,
-  payment,
-  save,
-}: ReconcileBillRowProps) {
-  const inputId = useId();
-  const { billId, date, estimated, isBillDeleted, isFixed, ledgerName, name } =
-    payment;
-  const day = formatCalendarDayNoYear(date);
-  const detail = (
-    <p className="text-xs text-muted-foreground wrap-anywhere">
-      {COPY.paymentDetail({ day, ledger: ledgerName })}
-    </p>
+export function ReconcileBillRow({ amountProps, bill }: ReconcileBillRowProps) {
+  const { accountName, ledgerName, payments } = bill;
+  const [first] = payments;
+  if (first === undefined) return null;
+  const note = (payment: MonthBillPayment) =>
+    payment.isInBalance ? COPY.inBalance : undefined;
+  const amountOf = (payment: MonthBillPayment) => (
+    <ReconcileBillAmount
+      day={formatCalendarDayNoYear(payment.date)}
+      payment={payment}
+      {...amountProps(payment)}
+    />
   );
-  return isFixed ? (
-    <li className="flex items-center gap-3">
+  return payments.length === 1 ? (
+    <li className={ROW}>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium break-words">{name}</p>
-        {detail}
+        <ReconcileBillName bill={bill} />
+        <ReconcileBillDetail
+          parts={[
+            formatCalendarDayNoYear(first.date),
+            ledgerName,
+            accountName,
+            note(first),
+          ]}
+        />
       </div>
-      {/* Lined up with the text in the inputs above and below it. */}
-      <span className={cn(AMOUNT_TEXT_CLASS, AMOUNT_WIDTH_CLASS)}>
-        {formatCurrency(payment.amount)}
-      </span>
-      <span className={AMOUNT_ASIDE_CLASS}>
-        {!isBillDeleted && (
-          <Link
-            href={`/bills/${billId}`}
-            aria-label={COPY.viewAriaLabel({ name })}
-            className="text-sm font-medium text-primary hover:underline"
-          >
-            {COPY.viewLink}
-          </Link>
-        )}
-      </span>
-      {/* Holds the save mark's place, which a fixed amount never has. */}
-      <span aria-hidden="true" className={SAVE_MARK_CLASS} />
+      {amountOf(first)}
     </li>
   ) : (
-    <li className="flex items-center gap-3">
-      <div className="min-w-0 flex-1">
-        <Label htmlFor={inputId} className="block text-sm break-words">
-          {name}
-        </Label>
-        {detail}
-      </div>
-      <CurrencyInput
-        id={inputId}
-        aria-label={COPY.amountAriaLabel({ day, name })}
-        aria-describedby={`${inputId}-save`}
-        className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
-        nonNegative
-        amount={amount}
-        onAmountChange={onAmountChange}
-        onBlur={onLeave}
-      />
-      <span className={AMOUNT_ASIDE_CLASS}>
-        {estimated && (
-          <InfoTooltip
-            className="text-xs text-muted-foreground"
-            label={COPY.estimatedHint}
-          >
-            {COPY.estimatedMarker}
-          </InfoTooltip>
-        )}
-      </span>
-      <ReconcileFieldSaveView
-        id={`${inputId}-save`}
-        label={name}
-        onRetry={onRetry}
-        save={save}
-      />
+    <li>
+      <ReconcileBillName bill={bill} />
+      <ReconcileBillDetail parts={[ledgerName, accountName]} />
+      <ul aria-label={bill.name} className="mt-1 space-y-1">
+        {payments.map((payment) => (
+          <li key={payment.id} className={ROW}>
+            <div className="min-w-0 flex-1 sm:pl-4">
+              <ReconcileBillDetail
+                parts={[formatCalendarDayNoYear(payment.date), note(payment)]}
+              />
+            </div>
+            {amountOf(payment)}
+          </li>
+        ))}
+      </ul>
     </li>
   );
 }
