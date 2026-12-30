@@ -46,9 +46,9 @@ const outcomeHint = () =>
   );
 
 /** A buy cut to what of $2,000 the scheduled deposits leave. */
-function renderCutBuy(scheduledDeposits: number) {
+function renderCutBuy(scheduledDeposits: number, alreadyInvestedThisMonth = 0) {
   const trade = recommendTrade({
-    alreadyInvestedThisMonth: 0,
+    alreadyInvestedThisMonth,
     freeCash: 2000,
     invested: 5000,
     ledgerTarget: 800,
@@ -137,6 +137,20 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
     (_name, scheduled, hint) => {
       renderCutBuy(scheduled);
       expect(outcomeHint()).toBe(hint);
+    },
+  );
+
+  it.each([
+    ["nothing", 0],
+    ["a buy", 150],
+  ])(
+    "says at a glance why no buy is left after %s was recorded",
+    (_name, alreadyInvested) => {
+      renderCutBuy(2000, alreadyInvested);
+      const result = screen
+        .getByRole("region", { name: COPY.investmentsHeading })
+        .querySelector("dl dd");
+      expect(termHint(result)).toBe(COPY.noCashAfterDeposits);
     },
   );
 });
