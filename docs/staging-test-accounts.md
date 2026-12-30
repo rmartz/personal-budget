@@ -119,7 +119,8 @@ Good to know:
   month"; each change saves as it is entered. With the sample data's $600 ledger
   buys, holdings totalling $2,750 put investments ahead (Balanced still makes the
   ledgers' buy, Conservative sells the gain) and $1,500 puts them behind
-  (Aggressive buys to catch up with the cash left over). `/investments` works its
+  (Aggressive buys to catch up with the cash left over; the others show "Ledger money not
+  invested" on `/reconcile`). `/investments` works its
   recommendation out from the stored balances and today's setup, so changing
   the posture there shows each posture's explanation at once.
 - **Reach the dashboard's other states through the app.** An expense larger than

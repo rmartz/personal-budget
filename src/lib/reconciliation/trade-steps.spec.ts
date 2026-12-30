@@ -35,6 +35,32 @@ describe("tradeSteps", () => {
       plannedDropped: 0,
       posture: 0,
       postureUsed: Balanced,
+      saleAlreadyInCash: 0,
+    });
+  });
+
+  it("takes what is already in cash off a sale (#1368)", () => {
+    expect(
+      tradeSteps(tradeOf({ ledgerTarget: -500, margin: -200 })),
+    ).toMatchObject({
+      amount: -300,
+      ledgers: -500,
+      planned: -300,
+      posture: 0,
+      saleAlreadyInCash: 200,
+    });
+  });
+
+  it("replays a month closed before #1368 with its whole sale", () => {
+    const closed = {
+      ...tradeOf({ ledgerTarget: -500 }),
+      behind: 200,
+      margin: -200,
+    };
+    expect(tradeSteps(closed)).toMatchObject({
+      amount: -500,
+      planned: -500,
+      saleAlreadyInCash: 0,
     });
   });
 

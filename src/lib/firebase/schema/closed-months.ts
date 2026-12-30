@@ -95,8 +95,10 @@ const resultSchema = z.object({
       freeCash: z.number().optional(),
       ledgerTarget: z.number().optional(),
       margin: z.number(),
+      notInvested: z.number().optional(),
       posture: z.enum(Posture),
       rule: z.enum(TRADE_RULES),
+      saleAlreadyInCash: z.number().optional(),
       scheduledDeposits: z.number().optional(),
       scheduledToInvest: z.number().optional(),
     })

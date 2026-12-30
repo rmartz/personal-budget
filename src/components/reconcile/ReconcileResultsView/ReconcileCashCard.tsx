@@ -6,6 +6,7 @@ import { InfoTooltip } from "@/components/info-tooltip";
 import {
   GAP_AMOUNT,
   ReconcileCashBreakdown,
+  remainderTerm,
 } from "@/components/reconcile/ReconcileResultsView/ReconcileCashBreakdown";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconcileWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileWorkedFigures";
@@ -25,11 +26,14 @@ export interface ReconcileCashCardProps {
  * amber; its label keeps the normal colour, with an info tooltip. With
  * deposits scheduled for the Ledgers (#1359) it also shows them: taken off the
  * cash no Ledger holds yet, down to what is unallocated, or under the gap.
+ * The Ledgers' money not invested (#1368) is taken off the same way.
  */
 export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
   const headingId = useId();
   const breakdown = cashBreakdown(result);
-  const { remainder, scheduled } = breakdown;
+  const { notInvested, remainder, scheduled, unallocated } = breakdown;
+  const left = remainderTerm(breakdown);
+  const hasOwnLines = scheduled !== undefined || notInvested !== undefined;
   const isGap = remainder.kind === "gap";
   const scheduledRow = scheduled !== undefined && (
     <WorkedFigureRow
@@ -50,17 +54,24 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
         {COPY.cashHeading}
       </h3>
       <dl>
-        {scheduled !== undefined && !isGap && (
+        {hasOwnLines && !isGap && (
           <>
             <WorkedFigureRow
-              label={
-                <InfoTooltip label={COPY.notInLedgerHint}>
-                  {COPY.notInLedger}
-                </InfoTooltip>
-              }
+              label={<InfoTooltip label={left.hint}>{left.label}</InfoTooltip>}
               value={formatCurrency(remainder.amount)}
             />
             {scheduledRow}
+            {notInvested !== undefined && (
+              <WorkedFigureRow
+                label={
+                  <InfoTooltip label={COPY.notInvestedHint}>
+                    {COPY.notInvested}
+                  </InfoTooltip>
+                }
+                subtracted
+                value={formatCurrency(notInvested)}
+              />
+            )}
           </>
         )}
         <div className="flex justify-between px-4 py-2 text-base">
@@ -87,7 +98,7 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
           >
             {isGap
               ? formatCurrency(-remainder.amount)
-              : formatCurrency(scheduled?.unallocated ?? remainder.amount)}
+              : formatCurrency(unallocated)}
           </dd>
         </div>
         {isGap && scheduledRow}

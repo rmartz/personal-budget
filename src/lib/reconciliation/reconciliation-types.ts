@@ -225,8 +225,9 @@ export interface ReconciliationResult {
    */
   tradeSettlements?: AccountTrade[];
   /**
-   * Long-term cash beyond its floats, ledger cash and what is scheduled for the
-   * Ledgers (`scheduledDeposits`); zero when there is a gap.
+   * Long-term cash beyond its floats, ledger cash, what is scheduled for the
+   * Ledgers (`scheduledDeposits`) and their money not invested
+   * (`trade.notInvested`, #1368); zero when there is a gap.
    */
   unallocatedCash: number;
 }

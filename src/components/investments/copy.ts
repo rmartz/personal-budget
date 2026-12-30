@@ -90,6 +90,8 @@ export const TRADE_EXPLANATION_COPY = {
     "Counting this month's ledger buys and sells, your investments aren't ahead.",
   notAheadBeforeInvesting:
     "Counting this month's ledger buys and sells, but not what you've already invested, your investments aren't ahead.",
+  notInvested: ({ amount }: { amount: string }) =>
+    `${amount} of your Ledger money isn't invested.`,
   outcome: {
     buy: (amount: string) => `buy ${amount}`,
     hold: "there is nothing to buy or sell",
@@ -124,6 +126,8 @@ export const TRADE_EXPLANATION_COPY = {
         `Conservative trades what your Ledgers ask and sells any gain, so ${outcome}.`,
     },
   },
+  saleAlreadyInCash: ({ amount }: { amount: string }) =>
+    `${amount} of what your Ledgers ask to sell is already in cash.`,
   scheduledDeposits: ({ amount }: { amount: string }) =>
     `${amount} is scheduled for your Ledgers.`,
 } as const;

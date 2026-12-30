@@ -24,7 +24,8 @@ export type TradeLimit =
 
 /**
  * How a month's trade adds up, each step signed so a buy is positive and a
- * sale negative: `ledgers + alreadyInvested + posture = planned`, then
+ * sale negative: `ledgers + alreadyInvested + saleAlreadyInCash + posture =
+ * planned`, then
  * `planned + plannedDropped + cashShortfall + beyondFreeCash = needed`
  * (#1213). The trade is the needed one unless the holdings' worth caps a sale
  * at less (`limit`): no sale raises more than the holdings are worth.
@@ -65,6 +66,8 @@ export interface TradeSteps {
   posture: number;
   /** The posture the trade was worked out under. */
   postureUsed: TradeBreakdown["posture"];
+  /** How much of the ledgers' sale was already in cash (#1368): zero or more. */
+  saleAlreadyInCash: number;
   /**
    * When the cash shortfall alone would sell every holding (#1213), whichever
    * rule set the sale: the shortfall, and what cash is still short after it.
@@ -96,19 +99,22 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   ) {
     return undefined;
   }
-  const ledgerTrade = ledgerTradeOf(
+  const askedTrade = ledgerTradeOf(
     trade.ledgerTarget,
     trade.alreadyInvestedThisMonth,
   );
+  // As stored, since a month closed before #1368 sold the whole of it.
+  const saleAlreadyInCash = trade.saleAlreadyInCash ?? 0;
   const chosen = postureTradeOf({
     ahead: trade.ahead,
     behind: trade.behind,
     freeCash: trade.freeCash,
-    ledgerTrade,
+    ledgerTrade: askedTrade + saleAlreadyInCash,
     posture: trade.posture,
   }).amount;
   const ledgers = dollarsToWholeCents(trade.ledgerTarget);
-  const afterLedgers = dollarsToWholeCents(ledgerTrade);
+  const afterLedgers = dollarsToWholeCents(askedTrade);
+  const inCash = dollarsToWholeCents(saleAlreadyInCash);
   const afterPosture = dollarsToWholeCents(chosen);
   const amount = dollarsToWholeCents(trade.amount);
   const freeCash = dollarsToWholeCents(trade.freeCash);
@@ -146,8 +152,9 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
     needed: dollars(afterCash),
     planned: afterPosture / 100,
     plannedDropped: dollars(short && freeCash < 0 ? -afterPosture : 0),
-    posture: (afterPosture - afterLedgers) / 100,
+    posture: (afterPosture - afterLedgers - inCash) / 100,
     postureUsed: trade.posture,
+    saleAlreadyInCash: inCash / 100,
     // Every holding sold (the holdings' worth binds), with cash short by more.
     ...(amount !== afterCash &&
       -freeCash > -amount && {

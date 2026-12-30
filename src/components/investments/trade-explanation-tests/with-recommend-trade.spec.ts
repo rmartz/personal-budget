@@ -93,7 +93,18 @@ describe("explainTrade — with recommendTrade's own figures", () => {
       [
         COPY.ledgersNone,
         COPY.marginBehind("$100.00"),
+        COPY.notInvested({ amount: "$100.00" }),
         rule.ledgersOnly.conservative(outcome.hold),
+      ],
+    ],
+    [
+      "a sale smaller by what is already in cash",
+      { ledgerTarget: -500, margin: -200 },
+      [
+        COPY.ledgersSell("$500.00"),
+        COPY.marginBehind("$200.00"),
+        COPY.saleAlreadyInCash({ amount: "$200.00" }),
+        rule.ledgersOnly.balanced(outcome.sell("$300.00")),
       ],
     ],
     [

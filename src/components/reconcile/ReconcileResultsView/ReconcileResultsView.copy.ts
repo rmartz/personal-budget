@@ -6,7 +6,11 @@ import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-
 const { tierLabels } = ACCOUNTS_PAGE_COPY;
 
 export const RECONCILE_RESULTS_VIEW_COPY = {
+  afterLedgerCash: "Left after Ledger cash",
   allocationsHeading: "Buy by holding",
+  alreadyInCashHint:
+    "Your Holdings are already this far behind your Ledgers so less needs selling.",
+  alreadyInCashStep: "Already in cash",
   alreadyInvestedHint: "Your recorded buys this month, less sales.",
   alreadyInvestedStep: "Already invested this month",
   alreadySoldHint: "Your recorded sales this month, less buys.",
@@ -115,6 +119,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   notInLedger: "Not yet in a Ledger",
   notInLedgerHint:
     "Cash left after Bills, Reserves, Ledger cash and any trade.",
+  notInvested: "Ledger money not invested",
+  notInvestedHint:
+    "What your Holdings are below your Ledgers' invested money after a market drop or a buy not made.",
   noTrade: "No trade this month",
   noTradeAfterRecorded: "No further trades needed",
   noTradeAfterRecordedHint:
