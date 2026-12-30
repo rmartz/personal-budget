@@ -108,9 +108,12 @@ Good to know:
 - **To see a balance go out of date,** reset and, on any day after the 1st, enter
   Thrift Checking 3,000, Alley Savings 20,000, 0 for the Store Card, Bonds 4,450
   and US Stocks 7,200, so that unallocated cash shows. Leave Pursue Checking,
-  whose balance the sample entered on the 1st, and check Paid on one of the Phone
-  Bill's payments it holds. Unallocated cash stays as it was until Pursue
-  Checking's balance is entered again or confirmed with **Still correct today**.
+  whose balance the sample entered on the 1st, and check Paid on every Bill it
+  holds. Unallocated cash stays as it was, and still does when you enter Pursue
+  Checking's balance less those Bills. **Still correct today** frees their cash
+  instead. Check every one: a new balance also counts each Bill dated before
+  today as Paid, so one left unchecked frees its cash too. To try a balance
+  entered the same day, add a Bill due today or later.
 - **To see Reconcile ask for a paid Bill's actual amount,** reset and press
   **Still correct today** beside Pursue Checking: Electric Bill, dated the 20th,
   then counts as Paid at its estimate once the 20th has passed. Before that, check
