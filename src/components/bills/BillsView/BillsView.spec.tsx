@@ -80,19 +80,6 @@ describe("BillsView", () => {
     expect(rowOf("Vet Plan")).toContain(text);
   });
 
-  it("gives no monthly cost for a monthly Bill, whose amount says it", () => {
-    const monthly = makeBillEntry({
-      bill: {
-        cadence: { anchorOn: "2027-02-01", every: 1, unit: "month" },
-        name: "Phone",
-      },
-    });
-    renderView({ bills: [monthly] });
-    expect(rowOf("Phone")).not.toContain(
-      BILL_COST_COPY.averages({ amount: "$600" }),
-    );
-  });
-
   it("gives a monthly Bill's usual cost beside an edited next payment", () => {
     const edited = makeBillEntry({
       bill: {

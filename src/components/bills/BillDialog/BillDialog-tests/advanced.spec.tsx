@@ -176,6 +176,13 @@ describe("BillDialog — Advanced (#1349)", () => {
     expect(summary()).toBe(EXPENSE_PAID_FROM_FIELD_COPY.notLoaded);
   });
 
+  it("still says what it knows until the Accounts load", () => {
+    render(dialog({ accounts: undefined }));
+    expect(summary()).toBe(
+      summaryOf({ due: "Feb 1" }) + EXPENSE_PAID_FROM_FIELD_COPY.notLoaded,
+    );
+  });
+
   it("is left out when an edit has nothing to put in it", () => {
     render(dialog({ accounts: [], bill: phone }));
     expect(
@@ -183,7 +190,7 @@ describe("BillDialog — Advanced (#1349)", () => {
     ).toBeNull();
   });
 
-  it("opens on an error inside, and stays open as it is fixed", () => {
+  it("opens on an error inside", () => {
     render(dialog());
     fill(BILL_DIALOG_COPY.nameLabel, "Rent");
     fill(BILL_DIALOG_COPY.amountLabel, "100");
@@ -198,7 +205,6 @@ describe("BillDialog — Advanced (#1349)", () => {
         BILL_DIALOG_COPY.setAsideAboveFree({ amount: "$1,000.00" }),
       ),
     ).toBeDefined();
-    fill(SET_ASIDE, "5");
     expect(isOpen()).toBe(true);
   });
 

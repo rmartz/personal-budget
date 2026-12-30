@@ -88,8 +88,8 @@ Good to know:
   `/api/bills`, click a Bill and wait about 10 seconds for the retries.
 - **To make Reconcile's pick of Primary change with a Bill's amount,** leave
   Primary unchosen. On `/bills` add two monthly varying Bills to Home, paid from
-  your Primary account: Gas, $2,000, **Next due** (under **Advanced**) the 5th of next month, and
-  Internet, $50, on the 8th. On `/accounts` set Pursue Checking's reserve to
+  your Primary account: Gas, $2,000, **Next due** (under **Advanced**) the 5th of
+  next month, and Internet, $50, on the 8th. On `/accounts` set Pursue Checking's reserve to
   $1,500. On `/reconcile` go to next month, where both Bills can be edited, and
   enter Pursue Checking 3,200, Thrift Checking 2,000, Alley Savings 20,000 and 0
   for each card balance. Changing Gas to 6 makes Thrift Checking Primary: Rent
@@ -171,8 +171,9 @@ Good to know:
 - **Each browser signs in separately:** Chrome and the app's built-in browser each
   need their own click on **Keep existing data**.
 - **There is no dark theme,** so there is nothing to check in dark mode.
-- **Date fields in the built-in browser:** typing into a native date input's
-  segments does nothing there. Set it with `form_input` and a `YYYY-MM-DD` value.
+- **Date fields in the built-in browser:** the `type` action does nothing in a native
+  date input. Set it with `form_input` and a `YYYY-MM-DD` value, or half-type a date with the
+  `key` action, one digit at a time (`1 2 1 5`).
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from
