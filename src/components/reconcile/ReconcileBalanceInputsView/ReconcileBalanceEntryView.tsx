@@ -9,6 +9,8 @@ import { type CalendarDay, formatCalendarDayNoYear } from "@/lib/dates";
 export interface ReconcileBalanceEntryViewProps {
   /** The day the balance was entered; absent when it isn't known. */
   enteredOn?: CalendarDay;
+  /** The account has a balance for the month. */
+  hasBalance: boolean;
   id: string;
   name: string;
   /** Enters the balance again as it is, as today's. */
@@ -19,9 +21,11 @@ export interface ReconcileBalanceEntryViewProps {
 /**
  * When an account's balance was entered, which decides the Bills it has
  * already paid (#1352), and a button that says it is still right today.
+ * A blank balance has a line too, so entering one moves nothing.
  */
 export function ReconcileBalanceEntryView({
   enteredOn,
+  hasBalance,
   id,
   name,
   onReenter,
@@ -37,12 +41,14 @@ export function ReconcileBalanceEntryView({
       className="flex flex-wrap items-center gap-x-2 outline-none"
     >
       <span id={id}>
-        {isToday && COPY.enteredToday}
-        {!isToday &&
+        {!hasBalance && COPY.notEntered}
+        {hasBalance && isToday && COPY.enteredToday}
+        {hasBalance &&
+          !isToday &&
           enteredOn !== undefined &&
           COPY.enteredOn({ day: formatCalendarDayNoYear(enteredOn) })}
       </span>
-      {!isToday && (
+      {hasBalance && !isToday && (
         <Button
           type="button"
           variant="link"

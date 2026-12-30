@@ -51,7 +51,7 @@ export async function getMonthLedgerFigures(
   });
   const counting = {
     bounds,
-    heldPaymentIds: new Set(billPayments.map(({ id }) => id)),
+    billPaymentIds: new Set(billPayments.map(({ id }) => id)),
     postedThrough,
   };
   const ledgerIds = new Set(ledgers.map((ledger) => ledger.id));

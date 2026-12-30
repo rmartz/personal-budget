@@ -11,7 +11,6 @@ import {
 
 import { LEAVE_WARNING_COPY } from "@/components/reconcile/leave-warning.copy";
 import { SAVE_FAILURE_TOAST_COPY } from "@/components/reconcile/save-failure-toast.copy";
-import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useSaveFailureToasts } from "@/hooks/use-save-failure-toasts";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
 import { useWarnBeforeLeaving } from "@/hooks/use-warn-before-leaving";
@@ -23,6 +22,7 @@ import {
 } from "@/lib/reconciliation/balance-entry-times";
 import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import {
+  draftDays,
   draftValues,
   fieldSaves,
   saveFailures,
@@ -34,7 +34,6 @@ import {
   amountKey,
   type CardBalanceField,
   cardBalanceKey,
-  editedIds,
   paidBillKey,
   shownInputs,
 } from "@/lib/reconciliation/input-fields";
@@ -56,8 +55,6 @@ function monthFailed(month: string): string {
  */
 export function useReconciliationInputs(uid: string, month: string) {
   const stored = useStoredReconciliation(uid, month);
-  // The browser's today, read afresh at midnight.
-  const today = usePostedThroughDay();
   const queryClient = useQueryClient();
   const [store] = useState(
     () =>
@@ -117,19 +114,14 @@ export function useReconciliationInputs(uid: string, month: string) {
 
   const enteredAt = useMemo(() => {
     const times = balanceEntryTimes(storedInputs);
-    const editedCash = editedIds(edits, "accountBalances");
+    const cashEdits = draftDays(snapshot, month, "accountBalances");
+    const holdingEdits = draftDays(snapshot, month, "holdingBalances");
     return {
-      cash: enteredWithEdits(times.cash, editedCash),
-      cashDays: {
-        ...times.cashDays,
-        ...Object.fromEntries(editedCash.map((id) => [id, today])),
-      },
-      holdings: enteredWithEdits(
-        times.holdings,
-        editedIds(edits, "holdingBalances"),
-      ),
+      cash: enteredWithEdits(times.cash, Object.keys(cashEdits)),
+      cashDays: { ...times.cashDays, ...cashEdits },
+      holdings: enteredWithEdits(times.holdings, Object.keys(holdingEdits)),
     };
-  }, [edits, storedInputs, today]);
+  }, [month, snapshot, storedInputs]);
 
   return {
     /**

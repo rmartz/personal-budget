@@ -48,8 +48,8 @@ export const TIERS_ABOVE = {
  * the Everyday account with the highest full target, ties broken by name;
  * with no Everyday account, the account with the highest full target of any
  * tier. `inferredPrimaryAccountId` names the inferred Everyday one, when the
- * caller has worked it out. Either way, in Everyday it is also the anchor, so it carries the bills
- * no account is chosen for. A tier with a target but no accounts keeps it in
+ * caller has worked it out. Either way, in Everyday it is also the anchor, so
+ * it carries the bills no account is chosen for. A tier with a target but no accounts keeps it in
  * the nearest tier above with accounts (Long-term, then Savings, then
  * Everyday): on the primary account in Everyday, else on that tier's anchor.
  * With no such tier, it goes on the primary account. The trade settles where

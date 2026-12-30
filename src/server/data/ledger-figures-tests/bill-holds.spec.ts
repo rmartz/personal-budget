@@ -117,7 +117,7 @@ async function planOf({
 
 const VIEWED = ["2026-12-01", "2026-12-15", "2026-12-31", "2027-01-20"];
 
-describe("getMonthLedgerFigures — the month's Bills, held in full", () => {
+describe("getMonthLedgerFigures — the month's Bills, held until paid", () => {
   // The Ledger and the bank both hold $5,000 on December 1.
   it("frees no cash as a Bill posts", async () => {
     store([opening, bill(1800, "2026-12-05")]);

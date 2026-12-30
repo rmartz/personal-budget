@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { CalendarDay } from "@/lib/calendar-day";
 import { formatIsoTimestamp } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import {
@@ -7,11 +8,17 @@ import {
   reconciliationAccountToFirebase,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { patchPaths } from "@/lib/reconciliation/reconciliation-patch";
+import {
+  entryDayPaths,
+  entryTimePaths,
+} from "@/server/data/balance-entry-paths";
 import { keepLegacyEntryTimes } from "@/server/data/reconciliations";
 
 /** An account's balance for a month that hasn't ended. */
 export interface StartingBalance {
   amount: number;
+  /** The user's own day (#1352). */
+  enteredOn?: CalendarDay;
   /** A validated `YYYY-MM`. */
   month: string;
 }
@@ -72,15 +79,16 @@ export async function readEnteredBalance(
 // Single fields, so the month's other inputs are left as they are.
 function monthPaths(
   accountId: string,
-  { amount, month }: StartingBalance,
+  { amount, enteredOn, month }: StartingBalance,
   now: Date,
 ): Record<string, unknown> {
-  const inputs = patchPaths({ accountBalances: { [accountId]: amount } });
+  const accountBalances = { [accountId]: amount };
   return Object.fromEntries(
     Object.entries({
-      ...inputs,
+      ...patchPaths({ accountBalances }),
       // A trade recorded after this is not yet in the balance (#1210).
-      [`accountBalancesUpdatedAt/${accountId}`]: formatIsoTimestamp(now),
+      ...entryTimePaths("accountBalances", accountBalances, now),
+      ...entryDayPaths({ accountBalances, valuesDate: enteredOn }, now),
       updatedAt: formatIsoTimestamp(now),
     }).map(([path, value]) => [`reconciliations/${month}/${path}`, value]),
   );

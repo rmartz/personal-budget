@@ -1,3 +1,4 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import type {
   InputFieldKey,
   InputValue,
@@ -15,6 +16,8 @@ export type DraftState =
   | { status: "stored"; storedAt: Date };
 
 export type Draft = DraftState & {
+  /** The user's day it was made, which a later retry keeps (#1352). */
+  day: CalendarDay;
   /** Which edit of the field this is; a response for an older one is ignored. */
   edit: number;
   value: InputValue;

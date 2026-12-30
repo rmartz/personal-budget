@@ -3,6 +3,7 @@
 import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
+import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import {
   AMOUNT_ASIDE_CLASS,
   AMOUNT_WIDTH_CLASS,
@@ -75,31 +76,24 @@ export function ReconcileBalanceInputsView({
           const inputId = `${instanceId}-account-balance-${account.id}`;
           const currentValue = accountBalances[account.id];
           const markedPaid = markedPaidBills[account.id];
-          const hasBalance = currentValue !== undefined;
-          const hasNote = hasBalance || markedPaid !== undefined;
           return (
             <li
               key={account.id}
               className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3"
             >
-              <div className={cn("min-w-0", hasNote && "sm:self-end")}>
+              <div className="min-w-0 sm:self-end">
                 <Label htmlFor={inputId} className="text-sm break-words">
                   {account.name}
                 </Label>
               </div>
-              <div
-                className={cn(
-                  "flex items-center gap-3",
-                  hasNote && "sm:row-span-2",
-                )}
-              >
+              <div className="flex items-center gap-3 sm:row-span-2">
                 <CurrencyInput
                   id={inputId}
                   aria-label={RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
                     { name: account.name },
                   )}
                   aria-describedby={[
-                    hasBalance && `${inputId}-entered`,
+                    `${inputId}-entered`,
                     markedPaid !== undefined && `${inputId}-paid`,
                     `${inputId}-save`,
                   ]
@@ -119,19 +113,18 @@ export function ReconcileBalanceInputsView({
                   save={fieldSaves[amountKey("accountBalances", account.id)]}
                 />
               </div>
-              {hasNote && (
-                <div className="col-span-2 text-xs text-muted-foreground sm:col-span-1 sm:self-start">
-                  {hasBalance && (
-                    <ReconcileBalanceEntryView
-                      enteredOn={enteredOn[account.id]}
-                      id={`${inputId}-entered`}
-                      name={account.name}
-                      onReenter={() => {
-                        onAccountBalanceReenter(account.id);
-                      }}
-                      today={today}
-                    />
-                  )}
+              <div className="col-span-2 text-xs text-muted-foreground sm:col-span-1 sm:self-start">
+                <ReconcileBalanceEntryView
+                  enteredOn={enteredOn[account.id]}
+                  hasBalance={currentValue !== undefined}
+                  id={`${inputId}-entered`}
+                  name={account.name}
+                  onReenter={() => {
+                    onAccountBalanceReenter(account.id);
+                  }}
+                  today={today}
+                />
+                <NoteSlot>
                   {markedPaid !== undefined && (
                     <p id={`${inputId}-paid`}>
                       {RECONCILE_BALANCE_INPUTS_COPY.paidBillsHint({
@@ -139,8 +132,8 @@ export function ReconcileBalanceInputsView({
                       })}
                     </p>
                   )}
-                </div>
-              )}
+                </NoteSlot>
+              </div>
             </li>
           );
         })}

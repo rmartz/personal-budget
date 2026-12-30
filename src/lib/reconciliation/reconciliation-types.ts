@@ -143,7 +143,7 @@ export interface ReconciliationResult {
   /**
    * Ledger cash portions at the month's end, earmarked in long-term cash,
    * each less its Bill payments of the month (since #1291), which Everyday
-   * holds or the user marked paid. A ledger with less than those, or
+   * holds or counts as paid. A ledger with less than those, or
    * overspent, counts as zero.
    */
   ledgerCash: number;
@@ -204,8 +204,8 @@ export interface ReconciliationOutcome {
   completeness: DataCompletenessResult;
   /**
    * The held Bill payments still at their Bill's estimate, by transaction id:
-   * none that counts as paid (#1352). In a month closed before #1291, the ids of the varying expenses that
-   * counted at their expected amount.
+   * none that counts as paid (#1352). In a month closed before #1291, the ids
+   * of the varying expenses that counted at their expected amount.
    */
   estimatedExpenseIds: string[];
   /**

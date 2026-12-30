@@ -1,3 +1,4 @@
+import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
 import {
   type Draft,
   type DraftState,
@@ -12,12 +13,30 @@ import {
   toPatch,
 } from "@/lib/reconciliation/input-fields";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
+import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
 
 /** How long typing must pause before the month's edits are sent. */
 export const SAVE_DEBOUNCE_MS = 800;
 
 /** How long a field shows that its edit was saved. */
 export const SAVED_MARK_MS = 2000;
+
+/**
+ * The patch for `values`, whose earliest edit was made on `day`. One sent on a
+ * later day names it, so a balance typed before midnight, or retried days
+ * later, keeps the day it was typed (#1352). A send otherwise means today.
+ */
+function patchMadeOn(
+  values: InputValues,
+  day: CalendarDay | undefined,
+): ReconciliationPatch {
+  const patch = toPatch(values);
+  const hasBalance =
+    patch.accountBalances !== undefined || patch.holdingBalances !== undefined;
+  return hasBalance && day !== undefined && day < todayCalendarDay()
+    ? { ...patch, valuesDate: day }
+    : patch;
+}
 
 /**
  * The edits made on /reconcile that the month's stored inputs don't show yet.
@@ -63,7 +82,12 @@ export class InputDraftStore {
     this.edits += 1;
     this.setDrafts(month, {
       ...this.snapshot.drafts[month],
-      [key]: { edit: this.edits, status: "pending", value },
+      [key]: {
+        day: todayCalendarDay(),
+        edit: this.edits,
+        status: "pending",
+        value,
+      },
     });
     this.clearTimer(month);
     this.timers.set(
@@ -160,20 +184,21 @@ export class InputDraftStore {
     const values: InputValues = Object.fromEntries(
       waiting.map(([key, draft]) => [key, draft.value]),
     );
+    const day = waiting.map(([, draft]) => draft.day).sort()[0];
     this.update(month, sent, { status: "saving" });
     // A page-leaving send is never waited on, so it doesn't hold the month.
     if (!keepalive) this.sending.add(month);
-    void this.deliver(month, values, sent, keepalive);
+    void this.deliver(month, patchMadeOn(values, day), sent, keepalive);
   }
 
   private async deliver(
     month: string,
-    values: InputValues,
+    patch: ReconciliationPatch,
     sent: Map<InputFieldKey, number>,
     keepalive: boolean,
   ): Promise<void> {
     try {
-      const storedAt = await this.send(month, toPatch(values), { keepalive });
+      const storedAt = await this.send(month, patch, { keepalive });
       this.update(month, sent, { status: "stored", storedAt });
       this.snapshot = {
         ...this.snapshot,

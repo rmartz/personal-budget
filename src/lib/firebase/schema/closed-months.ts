@@ -193,7 +193,7 @@ export interface ClosedMonthExpenseRow extends ClosedMonthRow {
   ledgerId?: string;
   /**
    * It counted as paid (#1352), so Everyday held no cash for it.
-   * Absent when unmarked, and on months closed before it.
+   * Absent when it was held, and on months closed before it.
    */
   paid?: true;
 }
@@ -206,8 +206,9 @@ export interface ClosedMonth {
   closedAt: Date;
   /**
    * Since #1291, every Bill payment dated in the month, each held in
-   * Everyday unless it is `paid`. A month that holds another month's Bills (#1342) can say so in
-   * an optional field of its own: absent means this month's.
+   * Everyday unless it is `paid`. A month that holds another month's Bills
+   * (#1342) can say so in an optional field of its own: absent means this
+   * month's.
    */
   expenses: ClosedMonthExpenseRow[];
   holdings: ClosedMonthHoldingRow[];

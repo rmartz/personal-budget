@@ -62,6 +62,7 @@ describe("ReconcileBalanceInputsView — the entry day (#1352)", () => {
 
   it("offers nothing for a blank balance", () => {
     renderEntered({ thrift: "2026-12-01" }, {});
+    expect(screen.getByText(COPY.notEntered)).toBeDefined();
     expect(stillCorrect()).toBeNull();
   });
 });

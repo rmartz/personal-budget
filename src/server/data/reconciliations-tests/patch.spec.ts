@@ -91,7 +91,8 @@ describe("patchReconciliation", () => {
   it.each([
     ["the user's own day", 5, "2026-11-30", "2026-11-30"],
     ["the earliest day when none is sent", 5, undefined, "2026-11-29"],
-    ["the nearest real day for a wrong clock", 5, "2026-12-25", "2026-11-30"],
+    ["the latest real day for a clock ahead", 5, "2026-12-25", "2026-11-30"],
+    ["the day typed for a late retry", 5, "2026-11-20", "2026-11-20"],
     ["no day for a cleared balance", null, "2026-11-30", null],
   ])(
     "stores %s with a cash balance (#1352)",

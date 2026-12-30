@@ -56,9 +56,8 @@ export function netTradedThisMonth(
  * A month's entries with what was already traded counted from its recorded
  * trades (`netTradedThisMonth`) and what of it was sold, plus the trades
  * themselves and when each balance was entered, so the engine can tell which
- * trades the balances don't include yet (#1210)
- * and which Bills they have paid (#1352). A month with no recorded
- * trade keeps what was entered, and its sale (if any) as what was sold.
+ * trades the balances don't include yet (#1210) and which Bills they have paid
+ * (#1352). A month with no recorded trade keeps what was entered, and its sale (if any) as what was sold.
  */
 export function withNetTraded<
   T extends Pick<ReconciliationEntryValues, "alreadyInvestedThisMonth">,

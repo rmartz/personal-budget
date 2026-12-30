@@ -43,7 +43,10 @@ const FirebaseReconciliationSchema = z.object({
   closed: z.unknown().optional(),
   holdingBalances: amountsSchema.optional(),
   holdingBalancesUpdatedAt: z.record(z.string(), z.iso.datetime()).optional(),
-  paidBillPayments: z.record(z.string(), z.boolean()).optional(),
+  // A mark that can't be read counts as none, as an entry day does.
+  paidBillPayments: z
+    .record(z.string(), z.boolean().optional().catch(undefined))
+    .optional(),
   updatedAt: z.iso.datetime().optional(),
 });
 
@@ -107,7 +110,7 @@ export interface Reconciliation {
    * by the day its account's balance was entered (`countedBills`). One whose
    * payment was deleted or moved to another month does nothing.
    */
-  paidBillPayments?: Record<string, boolean>;
+  paidBillPayments?: Record<string, boolean | undefined>;
   /** When an input was last written; absent on a record that predates it. */
   updatedAt?: Date;
 }

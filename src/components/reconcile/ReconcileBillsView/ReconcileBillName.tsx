@@ -9,7 +9,7 @@ export interface ReconcileBillNameProps {
 
 /**
  * A Bill's name, which opens its page unless the Bill was deleted. It is
- * muted once all it pays in the month is marked paid.
+ * muted once all it pays in the month counts as paid.
  */
 export function ReconcileBillName({
   bill: { billId, isBillDeleted, name, payments },

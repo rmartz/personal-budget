@@ -30,10 +30,10 @@ export interface LedgerMonthFiguresLedger extends LedgerCashCaps {
 export interface LedgerMonthFiguresInput {
   bounds: MonthBounds;
   /**
-   * The month's Bill payments that Everyday holds (`ledgerBillPayments`), by
+   * The month's Bill payments (`ledgerBillPayments`), held or paid, by
    * transaction id. They count before they post too (#1291).
    */
-  heldPaymentIds?: ReadonlySet<string>;
+  billPaymentIds?: ReadonlySet<string>;
   ledger: LedgerMonthFiguresLedger;
   /**
    * The last day whose transactions have posted: the browser's today, or the
@@ -64,23 +64,23 @@ export interface LedgerMonthFigures {
  * Whether a month's figures count a transaction: any dated by the month's
  * end, once posted. For a month opened before it starts, one dated between
  * today and its 1st hasn't moved the bank's money yet, so it isn't counted
- * either. A Bill payment Everyday holds counts whatever today is, so its
- * money is never kept in its Ledger too, and nothing changes as it posts.
+ * either. The month's Bill payments, held or paid, count whatever today is, so their
+ * money is never kept in a Ledger too, and nothing changes as they post.
  */
 export function isInMonthFigures(
   { date, id }: Pick<BudgetLedgerTransaction, "date" | "id">,
   {
     bounds,
-    heldPaymentIds,
+    billPaymentIds,
     postedThrough,
   }: Pick<
     LedgerMonthFiguresInput,
-    "bounds" | "heldPaymentIds" | "postedThrough"
+    "bounds" | "billPaymentIds" | "postedThrough"
   >,
 ): boolean {
   return (
     date < bounds.end &&
-    (date <= postedThrough || heldPaymentIds?.has(id) === true)
+    (date <= postedThrough || billPaymentIds?.has(id) === true)
   );
 }
 
@@ -92,13 +92,13 @@ export function isInMonthFigures(
  */
 export function calculateLedgerMonthFigures({
   bounds,
-  heldPaymentIds,
+  billPaymentIds,
   ledger,
   postedThrough,
   transactions,
 }: LedgerMonthFiguresInput): LedgerMonthFigures {
   const counted = transactions.filter((tx) =>
-    isInMonthFigures(tx, { bounds, heldPaymentIds, postedThrough }),
+    isInMonthFigures(tx, { bounds, billPaymentIds, postedThrough }),
   );
   const before = counted.filter((tx) => tx.date < bounds.start);
   const during = counted.filter((tx) => tx.date >= bounds.start);

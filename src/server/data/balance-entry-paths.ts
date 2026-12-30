@@ -1,7 +1,7 @@
 import {
   type CalendarDay,
-  clampToTodaySomewhere,
   earliestTodayCalendarDay,
+  latestTodayCalendarDay,
 } from "@/lib/calendar-day";
 import { formatIsoTimestamp } from "@/lib/dates";
 import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
@@ -22,22 +22,24 @@ export function entryTimePaths(
 
 /**
  * The entry-day path of each cash balance a patch sets, removed for one it
- * clears (#1352). The day is the user's, bounded to the days it is today
- * somewhere, or the earliest of them when the patch names none, so a Bill the
- * balance may not have paid stays held.
+ * clears (#1352). The day is the user's, never later than today anywhere,
+ * or the earliest it could be when the patch names none, so a Bill the balance
+ * may not have paid stays held. An earlier day is kept: it is an edit whose
+ * save was retried later.
  */
 export function entryDayPaths(
-  { accountBalances = {}, valuesDate }: ReconciliationPatch,
+  {
+    accountBalances = {},
+    valuesDate,
+  }: Pick<ReconciliationPatch, "accountBalances" | "valuesDate">,
   at: Date,
 ): Record<string, CalendarDay | null> {
-  const day =
-    valuesDate === undefined
-      ? earliestTodayCalendarDay(at)
-      : clampToTodaySomewhere(valuesDate, at);
+  const latest = latestTodayCalendarDay(at);
+  const day = valuesDate ?? earliestTodayCalendarDay(at);
   return Object.fromEntries(
     Object.entries(accountBalances).map(([id, amount]) => [
       `accountBalancesEnteredOn/${id}`,
-      amount === null ? null : day,
+      amount === null ? null : day > latest ? latest : day,
     ]),
   );
 }

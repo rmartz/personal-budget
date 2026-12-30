@@ -22,7 +22,9 @@ export interface BalanceEntryTimes {
  * A cash balance's day is the user's own, as stored. Without it, it is the
  * earliest day its entry time could have been anywhere, so a Bill it may not
  * have paid stays held. The month's last write gives no day: it can be later
- * than the entry, which would count Bills as paid too soon.
+ * than the entry, which would count Bills as paid too soon. A balance from
+ * before entry times is an accepted exception: `keepLegacyEntryTimes` may have
+ * stored that write as its time, which can't be told from a real one.
  */
 export function balanceEntryTimes(
   stored:

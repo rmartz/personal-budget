@@ -4,7 +4,6 @@ import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import {
   amountKey,
   cardBalanceKey,
-  editedIds,
   paidBillKey,
   shownInputs,
   toPatch,
@@ -129,16 +128,5 @@ describe("a payment marked not paid (#1352)", () => {
         edits,
       ).paidBillPayments,
     ).toEqual({ rent: false });
-  });
-});
-
-describe("editedIds", () => {
-  it("lists the group's edited ids", () => {
-    expect(
-      editedIds(
-        { "accountBalances/a1": 5, "holdingBalances/h1": 6 },
-        "accountBalances",
-      ),
-    ).toEqual(["a1"]);
   });
 });

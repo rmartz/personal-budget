@@ -112,11 +112,3 @@ export function shownInputs(
   }
   return shown;
 }
-
-/** The ids in `group` with an edit in `edits`, one that changes nothing too. */
-export function editedIds(edits: InputValues, group: AmountGroup): string[] {
-  return Object.keys(edits).flatMap((key) => {
-    const [editedGroup, id] = key.split("/");
-    return editedGroup === group && id ? [id] : [];
-  });
-}

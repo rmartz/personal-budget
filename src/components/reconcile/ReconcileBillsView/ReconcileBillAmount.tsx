@@ -29,7 +29,7 @@ export interface ReconcileBillAmountProps {
 
 /**
  * A payment's amount: an input for a varying Bill, else plain. It is muted
- * once marked paid, and a varying one can still be corrected.
+ * once it counts as paid, and a varying one can still be corrected.
  */
 export function ReconcileBillAmount({
   amount,
