@@ -32,10 +32,17 @@ export interface CashBreakdown {
   freeCash: number;
   ledgerCash: number;
   /**
-   * What is left: unallocated cash, or the cash gap as a positive amount when
+   * What is left: the cash no Ledger holds, all of it unallocated unless some
+   * is scheduled for them (`scheduled`), or the cash gap as a positive amount when
    * the rows above need more than there is. Zero is unallocated.
    */
   remainder: { amount: number; kind: "gap" | "unallocated" };
+  /**
+   * What is scheduled for the Ledgers (#1359) and what it leaves of the
+   * remainder: `unallocated`, never below zero, and the part of it still to
+   * come from income. Absent when nothing is scheduled.
+   */
+  scheduled?: { amount: number; stillToCome: number; unallocated: number };
   /** Absent when there is no trade. */
   trade?: { amount: number; kind: "buy" | "sell" };
 }
@@ -46,9 +53,11 @@ export interface CashBreakdown {
  * new field.
  *
  * The long-term target is never below its minimum (floats plus ledger cash),
- * and unallocated cash is what it holds beyond that minimum, so the floats are
- * `tierTargets.longTerm − unallocatedCash − ledgerCash`. The remainder is then
- * `unallocatedCash` when there is no gap and `cashGap` when there is one.
+ * and the cash no Ledger holds is what it holds beyond that minimum, so the
+ * floats are `tierTargets.longTerm − outsideLedgers − ledgerCash`. That cash is
+ * `unallocatedCash` plus what of the scheduled deposits it covers (#1359). The
+ * remainder is then that cash when there is no gap and `cashGap` when there is
+ * one.
  */
 export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
   const { cashBalances, tierTargets } = result;
@@ -63,10 +72,16 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
     );
   const trade = dollarsToWholeCents(result.recommendedInvestment);
   const ledgerCash = dollarsToWholeCents(result.ledgerCash);
+  const scheduled = result.scheduledDeposits;
+  const unallocated = dollarsToWholeCents(result.unallocatedCash);
+  const outsideLedgers =
+    unallocated +
+    (scheduled === undefined
+      ? 0
+      : dollarsToWholeCents(scheduled.amount) -
+        dollarsToWholeCents(scheduled.stillToCome));
   const longTermFloats =
-    dollarsToWholeCents(tierTargets.longTerm) -
-    dollarsToWholeCents(result.unallocatedCash) -
-    ledgerCash;
+    dollarsToWholeCents(tierTargets.longTerm) - outsideLedgers - ledgerCash;
   const expensesAndReserves =
     dollarsToWholeCents(tierTargets.shortTerm) +
     dollarsToWholeCents(tierTargets.reserve) +
@@ -93,6 +108,9 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
       amount: Math.abs(remainder) / 100,
       kind: remainder < 0 ? "gap" : "unallocated",
     },
+    ...(scheduled !== undefined && {
+      scheduled: { ...scheduled, unallocated: unallocated / 100 },
+    }),
     ...(trade !== 0 && {
       trade: {
         amount: Math.abs(trade) / 100,

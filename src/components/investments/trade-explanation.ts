@@ -56,6 +56,9 @@ function ruleSentences(trade: TradeBreakdown): string[] {
         freeCash < 0
           ? COPY.cashShort(money(freeCash))
           : COPY.cashLeft(money(freeCash)),
+        ...(trade.scheduledDeposits === undefined
+          ? []
+          : [COPY.scheduledDeposits(money(trade.scheduledDeposits))]),
         COPY.rule.cashShortfall(result),
       ];
     case "conservativeAhead":

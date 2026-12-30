@@ -1,0 +1,182 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { Posture } from "@/lib/firebase/schema/investments";
+import { listCreditCards } from "@/server/data/credit-cards";
+import {
+  opening,
+  type Plan,
+  planOf,
+  store,
+  transaction,
+} from "@/server/data/ledger-figures-tests/fixtures";
+import { listAllSavingsGoals } from "@/server/data/savings-goals";
+
+vi.mock("@/server/data/credit-cards", () => ({ listCreditCards: vi.fn() }));
+vi.mock("@/server/data/savings-goals", () => ({
+  listAllSavingsGoals: vi.fn(),
+}));
+vi.mock("@/server/data/ledgers", () => ({ listLedgerRecords: vi.fn() }));
+vi.mock("@/server/data/transactions", () => ({ listAllTransactions: vi.fn() }));
+
+const { Deposit } = BudgetLedgerTransactionType;
+
+const deposit = (amount: number, date: string) =>
+  transaction(Deposit, amount, date);
+
+/** The Ledger's $1,000 from before the month. */
+const held = deposit(1000, "2026-11-01");
+
+/** $6,000 in the accounts, $3,000 of it kept, entered on December 1. */
+async function cashOf(plan: Partial<Plan> & Pick<Plan, "today">) {
+  const result = await planOf({
+    entered: { checking: 3000, mm: 3000 },
+    reserve: 3000,
+    ...plan,
+  });
+  return {
+    buy: result.recommendedInvestment,
+    cashGap: result.cashGap,
+    ledgerCash: result.ledgerCash,
+    scheduled: result.scheduledDeposits,
+    unallocated: result.unallocatedCash,
+  };
+}
+
+beforeEach(() => {
+  vi.mocked(listCreditCards).mockResolvedValue([]);
+  vi.mocked(listAllSavingsGoals).mockResolvedValue([]);
+});
+
+describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () => {
+  it("changes nothing when none is scheduled", async () => {
+    store([held]);
+    expect(await cashOf({ today: "2026-12-01" })).toEqual({
+      buy: 0,
+      cashGap: 0,
+      ledgerCash: 1000,
+      scheduled: undefined,
+      unallocated: 2000,
+    });
+  });
+
+  it("takes every deposit left in the month off the unallocated cash", async () => {
+    store([
+      held,
+      deposit(1000, "2026-12-05"),
+      deposit(500, "2026-12-20"),
+      deposit(9000, "2027-01-01"),
+    ]);
+    expect(await cashOf({ today: "2026-12-01" })).toMatchObject({
+      ledgerCash: 1000,
+      scheduled: { amount: 1500, stillToCome: 0 },
+      unallocated: 500,
+    });
+  });
+
+  it("stops at $0 and says what income still has to bring", async () => {
+    store([held, deposit(2600, "2026-12-20")]);
+    expect(await cashOf({ today: "2026-12-01" })).toMatchObject({
+      buy: 0,
+      cashGap: 0,
+      scheduled: { amount: 2600, stillToCome: 600 },
+      unallocated: 0,
+    });
+  });
+
+  it("lowers a buy to the cash that isn't scheduled", async () => {
+    // The $800 put in on the 1st is over the cash cap, so it is to invest.
+    store(
+      [held, deposit(800, "2026-12-01"), deposit(1500, "2026-12-20")],
+      1000,
+    );
+    expect(await cashOf({ today: "2026-12-01" })).toMatchObject({
+      buy: 500,
+      cashGap: 0,
+      scheduled: { amount: 1500, stillToCome: 0 },
+      unallocated: 0,
+    });
+  });
+
+  it("takes money assigned after the balances off without a shortfall", async () => {
+    store([held, deposit(300, "2026-12-10"), deposit(1500, "2026-12-20")]);
+    expect(await cashOf({ today: "2026-12-10" })).toMatchObject({
+      cashGap: 0,
+      scheduled: { amount: 1800, stillToCome: 0 },
+      unallocated: 200,
+    });
+  });
+
+  it("changes nothing as a deposit's date comes, until balances are newer", async () => {
+    store([held, deposit(1000, "2026-12-05")]);
+    for (const today of ["2026-12-01", "2026-12-05", "2026-12-31"]) {
+      expect(
+        await cashOf({ entered: { checking: 3000, mm: 1400 }, today }),
+      ).toEqual({
+        buy: 0,
+        cashGap: 0,
+        ledgerCash: 1000,
+        scheduled: { amount: 1000, stillToCome: 600 },
+        unallocated: 0,
+      });
+    }
+    expect(
+      await cashOf({
+        entered: { checking: 3000, mm: 2400 },
+        enteredAt: "2026-12-08",
+        today: "2026-12-08",
+      }),
+    ).toEqual({
+      buy: 0,
+      cashGap: 0,
+      ledgerCash: 2000,
+      scheduled: undefined,
+      unallocated: 400,
+    });
+  });
+
+  it("counts a deposit dated on the day the balances were entered", async () => {
+    store([held, deposit(1000, "2026-12-05")]);
+    expect(
+      await cashOf({ enteredAt: "2026-12-05", today: "2026-12-05" }),
+    ).toMatchObject({ ledgerCash: 2000, scheduled: undefined });
+  });
+
+  it("takes a January 1 deposit off January opened on December 29", async () => {
+    store([held, deposit(500, "2026-12-31"), deposit(1000, "2027-01-01")]);
+    for (const today of ["2026-12-29", "2027-01-01"]) {
+      expect(
+        await cashOf({ enteredAt: "2026-12-29", month: "2027-01", today }),
+      ).toMatchObject({
+        ledgerCash: 1000,
+        scheduled: { amount: 1500, stillToCome: 0 },
+        unallocated: 500,
+      });
+    }
+  });
+
+  it("sells no holding as a gain when the first deposit is after the balances", async () => {
+    store([deposit(1000, "2026-12-05")]);
+    for (const today of ["2026-12-01", "2026-12-10"]) {
+      expect(
+        await cashOf({
+          holdings: 5000,
+          posture: Posture.Conservative,
+          today,
+        }),
+      ).toMatchObject({ buy: 0, scheduled: { amount: 1000, stillToCome: 0 } });
+    }
+  });
+
+  it("adds nothing to a sale that covers a shortfall", async () => {
+    store([opening]);
+    const plan = { holdings: 5000, today: "2026-12-01" };
+    const before = await cashOf(plan);
+    expect(before.buy).toBe(-2000);
+    store([opening, deposit(1000, "2026-12-20")]);
+    expect(await cashOf(plan)).toEqual({
+      ...before,
+      scheduled: { amount: 1000, stillToCome: 1000 },
+    });
+  });
+});

@@ -77,6 +77,10 @@ const resultSchema = z.object({
   recordedSettlements: z
     .array(z.object({ accountId: z.string(), amount: z.number() }))
     .optional(),
+  // Absent when nothing was scheduled, and on months closed before #1359.
+  scheduledDeposits: z
+    .object({ amount: z.number(), stillToCome: z.number() })
+    .optional(),
   tierTargets: tierAmountsSchema,
   tierTransfers: listOf(
     z.object({ amount: z.number(), from: tierSchema, to: tierSchema }),
@@ -93,6 +97,7 @@ const resultSchema = z.object({
       margin: z.number(),
       posture: z.enum(Posture),
       rule: z.enum(TRADE_RULES),
+      scheduledDeposits: z.number().optional(),
     })
     .optional(),
   tradeAccountId: z.string().optional(),

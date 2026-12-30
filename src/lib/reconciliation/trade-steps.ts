@@ -1,4 +1,5 @@
 import {
+  affordableBuy,
   ledgerTradeOf,
   postureTradeOf,
   type TradeBreakdown,
@@ -11,11 +12,13 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
  * trade, as a positive amount: the cash missing, the free cash a buy was cut
  * to, or what the holdings were worth, the most a sale could raise. A sale
  * capped at the holdings' worth carries the shortfall it was covering, if any.
+ * `scheduledDeposits` is the cash left after them, when they cut the buy (#1359).
  */
 export type TradeLimit =
   | { amount: number; by: "cashShortfall" }
   | { amount: number; by: "freeCash" }
-  | { amount: number; by: "holdings"; shortfall?: number };
+  | { amount: number; by: "holdings"; shortfall?: number }
+  | { amount: number; by: "scheduledDeposits" };
 
 /**
  * How a month's trade adds up, each step signed so a buy is positive and a
@@ -33,7 +36,8 @@ export interface TradeSteps {
   /** The trade itself: still to buy (+) or to sell (−). */
   amount: number;
   /**
-   * How far a buy goes beyond the free cash, taken off it (zero or less).
+   * How far a buy goes beyond the free cash, or what of it isn't scheduled for
+   * the Ledgers (#1359), taken off it (zero or less).
    * Only when cash isn't short before any trade.
    */
   beyondFreeCash: number;
@@ -107,9 +111,12 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   const amount = dollarsToWholeCents(trade.amount);
   const freeCash = dollarsToWholeCents(trade.freeCash);
   const short = trade.rule === "cashShortfall";
+  const affordable = dollarsToWholeCents(
+    affordableBuy(trade.freeCash, trade.scheduledDeposits ?? 0),
+  );
   // `+ 0` turns a −0 (an empty holdings floor) into 0, which formats unsigned.
   const dollars = (cents: number) => cents / 100 + 0;
-  const afterCash = short ? freeCash : afterPosture;
+  const afterCash = short ? affordable : afterPosture;
   // The holdings' worth binds last; the shortfall it trimmed stays with it.
   const limit: TradeLimit | undefined =
     amount !== afterCash
@@ -122,12 +129,14 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
         ? undefined
         : freeCash < 0
           ? { amount: dollars(-freeCash), by: "cashShortfall" }
-          : { amount: dollars(freeCash), by: "freeCash" };
+          : trade.scheduledDeposits !== undefined
+            ? { amount: dollars(affordable), by: "scheduledDeposits" }
+            : { amount: dollars(freeCash), by: "freeCash" };
   return {
     alreadyInvested: (afterLedgers - ledgers) / 100,
     amount: dollars(amount),
     beyondFreeCash: dollars(
-      short && freeCash >= 0 ? freeCash - afterPosture : 0,
+      short && freeCash >= 0 ? affordable - afterPosture : 0,
     ),
     cashShortfall: dollars(short && freeCash < 0 ? freeCash : 0),
     ledgers: ledgers / 100,

@@ -18,6 +18,10 @@ import {
 import type { BalanceEntryTimes } from "@/lib/reconciliation/balance-entry-times";
 import { cardPayments } from "@/lib/reconciliation/card-payments";
 import { countedBills } from "@/lib/reconciliation/counted-bills";
+import {
+  countsOnEntryDay,
+  oldestEntryDay,
+} from "@/lib/reconciliation/ledgers-in-month";
 import { monthBills } from "@/lib/reconciliation/month-bills";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
@@ -72,7 +76,18 @@ export function useReconciliation(
   );
   const { posture } = postureQuery;
   const { chosenPrimaryAccountId } = primaryQuery;
-  const { billPayments, ledgers } = figuresQuery;
+  const { billPayments, inMonth } = figuresQuery;
+  // A deposit dated after the balances stays scheduled until they are newer
+  // (#1359).
+  const enteredOn = oldestEntryDay({
+    accountBalances: entries.accountBalances,
+    accounts: monthSetup.accounts,
+    cashEnteredOn: enteredAt?.cashDays,
+  });
+  const counts = useMemo(
+    () => inMonth && countsOnEntryDay(inMonth, enteredOn),
+    [enteredOn, inMonth],
+  );
 
   // A holding with no balance entered counts at its last entered value plus
   // the trades since (#1080), through the browser's today.
@@ -109,16 +124,17 @@ export function useReconciliation(
           amount,
         ]),
       ),
-      ledgers: ledgers ?? [],
+      ledgers: counts?.ledgers ?? [],
       posture,
+      scheduledDeposits: counts?.scheduledDeposits,
     }),
     [
       billPayments,
       chosenPrimaryAccountId,
+      counts,
       enteredAt,
       entries,
       holdingEstimates,
-      ledgers,
       month,
       monthSetup,
       posture,
@@ -188,7 +204,7 @@ export function useReconciliation(
       figuresQuery.error ??
       undefined,
     /** The ledgers have loaded and there are none. */
-    hasNoLedgers: ledgers?.length === 0,
+    hasNoLedgers: counts?.ledgers.length === 0,
     /**
      * A holding, recorded trade or holding value couldn't be read, so
      * `outcome` has no result.

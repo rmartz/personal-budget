@@ -33,7 +33,9 @@ export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
  * The cash in the accounts, less the trade, the expenses and the reserves (one
  * combined row for a month closed before accounts had targets), down to the
  * free cash, which is then compared with the ledger cash: what is left is the
- * unallocated cash, or the cash gap when the ledgers hold more. A gap's amount
+ * unallocated cash, or the cash gap when the ledgers hold more. With deposits
+ * scheduled (#1359) it is the cash not yet in a Ledger, which the card above
+ * takes them off. A gap's amount
  * is negative and amber, a warning; its label keeps the normal colour, with an
  * info tooltip saying what it is. Red stays for the "bad" state, a negative
  * ledger balance.
@@ -46,7 +48,7 @@ export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
 export function ReconcileCashBreakdown({
   breakdown,
 }: ReconcileCashBreakdownProps) {
-  const { expensesSplit, remainder, trade } = breakdown;
+  const { expensesSplit, remainder, scheduled, trade } = breakdown;
   const rows: CashRow[] = [
     {
       key: "accounts",
@@ -149,8 +151,14 @@ export function ReconcileCashBreakdown({
             {COPY.cashGap}
           </InfoTooltip>
         ) : (
-          <InfoTooltip label={COPY.unallocatedCashHint}>
-            {COPY.unallocatedCash}
+          <InfoTooltip
+            label={
+              scheduled === undefined
+                ? COPY.unallocatedCashHint
+                : COPY.notInLedgerHint
+            }
+          >
+            {scheduled === undefined ? COPY.unallocatedCash : COPY.notInLedger}
           </InfoTooltip>
         ),
       // A gap is negative, since it is cash the accounts are short, and

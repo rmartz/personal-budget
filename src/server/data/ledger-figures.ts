@@ -1,11 +1,24 @@
-import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
+import {
+  type CalendarDay,
+  calendarDayMonth,
+  firstCalendarDayOfMonth,
+  shiftIsoMonth,
+} from "@/lib/dates";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { ledgerBillPayments } from "@/lib/reconciliation/bill-payments";
 import {
   calculateLedgerMonthFigures,
   isInMonthFigures,
   type MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
-import type { LedgersInMonth } from "@/lib/reconciliation/ledgers-in-month";
+import type {
+  LedgerCounts,
+  LedgersInMonth,
+} from "@/lib/reconciliation/ledgers-in-month";
+import {
+  scheduledDepositTotal,
+  waitsForBalances,
+} from "@/lib/reconciliation/scheduled-deposits";
 import { listCreditCards } from "@/server/data/credit-cards";
 import { listLedgerRecords } from "@/server/data/ledgers";
 import { listAllSavingsGoals } from "@/server/data/savings-goals";
@@ -30,6 +43,12 @@ import { listAllTransactions } from "@/server/data/transactions";
  * The current month counts other transactions posted by `postedThrough`: a
  * scheduled one counts from its date (#1157). A month that has ended is cut
  * at its end, as before.
+ *
+ * A deposit dated after the balances were entered stays scheduled until newer
+ * ones are (#1359). Only the caller knows when that was, and it changes as a
+ * balance is typed, so `enteredEarlier` has the counts for balances entered
+ * before each deposit since the month before, the earliest a month's balances
+ * can be entered. `countsOnEntryDay` picks from them.
  */
 export async function getMonthLedgerFigures(
   uid: string,
@@ -55,24 +74,54 @@ export async function getMonthLedgerFigures(
     postedThrough,
   };
   const ledgerIds = new Set(ledgers.map((ledger) => ledger.id));
-  const hasBeenUsed = transactions.some(
-    (tx) =>
-      tx.billDueOn === undefined &&
-      ledgerIds.has(tx.ledgerId) &&
-      isInMonthFigures(tx, counting),
+  const countsWith = (depositsBefore?: CalendarDay): LedgerCounts => {
+    const isCounted = (tx: BudgetLedgerTransaction) =>
+      isInMonthFigures(tx, { ...counting, depositsBefore });
+    const hasBeenUsed = transactions.some(
+      (tx) =>
+        tx.billDueOn === undefined &&
+        ledgerIds.has(tx.ledgerId) &&
+        isCounted(tx),
+    );
+    return {
+      ledgers: hasBeenUsed
+        ? ledgers.map((ledger) =>
+            calculateLedgerMonthFigures({
+              ...counting,
+              depositsBefore,
+              ledger,
+              transactions: transactions.filter(
+                (tx) => tx.ledgerId === ledger.id,
+              ),
+            }),
+          )
+        : [],
+      scheduledDeposits: scheduledDepositTotal({
+        end: bounds.end,
+        isCounted,
+        ledgers,
+        transactions,
+      }),
+    };
+  };
+  const earliestEntry = firstCalendarDayOfMonth(
+    shiftIsoMonth(calendarDayMonth(bounds.start), -1),
+  );
+  const depositDays = new Set(
+    transactions
+      .filter(
+        (tx) =>
+          tx.date > earliestEntry &&
+          waitsForBalances(tx) &&
+          isInMonthFigures(tx, counting),
+      )
+      .map(({ date }) => date),
   );
   return {
     billPayments,
-    ledgers: hasBeenUsed
-      ? ledgers.map((ledger) =>
-          calculateLedgerMonthFigures({
-            ...counting,
-            ledger,
-            transactions: transactions.filter(
-              (tx) => tx.ledgerId === ledger.id,
-            ),
-          }),
-        )
-      : [],
+    ...countsWith(),
+    enteredEarlier: [...depositDays]
+      .toSorted()
+      .map((before) => ({ before, ...countsWith(before) })),
   };
 }

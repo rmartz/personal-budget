@@ -27,6 +27,11 @@ export interface TradeRecommendationInput {
   margin: number;
   posture: Posture;
   /**
+   * What is still scheduled for the Ledgers this month (#1359): a buy leaves
+   * that much cash. It never adds to a sale. Absent counts as none.
+   */
+  scheduledDeposits?: number;
+  /**
    * What this month's recorded trades sold, in all (#1210), so a sale already
    * made comes off the lead a Conservative posture sells. Absent counts as
    * the net sale in `alreadyInvestedThisMonth`, if any.
@@ -100,6 +105,11 @@ export interface TradeBreakdown {
   posture: Posture;
   /** The rule that decided the trade. */
   rule: TradeRule;
+  /**
+   * What is scheduled for the Ledgers (#1359), only when it lowered the buy
+   * (`rule` is then "cashShortfall").
+   */
+  scheduledDeposits?: number;
 }
 
 /**
@@ -117,6 +127,8 @@ export interface TradeBreakdown {
  * - Whatever the posture, a trade never leaves cash short of what
  *   reconciliation needs: when it would, it buys less or sells enough to cover
  *   the shortfall, up to what the holdings are worth.
+ * - A buy also leaves the cash scheduled for the Ledgers (#1359), down to no
+ *   buy. That never adds to a sale.
  *
  * Without any ledgers there is nothing to be ahead of, so no posture trades.
  */
@@ -127,6 +139,7 @@ export function recommendTrade({
   ledgerTarget: exactLedgerTarget,
   margin: exactMargin,
   posture,
+  scheduledDeposits = 0,
   soldThisMonth,
 }: TradeRecommendationInput): TradeBreakdown {
   const alreadyInvestedThisMonth = toCents(exactInvested);
@@ -169,12 +182,36 @@ export function recommendTrade({
   });
   // A trade never leaves cash short: buy less, or sell to cover, as far as the
   // holdings allow.
-  const short = chosen > freeCash;
+  const affordable = affordableBuy(freeCash, scheduledDeposits);
+  const short = chosen > affordable;
+  const loweredByDeposits = short && affordable < freeCash;
   // No sale can raise more than the holdings are worth.
   const floor = invested > 0 ? -toCents(invested) : 0;
-  const amount = Math.max(short ? freeCash : chosen, floor);
+  const amount = Math.max(short ? affordable : chosen, floor);
   const rule: TradeRule = short ? "cashShortfall" : chosenRule;
-  return { ...figures, ahead, amount, behind, ledgerTarget, rule };
+  return {
+    ...figures,
+    ahead,
+    amount,
+    behind,
+    ledgerTarget,
+    rule,
+    ...(loweredByDeposits && { scheduledDeposits: toCents(scheduledDeposits) }),
+  };
+}
+
+/**
+ * The most a trade can buy: the cash left over less what is scheduled for the
+ * Ledgers (#1359), down to nothing. Cash already short stays short by as much,
+ * so what is scheduled never adds to a sale.
+ */
+export function affordableBuy(
+  freeCash: number,
+  scheduledDeposits: number,
+): number {
+  return freeCash <= 0
+    ? freeCash
+    : Math.max(0, toCents(freeCash - scheduledDeposits));
 }
 
 /**

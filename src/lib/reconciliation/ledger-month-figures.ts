@@ -4,6 +4,7 @@ import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledge
 import { cashCapBefore, type LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
+import { waitsForBalances } from "@/lib/reconciliation/scheduled-deposits";
 
 export interface MonthBounds {
   /** The month's first calendar day, as `YYYY-MM-DD`. */
@@ -34,6 +35,11 @@ export interface LedgerMonthFiguresInput {
    * transaction id. They count before they post too (#1291).
    */
   billPaymentIds?: ReadonlySet<string>;
+  /**
+   * For balances entered before this day: a deposit dated from it on isn't
+   * counted, even once its date has come (`waitsForBalances`, #1359).
+   */
+  depositsBefore?: CalendarDay;
   ledger: LedgerMonthFiguresLedger;
   /**
    * The last day whose transactions have posted: the browser's today, or the
@@ -66,21 +72,32 @@ export interface LedgerMonthFigures {
  * today and its 1st hasn't moved the bank's money yet, so it isn't counted
  * either. The month's Bill payments, held or paid, count whatever today is, so
  * their money is never kept in a Ledger too, and nothing changes as they post.
+ * A deposit dated after the balances were entered waits for newer ones
+ * (`depositsBefore`, #1359): it can't be in them, so counting it could show a
+ * shortfall no new entry caused.
  */
 export function isInMonthFigures(
-  { date, id }: Pick<BudgetLedgerTransaction, "date" | "id">,
+  tx: Pick<
+    BudgetLedgerTransaction,
+    "date" | "id" | "kind" | "transferId" | "type"
+  >,
   {
     bounds,
     billPaymentIds,
+    depositsBefore,
     postedThrough,
   }: Pick<
     LedgerMonthFiguresInput,
-    "bounds" | "billPaymentIds" | "postedThrough"
+    "bounds" | "billPaymentIds" | "depositsBefore" | "postedThrough"
   >,
 ): boolean {
+  if (tx.date >= bounds.end) return false;
+  if (billPaymentIds?.has(tx.id) === true) return true;
   return (
-    date < bounds.end &&
-    (date <= postedThrough || billPaymentIds?.has(id) === true)
+    tx.date <= postedThrough &&
+    (depositsBefore === undefined ||
+      tx.date < depositsBefore ||
+      !waitsForBalances(tx))
   );
 }
 
@@ -93,12 +110,18 @@ export function isInMonthFigures(
 export function calculateLedgerMonthFigures({
   bounds,
   billPaymentIds,
+  depositsBefore,
   ledger,
   postedThrough,
   transactions,
 }: LedgerMonthFiguresInput): LedgerMonthFigures {
   const counted = transactions.filter((tx) =>
-    isInMonthFigures(tx, { bounds, billPaymentIds, postedThrough }),
+    isInMonthFigures(tx, {
+      bounds,
+      billPaymentIds,
+      depositsBefore,
+      postedThrough,
+    }),
   );
   const before = counted.filter((tx) => tx.date < bounds.start);
   const during = counted.filter((tx) => tx.date >= bounds.start);

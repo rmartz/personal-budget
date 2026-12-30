@@ -99,10 +99,23 @@ export interface ReconciliationInputs {
   /** The month's recorded trades, as their cash moves. Absent counts as none. */
   recordedTradesThisMonth?: RecordedTradeCash[];
   /**
+   * What is still scheduled for the Ledgers through the month's end, which
+   * `ledgers` don't count yet (`scheduledDepositTotal`, #1359). It lowers a buy
+   * and the unallocated cash, and changes nothing else. Absent counts as none.
+   */
+  scheduledDeposits?: number;
+  /**
    * What the month's recorded trades sold, in all (#1210). Absent counts as
    * the net sale in `alreadyInvestedThisMonth`, if any.
    */
   soldThisMonth?: number;
+}
+
+/** Deposits still scheduled for the Ledgers, against the cash there is. */
+export interface ScheduledDeposits {
+  amount: number;
+  /** The part of `amount` still to come from income, 0 when none is. */
+  stillToCome: number;
 }
 
 export interface ReconciliationResult {
@@ -177,6 +190,12 @@ export interface ReconciliationResult {
    * sale (−) added to it. Absent when none.
    */
   recordedSettlements?: AccountTrade[];
+  /**
+   * What is scheduled for the Ledgers through the month's end (#1359), taken
+   * off `unallocatedCash`, and the part of it (`stillToCome`) the accounts
+   * don't hold yet. Absent when nothing is, and from months closed before it.
+   */
+  scheduledDeposits?: ScheduledDeposits;
   /** Each tier's full target, before any cash gap lowers it. */
   tierTargets: TierTargets;
   /**
@@ -200,7 +219,10 @@ export interface ReconciliationResult {
    * trade settles through `tradeAccountId`.
    */
   tradeSettlements?: AccountTrade[];
-  /** Long-term cash beyond its floats and ledger cash; zero when there is a gap. */
+  /**
+   * Long-term cash beyond its floats, ledger cash and what is scheduled for the
+   * Ledgers (`scheduledDeposits`); zero when there is a gap.
+   */
   unallocatedCash: number;
 }
 

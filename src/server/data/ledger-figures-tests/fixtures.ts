@@ -1,0 +1,118 @@
+import { vi } from "vitest";
+
+import {
+  type BudgetLedgerTransaction,
+  BudgetLedgerTransactionType,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
+import { Posture } from "@/lib/firebase/schema/investments";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import { countsOnEntryDay } from "@/lib/reconciliation/ledgers-in-month";
+import { resultOf } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
+import { getMonthLedgerFigures } from "@/server/data/ledger-figures";
+import { listLedgerRecords } from "@/server/data/ledgers";
+import { listAllTransactions } from "@/server/data/transactions";
+
+// The specs that use these mock the data modules themselves.
+
+const { Deposit, Expense } = BudgetLedgerTransactionType;
+
+export function transaction(
+  type: BudgetLedgerTransactionType,
+  amount: number,
+  date: string,
+  overrides: Partial<BudgetLedgerTransaction> = {},
+): BudgetLedgerTransaction {
+  return {
+    amount,
+    createdAt: new Date("2026-11-01T12:00:00.000Z"),
+    date,
+    description: "Sample",
+    id: `${type}_${String(amount)}_${date}`,
+    ledgerId: "home",
+    order: "V",
+    type,
+    ...overrides,
+  };
+}
+
+/** A Bill's payment, held until it counts as paid. */
+export const bill = (amount: number, date: string, billId = "rent") =>
+  transaction(Expense, amount, date, {
+    billDueOn: date,
+    goalId: billId,
+    id: `${billId}_${date}`,
+  });
+
+/** $5,000 put into the Ledger the month before. */
+export const opening = transaction(Deposit, 5000, "2026-11-01");
+
+/** Stores one Ledger, "home", holding `transactions`. */
+export function store(
+  transactions: BudgetLedgerTransaction[],
+  cashCap?: number,
+) {
+  vi.mocked(listLedgerRecords).mockResolvedValue([
+    { cashCap, id: "home", name: "Home" },
+  ]);
+  vi.mocked(listAllTransactions).mockResolvedValue(transactions);
+}
+
+export interface Plan {
+  /** When the balances were entered. */
+  enteredAt?: string;
+  entered?: { checking: number; mm: number };
+  holdings?: number;
+  posture?: Posture;
+  /** What the Everyday account always keeps. */
+  reserve?: number;
+  month?: string;
+  /** The payments marked paid, by transaction id (#1352). */
+  paid?: string[];
+  today: string;
+}
+
+/** The month's whole result, viewed on `today`. */
+export async function planOf({
+  entered = { checking: 2000, mm: 3000 },
+  enteredAt = "2026-12-01",
+  holdings = 0,
+  month = "2026-12",
+  paid = [],
+  posture = Posture.Balanced,
+  reserve = 0,
+  today,
+}: Plan) {
+  const inMonth = await getMonthLedgerFigures(
+    "uid-1",
+    monthBounds(month)!,
+    today,
+  );
+  const { ledgers, scheduledDeposits } = countsOnEntryDay(inMonth, enteredAt);
+  const at = new Date(`${enteredAt}T12:00:00.000Z`);
+  return resultOf({
+    accountBalances: entered,
+    accounts: [
+      {
+        id: "checking",
+        name: "Checking",
+        targetFloat: reserve,
+        tier: ReconciliationAccountTier.ShortTerm,
+      },
+      {
+        id: "mm",
+        name: "Money market",
+        tier: ReconciliationAccountTier.LongTerm,
+      },
+    ],
+    billPayments: inMonth.billPayments,
+    cashEnteredAt: { checking: at, mm: at },
+    cashEnteredOn: { checking: enteredAt, mm: enteredAt },
+    holdingBalances: { index: holdings },
+    holdings: [{ id: "index", targetPercent: 100 }],
+    ledgers,
+    paidBillPayments: Object.fromEntries(paid.map((id) => [id, true as const])),
+    posture,
+    scheduledDeposits,
+  });
+}

@@ -17,6 +17,10 @@ import type {
   LedgerMonthFigures,
   MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
+import {
+  countsOnEntryDay,
+  oldestEntryDay,
+} from "@/lib/reconciliation/ledgers-in-month";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
@@ -110,7 +114,7 @@ export async function deriveLiveMonth(
   const [
     allHoldings,
     chosenPrimaryAccountId,
-    { billPayments, ledgers: ledgerFigures },
+    ledgersInMonth,
     posture,
     todaysSetup,
     stored,
@@ -149,11 +153,17 @@ export async function deriveLiveMonth(
       ),
     ).map(([id, { amount }]) => [id, amount]),
   );
+  // A deposit dated after the balances stays scheduled until they are newer
+  // (#1359).
+  const { ledgers: ledgerFigures, scheduledDeposits } = countsOnEntryDay(
+    ledgersInMonth,
+    oldestEntryDay({ ...entries, accounts: setup.accounts }),
+  );
   const shared = {
     ...setup,
     ...entries,
     ...(chosenPrimaryAccountId !== undefined ? { chosenPrimaryAccountId } : {}),
-    billPayments,
+    billPayments: ledgersInMonth.billPayments,
   };
   const outcomeUnder = (p: Posture) =>
     calculateReconciliation({
@@ -162,6 +172,7 @@ export async function deriveLiveMonth(
       holdings,
       ledgers: ledgerFigures,
       posture: p,
+      scheduledDeposits,
     });
   const outcomes: Record<Posture, ReconciliationOutcome> = {
     [Posture.Aggressive]: outcomeUnder(Posture.Aggressive),

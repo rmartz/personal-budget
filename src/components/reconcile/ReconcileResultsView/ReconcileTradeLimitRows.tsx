@@ -36,11 +36,16 @@ export function limitHintOf(limit: TradeLimit): string {
               amount: money(limit.amount),
               shortfall: money(limit.shortfall),
             });
+    case "scheduledDeposits":
+      return limit.amount === 0
+        ? COPY.noCashAfterDeposits
+        : COPY.setByUnallocatedCash({ amount: money(limit.amount) });
   }
 }
 
 /** The cash's rows between the planned trade and the trade, each when set. */
 export function cashLimitRows(steps: TradeSteps): TradeRow[] {
+  const afterDeposits = steps.limit?.by === "scheduledDeposits";
   const rows: [number, TradeRow][] = [
     [
       steps.plannedDropped,
@@ -74,8 +79,16 @@ export function cashLimitRows(steps: TradeSteps): TradeRow[] {
       {
         key: "beyond-free-cash",
         label: (
-          <InfoTooltip label={COPY.beyondFreeCashStepHint}>
-            {COPY.beyondFreeCashStep}
+          <InfoTooltip
+            label={
+              afterDeposits
+                ? COPY.beyondUnallocatedCashStepHint
+                : COPY.beyondFreeCashStepHint
+            }
+          >
+            {afterDeposits
+              ? COPY.beyondUnallocatedCashStep
+              : COPY.beyondFreeCashStep}
           </InfoTooltip>
         ),
         subtracted: true,

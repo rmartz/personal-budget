@@ -1,19 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  type BudgetLedgerTransaction,
-  BudgetLedgerTransactionType,
-} from "@/lib/firebase/schema/budget-ledger-transactions";
-import { Posture } from "@/lib/firebase/schema/investments";
-import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { makeGoal } from "@/lib/goal-ledger-funding-tests/fixtures";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
-import { resultOf } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 import { listCreditCards } from "@/server/data/credit-cards";
 import { getMonthLedgerFigures } from "@/server/data/ledger-figures";
-import { listLedgerRecords } from "@/server/data/ledgers";
+import {
+  bill,
+  opening,
+  planOf,
+  store,
+  transaction,
+} from "@/server/data/ledger-figures-tests/fixtures";
 import { listAllSavingsGoals } from "@/server/data/savings-goals";
-import { listAllTransactions } from "@/server/data/transactions";
 
 vi.mock("@/server/data/credit-cards", () => ({ listCreditCards: vi.fn() }));
 vi.mock("@/server/data/savings-goals", () => ({
@@ -24,96 +23,10 @@ vi.mock("@/server/data/transactions", () => ({ listAllTransactions: vi.fn() }));
 
 const { Deposit, Expense } = BudgetLedgerTransactionType;
 
-function transaction(
-  type: BudgetLedgerTransactionType,
-  amount: number,
-  date: string,
-  overrides: Partial<BudgetLedgerTransaction> = {},
-): BudgetLedgerTransaction {
-  return {
-    amount,
-    createdAt: new Date("2026-11-01T12:00:00.000Z"),
-    date,
-    description: "Sample",
-    id: `${type}_${String(amount)}_${date}`,
-    ledgerId: "home",
-    order: "V",
-    type,
-    ...overrides,
-  };
-}
-
-const bill = (amount: number, date: string, billId = "rent") =>
-  transaction(Expense, amount, date, {
-    billDueOn: date,
-    goalId: billId,
-    id: `${billId}_${date}`,
-  });
-
-const opening = transaction(Deposit, 5000, "2026-11-01");
-
-function store(transactions: BudgetLedgerTransaction[], cashCap?: number) {
-  vi.mocked(listLedgerRecords).mockResolvedValue([
-    { cashCap, id: "home", name: "Home" },
-  ]);
-  vi.mocked(listAllTransactions).mockResolvedValue(transactions);
-}
-
 beforeEach(() => {
   vi.mocked(listCreditCards).mockResolvedValue([]);
   vi.mocked(listAllSavingsGoals).mockResolvedValue([]);
 });
-
-interface Plan {
-  /** When the balances were entered. */
-  enteredAt?: string;
-  entered?: { checking: number; mm: number };
-  holdings?: number;
-  month?: string;
-  /** The payments marked paid, by transaction id (#1352). */
-  paid?: string[];
-  today: string;
-}
-
-/** The month's whole result, viewed on `today`. */
-async function planOf({
-  entered = { checking: 2000, mm: 3000 },
-  enteredAt = "2026-12-01",
-  holdings = 0,
-  month = "2026-12",
-  paid = [],
-  today,
-}: Plan) {
-  const { billPayments, ledgers } = await getMonthLedgerFigures(
-    "uid-1",
-    monthBounds(month)!,
-    today,
-  );
-  const at = new Date(`${enteredAt}T12:00:00.000Z`);
-  return resultOf({
-    accountBalances: entered,
-    accounts: [
-      {
-        id: "checking",
-        name: "Checking",
-        tier: ReconciliationAccountTier.ShortTerm,
-      },
-      {
-        id: "mm",
-        name: "Money market",
-        tier: ReconciliationAccountTier.LongTerm,
-      },
-    ],
-    billPayments,
-    cashEnteredAt: { checking: at, mm: at },
-    cashEnteredOn: { checking: enteredAt, mm: enteredAt },
-    holdingBalances: { index: holdings },
-    holdings: [{ id: "index", targetPercent: 100 }],
-    ledgers,
-    paidBillPayments: Object.fromEntries(paid.map((id) => [id, true as const])),
-    posture: Posture.Balanced,
-  });
-}
 
 const VIEWED = ["2026-12-01", "2026-12-15", "2026-12-31", "2027-01-20"];
 
@@ -253,16 +166,12 @@ describe("getMonthLedgerFigures — the month's Bills, held until paid", () => {
     ]);
   });
 
-  it.each([
-    ["a deposit", transaction(Deposit, 700, "2026-12-15"), 5700],
-    ["an expense", transaction(Expense, 700, "2026-12-15"), 4300],
-  ])("counts %s from its date", async (_name, scheduled, after) => {
-    store([opening, scheduled]);
+  it("counts an expense from its date", async () => {
+    store([opening, transaction(Expense, 700, "2026-12-15")]);
     const cashOn = async (today: string) =>
       (await planOf({ today })).ledgerCash;
     expect([await cashOn("2026-12-14"), await cashOn("2026-12-15")]).toEqual([
-      5000,
-      after,
+      5000, 4300,
     ]);
   });
 
