@@ -167,6 +167,9 @@ describe("computeLedgerGoalFunding — what moving its days leaves to spend (#13
     ).toBe(452.16);
   });
 
+  // The second move starts a period after the first one's but before the
+  // original's, so spending counted once could count again, and the $0 cap
+  // then take what is left. The amounts are from a random run that hit it.
   it("keeps what is left under a cap when its days move twice", () => {
     const days = (first: number, second: number) =>
       twiceMonthlyCadence(first, second, "2027-01-06");

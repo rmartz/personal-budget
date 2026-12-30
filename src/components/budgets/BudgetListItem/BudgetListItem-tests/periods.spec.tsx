@@ -137,11 +137,19 @@ describe("BudgetListItemView — a Budget that repeats faster (#1307)", () => {
   it("shows a full bar when next month needs nothing more", () => {
     renderRow(makeWeekly({ period: { ...ahead, nextMonthTarget: 0 } }));
     expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
-      COPY.nextMonthCoveredValueText,
+      COPY.nextMonthCovered,
     );
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
       "100",
     );
+  });
+
+  it("says next month needs nothing more, not that $0 is set aside", () => {
+    renderRow(
+      makeWeekly({ collected: [], period: { ...ahead, nextMonthTarget: 0 } }),
+    );
+    expect(screen.getByText(COPY.nextMonthCovered)).toBeDefined();
+    expect(screen.queryByText(COPY.collectingLabel("$0.00"))).toBeNull();
   });
 
   it("shows its weekly amount and what that is a month", () => {

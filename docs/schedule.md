@@ -112,8 +112,10 @@ by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
   money left over never does either. It is S in a usual month, plus a catch-up when it is behind.
 - **It keeps a buffer** for months with more periods (5 weeks, or 3 fortnights): what it must
   still hold after the month's last period. The buffer is never shown as money to spend.
-  The row shows it with the month's later periods as "kept for later periods" (`keptAmount`):
-  that, what is left and what is set aside for next month add up to what the Budget holds.
+  The row shows what the Budget holds for later as "kept for later periods" (`keptAmount`): the
+  buffer, the month's later periods and what a move freed, less any spending ahead. That, what
+  is left and what is set aside for next month add up to what the Budget holds, unless it has
+  spent past what it keeps too.
 - **What the current period has left** (`periodFigures`) is what it holds, plus what the month
   has still to collect, less the month's later periods and the buffer, and never more than it
   holds. That is the period's amount, plus what earlier periods left, less its spending. Spending
@@ -130,12 +132,13 @@ by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
 - **Changing how it repeats** applies from that day and leaves earlier months alone
   (`priorSettings`). The current period starts again with its whole amount, and money the month
   doesn't need shows as carried over. Changing only the amount changes the current period by the
-  difference. Moving it to other days (weeks from Sunday, not Monday) keeps what it had left,
-  spent ahead included. If that starts a new period since the old one began, it has that
-  period's amount less what was spent in it, when that is more. Money the month no longer needs
-  after a move is taken off the next months' collection (`surplus`), so moving it there and back
-  adds nothing to spend. A new Budget nothing was spent from is rewritten as if created that
-  way, when that asks for no more to start with (`withRepeatRewritten`).
+  difference. What a lower amount frees from the later periods is left to spend too, even when
+  the days move in the same save. Moving it to other days (weeks from Sunday, not Monday) keeps
+  what it had left, spent ahead included. If that starts a new period since the old one began,
+  it has that period's amount less what was spent in it, when that is more. Money the month no
+  longer needs after a move is taken off the next months' collection (`surplus`), so moving it
+  there and back adds nothing to spend. A new Budget nothing was spent from is rewritten as if
+  created that way, when that asks for no more to start with (`withRepeatRewritten`).
 - **Its anchor is a start on or before the day it is saved** (`weeksCadence`,
   `twiceMonthlyCadence`), since no period falls before the anchor. Saving the same schedule again
   keeps the stored anchor (`sameSchedule`), so an edit of the name restarts nothing, and neither

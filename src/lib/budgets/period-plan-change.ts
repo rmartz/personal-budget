@@ -102,7 +102,8 @@ function spendingKept(
   return {
     mostFreed: freedByMove(spentAlready),
     spentAlready,
-    // An earlier move may have kept spending on a period before this one.
+    // Spending an earlier move already counted in a period before this one
+    // must not count again in this one.
     spentBefore: Math.max(before.spentBefore, spentAtStart),
     spentByDay,
   };

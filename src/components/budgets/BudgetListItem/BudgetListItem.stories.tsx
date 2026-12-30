@@ -94,6 +94,7 @@ const weekly: FundedBudget = {
     { amount: 434.82, month: "2026-03" },
     { amount: 217.41, month: "2026-04" },
   ],
+  fundedAmount: 900,
   id: "groceries",
   monthlyAmount: undefined,
   name: "Groceries",
@@ -120,6 +121,23 @@ export const WeeklySpentAhead: Story = {
         carriedOverAmount: 0,
         end: "2026-03-15",
         nextMonthTarget: 434.82,
+        start: "2026-03-09",
+      },
+    },
+  },
+};
+
+/** Moving its days can leave next month needing nothing more. */
+export const WeeklyNextMonthCovered: Story = {
+  args: {
+    budget: {
+      ...weekly,
+      collected: [{ amount: 434.82, month: "2026-03" }],
+      period: {
+        availableAmount: 64,
+        carriedOverAmount: 44,
+        end: "2026-03-15",
+        nextMonthTarget: 0,
         start: "2026-03-09",
       },
     },

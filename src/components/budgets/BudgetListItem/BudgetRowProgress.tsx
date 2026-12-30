@@ -23,7 +23,8 @@ export interface BudgetRowProgressProps {
 /**
  * A budget row's bar and what it is setting aside for next month: its
  * collection less this month's spending ahead, which the tooltip explains
- * (#1037 UAT), or all of its collection when it repeats faster than monthly.
+ * (#1037 UAT), or all of its collection when it repeats faster than monthly,
+ * with what that one keeps for its later periods (#1307).
  */
 export function BudgetRowProgress({
   budget,
@@ -46,13 +47,14 @@ export function BudgetRowProgress({
   const noteClassName = cn(NOTE, !narrow && "whitespace-nowrap");
   const nextMonthTarget =
     budget.period?.nextMonthTarget ?? budget.monthlyAmount;
+  const isCovered = nextMonthTarget !== undefined && nextMonthTarget <= 0;
   const barText =
     nextMonthTarget === undefined
       ? // Only a budget saved before allowances lacks both amounts, and
         // every such budget has a cap; the read refuses one with neither.
         COPY.capValueText(figures.fundedPercent, cap ?? COPY.uncappedLabel)
-      : nextMonthTarget <= 0
-        ? COPY.nextMonthCoveredValueText
+      : isCovered
+        ? COPY.nextMonthCovered
         : COPY.monthlyValueText(
             figures.fundedPercent,
             formatCurrency(nextMonthTarget),
@@ -85,7 +87,9 @@ export function BudgetRowProgress({
         </InfoTooltip>
       ) : (
         <span className={noteClassName}>
-          {COPY.collectingLabel(collecting)}
+          {isCovered && figures.collectingAmount <= 0
+            ? COPY.nextMonthCovered
+            : COPY.collectingLabel(collecting)}
         </span>
       )}
       {/* Beside next month's money, not what is left, so it never reads as

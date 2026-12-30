@@ -28,7 +28,7 @@ export const BUDGET_LIST_ITEM_COPY = {
   monthlyLabel: (amount: string) => `${amount} a month`,
   monthlyValueText: (percent: number, monthly: string) =>
     `${percent.toString()}% of next month's ${monthly}`,
-  nextMonthCoveredValueText: "Next month needs nothing more",
+  nextMonthCovered: "Next month needs nothing more",
   /** A faster Budget's amount for each time (#1307). */
   periodLabels: {
     twiceMonthly: ({ amount }: { amount: string }) => `${amount} twice a month`,

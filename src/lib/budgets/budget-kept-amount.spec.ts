@@ -58,6 +58,13 @@ describe("computeBudgetFigures — money kept for later periods (#1307)", () => 
     });
   });
 
+  it("shows only what it still holds after spending ahead", () => {
+    expect(figuresOn(CREATED, 100)).toMatchObject({
+      availableAmount: -20,
+      keptAmount: 52.84,
+    });
+  });
+
   it.each<[string, CalendarDay, number]>([
     ["on its first day", CREATED, 0],
     ["on the day a period starts", "2027-01-15", 0],
