@@ -228,6 +228,16 @@ describe("countedBills — the entry day (#1352)", () => {
     ).toBe(false);
   });
 
+  it("lapses by the payer alone once the account it was made against is deleted", () => {
+    const paidWith = (enteredOn: string) =>
+      paidOn({
+        cashEnteredOn: { early: "2027-01-15" },
+        paidBillPayments: { water: { accountId: "deleted", enteredOn } },
+      });
+    expect(paidWith("2027-01-14")).toBe(true);
+    expect(paidWith("2027-01-15")).toBe(false);
+  });
+
   it("lapses once both accounts have later balances", () => {
     expect(
       paidOn({

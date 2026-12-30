@@ -27,7 +27,7 @@ import {
  * paid, for good: money that has left stays gone. Not paid says only that one
  * balance still had the money in it, the one of `accountId` entered on
  * `enteredOn`, so it lapses once that account's balance is entered on a later
- * day.
+ * day (and, if another account pays the Bill by then, that one's too).
  */
 export const billPaidMarkSchema = z.union([
   z.literal(true),

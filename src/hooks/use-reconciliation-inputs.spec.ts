@@ -103,12 +103,13 @@ describe("useReconciliationInputs — the entry day (#1352)", () => {
     });
   });
 
-  it("shows no balance once it is cleared, and today's when entered again", () => {
+  it("has no balance or entry day once cleared, and today's when entered again", () => {
     const result = renderInputs();
     act(() => {
       result.current.setAmount("accountBalances", "checking", undefined);
     });
     expect(result.current.shown.accountBalances["checking"]).toBeUndefined();
+    expect(result.current.enteredAt.cashDays).toEqual({});
     act(() => {
       result.current.setAmount("accountBalances", "checking", 3200);
     });

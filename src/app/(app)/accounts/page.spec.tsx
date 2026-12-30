@@ -22,7 +22,6 @@ import type { CreditCardSectionProps } from "@/components/credit-cards/CreditCar
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
 import { MONTH_BALANCE_DIALOG_COPY } from "@/components/month-balance/MonthBalanceDialog/MonthBalanceDialog.copy";
 import type * as AccountBalancesHook from "@/hooks/use-account-balances";
-import { todayCalendarDay } from "@/lib/dates";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { makeReconciliation } from "@/lib/reconciliation/fixtures";
@@ -199,7 +198,7 @@ describe("AccountsPage — creating an account", () => {
         name: "Everyday",
         startingBalance: {
           amount: 1250.5,
-          enteredOn: todayCalendarDay(),
+          enteredOn: "2026-11-30",
           month: "2026-11",
         },
         targetFloat: 500,

@@ -54,16 +54,16 @@ export type CountedBillsInputs = Pick<
 
 /**
  * The month's Bill payments (#1291, design section 4), so Everyday's target,
- * the page and the closed month all agree: every payment dated in the month,
- * on the Everyday account its Bill names, or else on the Primary account.
- * Everyday holds each in full (`heldPayments`) until it counts as paid (#1352):
- * when it is dated before the day its account's balance was entered, or when
- * the user says so. A payment marked paid stays paid. One marked not paid is
- * held until that account's balance is entered on a later day. One dated on the
- * entry day is held, since holding too much is safer than showing cash that
- * isn't spare. The month's Ledger figures already count them all as paid
- * (`isInMonthFigures`), so Long-term never holds the same money. The day the
- * month is viewed never changes the result.
+ * the page and the closed month all agree: every payment dated in the month, on
+ * the Everyday account its Bill names, or else on the Primary account. Everyday
+ * holds each in full (`heldPayments`) until it counts as paid (#1352): when it
+ * is dated before the day its account's balance was entered, or when the user
+ * says so. A payment marked paid stays paid. One marked not paid is held until
+ * that account's balance is entered on a later day (`standsAsNotPaid`). One
+ * dated on the entry day is held, since holding too much is safer than showing
+ * cash that isn't spare. The month's Ledger figures already count them all as
+ * paid (`isInMonthFigures`), so Long-term never holds the same money. The day
+ * the month is viewed never changes the result.
  *
  * With no Primary chosen, which account is Primary depends on the targets,
  * and so on what is held. It is settled as `calculateAccountTargets` does:
@@ -95,16 +95,19 @@ export function heldPayments({
  * made against is entered on a later day. If the Bill's payer or Primary has
  * changed since, the balance of the account that now pays it must be later
  * too, or a balance the user never looked at again could count the payment as
- * paid. Until then it is held, the safe side. (#1335 would keep a posted
- * payment on the account that paid it.)
+ * paid. Until then it is held, the safe side. A deleted account's balance can
+ * never be entered again, so only the payer's counts then. (#1335 would keep a
+ * posted payment on the account that paid it.)
  */
 function standsAsNotPaid(
   mark: BillPaidMark | undefined,
   accountId: string,
+  accounts: ReconciliationAccount[],
   cashEnteredOn: Record<string, CalendarDay | undefined>,
 ): boolean {
   if (mark === undefined || mark === true) return false;
-  return [accountId, mark.accountId].some((id) => {
+  const marked = accounts.filter(({ id }) => id === mark.accountId);
+  return [accountId, ...marked.map(({ id }) => id)].some((id) => {
     const enteredOn = cashEnteredOn[id];
     return enteredOn === undefined || enteredOn <= mark.enteredOn;
   });
@@ -145,7 +148,7 @@ function placedOn(
         isPaid:
           mark === true ||
           (isPaidByEntryDay &&
-            !standsAsNotPaid(mark, accountId, cashEnteredOn)),
+            !standsAsNotPaid(mark, accountId, accounts, cashEnteredOn)),
         isPaidByEntryDay,
       },
     ];

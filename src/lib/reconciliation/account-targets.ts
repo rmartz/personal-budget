@@ -45,18 +45,18 @@ export const TIERS_ABOVE = {
  *
  * The primary account is the one the user chose (`chosenPrimaryAccountId`),
  * while it is an Everyday account or there is none. Otherwise it is inferred:
- * the Everyday account with the highest full target, ties broken by name;
- * with no Everyday account, the account with the highest full target of any
- * tier. `inferredPrimaryAccountId` names the inferred Everyday one, when the
- * caller has worked it out. Either way, in Everyday it is also the anchor, so
- * it carries the bills no account is chosen for. A tier with a target but no
+ * the Everyday account with the highest full target, ties broken by name; with
+ * no Everyday account, the account with the highest full target of any tier.
+ * `inferredPrimaryAccountId` names the inferred Everyday one, when the caller
+ * has worked it out. Either way, in Everyday it is also the anchor, so it
+ * carries the bills no account is chosen for. A tier with a target but no
  * accounts keeps it in the nearest tier above with accounts (Long-term, then
  * Savings, then Everyday): on the primary account in Everyday, else on that
- * tier's anchor. With no such tier, it goes on the primary account. The trade settles where
- * Long-term's target is kept, unless a holding names its own account
- * (`tradeShares`); each account's balance counts after its part of the trade.
- * In a gap month, once every balance above its floor is given, the floors are
- * taken one account at a time, highest first, each down to $0.
+ * tier's anchor. With no such tier, it goes on the primary account. The trade
+ * settles where Long-term's target is kept, unless a holding names its own
+ * account (`tradeShares`); each account's balance counts after its part of the
+ * trade. In a gap month, once every balance above its floor is given, the
+ * floors are taken one account at a time, highest first, each down to $0.
  *
  * Needs at least one account.
  */

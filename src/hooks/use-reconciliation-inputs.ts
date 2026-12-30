@@ -118,10 +118,15 @@ export function useReconciliationInputs(uid: string, month: string) {
     const holdingEdits = draftDays(snapshot, month, "holdingBalances");
     return {
       cash: enteredWithEdits(times.cash, Object.keys(cashEdits)),
-      cashDays: { ...times.cashDays, ...cashEdits },
+      // A cleared balance has no entry day, as once it is saved.
+      cashDays: Object.fromEntries(
+        Object.entries({ ...times.cashDays, ...cashEdits }).filter(
+          ([id]) => shown.accountBalances[id] !== undefined,
+        ),
+      ),
       holdings: enteredWithEdits(times.holdings, Object.keys(holdingEdits)),
     };
-  }, [month, snapshot, storedInputs]);
+  }, [month, shown, snapshot, storedInputs]);
 
   return {
     /**
@@ -173,7 +178,8 @@ export function useReconciliationInputs(uid: string, month: string) {
      * Checks or unchecks a Bill payment's Paid box (#1352), and saves it at
      * once. Setting it to what the entry day says takes the correction away.
      * Not paid is tied to the balance the payment is still in, so it lapses
-     * once that account's balance is entered on a later day.
+     * once that account's balance is entered on a later day
+     * (`countedBills`).
      */
     setBillPaid: (
       {

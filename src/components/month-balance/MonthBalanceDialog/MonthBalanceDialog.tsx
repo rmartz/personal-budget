@@ -92,8 +92,14 @@ export function MonthBalanceDialog({
   const [opened] = useState(() => ({ fields, month }));
   const [edits, setEdits] = useState<Amounts>({});
   // A field saved even if unchanged follows the live record until it is edited,
-  // so it never puts back a balance replaced elsewhere since.
-  const liveFields = new Map(fields.map((field) => [field.key, field]));
+  // so it never puts back a balance replaced elsewhere since. Once a new month
+  // has begun, the live record is no longer the one being saved.
+  const liveFields = new Map(
+    (month === opened.month ? fields : opened.fields).map((field) => [
+      field.key,
+      field,
+    ]),
+  );
   const amounts: Amounts = {
     ...Object.fromEntries(
       opened.fields.map((field) => [
