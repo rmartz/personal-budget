@@ -67,11 +67,12 @@ interface Written {
 /** Saves the payment with these changes: what its one transaction writes. */
 async function saveInTransaction(
   changes: Partial<TransactionEdit>,
+  bill = storedBill,
 ): Promise<Written> {
   let written: unknown;
   vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
     written = apply({
-      budgetLedgerSavingsGoals: { ledger: { phone: storedBill } },
+      budgetLedgerSavingsGoals: { ledger: { phone: bill } },
       budgetLedgerTransactions: {
         ledger: { "phone_2027-01-15": storedPayment },
       },
@@ -152,11 +153,15 @@ describe("updateTransaction on a Bill's payment (#1291)", () => {
       expect(update).not.toHaveBeenCalled();
     });
 
-    it("leaves the Bill as it is when the amount is the actual one", async () => {
-      const written = await saveInTransaction({ isActualAmount: true });
-      expect(written.budgetLedgerSavingsGoals.ledger["phone"]).toEqual(
-        storedBill,
+    // The Bill's amount may have changed since the payment was written.
+    it("leaves the Bill at its own amount when the amount is the actual one", async () => {
+      const written = await saveInTransaction(
+        { isActualAmount: true },
+        { ...storedBill, periodAmount: 65 },
       );
+      expect(written.budgetLedgerSavingsGoals.ledger).toMatchObject({
+        phone: { periodAmount: 65 },
+      });
     });
 
     // A future payment moved to a day already gone is confirmed there.

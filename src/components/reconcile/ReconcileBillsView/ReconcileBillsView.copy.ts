@@ -11,9 +11,9 @@ export const RECONCILE_BILLS_VIEW_COPY = {
     name: string;
   }) => `It was ${amount}: ${name} on ${day}`,
   costConfirmButton: ({ amount }: { amount: string }) => `It was ${amount}`,
-  costNeeded: "Enter the actual cost",
+  costNeeded: "Enter the actual amount",
   costNeededStatus: ({ day, name }: { day: string; name: string }) =>
-    `Enter the actual cost of ${name} on ${day}`,
+    `Enter the actual amount for ${name} on ${day}`,
   estimatedHint: "The Bill's estimate until you enter this payment's amount.",
   estimatedMarker: "est.",
   heading: "Bills",

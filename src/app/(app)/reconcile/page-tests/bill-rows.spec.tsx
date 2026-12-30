@@ -237,11 +237,10 @@ describe("A paid payment at its Bill's estimate (#1375)", () => {
     );
   });
 
-  it("stops asking once the saved cost is read back", async () => {
+  it("doesn't ask again when the page is opened afresh", async () => {
     await confirmElectric();
-    await waitFor(() => {
-      expect(vi.mocked(getLedgerMonthFigures).mock.calls.length).toBe(2);
-    });
+    cleanup();
+    await renderBills();
     expect(screen.queryByText(COPY.costNeeded)).toBeNull();
   });
 });
