@@ -4,6 +4,7 @@
  * from the steady amount alone: the allowance can stay above it for months.
  * The steady amount is what it costs (`monthlyCost`).
  */
+import { roundToWholeDollars } from "@/lib/formatters";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import {
   type Cadence,
@@ -89,14 +90,19 @@ export function fundingProjection(
 // one: a year, so a dip around a payment never counts.
 const SETTLED_MONTHS = 12;
 
+// A row's allowance as the hint shows it (`fundingText`), so two months are
+// the same amount exactly when they read the same.
+const dollars = (row: FundingMonth) =>
+  roundToWholeDollars(row.allowanceCents / 100, "cost");
+
 /**
  * Where `rows`' allowance settles at its lasting amount: the first row from
  * which every row has the last row's amount, in whole dollars as the hint
- * says it, or -1 when it doesn't hold that long. A change in the cents alone
- * isn't one, or the hint would read "$436 until May, then $436".
+ * says it, or -1 when it doesn't hold that long. A change that rounds to
+ * the same dollar isn't one, or the hint would read "$437 until May, then
+ * $437".
  */
 export function settledFrom(rows: readonly FundingMonth[]): number {
-  const dollars = (row: FundingMonth) => Math.round(row.allowanceCents / 100);
   const last = rows.at(-1);
   if (last === undefined) return -1;
   let from = rows.length - 1;
@@ -121,7 +127,6 @@ export function fundingHint(
   const rows = fundingProjection(cadence, periodAmount, held, month);
   const [first] = rows;
   if (first === undefined) return undefined;
-  const dollars = (row: FundingMonth) => Math.round(row.allowanceCents / 100);
   const settleAt = settledFrom(rows);
   const settled = rows[settleAt];
   if (settled === undefined || dollars(settled) === dollars(first)) {

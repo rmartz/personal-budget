@@ -54,7 +54,8 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   assuming S. The exception is a Bill's average cost (`costText`), which is S: the Bills page
   and the Bill's own page show it as "Avg. $100 a month", and leave it out for a monthly Bill
   at its usual amount. While a Bill catches up it collects more than that, since the allowance
-  spreads what is missing over the months left.
+  spreads what is missing over the months left. The average and the hint are costs, so both
+  round up to the dollar ([Figures and states](ux/guidelines.md#figures-and-states)).
 - **A Bill's hint** (`fundingHint`): names a later amount only when the projection settles at
   it for at least a year (`settledFrom`), so a dip around a payment, or a change from next
   month, isn't one: a change from next month shows the lasting amount alone. It says "until" a

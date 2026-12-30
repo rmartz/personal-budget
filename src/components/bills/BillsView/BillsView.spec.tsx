@@ -97,13 +97,13 @@ describe("BillsView", () => {
     );
   });
 
-  it("gives a monthly cost under a dollar in cents, not as $0", () => {
+  it("rounds a monthly cost under a dollar up to $1, never to $0", () => {
     const small = makeBillEntry({
       bill: { name: "Domain", periodAmount: 1.5 },
     });
     renderView({ bills: [small] });
     expect(rowOf("Domain")).toContain(
-      BILL_COST_COPY.averages({ amount: "$0.25" }),
+      BILL_COST_COPY.averages({ amount: "$1" }),
     );
   });
 

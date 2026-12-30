@@ -6,32 +6,32 @@ import { costText, fundingText } from "@/components/bills/funding-text";
 describe("fundingText", () => {
   it.each([
     [0, "$0"],
-    [0.49, "$0.49"],
-    [0.5, "$1"],
-    [100.4, "$100"],
+    [0.25, "$1"],
+    [100, "$100"],
+    [100.01, "$101"],
   ])("says %d a month as %s", (amount, text) => {
     expect(fundingText({ amount })).toBe(
       BILL_FUNDING_COPY.aboutMonthly({ amount: text }),
     );
   });
 
-  it("gives a later amount under 50 cents in cents", () => {
+  it("rounds a later amount up too", () => {
     expect(
-      fundingText({ amount: 5, thenAmount: 0.25, untilMonth: "2027-03" }),
+      fundingText({ amount: 160, thenAmount: 108.34, untilMonth: "2027-03" }),
     ).toBe(
       BILL_FUNDING_COPY.aboutMonthlyUntil({
-        amount: "$5",
+        amount: "$160",
         month: "March",
-        then: "$0.25",
+        then: "$109",
       }),
     );
   });
 });
 
 describe("costText", () => {
-  const every = (months: number) => ({
+  const every = (months: number, periodAmount = 600) => ({
     cadence: { anchorOn: "2027-02-01", every: months, unit: "month" } as const,
-    periodAmount: 600,
+    periodAmount,
   });
   const next = (amount: number) => ({
     nextPayment: { amount, dueOn: "2027-02-01", estimated: false } as const,
@@ -39,6 +39,7 @@ describe("costText", () => {
 
   it.each([
     ["every 6 months", every(6), 600, "$100"],
+    ["every 6 months with cents over", every(6, 650), 650, "$109"],
     ["monthly, with the next payment edited", every(1), 650, "$600"],
   ])("gives the average of one %s", (_name, bill, amount, text) => {
     expect(costText(bill, next(amount))).toBe(

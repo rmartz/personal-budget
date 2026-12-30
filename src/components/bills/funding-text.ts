@@ -2,29 +2,24 @@
  * What a Bill collects a month, as its dialog and its Ledger's row say it
  * (design section 4a), and what it costs a month on average, as the Bills
  * page and its own page say it (#1349). The two differ while a Bill catches
- * up, so each has its own words. Both are rounded to the dollar, unless that
- * would read "$0".
+ * up, so each has its own words. Both are costs, so both round up to the
+ * dollar.
  */
 import { BILL_COST_COPY, BILL_FUNDING_COPY } from "@/components/bills/copy";
 import { type FundingHint, monthlyCost } from "@/lib/bills/bill-funding";
 import type { BillRowFacts } from "@/lib/bills/bill-row";
 import { formatIsoMonthName } from "@/lib/dates";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
-import { formatCurrency, formatWholeCurrency } from "@/lib/formatters";
-
-const roundedAmount = (amount: number) =>
-  amount > 0 && amount < 0.5
-    ? formatCurrency(amount)
-    : formatWholeCurrency(amount);
+import { formatWholeCurrency } from "@/lib/formatters";
 
 /** "About $100 a month", or "About $160 a month until March, then $100". */
 export function fundingText(hint: FundingHint): string {
-  const amount = roundedAmount(hint.amount);
+  const amount = formatWholeCurrency(hint.amount, "cost");
   return hint.untilMonth !== undefined && hint.thenAmount !== undefined
     ? BILL_FUNDING_COPY.aboutMonthlyUntil({
         amount,
         month: formatIsoMonthName(hint.untilMonth),
-        then: roundedAmount(hint.thenAmount),
+        then: formatWholeCurrency(hint.thenAmount, "cost"),
       })
     : BILL_FUNDING_COPY.aboutMonthly({ amount });
 }
@@ -42,6 +37,6 @@ export function costText(
   return isMonthly && nextPayment.amount === periodAmount
     ? undefined
     : BILL_COST_COPY.averages({
-        amount: roundedAmount(monthlyCost(cadence, periodAmount)),
+        amount: formatWholeCurrency(monthlyCost(cadence, periodAmount), "cost"),
       });
 }

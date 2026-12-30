@@ -1,3 +1,5 @@
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+
 // Every amount is formatted here, and the formatters stay private to this
 // module: `Intl.NumberFormat` writes a negative amount with a hyphen, so an
 // amount always goes through one of the functions below, which write a true
@@ -56,11 +58,37 @@ const wholeCurrencyFormatter = new Intl.NumberFormat("en-US", {
 });
 
 /**
- * A USD amount rounded to the dollar ("$435"), with a true minus sign
- * (U+2212), for an "about" figure that cents would make look exact.
+ * What an approximate amount stands for, which decides how it is rounded:
+ * `"cost"` for money going out or owed, `"funds"` for money coming in or held.
  */
-export function formatWholeCurrency(amount: number): string {
-  return wholeCurrencyFormatter.format(amount).replace("-", "\u2212");
+export type ApproximateAmountKind = "cost" | "funds";
+
+/**
+ * `amount` in whole dollars, rounded so the user is never told they are
+ * better off than they are: a cost up, funds down. It rounds from whole
+ * cents, so float error never moves an exact dollar amount.
+ */
+export function roundToWholeDollars(
+  amount: number,
+  kind: ApproximateAmountKind,
+): number {
+  const dollars = dollarsToWholeCents(amount) / 100;
+  // `+ 0` turns a -0 into 0, which would format as "-$0".
+  return (kind === "cost" ? Math.ceil(dollars) : Math.floor(dollars)) + 0;
+}
+
+/**
+ * A USD amount in whole dollars ("$435"), with a true minus sign (U+2212), for
+ * an "about" figure that cents would make look exact. `kind` sets which way it
+ * rounds (`roundToWholeDollars`).
+ */
+export function formatWholeCurrency(
+  amount: number,
+  kind: ApproximateAmountKind,
+): string {
+  return wholeCurrencyFormatter
+    .format(roundToWholeDollars(amount, kind))
+    .replace("-", "\u2212");
 }
 
 /** "1st", "2nd", "3rd", "4th" … "21st", "31st". */

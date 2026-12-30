@@ -111,6 +111,16 @@ describe("settledFrom (#1291)", () => {
     expect(settledFrom(months([43637], 43636, 12))).toBe(0);
   });
 
+  // Both show as "$101".
+  it("names no change within the same rounded-up dollar", () => {
+    expect(settledFrom(months([10010], 10090, 12))).toBe(0);
+  });
+
+  // These show as "$101" then "$100".
+  it("names a change across a whole dollar", () => {
+    expect(settledFrom(months([10010], 10000, 12))).toBe(1);
+  });
+
   it("is where the lasting amount starts", () => {
     expect(settledFrom(months([16000, 16000], 10000, 12))).toBe(2);
   });
