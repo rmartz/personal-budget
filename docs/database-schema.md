@@ -45,7 +45,7 @@ A transaction's `date` is not a timestamp but a calendar day, `"YYYY-MM-DD"`, wi
         transferId      string|absent  Optional. Shared by the two halves of a moved goal's funding transfer (`isGoalTransfer`): the expense in the old ledger and the deposit in the new one. The app shows both read-only, so they are never edited or deleted apart
         notes           string|absent  Optional. Longer detail kept with the expense, such as a booking reference; description stays the short label. Set from a goal purchase's notes and editable from the ledger's edit dialog or the goal's page; absent when blank, and removed when cleared
         billDueOn       string|absent  Optional (#1291, added without a migration). Only on a Bill's payment, an expense whose goalId names the Bill: the due day, "YYYY-MM-DD", it was written for by `writeDueBills`. Its key is `{billId}_{billDueOn}`, so the same payment is never written twice. Editing the payment's date keeps it and its key, and an edit can't take the payment off its Bill
-        estimated       true|absent    Optional (#1291). Only on a varying Bill's payment: its amount is the Bill's estimate. A save clears it when the amount changes, or once the payment has posted; a future payment saved at its estimate keeps it
+        estimated       true|absent    Optional (#1291). Only on a varying Bill's payment: its amount is the Bill's estimate. A save clears it when the amount changes, or once the payment has posted; a future payment saved at its estimate keeps it, unless the amount was entered on Reconcile (#1375)
 
   budgetLedgerSavingsGoals/
     {ledgerId}/

@@ -139,6 +139,35 @@ export const SomePaid: Story = {
   },
 };
 
+/** Paid at their estimates, so each asks for what it cost (#1375). */
+export const PaidEstimates: Story = {
+  args: {
+    bills: [
+      sampleBill({
+        accountName: "Thrift Checking",
+        amount: 1800,
+        dates: ["2026-12-01"],
+        isFixed: true,
+        name: "Rent",
+        balanceEnteredOn: "2026-12-28",
+      }),
+      sampleBill({
+        amount: 120,
+        dates: ["2026-12-20"],
+        name: "Electric Bill",
+        balanceEnteredOn: "2026-12-28",
+      }),
+      sampleBill({
+        amount: 40,
+        dates: ["2026-12-09", "2026-12-16", "2026-12-23", "2026-12-30"],
+        ledgerName: "Household",
+        name: "Cleaning",
+        balanceEnteredOn: "2026-12-28",
+      }),
+    ],
+  },
+};
+
 export const SaveFailed: Story = {
   args: {
     editedAmounts: { "Electric Bill_2026-12-20": 131.5 },

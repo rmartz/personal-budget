@@ -86,7 +86,7 @@ const entries = {
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
   holdingBalances: {},
-  paidBillPayments: {},
+  paidBillPayments: { electric: true },
 } as const;
 
 /** What the Ledgers hold, which a save changes. */
@@ -190,5 +190,50 @@ describe("Bill rows, when a saved amount changes which account is Primary", () =
     expect(document.activeElement).toBe(water);
     expect(water.value).toBe("2.5");
     expect(water.selectionStart).toBe(1);
+  });
+});
+
+describe("A paid payment at its Bill's estimate (#1375)", () => {
+  it("is saved as its actual cost in one click, and stops asking", async () => {
+    let isEstimated = true;
+    vi.mocked(getLedgerMonthFigures).mockImplementation(() =>
+      Promise.resolve({
+        billPayments: [
+          makeBillPayment({
+            amount: 120,
+            date: "2026-05-01",
+            estimated: isEstimated,
+            id: "electric",
+            name: "Electric",
+          }),
+        ],
+        ledgers: [],
+      }),
+    );
+    vi.mocked(updatePaymentAmount).mockImplementation(() => {
+      isEstimated = false;
+      return Promise.resolve(true);
+    });
+    await renderBills();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: COPY.costConfirmAriaLabel({
+          amount: "$120.00",
+          day: "May 1",
+          name: "Electric",
+        }),
+      }),
+    );
+    expect(updatePaymentAmount).toHaveBeenCalledExactlyOnceWith(
+      "uid-1",
+      expect.any(String),
+      "electric",
+      120,
+    );
+    await waitFor(() => {
+      expect(screen.queryByText(COPY.estimatedMarker)).toBeNull();
+      expect(vi.mocked(getLedgerMonthFigures).mock.calls.length).toBe(2);
+    });
+    expect(screen.queryByText(COPY.costNeeded)).toBeNull();
   });
 });

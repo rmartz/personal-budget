@@ -130,6 +130,18 @@ describe("updateTransaction on a Bill's payment (#1291)", () => {
       );
     });
 
+    // The user can say what a payment cost before its day (#1375).
+    it("clears before the payment posts when the amount is the actual one", async () => {
+      vi.useFakeTimers({ now: new Date("2026-12-28T12:00:00") });
+      await updateTransaction("uid", "ledger", "phone_2027-01-15", {
+        ...edit,
+        isActualAmount: true,
+      });
+      expect(vi.mocked(update).mock.calls[0]?.[1]).toMatchObject({
+        estimated: null,
+      });
+    });
+
     // A future payment moved to a day already gone is confirmed there.
     it("clears when the save moves it to a posted day", async () => {
       vi.useFakeTimers({ now: new Date("2026-12-28T12:00:00") });
