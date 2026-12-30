@@ -140,6 +140,11 @@ Good to know:
   copy with **Restore from a file…**. Restoring the original repairs it. An agent
   can attach the file with Claude in Chrome's `file_upload`, on the hidden file
   input beside the button.
+- **To see a Bill due on the 31st that is next due in a shorter month,** create a
+  quarterly Bill first due February 28th, then use the same export and restore to
+  set its `cadence.anchorOn` (under `budgetLedgerSavingsGoals/<ledger>/<id>`) to
+  August 31st. A new Bill's next due day is always its first, so the app can't
+  create one directly.
 - **To try a negative amount,** use New Account's Starting balance on
   `/accounts` and cancel: most amount fields take only positive amounts and
   refuse a "-", and Reconcile's inputs that take negatives save as you type.
