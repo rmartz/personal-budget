@@ -79,6 +79,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 - **Capitalise primary app concepts:** Accounts, Ledgers, Bills, Expenses, Investments, Budgets, Goals, Holdings, Primary account and the like. Use lower case only for the general meaning of the word, not the app concept.
 - **Cash is never "free".** Cash no Ledger holds is "Not yet in a Ledger". What the deposits scheduled for Ledgers leave of it is "Unallocated cash". Older copy that says "free" is [#1311](https://github.com/rmartz/personal-budget/issues/1311).
 - **Mechanics first, details after (if at all).** "Every transfer goes to or from Alley Checking, your primary account." becomes "Every transfer goes to or from your Primary account (Alley Checking)". It may also drop the account name from the copy and show it only in a tooltip.
+- **Never assume income or tell the user what to do.** The app doesn't know whether any income is on its way: the user may have just lost their job. State what the figures show, as in "$740 of the scheduled deposits isn't covered by your cash", not that the rest is still to come. The one exception is a conditional direction, which says what an action would do: "Deposit more to the Ledger to bring it back above $0".
 
 ## Level of detail
 

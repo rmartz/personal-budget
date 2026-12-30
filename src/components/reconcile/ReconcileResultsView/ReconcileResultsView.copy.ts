@@ -112,6 +112,9 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   noCashAfterDeposits: "All the cash left is scheduled for Ledgers.",
   noFreeCash: "No cash is free for a buy this month.",
   noHoldingsToSell: "There are no holdings to sell.",
+  /** Below the card's figures, when the accounts can't cover every deposit. */
+  notCovered: ({ amount }: { amount: string }) =>
+    `${amount} of the scheduled deposits isn't covered by your cash.`,
   notInLedger: "Not yet in a Ledger",
   notInLedgerHint:
     "Cash left after Bills, Reserves, Ledger cash and any trade.",
@@ -211,9 +214,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   setByUnallocatedCash: ({ amount }: { amount: string }) =>
     `Set by the ${amount} not scheduled for Ledgers.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
-  /** Below the card's figures, when the accounts can't cover every deposit. */
-  stillToCome: ({ amount }: { amount: string }) =>
-    `${amount} of the scheduled deposits is still to come from income.`,
   tierTargetsHeading: "Cash tiers",
   toInvest: "To invest",
   toInvestments: "To investments",

@@ -47,7 +47,7 @@ describe("closedMonthToFirebase", () => {
   it("reads back the deposits scheduled when it closed (#1359)", () => {
     const result = {
       ...makeReconciliationResult(),
-      scheduledDeposits: { amount: 1500, stillToCome: 600 },
+      scheduledDeposits: { amount: 1500, notCovered: 600 },
       trade: makeTradeBreakdown({
         scheduledDeposits: 1500,
         scheduledToInvest: 300,

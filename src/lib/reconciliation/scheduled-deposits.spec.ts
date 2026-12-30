@@ -30,7 +30,7 @@ describe("unallocatedAfterDeposits", () => {
         scheduledDeposits: 1500,
       }),
     ).toEqual({
-      scheduledDeposits: { amount: 1500, stillToCome: 0 },
+      scheduledDeposits: { amount: 1500, notCovered: 0 },
       unallocatedCash: 0,
     });
   });

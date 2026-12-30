@@ -52,8 +52,8 @@ isn't known, a deposit counts from its own date.
 - Every deposit through the month's end is scheduled, with the part over a cash cap, which is to
   invest. For a month opened early that includes those dated before it starts. In an overspent
   Ledger only what goes above $0 counts (`ledgerCounts`).
-- They come off the cash no Ledger holds yet, never below $0. The rest is "still to come from
-  income".
+- They come off the cash no Ledger holds yet, never below $0. The card says how
+  much of them the cash doesn't cover (`notCovered`), and nothing about where it would come from.
 - They can lower or remove a buy. They never cause a sale, a transfer or a shortfall. A Bill or
   expense may count before the deposit that pays for it, so together the Ledgers sell only what
   they would with the scheduled deposits in (`withoutEarlySale`). Investments that are ahead by
