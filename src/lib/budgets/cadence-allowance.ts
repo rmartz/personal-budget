@@ -1,8 +1,9 @@
 /**
- * The smoothed monthly allowance of a budget or Bill with a cadence (#1291,
- * design section 4a), as the ledger replay collects it, and where each record
- * stands in the funding order. The arithmetic is `src/lib/schedule`'s
- * (docs/schedule.md); this module only feeds it what the replay holds.
+ * The smoothed monthly allowance of a Bill (#1291, design section 4a), as the
+ * ledger replay collects it, and where each record stands in the funding
+ * order. The arithmetic is `src/lib/schedule`'s (docs/schedule.md); this
+ * module only feeds it what the replay holds. A Budget with a cadence follows
+ * a period plan instead (`period-plan.ts`).
  */
 import { isDueDayPassedOver } from "@/lib/bills/due-payments";
 import {
@@ -136,9 +137,8 @@ export function cadenceOn(
 }
 
 /**
- * The record's derived cap on `date` (section 4a), in cents: the most it may
- * hold at the start of a month, after its allowance. Undefined without a
- * cadence.
+ * A Bill's derived cap on `date` (section 4a), in cents: the most it may hold
+ * at the start of a month, after its allowance. Undefined without a cadence.
  */
 export function cadenceCapCents(
   goal: BudgetLedgerSavingsGoal,
@@ -151,8 +151,8 @@ export function cadenceCapCents(
 }
 
 /**
- * What a record with a cadence collects for the month of `date` and for the
- * next, in cents, or undefined on a monthly budget. Each month's allowance
+ * What a Bill collects for the month of `date` and for the next, in cents, or
+ * undefined for any other record. Each month's allowance
  * comes from what the record held when the month began, before any of its
  * allowance (`heldBefore`), so spending during the month never changes it.
  * It is worked out once per month, the first time the replay asks, and kept
@@ -166,22 +166,12 @@ export function cadenceAllowance(
   date: CalendarDay,
   heldBefore: () => number,
 ): CadenceAllowance | undefined {
-  const inForce = cadenceOn(goal, date);
+  const inForce = isBill(goal) ? cadenceOn(goal, date) : undefined;
   if (inForce === undefined) return undefined;
   const month = calendarDayMonth(date);
   const settingsKey = JSON.stringify(inForce);
   const kept = memo.get(goal.id);
   if (kept?.month === month && kept.settingsKey === settingsKey) return kept;
-  const { targetAmount } = goalSettingsOn(goal, date);
-  // A Bill holds up to its derived cap. A Budget's own cap bounds it, never
-  // below the derived one, and one with no cap (#1082) carries over all it
-  // doesn't spend, as `goalCapCents` has it.
-  const derived = capCents(inForce.cadence, inForce.periodCents);
-  const cap = isBill(goal)
-    ? derived
-    : targetAmount === undefined
-      ? Infinity
-      : Math.max(derived, dollarsToWholeCents(targetAmount));
   // A payment never written needs no money: the projection, which spends
   // every period of the month, is told the record already holds it.
   const passedOver = passedOverCents(goal, date);
@@ -191,7 +181,6 @@ export function cadenceAllowance(
     heldBefore() + passedOver,
     month,
     2,
-    cap,
   );
   const allowance = {
     ahead: nextMonth?.allowanceCents ?? 0,

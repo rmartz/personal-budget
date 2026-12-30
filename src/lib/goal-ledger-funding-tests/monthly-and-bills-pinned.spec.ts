@@ -123,13 +123,15 @@ const transactions = [
  */
 describe("computeLedgerGoalFunding — monthly Budgets and Bills (#1307)", () => {
   it.each(MONTHS)("replays to the same figures through %s", (month) => {
-    const { history, ...figures } = computeLedgerGoalFunding(
+    const { history, periods, ...figures } = computeLedgerGoalFunding(
       goals,
       transactions.filter((tx) => tx.date <= `${month}-25`),
       undefined,
       month,
+      `${month}-25`,
     );
     expect(Object.keys(history).length).toBeGreaterThan(0);
+    expect(periods).toEqual({});
     expect(figures).toMatchSnapshot();
   });
 });

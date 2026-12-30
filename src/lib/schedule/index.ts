@@ -4,8 +4,11 @@ export {
   dueDaysBetween,
   monthsLeftUntilDue,
   nextDueDay,
+  periodContaining,
   periodCountIn,
+  periodsLeftInMonth,
   periodsStartingIn,
+  type SchedulePeriod,
 } from "@/lib/schedule/cadence";
 export {
   allowanceCents,

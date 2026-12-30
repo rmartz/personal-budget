@@ -1,10 +1,19 @@
 import {
-  type CadenceAllowance,
-  cadenceOn,
-} from "@/lib/budgets/cadence-allowance";
+  type BudgetMonthCollections,
+  centsFor,
+  setCents,
+} from "@/lib/budgets/budget-months";
+import type { CadenceAllowance } from "@/lib/budgets/cadence-allowance";
+import {
+  periodFigures,
+  periodHeadroomCents,
+  type PeriodPlans,
+  startPeriodPlans,
+} from "@/lib/budgets/period-plan";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
+  isBill,
   isBudget,
 } from "@/lib/firebase/schema/savings-goals";
 import type { GoalBalances } from "@/lib/goal-ledger-recipients";
@@ -21,16 +30,18 @@ export interface CollectedCents {
    * once, then for the next. A budget's opening is its first month's. The
    * app shows what is for a later month apart from what it can spend now.
    */
-  forMonth: Map<string, Map<string, number>>;
+  forMonth: BudgetMonthCollections;
   /** In cents by budget id: what it had spent when this month began. */
   spentAtMonthStart: Map<string, number>;
   /** The month the replay last reached. */
   month?: string;
   /**
-   * By budget id, the allowance of each one with a cadence (#1291), fixed
-   * once a month (`cadenceAllowance`).
+   * By id, each Bill's allowance (#1291), fixed once a month
+   * (`cadenceAllowance`).
    */
   cadence: Map<string, CadenceAllowance>;
+  /** The plan of each budget with a cadence that isn't a Bill (#1307). */
+  plans: PeriodPlans;
 }
 
 /**
@@ -44,17 +55,18 @@ export function newCollectedCents(
   const collected: CollectedCents = {
     cadence: new Map(),
     forMonth: new Map(),
+    plans: new Map(),
     spentAtMonthStart: new Map(),
   };
   for (const goal of goals) {
     const cents = opened.get(goal.id) ?? 0;
-    // A cadence's opening is money it holds, not an allowance: what it is
-    // set aside lowers what its months collect (#1291, design section 1a).
+    // A Bill's opening is money it holds, not an allowance: what it is set
+    // aside lowers what its months collect (#1291, design section 1a).
     if (
       isBudget(goal) &&
+      !isBill(goal) &&
       goal.createdAt !== undefined &&
-      cents > 0 &&
-      cadenceOn(goal, goal.createdAt) === undefined
+      cents > 0
     )
       setCents(
         collected.forMonth,
@@ -66,30 +78,25 @@ export function newCollectedCents(
   return collected;
 }
 
-export function centsFor(
-  months: Map<string, Map<string, number>>,
-  goalId: string,
-  month: string,
-): number {
-  return months.get(goalId)?.get(month) ?? 0;
-}
-
-export function setCents(
-  months: Map<string, Map<string, number>>,
-  goalId: string,
-  month: string,
-  cents: number,
-) {
-  const byMonth = months.get(goalId) ?? new Map<string, number>();
-  byMonth.set(month, cents);
-  months.set(goalId, byMonth);
-}
-
 /**
- * Notes, when the replay reaches a new month on `date`, what each budget had
- * spent by then, so its spending this month can be told apart.
+ * Readies the budgets for `date`, before anything that day settles: notes
+ * what each had spent when a new month begins, so its spending this month
+ * can be told apart, and brings each period plan up to that day (#1307).
  */
-export function startBudgetMonth(
+export function startBudgetDay(
+  collected: CollectedCents,
+  goals: readonly BudgetLedgerSavingsGoal[],
+  date: CalendarDay,
+  balances: GoalBalances,
+) {
+  startBudgetMonth(collected, goals, date, balances);
+  startPeriodPlans(collected.plans, goals, date, {
+    balances,
+    forMonth: collected.forMonth,
+  });
+}
+
+function startBudgetMonth(
   collected: CollectedCents,
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
@@ -104,6 +111,23 @@ export function startBudgetMonth(
         goal.id,
         balances.spent.get(goal.id) ?? 0,
       );
+}
+
+/**
+ * What each budget with a cadence has left in its period (`periodFigures`,
+ * #1307) once the replay is done: on `throughDay`, or on the last of `days`
+ * without it or past it.
+ */
+export function budgetPeriods(
+  { forMonth, plans }: CollectedCents,
+  balances: GoalBalances,
+  days: readonly { date: CalendarDay }[],
+  throughDay: CalendarDay | undefined,
+) {
+  const day = [throughDay ?? "", days.at(-1)?.date ?? ""].sort().at(-1);
+  return day === undefined || day === ""
+    ? {}
+    : periodFigures(plans, day, { balances, forMonth });
 }
 
 /**
@@ -126,8 +150,9 @@ export function capsCarryOverOnly(
  * spending, and what it has collected for next month. Neither counts towards
  * the cap. 0 for a record whose cap limits all it holds
  * (`capsCarryOverOnly`). `spentCents` is everything it has spent. With a
- * cadence (#1291), the cap already bounds what it holds after this month's
- * allowance (section 4a), so only next month's collection is beyond it.
+ * cadence (#1307), what its periods still need is beyond the cap too
+ * (`periodHeadroomCents`); a Bill's derived cap bounds all it holds but next
+ * month's collection.
  */
 export function budgetHeadroomCents(
   collected: CollectedCents,
@@ -136,13 +161,22 @@ export function budgetHeadroomCents(
   spentCents: number,
 ): number {
   if (!capsCarryOverOnly(goal, date)) return 0;
+  const plan = collected.plans.get(goal.id);
+  if (plan !== undefined)
+    return periodHeadroomCents(
+      goal.id,
+      plan,
+      date,
+      spentCents,
+      collected.forMonth,
+    );
   const month = calendarDayMonth(date);
   const nextMonth = centsFor(
     collected.forMonth,
     goal.id,
     shiftIsoMonth(month, 1),
   );
-  if (cadenceOn(goal, date) !== undefined) return nextMonth;
+  if (isBill(goal)) return nextMonth;
   const spentThisMonth =
     spentCents - (collected.spentAtMonthStart.get(goal.id) ?? 0);
   return (

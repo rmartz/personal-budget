@@ -10,16 +10,22 @@ import {
   BudgetLedgerTransactionType,
   isOneOffDeposit,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  isBill,
+  isBudget,
+} from "@/lib/firebase/schema/savings-goals";
 import {
   goalArrivingWith,
   goalEarmarkedOn,
   goalHolding,
 } from "@/lib/goal-ledger-holders";
 import { isLeftBehindOn } from "@/lib/goal-reflow";
+import { goalSettingsOn, sameCadence } from "@/lib/goal-settings";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { groupLedgerDays } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+import { dueDaysBetween } from "@/lib/schedule";
 
 export interface LedgerEventDay {
   date: CalendarDay;
@@ -140,7 +146,9 @@ function timedCreationsByDay(
  * with a budget that has a monthly amount, the 1st of every month through
  * `throughMonth` (`computeLedgerGoalFunding` replays them). On the 1st a
  * budget's unspent allowance becomes carry-over, and what passes its
- * carryover cap goes to the goals that day (#1156). The app passes the
+ * carryover cap goes to the goals that day (#1156). A budget with a cadence
+ * does the same on the first day of each period through `throughDay`
+ * (#1307). The app passes the
  * month of the day transactions have posted by (`withGoalFunding`); without
  * one the month starts stop at the last event day, so a replay of fixed
  * records never depends on the clock.
@@ -149,6 +157,7 @@ export function ledgerEventDays(
   goals: BudgetLedgerSavingsGoal[],
   transactions: BudgetLedgerTransaction[],
   throughMonth?: string,
+  throughDay?: CalendarDay,
 ): LedgerEventDay[] {
   const days = new Map<CalendarDay, LedgerEventDay>();
   const dayOf = (date: CalendarDay) => {
@@ -282,6 +291,7 @@ export function ledgerEventDays(
     )
   )
     addMonthStarts(days, dayOf, throughMonth);
+  addPeriodStarts(goals, days, dayOf, throughDay);
   // A day with no transactions still knows its timed creations, for what
   // it hands out at its start.
   for (const [date, creations] of creationTimes) {
@@ -320,6 +330,38 @@ function addMonthStarts(
     month = shiftIsoMonth(month, 1)
   )
     dayOf(firstCalendarDayOfMonth(month));
+}
+
+/**
+ * Adds the first day of every period of each budget with a cadence, never a
+ * Bill, from the first event day through `throughDay` or the last event day,
+ * whichever is later. Only the cadence in force on a day starts a period.
+ */
+function addPeriodStarts(
+  goals: readonly BudgetLedgerSavingsGoal[],
+  days: ReadonlyMap<CalendarDay, LedgerEventDay>,
+  dayOf: (date: CalendarDay) => LedgerEventDay,
+  throughDay: CalendarDay | undefined,
+): void {
+  const dates = [...days.keys()].sort();
+  const first = dates[0];
+  const last = [...dates, throughDay ?? ""].sort().at(-1);
+  if (first === undefined || last === undefined) return;
+  for (const goal of goals) {
+    if (!isBudget(goal) || isBill(goal)) continue;
+    const from =
+      goal.createdAt !== undefined && goal.createdAt > first
+        ? goal.createdAt
+        : first;
+    for (const { cadence } of [
+      goal,
+      ...Object.values(goal.priorSettings ?? {}),
+    ])
+      if (cadence !== undefined)
+        for (const day of dueDaysBetween(cadence, from, last))
+          if (sameCadence(goalSettingsOn(goal, day).cadence, cadence))
+            dayOf(day);
+  }
 }
 
 /** `of` less the goals among `notYetCreated`, created later that day. */
