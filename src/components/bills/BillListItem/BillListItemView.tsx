@@ -151,7 +151,7 @@ export function BillListItemView({
           <span>{formatCurrency(facts.heldAmount)}</span>
           {/* Nothing collected ahead yet says nothing (the owner's UAT). */}
           {facts.collectingAmount > 0 && (
-            <span className="text-xs whitespace-nowrap text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {COPY.collectingLabel({
                 amount: formatCurrency(facts.collectingAmount),
                 month: formatIsoMonthName(shiftIsoMonth(hintMonth, 1)),
