@@ -8,6 +8,11 @@ import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-
  */
 export interface TierExpense {
   amount: number;
+  /**
+   * Due before the month's own Bills (#1360), so in a month short of cash its
+   * account gives it up last.
+   */
+  early?: true;
   id: string;
   inReserve?: true;
   name: string;

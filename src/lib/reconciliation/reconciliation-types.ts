@@ -63,6 +63,11 @@ export interface ReconciliationInputs {
    */
   billPayments: LedgerBillPayment[];
   /**
+   * The Bill payments from before the month that it holds, with what their
+   * Ledgers' cash covers (`LedgerCounts`, #1360). Absent counts as none.
+   */
+  earlyBills?: Record<string, number>;
+  /**
    * Estimated balances of the holdings (#1080), keyed by holding id: what a
    * holding with no balance entered counts at, if it has one. Absent where
    * no estimate is worked out.
@@ -74,8 +79,8 @@ export interface ReconciliationInputs {
   ledgers: ReconciliationLedgerFigures[];
   /**
    * The Bill payments due around the month (#1360). Everyday holds those of the
-   * next month's first days, and those from before the month due since the
-   * oldest balance was entered (`countedBills`).
+   * next month's first days, and those from before the month in `earlyBills`
+   * (`countedBills`).
    */
   nearbyBillPayments: NearbyBillPayment[];
   /**

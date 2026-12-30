@@ -6,6 +6,7 @@ import {
   firstCalendarDayOfMonth,
   shiftIsoMonth,
 } from "@/lib/dates";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   ledgerBillPayments,
   nearbyBillPayments,
@@ -49,10 +50,10 @@ import { listAllTransactions } from "@/server/data/transactions";
  * can be entered. `countsOnEntryDay` picks from them.
  *
  * `nearbyBillPayments` are the ones due around the month, which it may hold too
- * (#1360). The figures count one from before the month only for balances
- * entered after its date, which are without it. For older ones the month holds
- * it, so its posting changes nothing, and one its Ledger can't cover never
- * makes it sell.
+ * (#1360). The figures count one from before the month in full only for
+ * balances entered after its date, which are without it. For older ones the
+ * month holds it, so its posting changes nothing: they count what its Ledger
+ * covers on its due day (`coverEarlyBills`), and the rest never makes it sell.
  */
 export async function getMonthLedgerFigures(
   uid: string,
@@ -89,23 +90,25 @@ export async function getMonthLedgerFigures(
       ]),
   );
   /**
-   * For balances entered before a day, or for ones entered today. A nearby
-   * payment not posted yet is left out of both: its Ledger still has the money.
+   * For balances entered before a day, or for ones entered today. Those still
+   * hold the payments from before the month that are due since.
    */
-  const countsWith = (enteredBefore?: CalendarDay) =>
-    ledgerCounts({
+  const countsWith = (enteredBefore?: CalendarDay) => {
+    const isEarly = (tx: BudgetLedgerTransaction) => {
+      const day = paidFrom.get(tx.id);
+      if (day === undefined) return false;
+      return enteredBefore === undefined
+        ? !isInMonthFigures(tx, counting)
+        : day >= enteredBefore;
+    };
+    return ledgerCounts({
       ...counting,
       depositsBefore: enteredBefore,
+      early: transactions.filter(isEarly),
       ledgers,
-      transactions:
-        enteredBefore === undefined
-          ? transactions.filter(
-              (tx) => !paidFrom.has(tx.id) || isInMonthFigures(tx, counting),
-            )
-          : transactions.filter(
-              ({ id }) => (paidFrom.get(id) ?? "") < enteredBefore,
-            ),
+      transactions: transactions.filter((tx) => !isEarly(tx)),
     });
+  };
   const earliestEntry = firstCalendarDayOfMonth(
     shiftIsoMonth(calendarDayMonth(bounds.start), -1),
   );

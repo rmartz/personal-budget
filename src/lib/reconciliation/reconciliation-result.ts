@@ -15,6 +15,7 @@ import { checkDataCompleteness } from "@/lib/reconciliation/data-completeness";
 import { inferredPrimaryId } from "@/lib/reconciliation/inferred-primary";
 import { calculateInvestmentMargin } from "@/lib/reconciliation/investment-margin";
 import {
+  coveredExpenses,
   holdNearbyBills,
   leaveInLedgers,
   nearbyBillsResult,
@@ -160,6 +161,7 @@ export function calculateReconciliation(
   // The Bills due just outside the month (#1360): what their Ledgers hold for
   // them moves to Everyday, which changes no total.
   const nearby = nearbyClaims({
+    ...(inputs.earlyBills && { earlyBills: inputs.earlyBills }),
     ledgers: inputs.ledgers,
     nearby: bills.nearby,
     scheduledCash: inputs.scheduledCash,
@@ -177,12 +179,15 @@ export function calculateReconciliation(
       nearby.paidFromLedgers,
   );
   const longTermMinimum = calculateLongTermMinimum(accounts, ledgerCashBefore);
-  // Holding the nearby Bills changes no total, so the trade and the gap are
+  // The early Bills their Ledgers covered count like the month's own. Holding
+  // the rest of the nearby ones changes no total, so the trade and the gap are
   // worked out without them.
-  const ownExpenses = [
+  const early = coveredExpenses(nearby);
+  const monthExpenses = [
     ...held.map(billExpense),
     ...cardExpenses(inputs.cards, inputs.cardBalances),
   ];
+  const ownExpenses = [...monthExpenses, ...early];
   const targetsWith = (cash: number) =>
     calculateTierTargets({
       accounts,
@@ -228,6 +233,7 @@ export function calculateReconciliation(
   // What is left after the trade also covers the nearby Bills, down to $0.
   const spare = own.longTerm - longTermMinimum;
   const nearbyHeld = holdNearbyBills(claims, spare);
+  const earlyTotal = early.reduce((sum, { amount }) => sum + amount, 0);
   const heldNearby = nearbyHeld.reduce((sum, { amount }) => sum + amount, 0);
   const tierTargets = {
     longTerm: toCents(own.longTerm - heldNearby),
@@ -280,8 +286,12 @@ export function calculateReconciliation(
           accountBalances,
           accounts,
           everydayPrimaryId: bills.primaryAccountId,
-          expenses: ownExpenses,
-          tierTargets: own,
+          expenses: monthExpenses,
+          tierTargets: {
+            longTerm: toCents(own.longTerm + earlyTotal),
+            reserve: own.reserve,
+            shortTerm: toCents(own.shortTerm - earlyTotal),
+          },
         }),
         plannedTargets,
         recommendedInvestment,

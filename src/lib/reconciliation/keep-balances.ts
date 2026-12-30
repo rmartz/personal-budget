@@ -3,6 +3,8 @@ export interface PoolMember {
   accountId: string;
   /** Its balance after the trade it settles, if any. */
   balance: number;
+  /** The part of `floor` for Bills due before the month. It goes last. */
+  early?: number;
   /** What it must hold: its float and the bills it pays or holds. */
   floor: number;
   name: string;
@@ -26,7 +28,7 @@ const byName = (a: PoolMember, b: PoolMember) =>
  * anchor. A pool holding more gives the excess one account at a time, largest
  * balance first, each down to its floor; in a gap month, when the floors are
  * more than the target, it then takes the floors, highest first, each down to
- * zero.
+ * what its early Bills need (#1360), and only then those, down to zero.
  */
 export function keepBalances(pools: BalancePool[]): Map<string, number> {
   const targets = new Map<string, number>();
@@ -39,12 +41,16 @@ export function keepBalances(pools: BalancePool[]): Map<string, number> {
       start.set(anchorId, (start.get(anchorId) ?? 0) - excess);
       excess = 0;
     }
+    const byFloor = members.toSorted(
+      (a, b) => b.floor - a.floor || byName(a, b),
+    );
     const passes: [PoolMember[], (m: PoolMember) => number][] = [
       [
         members.toSorted((a, b) => b.balance - a.balance || byName(a, b)),
         (m) => m.floor,
       ],
-      [members.toSorted((a, b) => b.floor - a.floor || byName(a, b)), () => 0],
+      [byFloor, ({ early = 0 }) => early],
+      [byFloor, () => 0],
     ];
     for (const [order, lowest] of passes) {
       for (const member of order) {

@@ -18,6 +18,8 @@ export const TIER_KEYS = {
 export interface Slot {
   accountId: string;
   cents: number;
+  /** The part of `pays` due before the month (`TierExpense.early`). */
+  early: number;
   float: number;
   holds: number;
   name: string;
@@ -141,6 +143,13 @@ function billAccountIn(
   return assignedAccountId(expense, tierAccounts) ?? anchorId;
 }
 
+const billCents = (bills: readonly TierExpense[]) =>
+  bills.reduce((sum, e) => sum + dollarsToWholeCents(e.amount), 0);
+
+/** What the Bills due before the month need, in whole cents. */
+export const earlyCents = (bills: readonly TierExpense[]) =>
+  billCents(bills.filter(({ early }) => early === true));
+
 export interface TierSlotInputs {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
@@ -195,18 +204,18 @@ export function tierSlots({
     );
     const own = tierAccounts.map((account) => {
       const float = dollarsToWholeCents(account.targetFloat ?? 0);
-      const bills =
+      const ownBills =
         tier === ReconciliationAccountTier.LongTerm
-          ? 0
-          : inTier
-              .filter(
-                (e) => billAccountIn(e, tierAccounts, anchor.id) === account.id,
-              )
-              .reduce((sum, e) => sum + dollarsToWholeCents(e.amount), 0);
+          ? []
+          : inTier.filter(
+              (e) => billAccountIn(e, tierAccounts, anchor.id) === account.id,
+            );
+      const bills = billCents(ownBills);
       const isReserve = tier === ReconciliationAccountTier.Reserve;
       return {
         accountId: account.id,
         cents: float + bills,
+        early: earlyCents(ownBills),
         float,
         holds: isReserve ? bills : 0,
         name: account.name,

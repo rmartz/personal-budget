@@ -1,5 +1,6 @@
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
+  earlyCents,
   highestTarget,
   type Slot,
   TIER_KEYS,
@@ -124,6 +125,8 @@ export function calculateAccountTargets({
     slots.push({
       ...keeper,
       cents,
+      early:
+        tier === ReconciliationAccountTier.ShortTerm ? earlyCents(expenses) : 0,
       float: 0,
       holds: tier === ReconciliationAccountTier.ShortTerm ? 0 : cents,
       pays: tier === ReconciliationAccountTier.ShortTerm ? cents : 0,
@@ -180,6 +183,7 @@ export function calculateAccountTargets({
           // needs before the trade, and a sale's proceeds land in it.
           balance:
             dollarsToWholeCents(accountBalances[a.id] ?? 0) - settledBy(a.id),
+          early: owned(a.id).reduce((sum, s) => sum + s.early, 0),
           floor: floorOf(a.id),
           name: a.name,
         })),

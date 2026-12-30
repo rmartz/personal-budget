@@ -302,32 +302,37 @@ describe("countedBills — just outside the month (#1360)", () => {
     ...payment(id, date, 100),
     due,
   });
-  const nearbyWith = (cashEnteredOn: Record<string, string>) =>
+  const nearbyWith = (overrides: Parameters<typeof counted>[0]) =>
     counted({
-      cashEnteredOn,
       nearbyBillPayments: [
         nearby("next", "2027-02-01", "after"),
         nearby("28th", "2026-12-28", "before"),
         nearby("29th", "2026-12-29", "before"),
       ],
+      ...overrides,
     }).nearby.map(({ id, isPaid }) => [id, isPaid]);
 
-  it("lists those before it from the day the balances were entered", () => {
-    expect(nearbyWith({ early: "2026-12-29", late: "2026-12-29" })).toEqual([
+  it("lists those before it that the Ledger figures say it holds", () => {
+    expect(nearbyWith({ earlyBills: { "29th": 0 } })).toEqual([
       ["29th", false],
       ["next", false],
     ]);
   });
 
-  it("goes by the oldest day, and counts as paid by the payer's own", () => {
-    expect(nearbyWith({ early: "2026-12-29", late: "2026-12-28" })).toEqual([
+  it("counts one as paid by the payer's own entry day", () => {
+    expect(
+      nearbyWith({
+        cashEnteredOn: { early: "2026-12-29", late: "2026-12-28" },
+        earlyBills: { "28th": 100, "29th": 100 },
+      }),
+    ).toEqual([
       ["28th", true],
       ["29th", false],
       ["next", false],
     ]);
   });
 
-  it("lists none before it when a balance's day isn't known", () => {
-    expect(nearbyWith({ early: "2026-12-28" })).toEqual([["next", false]]);
+  it("lists none before it when the figures name none", () => {
+    expect(nearbyWith({})).toEqual([["next", false]]);
   });
 });

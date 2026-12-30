@@ -56,17 +56,26 @@ charged to a credit card is never held. Holding one never changes which account 
 Primary (`inferredPrimaryId`). With no Everyday account, a smaller buy or a payment that has
 already left can, as they change the cash itself.
 
+- **One due before the month comes before the month's own Bills**, as far as its Ledger's cash
+  covers it on its due day (`coverEarlyBills`). That part is held in full, and the Ledgers' figures
+  count it as spent, posted or not, so a later Bill can't take its money. The later Bill is then
+  the one that can cause a sale or a shortfall, and in a month short of cash the account paying the
+  early one gives its money up last (`keepBalances`). For example, a Ledger and the accounts hold
+  $2,000 on December 28, with $1,500 Bills due on December 30 and January 20: the first is held in
+  full and January is $1,000 short.
+- The rest of an early Bill, and all of one due after the month, goes by the points below.
 - What the Bill's Ledger holds moves to Everyday with it, so no total changes (`nearbyClaims`).
 - What the Ledger hasn't collected yet comes from the cash no Ledger holds, after any trade and
   down to $0 (`holdNearbyBills`). Of the rest, what the Ledger has invested over its cash cap is
   shown as invested, and this month sells nothing for it. Only what is left is "still to come"
   (`nearbyBillsResult`).
-- A payment that counts as paid takes its Ledger's cash first, since that money has already left.
+- A payment that counts as paid takes its Ledger's cash first, since that money has already left,
+  but never what covers an early Bill.
 - A month short of cash takes the gap from the Ledgers' cash first, what they hold for these
   payments included, so Savings is never drawn on for a Bill of the next month (`leaveInLedgers`).
 - It can lower or remove a buy. **It never causes a sale or a shortfall.** So the Ledgers' figures
-  leave these payments out, whether or not they have posted (`getMonthLedgerFigures`): counted
-  there, one its Ledger can't cover would sell investments the day it posted.
+  leave it out, whether or not it has posted (`getMonthLedgerFigures`): counted there, a Bill its
+  Ledger can't cover would sell investments the day it posted.
 - A scheduled deposit that pays for one is counted with the Bill, not as scheduled too.
 - The next month counts the payment as its own, by the usual rules, and this month's marks and
   holds don't reach it. So it is held or paid once there.
@@ -79,7 +88,8 @@ already left can, as they change the cash itself.
   its due day, and it has no Paid box to correct that (#1373). Its cash then reads as unallocated.
   If the user had marked it not paid against the paying account's balance, entering another
   account's again can drop that mark too.
-- With one of the balances' entry days unknown, no Bill due before the month is held.
+- With one of the balances' entry days unknown, a Bill due before the month is held only until its
+  due day.
 - **The next month can overstate what is unallocated** (#1368). When this month's buy is made
   smaller to keep the cash for a Bill, the holdings end the month behind what the Ledgers count as
   invested. Balanced and Conservative ignore that the next month, and recommend the Ledger's whole

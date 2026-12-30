@@ -20,6 +20,12 @@ export type LedgerInvestedFigures = Pick<
 
 /** The Ledgers' figures, and what is still scheduled for them (#1359). */
 export interface LedgerCounts {
+  /**
+   * The Bill payments from before the month that the balances still hold
+   * (#1360), by id, each with what its Ledger's cash covers of it on its due
+   * day. `ledgers` count that much as spent. Absent with none.
+   */
+  earlyBills?: Record<string, number>;
   ledgers: LedgerMonthFigures[];
   /**
    * What the scheduled deposits add to each Ledger's cash, by its id (#1360).
@@ -62,7 +68,7 @@ export interface LedgersInMonth extends LedgerCounts {
 
 /**
  * The day the oldest of the month's cash balances was entered. A Bill payment
- * from before the month dated on it or later is held (#1360), and a deposit
+ * from before the month dated on it or later is held (`earlyBills`), and a deposit
  * dated after it may not be in the accounts yet, and nothing says which one it
  * goes into, so it stays scheduled until every balance is newer (#1359).
  * Undefined with no balance, or one whose day isn't known.
@@ -90,7 +96,18 @@ export function countsOnEntryDay(
     enteredOn === undefined
       ? undefined
       : month.enteredEarlier?.find(({ before }) => enteredOn < before);
-  const { ledgers, scheduledCash, scheduledDeposits, scheduledToInvest } =
-    earlier ?? month;
-  return { ledgers, scheduledCash, scheduledDeposits, scheduledToInvest };
+  const {
+    earlyBills,
+    ledgers,
+    scheduledCash,
+    scheduledDeposits,
+    scheduledToInvest,
+  } = earlier ?? month;
+  return {
+    ...(earlyBills !== undefined && { earlyBills }),
+    ledgers,
+    scheduledCash,
+    scheduledDeposits,
+    scheduledToInvest,
+  };
 }

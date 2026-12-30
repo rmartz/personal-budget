@@ -84,7 +84,7 @@ export function ledgerBillPayments(
  * The Bill payments due around `month` that it may hold too (#1360): those of
  * the next month's first days, and those of the month before, the earliest a
  * month's balances can be entered. `countedBills` keeps of the latter only those
- * due since the balances were entered.
+ * the balances still hold (`LedgerCounts.earlyBills`).
  */
 export function nearbyBillPayments(
   input: LedgerBillPaymentsInput,

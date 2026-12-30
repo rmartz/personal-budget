@@ -12,7 +12,8 @@ import { withIdentity } from "@/server/http/with-identity";
  * held or paid (`billPayments`, #1291). Those due just outside it are in
  * `nearbyBillPayments` (#1360). Deposits it doesn't count yet are in
  * `scheduledDeposits`, with what they add to each Ledger's cash in
- * `scheduledCash`. `enteredEarlier` has the counts for balances entered before
+ * `scheduledCash`. `earlyBills` has the payments from before the month that its
+ * balances still hold, with what their Ledgers cover. `enteredEarlier` has the counts for balances entered before
  * a deposit's day (#1359), or before the day after a Bill payment due before
  * the month.
  */

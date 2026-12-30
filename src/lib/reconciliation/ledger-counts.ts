@@ -3,6 +3,7 @@ import {
   type BudgetLedgerTransaction,
   startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { coverEarlyBills } from "@/lib/reconciliation/early-bills";
 import {
   calculateLedgerMonthFigures,
   isInMonthFigures,
@@ -19,6 +20,11 @@ export interface LedgerCountsInput {
   bounds: MonthBounds;
   /** For balances entered before this day (`splitWaiting`). */
   depositsBefore?: CalendarDay;
+  /**
+   * The Bill payments from before the month its balances still hold, posted or
+   * not (#1360). `transactions` leaves them out.
+   */
+  early?: BudgetLedgerTransaction[];
   ledgers: LedgerMonthFiguresLedger[];
   postedThrough: CalendarDay;
   /** Every Ledger's transactions. */
@@ -32,11 +38,15 @@ export interface LedgerCountsInput {
  * overspent Ledger back to $0 isn't in it, since that cash has already been
  * spent, and neither is the part of a starting balance that came in invested.
  *
+ * An early Bill payment counts as far as its Ledger's cash covers it on its due
+ * day (`coverEarlyBills`), whether or not it has posted.
+ *
  * Without ledgers that have been used, `ledgers` is empty, so holdings aren't
  * taken for a gain to sell. A Bill's payments don't count as use.
  */
 export function ledgerCounts({
   depositsBefore,
+  early = [],
   ledgers,
   transactions,
   ...counting
@@ -46,11 +56,18 @@ export function ledgerCounts({
   const inMonth = transactions.filter(
     (tx) => ledgerIds.has(tx.ledgerId) && tx.date < bounds.end,
   );
-  const { counted, waiting } = splitWaiting({
-    depositsBefore,
-    isPosted: (tx) => isInMonthFigures(tx, counting),
-    transactions: inMonth,
+  const splitWith = (covered: BudgetLedgerTransaction[]) =>
+    splitWaiting({
+      depositsBefore,
+      isPosted: (tx) => covered.includes(tx) || isInMonthFigures(tx, counting),
+      transactions: [...inMonth, ...covered],
+    });
+  const { covered, earlyBills } = coverEarlyBills({
+    countedWith: (soFar) => splitWith(soFar).counted,
+    early,
+    ledgers,
   });
+  const { counted, waiting } = splitWith(covered);
   const figuresOf = (chosen: BudgetLedgerTransaction[]) =>
     ledgers.map((ledger) =>
       calculateLedgerMonthFigures({
@@ -73,6 +90,7 @@ export function ledgerCounts({
       : 0;
   const toCash = waiting.length > 0 ? cash(landed) - cash(figures) : 0;
   return {
+    ...(early.length > 0 && { earlyBills }),
     ledgers: counted.some((tx) => tx.billDueOn === undefined) ? figures : [],
     scheduledCash: Object.fromEntries(
       landed.flatMap((after, index) => {

@@ -65,6 +65,7 @@ describe("countsOnEntryDay", () => {
         scheduledToInvest: 0,
       },
     ],
+    earlyBills: { rent: 1500 },
     ledgers: [],
     nearbyBillPayments: [],
     scheduledCash: {},
@@ -80,5 +81,12 @@ describe("countsOnEntryDay", () => {
     expect(countsOnEntryDay(month, enteredOn).scheduledDeposits).toBe(
       scheduled,
     );
+  });
+
+  it("holds the Bills that haven't posted when the day isn't known", () => {
+    expect(countsOnEntryDay(month, undefined).earlyBills).toEqual({
+      rent: 1500,
+    });
+    expect(countsOnEntryDay(month, "2026-12-04").earlyBills).toBeUndefined();
   });
 });

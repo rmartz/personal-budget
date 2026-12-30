@@ -1,13 +1,22 @@
-import type { PlacedNearbyPayment } from "@/lib/reconciliation/counted-bills";
+import {
+  billExpense,
+  type PlacedNearbyPayment,
+} from "@/lib/reconciliation/counted-bills";
 import type {
   LedgerCashFigures,
   LedgerInvestedFigures,
 } from "@/lib/reconciliation/ledgers-in-month";
 import type { NearbyBills } from "@/lib/reconciliation/reconciliation-types";
+import type { TierExpense } from "@/lib/reconciliation/tier-targets";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /** Where a nearby payment's money is, in whole cents. */
 interface NearbyClaim {
+  /**
+   * What its Ledger's cash covered on its due day, for one due before the
+   * month. The Ledger figures count it as spent already (`earlyBills`).
+   */
+  covered: number;
   /** What its Ledger holds for it, which moves to Everyday with it. */
   fromLedger: number;
   /** What its Ledger doesn't hold yet. */
@@ -33,6 +42,8 @@ export interface NearbyClaims {
 }
 
 export interface NearbyClaimsInput {
+  /** What the Ledger figures count of the early ones (`LedgerCounts`). */
+  earlyBills?: Record<string, number>;
   ledgers: readonly LedgerCashFigures[];
   /**
    * By date: an earlier payment takes its Ledger's cash first, after the paid
@@ -46,12 +57,15 @@ export interface NearbyClaimsInput {
 }
 
 /**
- * What the Bill payments due just outside the month need (#1360). The Ledgers'
- * figures don't count them, posted or not, so that one the Ledger hasn't
- * collected for can't make it sell: what the Ledger holds moves to Everyday,
- * and the rest waits for the cash no Ledger holds (`holdNearbyBills`).
+ * What the Bill payments due just outside the month need (#1360). What an early
+ * one's Ledger covered on its due day is held like the month's own Bills
+ * (`coveredExpenses`). The Ledgers' figures don't count the rest, so that one
+ * the Ledger hasn't collected for can't make it sell: what the Ledger holds
+ * moves to Everyday, and what is missing waits for the cash no Ledger holds
+ * (`holdNearbyBills`).
  */
 export function nearbyClaims({
+  earlyBills = {},
   ledgers,
   nearby,
   scheduledCash = {},
@@ -71,21 +85,34 @@ export function nearbyClaims({
   );
   let scheduledLeft = Math.max(0, dollarsToWholeCents(scheduledCashTotal));
   const claimOf = (payment: PlacedNearbyPayment): NearbyClaim => {
-    const { ledgerId } = payment;
+    const { id, ledgerId } = payment;
     const amount = dollarsToWholeCents(payment.amount);
     const held = cashLeft.get(ledgerId) ?? 0;
-    const fromLedger = Math.min(amount, held);
+    const covered = Math.min(amount, dollarsToWholeCents(earlyBills[id] ?? 0));
+    const fromLedger = Math.min(amount - covered, held);
     cashLeft.set(ledgerId, held - fromLedger);
-    const missing = amount - fromLedger;
+    const missing = amount - covered - fromLedger;
     const arriving = toArrive.get(ledgerId) ?? 0;
     const scheduled = Math.min(missing, arriving, scheduledLeft);
     toArrive.set(ledgerId, arriving - scheduled);
     scheduledLeft -= scheduled;
-    return { fromLedger, missing, payment, scheduled };
+    return { covered, fromLedger, missing, payment, scheduled };
   };
   const paid = nearby.filter(({ isPaid }) => isPaid).map(claimOf);
   const unpaid = nearby.filter(({ isPaid }) => !isPaid).map(claimOf);
   return totalsOf([...paid, ...unpaid]);
+}
+
+/** What Everyday holds in full for the early payments not paid. */
+export function coveredExpenses({
+  claims,
+}: Pick<NearbyClaims, "claims">): TierExpense[] {
+  return claims
+    .filter(({ covered, payment }) => covered > 0 && !payment.isPaid)
+    .map(({ covered, payment }) => ({
+      ...billExpense({ ...payment, amount: covered / 100 }),
+      early: true,
+    }));
 }
 
 function totalsOf(claims: NearbyClaim[]): NearbyClaims {
@@ -133,7 +160,8 @@ export function leaveInLedgers(
 }
 
 /**
- * What Everyday holds for each nearby payment not paid: its Ledger's part, then
+ * What Everyday holds for each nearby payment not paid, besides what was covered
+ * on its due day (`coveredExpenses`): its Ledger's part, then
  * as much of the rest as `spare`, the cash no Ledger holds, covers. Nothing is
  * sold for the rest.
  */
@@ -192,7 +220,7 @@ export function nearbyBillsResult({
     investedTotal += invested;
     stillToCome += uncovered - invested;
     return {
-      amount,
+      amount: ((claim?.covered ?? 0) + dollarsToWholeCents(amount)) / 100,
       id,
       ...(invested > 0 && { invested: invested / 100 }),
     };

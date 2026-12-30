@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { PlacedNearbyPayment } from "@/lib/reconciliation/counted-bills";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import {
+  coveredExpenses,
   holdNearbyBills,
   leaveInLedgers,
   nearbyBillsResult,
@@ -184,5 +185,41 @@ describe("nearbyBillsResult", () => {
         scheduledCashTotal: 600,
       }),
     ).toMatchObject({ invested: 200, stillToCome: 600 });
+  });
+});
+
+describe("nearbyClaims — what a Ledger covered on the due day (#1360)", () => {
+  const rent = makeNearby("rent", 1000, { due: "before" });
+  const water = makeNearby("water", 600, { due: "before" });
+
+  it("is held in full, apart from the Ledger's cash", () => {
+    const nearby = claimsOf([rent], { earlyBills: { rent: 700 }, ledgers: [] });
+    expect(coveredExpenses(nearby)).toMatchObject([
+      { amount: 700, early: true, payingAccountId: "checking" },
+    ]);
+    expect(nearby).toMatchObject({ fromLedgers: 0, missing: 300 });
+  });
+
+  it("stays with it when a later one was paid early", () => {
+    const nearby = claimsOf([rent, { ...water, isPaid: true }], {
+      earlyBills: { rent: 1000, water: 200 },
+      ledgers: [],
+    });
+    expect(coveredExpenses(nearby)).toMatchObject([
+      { amount: 1000, id: "rent" },
+    ]);
+    expect(nearby).toMatchObject({ missing: 0, paidFromLedgers: 0 });
+  });
+
+  it("is in what the closed month says was held", () => {
+    const nearby = claimsOf([rent], { earlyBills: { rent: 700 }, ledgers: [] });
+    expect(
+      nearbyBillsResult({
+        held: holdNearbyBills(nearby, 100),
+        holdingsWorth: 0,
+        ledgers: [],
+        nearby,
+      }),
+    ).toEqual({ held: [{ amount: 800, id: "rent" }], stillToCome: 200 });
   });
 });
