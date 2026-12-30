@@ -8,11 +8,11 @@ export interface LedgerCounts {
   ledgers: LedgerMonthFigures[];
   /**
    * What the deposits `ledgers` don't count yet will take by the month's end
-   * (`ledgerCounts`). Absent counts as none.
+   * (`ledgerCounts`).
    */
-  scheduledDeposits?: number;
+  scheduledDeposits: number;
   /** The part of `scheduledDeposits` that is to invest, over a cash cap. */
-  scheduledToInvest?: number;
+  scheduledToInvest: number;
 }
 
 /** The counts for balances entered before a deposit's date. */
@@ -62,9 +62,5 @@ export function countsOnEntryDay(
       ? undefined
       : month.enteredEarlier?.find(({ before }) => enteredOn < before);
   const { ledgers, scheduledDeposits, scheduledToInvest } = earlier ?? month;
-  return {
-    ledgers,
-    ...(scheduledDeposits !== undefined && { scheduledDeposits }),
-    ...(scheduledToInvest !== undefined && { scheduledToInvest }),
-  };
+  return { ledgers, scheduledDeposits, scheduledToInvest };
 }

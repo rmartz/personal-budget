@@ -48,7 +48,10 @@ describe("closedMonthToFirebase", () => {
     const result = {
       ...makeReconciliationResult(),
       scheduledDeposits: { amount: 1500, stillToCome: 600 },
-      trade: makeTradeBreakdown({ scheduledDeposits: 1500 }),
+      trade: makeTradeBreakdown({
+        scheduledDeposits: 1500,
+        scheduledToInvest: 300,
+      }),
     };
     const closed = makeClosedMonth();
     const stored = throughRtdb(

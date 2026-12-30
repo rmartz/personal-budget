@@ -101,10 +101,13 @@ export interface ReconciliationInputs {
   /**
    * What is still scheduled for the Ledgers through the month's end, which
    * `ledgers` don't count yet (`ledgerCounts`, #1359). It lowers a buy
-   * and the unallocated cash, and changes nothing else. Absent counts as none.
+   * and the unallocated cash. Absent counts as none.
    */
   scheduledDeposits?: number;
-  /** The part of `scheduledDeposits` that is to invest. */
+  /**
+   * The part of `scheduledDeposits` that is to invest. A Conservative sale
+   * leaves that much of the lead.
+   */
   scheduledToInvest?: number;
   /**
    * What the month's recorded trades sold, in all (#1210). Absent counts as

@@ -19,7 +19,6 @@ export async function getLedgerMonthFigures(
       `Ledger figures request failed: ${String(response.status)}`,
     );
   }
-  const { billPayments, enteredEarlier, ledgers, scheduledDeposits } =
-    (await response.json()) as LedgersInMonth;
-  return { billPayments, enteredEarlier, ledgers, scheduledDeposits };
+  // Whole, so a new figure can't be left out here.
+  return (await response.json()) as LedgersInMonth;
 }

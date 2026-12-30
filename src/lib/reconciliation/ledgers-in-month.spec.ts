@@ -47,10 +47,21 @@ describe("oldestEntryDay", () => {
 
 describe("countsOnEntryDay", () => {
   const month: LedgersInMonth = {
+    scheduledToInvest: 0,
     billPayments: [],
     enteredEarlier: [
-      { before: "2026-12-05", ledgers: [], scheduledDeposits: 300 },
-      { before: "2026-12-10", ledgers: [], scheduledDeposits: 200 },
+      {
+        before: "2026-12-05",
+        ledgers: [],
+        scheduledDeposits: 300,
+        scheduledToInvest: 0,
+      },
+      {
+        before: "2026-12-10",
+        ledgers: [],
+        scheduledDeposits: 200,
+        scheduledToInvest: 0,
+      },
     ],
     ledgers: [],
     scheduledDeposits: 100,

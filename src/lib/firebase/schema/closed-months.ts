@@ -98,6 +98,7 @@ const resultSchema = z.object({
       posture: z.enum(Posture),
       rule: z.enum(TRADE_RULES),
       scheduledDeposits: z.number().optional(),
+      scheduledToInvest: z.number().optional(),
     })
     .optional(),
   tradeAccountId: z.string().optional(),

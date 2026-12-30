@@ -28,15 +28,21 @@ const depositTo = (ledgerId: string, amount: number, date: string) =>
   });
 
 /** Both halves of a transfer between Ledgers. */
-const transfer = (amount: number, date: string, from: string, to: string) =>
+const transfer = (
+  amount: number,
+  date: string,
+  from: string,
+  to: string,
+  transferId = "move",
+) =>
   [
     { ledgerId: from, type: Expense },
     { ledgerId: to, type: Deposit },
   ].map(({ ledgerId, type }) =>
     makeTransaction(type, amount, date, {
-      id: `move_${ledgerId}`,
+      id: `${transferId}_${ledgerId}`,
       ledgerId,
-      transferId: "move",
+      transferId,
     }),
   );
 
@@ -163,4 +169,48 @@ describe("a transfer between Ledgers while a deposit is scheduled (#1359)", () =
       }),
     ).toEqual([0, 0]);
   });
+
+  it("waits only for what its Ledger doesn't hold", async () => {
+    store(
+      [
+        depositTo("home", 1000, "2026-11-01"),
+        depositTo("home", 200, "2026-12-10"),
+        ...transfer(1200, "2026-12-12", "home", "trips"),
+        { ...makeBill(1200, "2026-12-15"), ledgerId: "trips" },
+      ],
+      undefined,
+      [TRIPS],
+    );
+    expect(
+      await tradesOn(["2026-12-20"], { entered: { checking: 1200, mm: 0 } }),
+    ).toEqual([0]);
+  });
+
+  it.each(["first", "last"])(
+    "waits when an earlier one listed %s does",
+    async (place) => {
+      const intoTrips = transfer(500, "2026-12-12", "home", "trips", "in");
+      const outOfTrips = transfer(500, "2026-12-12", "trips", "car", "out");
+      store(
+        [
+          depositTo("car", 1000, "2026-11-01"),
+          depositTo("home", 500, "2026-12-10"),
+          ...(place === "first"
+            ? [...intoTrips, ...outOfTrips]
+            : [...outOfTrips, ...intoTrips]),
+        ],
+        undefined,
+        [TRIPS, { cashCap: undefined, id: "car", name: "Car" }],
+      );
+      const { ledgerCash, recommendedInvestment, scheduledDeposits } =
+        await planOf({
+          entered: { checking: 1000, mm: 0 },
+          holdings: 3000,
+          today: "2026-12-20",
+        });
+      expect(recommendedInvestment).toBe(0);
+      expect(ledgerCash).toBe(1000);
+      expect(scheduledDeposits?.amount).toBe(500);
+    },
+  );
 });

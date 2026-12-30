@@ -63,7 +63,8 @@ isn't known, a deposit counts from its own date.
 - A starting balance is money already there, so it counts from its own date. Before that, its
   cash part is scheduled. An investment move brings no money in and also counts from its own date.
 - A transfer between Ledgers brings no money in either, so it is never scheduled. One that moves
-  money a waiting deposit still has to bring waits with it (`waitingTransactions`).
+  money a waiting deposit still has to bring waits with it (`splitWaiting`), and only as
+  much of it as its Ledger doesn't hold.
 - `GET /api/ledger-figures` returns the counts for each day the balances could have been entered
   (`enteredEarlier`), so the page switches as a balance is typed (`countsOnEntryDay`).
 
@@ -73,5 +74,7 @@ and the money reads as unallocated, as it did before for a user who didn't look 
 [#1368](https://github.com/rmartz/personal-budget/issues/1368) is to settle both. Money assigned on
 the entry day counts at once.
 
-**Known limit ([#1369](https://github.com/rmartz/personal-budget/issues/1369)):** an expense dated
-after the balances still raises the unallocated cash when its date comes.
+**Known limit ([#1369](https://github.com/rmartz/personal-budget/issues/1369)):** an expense or a
+transfer between Ledgers dated after the balances can still change the unallocated cash when its
+date comes. **Conservative understates it** while a gain covers what is scheduled to invest: it keeps
+that gain and the deposit's cash too, since the gain may be a buy that wasn't recorded.

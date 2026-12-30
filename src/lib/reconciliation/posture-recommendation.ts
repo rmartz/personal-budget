@@ -84,7 +84,8 @@ export interface TradeBreakdown {
   /**
    * How far investments are ahead of the ledgers' invested balances once the
    * ledgers' own trades are made, less what was sold this month beyond a sale
-   * they call for and leaving out what was bought; zero when not ahead.
+   * they call for and what is scheduled to invest (#1359), and leaving out
+   * what was bought; zero when not ahead.
    */
   ahead: number;
   /** As given: the month's buys less its sales, negative when more was sold. */
@@ -116,6 +117,11 @@ export interface TradeBreakdown {
    * (`rule` is then "cashShortfall").
    */
   scheduledDeposits?: number;
+  /**
+   * How much of the lead is scheduled to invest (#1359), so Conservative
+   * doesn't sell it. Only when it lowered that sale.
+   */
+  scheduledToInvest?: number;
 }
 
 /**
@@ -134,7 +140,8 @@ export interface TradeBreakdown {
  *   reconciliation needs: when it would, it buys less or sells enough to cover
  *   the shortfall, up to what the holdings are worth.
  * - A buy also leaves the cash scheduled for the Ledgers (#1359), down to no
- *   buy. That never adds to a sale.
+ *   buy. That never adds to a sale. Conservative
+ *   doesn't sell the part of a lead that is scheduled to invest.
  *
  * Without any ledgers there is nothing to be ahead of, so no posture trades.
  */
@@ -178,10 +185,9 @@ export function recommendTrade({
     0,
     toCents(sold - Math.max(0, -ledgerTarget)),
   );
-  const ahead = Math.max(
-    0,
-    toCents(margin - soldBeyondLedgers - scheduledToInvest),
-  );
+  const lead = Math.max(0, toCents(margin - soldBeyondLedgers));
+  const leadScheduled = Math.min(lead, toCents(scheduledToInvest));
+  const ahead = toCents(lead - leadScheduled);
   const behind = Math.max(0, -after);
   const { amount: chosen, rule: chosenRule } = postureTradeOf({
     ahead,
@@ -207,6 +213,8 @@ export function recommendTrade({
     ledgerTarget,
     rule,
     ...(loweredByDeposits && { scheduledDeposits: toCents(scheduledDeposits) }),
+    ...(posture === Posture.Conservative &&
+      leadScheduled > 0 && { scheduledToInvest: leadScheduled }),
   };
 }
 

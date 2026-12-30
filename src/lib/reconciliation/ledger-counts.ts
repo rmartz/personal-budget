@@ -12,12 +12,12 @@ import {
 } from "@/lib/reconciliation/ledger-month-figures";
 import type { LedgerCounts } from "@/lib/reconciliation/ledgers-in-month";
 import { toCents } from "@/lib/reconciliation/to-cents";
-import { waitingTransactions } from "@/lib/reconciliation/waiting-transactions";
+import { splitWaiting } from "@/lib/reconciliation/waiting-transactions";
 
 export interface LedgerCountsInput {
   billPaymentIds: ReadonlySet<string>;
   bounds: MonthBounds;
-  /** For balances entered before this day (`waitingTransactions`). */
+  /** For balances entered before this day (`splitWaiting`). */
   depositsBefore?: CalendarDay;
   ledgers: LedgerMonthFiguresLedger[];
   postedThrough: CalendarDay;
@@ -46,14 +46,11 @@ export function ledgerCounts({
   const inMonth = transactions.filter(
     (tx) => ledgerIds.has(tx.ledgerId) && tx.date < bounds.end,
   );
-  const isPosted = (tx: BudgetLedgerTransaction) =>
-    isInMonthFigures(tx, counting);
-  const waiting = waitingTransactions({
+  const { counted, waiting } = splitWaiting({
     depositsBefore,
-    isPosted,
+    isPosted: (tx) => isInMonthFigures(tx, counting),
     transactions: inMonth,
   });
-  const counted = inMonth.filter((tx) => isPosted(tx) && !waiting.has(tx));
   const figuresOf = (chosen: BudgetLedgerTransaction[]) =>
     ledgers.map((ledger) =>
       calculateLedgerMonthFigures({
@@ -64,17 +61,17 @@ export function ledgerCounts({
         transactions: chosen.filter((tx) => tx.ledgerId === ledger.id),
       }),
     );
-  const landed = waiting.size > 0 ? figuresOf([...counted, ...waiting]) : [];
+  const landed = waiting.length > 0 ? figuresOf([...counted, ...waiting]) : [];
   const figures =
-    waiting.size > 0
+    waiting.length > 0
       ? withoutEarlySale(figuresOf(counted), landed)
       : figuresOf(counted);
-  const arrivedInvested = sumOf([...waiting], startingInvestedOf);
+  const arrivedInvested = sumOf(waiting, startingInvestedOf);
   const toInvest =
-    waiting.size > 0
+    waiting.length > 0
       ? invested(landed) - invested(figures) - arrivedInvested
       : 0;
-  const toCash = waiting.size > 0 ? cash(landed) - cash(figures) : 0;
+  const toCash = waiting.length > 0 ? cash(landed) - cash(figures) : 0;
   return {
     ledgers: counted.some((tx) => tx.billDueOn === undefined) ? figures : [],
     scheduledDeposits: Math.max(0, toCents(toCash + toInvest)),

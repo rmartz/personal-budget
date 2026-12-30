@@ -67,7 +67,7 @@ export interface LedgerMonthFigures {
  * either. The month's Bill payments, held or paid, count whatever today is, so
  * their money is never kept in a Ledger too, and nothing changes as they post.
  * Reconcile leaves some of these out until newer balances are entered
- * (`waitingTransactions`, #1359).
+ * (`splitWaiting`, #1359).
  */
 export function isInMonthFigures(
   tx: Pick<BudgetLedgerTransaction, "date" | "id">,

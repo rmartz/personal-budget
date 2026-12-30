@@ -68,6 +68,16 @@ describe("explainTrade — with recommendTrade's own figures", () => {
       ],
     ],
     [
+      "a gain Conservative keeps for deposits scheduled to invest",
+      { margin: 800, posture: Conservative, scheduledToInvest: 800 },
+      [
+        COPY.ledgersNone,
+        COPY.marginAhead("$800.00"),
+        COPY.leadScheduled({ amount: "$800.00" }),
+        rule.ledgersOnly.conservative(outcome.hold),
+      ],
+    ],
+    [
       "a Conservative sale of the gain left after a buy",
       { ledgerTarget: 150, margin: 400, posture: Conservative },
       [

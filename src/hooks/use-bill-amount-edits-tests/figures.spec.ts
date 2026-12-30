@@ -72,6 +72,8 @@ describe("useBillAmountEdits — once saved", () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [{ ...electric, amount: 131.5 }],
       ledgers: [],
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
     });
     void client.refetchQueries({ queryKey: ["ledger-figures"] });
     await settle();
@@ -97,7 +99,12 @@ describe("useBillAmountEdits — once saved", () => {
     blur();
     await settle();
     type(140);
-    reading.resolve({ billPayments: [electric], ledgers: [] });
+    reading.resolve({
+      billPayments: [electric],
+      ledgers: [],
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
+    });
     await settle();
     expect(shown()).toEqual({ [id]: 140 });
   });

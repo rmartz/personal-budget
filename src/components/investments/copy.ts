@@ -72,6 +72,8 @@ export const TRADE_EXPLANATION_COPY = {
   cashLeft: (amount: string) =>
     `Once everything you need is set aside, you have ${amount} of cash left over.`,
   cashShort: (amount: string) => `You're ${amount} short of cash.`,
+  leadScheduled: ({ amount }: { amount: string }) =>
+    `${amount} of what your investments are ahead is scheduled for your Ledgers, so it isn't sold.`,
   ledgersBuy: (amount: string) =>
     `Altogether, your ledgers ask to buy ${amount} this month.`,
   ledgersNone: "Altogether, your ledgers ask for no buys or sells this month.",
