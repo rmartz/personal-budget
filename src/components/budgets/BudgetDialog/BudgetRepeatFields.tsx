@@ -57,6 +57,13 @@ export function BudgetRepeatFields({
   const steadyId = `${idPrefix}-steady`;
   const amountChangeId = `${idPrefix}-amount-change`;
   const steady = steadyNote(form);
+  const describedBy =
+    [
+      steady === undefined ? undefined : steadyId,
+      amountChange === undefined ? undefined : amountChangeId,
+    ]
+      .filter((id) => id !== undefined)
+      .join(" ") || undefined;
   return (
     <>
       <div className="flex flex-col gap-1">
@@ -86,7 +93,7 @@ export function BudgetRepeatFields({
         id={`${idPrefix}-amount`}
         label={COPY.amountLabels[form.repeat]}
         currency
-        aria-describedby={`${steadyId} ${amountChangeId}`}
+        aria-describedby={describedBy}
         note={
           <>
             {steady !== undefined && (

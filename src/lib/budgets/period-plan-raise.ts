@@ -15,10 +15,7 @@ import {
 } from "@/lib/budgets/period-plan";
 import type { CalendarDay } from "@/lib/dates";
 
-/**
- * `plan`, and those it was raised from while its month still has money to
- * collect, the latest first.
- */
+/** `plan`, and the one it was raised from while its month is still short. */
 function raisedPlans(
   goalId: string,
   plan: PeriodPlan,
@@ -27,7 +24,29 @@ function raisedPlans(
   return plan.raisedFrom === undefined ||
     shortCents(goalId, plan, forMonth) === 0
     ? [plan]
-    : [plan, ...raisedPlans(goalId, plan.raisedFrom, forMonth)];
+    : [plan, plan.raisedFrom];
+}
+
+/**
+ * The plan a raise of `before` on `date` waits on: `before`, or the one an
+ * earlier raise still waits on, so a plan never waits on more than one. What
+ * that one would let it spend beyond what is left now stays kept back.
+ */
+export function waitingOn(
+  goalId: string,
+  before: PeriodPlan,
+  date: CalendarDay,
+  state: ReplayState,
+): PeriodPlan {
+  const waited = raisedPlans(goalId, before, state.forMonth).at(-1) ?? before;
+  const beyond =
+    plannedLeftCents(goalId, waited, date, state) -
+    leftCents(goalId, before, date, state);
+  return {
+    ...waited,
+    raisedFrom: undefined,
+    surplus: waited.surplus + Math.max(0, beyond),
+  };
 }
 
 /**

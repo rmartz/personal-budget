@@ -70,7 +70,7 @@ describe("computeLedgerGoalFunding — a lower amount (#1376)", () => {
   it("refills a Ledger below zero before sharing", () => {
     const { rent, total } = figuresOn(CUT, {
       ...lowered(),
-      deposits: [["2027-01-08", -100]],
+      expenses: [["2027-01-08", 100]],
     });
     expect({ rent, total }).toEqual({ rent: 52.84, total: 382.16 });
   });

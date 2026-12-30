@@ -125,8 +125,8 @@ export function fixedOpenings(
  * zero.
  * It isn't a deposit, so it never counts towards a budget's monthly
  * collection or the goal-ETA deposit rate. `opened` keeps what each took, in
- * cents. What a record hasn't spent of it goes back to unassigned money when
- * it closes (`giveBack`, #1068).
+ * cents. From then on it is like any other money the record holds: closing
+ * shares what is unspent of it too (#1376).
  */
 export function ledgerOpenings(
   goals: readonly BudgetLedgerSavingsGoal[],
@@ -137,11 +137,6 @@ export function ledgerOpenings(
     .filter((goal) => goal.openingAmount !== undefined)
     .sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id));
   const opened = new Map<string, number>();
-  // What each record still keeps of its opening, before its spending: a
-  // lowered cap cuts what it collected first (`cut`).
-  const kept = new Map<string, number>();
-  // The records that have closed once, settling their opening.
-  const settled = new Set<string>();
   return {
     opened,
     /**
@@ -192,35 +187,9 @@ export function ledgerOpenings(
           (balances.funded.get(goal.id) ?? 0) + take,
         );
         opened.set(goal.id, take);
-        kept.set(goal.id, take);
         taken += take;
       }
       return taken;
-    },
-    /**
-     * Records that a lowered cap leaves `goalId` with `keepCents`, before
-     * its spending, and returns it. The cut comes off what it collected
-     * first, so it keeps its opening up to the cap, whatever month it is.
-     */
-    cut: (goalId: string, keepCents: number) => {
-      const before = kept.get(goalId);
-      if (before !== undefined) kept.set(goalId, Math.min(before, keepCents));
-      return keepCents;
-    },
-    /**
-     * What `goalId`, closing, gives back to unassigned money of the
-     * `releaseCents` it lets go, in cents: what it still keeps of its
-     * opening (`cut`), less its spending, which draws on the opening first.
-     * Money it collected never goes back, nor does opening a lowered cap
-     * gave the goals. Only its first closing gives any back, even one that
-     * lets nothing go: one after it reopens gives everything to the goals.
-     */
-    giveBack: (goalId: string, releaseCents: number) => {
-      if (settled.has(goalId)) return 0;
-      settled.add(goalId);
-      const openingLeft =
-        (kept.get(goalId) ?? 0) - (balances.spent.get(goalId) ?? 0);
-      return Math.max(0, Math.min(releaseCents, openingLeft));
     },
   };
 }

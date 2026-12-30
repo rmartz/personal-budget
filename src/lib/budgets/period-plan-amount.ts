@@ -13,8 +13,12 @@ import {
   ownBalanceCents,
   type PeriodPlan,
 } from "@/lib/budgets/period-plan";
-import { carriedCents, leftCents } from "@/lib/budgets/period-plan-raise";
-import type { CalendarDay } from "@/lib/dates";
+import {
+  carriedCents,
+  leftCents,
+  waitingOn,
+} from "@/lib/budgets/period-plan-raise";
+import { type CalendarDay, shiftIsoMonth } from "@/lib/dates";
 import { periodsLeftInMonth } from "@/lib/schedule";
 
 /**
@@ -41,23 +45,48 @@ export function withAmount(
   const ownPaid =
     leftCents(goalId, before, date, state) - carried + spentInPeriod;
   const ownUsed = Math.min(ownPaid, spentInPeriod + Math.max(0, -carried));
-  const ownCents = Math.max(periodCents, isLower ? ownUsed : before.ownCents);
-  const bufferEnd = bufferAfter(cadence, periodCents, date);
-  const changed = { ...before, bufferEnd, ownCents, periodCents, surplus: 0 };
-  const neededCents =
-    carried +
-    ownBalanceCents(changed, spent) +
-    periodsLeftInMonth(cadence, date) * periodCents +
-    bufferEnd;
-  const collected = centsFor(state.forMonth, goalId, month);
+  const collectedAhead = centsFor(
+    state.forMonth,
+    goalId,
+    shiftIsoMonth(month, 1),
+  );
   const heldBefore = heldCents(goalId, month, state);
+  const bufferEnd = bufferAfter(cadence, periodCents, date);
+  const changedWith = (ownCents: number) => {
+    const changed = { ...before, bufferEnd, ownCents, periodCents, surplus: 0 };
+    return {
+      changed,
+      neededCents:
+        carried +
+        ownBalanceCents(changed, spent) +
+        periodsLeftInMonth(cadence, date) * periodCents +
+        bufferEnd,
+    };
+  };
+  const whole = changedWith(
+    Math.max(periodCents, isLower ? ownUsed : before.ownCents),
+  );
+  const isCovered =
+    heldBefore +
+      collectedAhead -
+      Math.min(collectedAhead, aheadCents(whole.changed)) >=
+    whole.neededCents;
+  // Lowered while an earlier raise still waited, with nothing left to
+  // collect: the period keeps only what it was given, or lowering would add
+  // to it.
+  const { changed, neededCents } =
+    isLower && isCovered
+      ? changedWith(Math.max(Math.min(periodCents, ownPaid), ownUsed))
+      : whole;
+  const collected = centsFor(state.forMonth, goalId, month);
   if (!isLower) {
-    const surplus = Math.max(0, heldBefore - neededCents);
+    // What a move freed doesn't pay for the raise: only a deposit does.
+    const surplus = Math.max(before.surplus, heldBefore - neededCents);
     return {
       ...changed,
       ahead: aheadCents({ ...changed, surplus }),
-      collects: collected + Math.max(0, neededCents - heldBefore),
-      raisedFrom: before,
+      collects: collected + Math.max(0, neededCents + surplus - heldBefore),
+      raisedFrom: waitingOn(goalId, before, date, state),
       surplus,
     };
   }

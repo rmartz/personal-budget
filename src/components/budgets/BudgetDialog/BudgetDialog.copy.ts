@@ -14,7 +14,7 @@ const WEEKDAYS = [
 export const BUDGET_DIALOG_COPY = {
   /** What saving another amount does to the money (#1376). */
   amountChanged: {
-    lowered: "The Ledger shares out what this Budget no longer needs.",
+    lowered: "What this Budget no longer needs goes back to the Ledger.",
     raised: "What is left to spend goes up with the next deposit.",
   },
   amountInvalid: "Enter an amount above zero.",
@@ -29,7 +29,7 @@ export const BUDGET_DIALOG_COPY = {
   capHint: "The most unspent money it carries over (blank for no cap).",
   capInvalid: "Enter zero or more, or leave it blank for no cap.",
   capLabel: "Carryover cap",
-  capLowered: "The Ledger shares out unspent money above this cap.",
+  capLowered: "Unspent money above this cap goes back to the Ledger.",
   createButton: "Create budget",
   dayOfMonthInvalid: "Enter a day of the month, 1 to 31.",
   /** The 28th to the 31st are all February's last day. */
@@ -55,7 +55,7 @@ export const BUDGET_DIALOG_COPY = {
   openingUnfunded: (asked: string) =>
     `Nothing is free, so it starts with none of its ${asked}.`,
   repeatChanged:
-    "Applies from today and leaves past months as they are. The Ledger shares out what this Budget no longer needs.",
+    "Applies from today and gives the Ledger what this Budget no longer needs.",
   repeatLabel: "Repeats",
   repeatOptions: {
     month: "Monthly",

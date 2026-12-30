@@ -198,3 +198,19 @@ export const EditLowerAmount: Story = {
     ).toBeVisible();
   },
 };
+
+/** Lowering a carryover cap, below which unspent money must fit (#1376). */
+export const EditLowerCap: Story = {
+  args: {
+    budget: { monthlyAmount: 400, name: "Groceries", targetAmount: 300 },
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const cap = body.getByLabelText(
+      optionalLabelText(BUDGET_DIALOG_COPY.capLabel),
+    );
+    await userEvent.clear(cap);
+    await userEvent.type(cap, "50");
+    await expect(body.getByText(BUDGET_DIALOG_COPY.capLowered)).toBeVisible();
+  },
+};

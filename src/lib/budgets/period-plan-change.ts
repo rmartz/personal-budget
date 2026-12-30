@@ -73,14 +73,14 @@ export function newPlan(
  * The plan from `date` on once a Budget repeats another way. The current
  * period starts afresh with its whole amount, and keeps `carried`, what
  * earlier periods left or spent ahead, in cents. It gives back the rest of
- * what it no longer needs (#1376). `before` is its plan until then, if it had
- * one: what is left follows it until the month collects what it is short.
+ * what it no longer needs (#1376). While the month is short, what is left
+ * stays at most `leftBefore`, what it had until then, if it had periods.
  */
 export function restartedPlan(
   goal: BudgetLedgerSavingsGoal,
   inForce: CadenceInForce,
   carried: number,
-  before: PeriodPlan | undefined,
+  leftBefore: number | undefined,
   date: CalendarDay,
   state: ChangingState,
 ): PeriodPlan {
@@ -97,11 +97,28 @@ export function restartedPlan(
   );
   const collectedNow = Math.max(0, collected + held - heldBefore);
   replaceCents(state.forMonth, goal.id, plan.month, collectedNow);
-  return {
+  const restarted = {
     ...plan,
     collects: collectedNow + Math.max(0, neededCents - held),
-    raisedFrom: before,
   };
+  // The part of the period's amount that must wait for a deposit.
+  const waiting =
+    leftBefore === undefined
+      ? 0
+      : Math.min(
+          plan.periodCents,
+          Math.max(0, plan.periodCents + carried - leftBefore),
+        );
+  return waiting === 0
+    ? restarted
+    : {
+        ...restarted,
+        raisedFrom: {
+          ...restarted,
+          collects: restarted.collects - waiting,
+          ownCents: plan.ownCents - waiting,
+        },
+      };
 }
 
 /**

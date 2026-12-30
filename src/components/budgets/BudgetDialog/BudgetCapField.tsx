@@ -43,7 +43,7 @@ export function BudgetCapField({
       label={COPY.capLabel}
       optional
       currency
-      aria-describedby={`${hintId} ${loweredId} ${cashCapId}`}
+      aria-describedby={`${hintId}${isLowered ? ` ${loweredId}` : ""} ${cashCapId}`}
       note={
         <>
           <p id={hintId} className="text-xs text-muted-foreground">

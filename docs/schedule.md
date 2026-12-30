@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Monthly target" lines total; and how a payment the Ledger couldn't cover is owed and repaid.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; what lowering or raising an amount, or closing a record, does to its money and who shares it; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Monthly target" lines total; and how a payment the Ledger couldn't cover is owed and repaid.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -105,7 +105,7 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
 A Budget repeats weekly, every 2 weeks, twice a month or monthly (#1307). A monthly one stores a
 `monthlyAmount` and no cadence, as before. A faster one stores a cadence and a `periodAmount`, and
 the replay keeps a plan for each month (`src/lib/budgets/period-plan.ts`, carried from day to day
-by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
+by `period-plan-steps.ts` and through changes by `budget-change.ts`):
 
 - **It collects the same whatever it spends.** Each month's collection is worked out on the 1st
   as if the last period had spent exactly its amount. So overspending never lowers it, and
@@ -126,7 +126,7 @@ by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
   The current period's amount, the month's later periods, the buffer and next month's collection
   never count towards it (`periodHeadroomCents`). What is past the cap leaves when a period
   starts, as a monthly Budget's does on the 1st: it first covers what the month has still to
-  collect, and the rest goes to the goals. $0 carries nothing over.
+  collect, and the rest is shared ([below](#sharing-money-a-record-gives-back)). $0 carries nothing over.
 - **A new one** asks for the current period, the month's later ones and the buffer
   (`firstMonthNeedCents`), and its opening counts as its first month's collection.
 - **Changing how it repeats** applies from that day and leaves earlier months alone
@@ -149,8 +149,10 @@ by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
 
 ### Changing an amount
 
-A lower amount gives money back at once. A higher one changes nothing until a deposit arrives
-(#1376). The replay applies both to every past change too, so nothing about them is stored.
+A lower amount gives money back to the Ledger at once. A higher one changes nothing until a
+deposit arrives (#1376). The replay applies both to every past change too, so nothing about them
+is stored. A new Budget nothing was spent from is the exception: lowering it rewrites it as if it
+was created that way, and the opening money it no longer takes stays free (`editLedgerRecordIn`).
 
 - **What a lower amount keeps:** the current period, the month's later periods, the buffer and
   next month's collection, each at the new amount, and what earlier periods left unspent, up to
@@ -159,16 +161,34 @@ A lower amount gives money back at once. A higher one changes nothing until a de
 - **Money already spent is never given back.** Spending past the new amount that the old one
   paid for leaves $0.00, not money spent ahead (`ownCents`). What was already spent ahead stays
   spent ahead, and raising the amount again doesn't clear it.
-- **Where it goes** (`dayReleases`, `src/lib/goal-ledger-releases.ts`): it refills a Ledger below
-  zero, then is shared as a deposit is: Bills due, Budgets, other Bills, Goals. A record lowered
-  that day takes none of it. It isn't income, so it stays out of the Goal deposit rate. A lower
-  Goal target or carryover cap shares its excess the same way. What passes a cap because a month
-  or period began, and what a closed record gives back, still go only to the Goals.
 - **A raise waits** (`raisedFrom`, `period-plan-raise.ts`): until the month has collected the
-  difference, what is left follows the plan at the earlier amount, new periods included. A part
-  of the difference adds that much to spend.
-- **Bills** don't follow this yet: a lower Bill gives back only what is past its cap, to the
-  Goals (#1376, #1358).
+  difference, what is left follows the plan at the earlier amount, new periods included. A deposit
+  that brings part of the difference adds that much to spend. A second raise waits on the same
+  plan. A new repeat that needs more waits too: the period that is running keeps at most what was
+  left before.
+- **Bills** don't follow this yet: a lower Bill gives back only what is past its cap (#1376,
+  #1358).
+
+### Sharing money a record gives back
+
+**Money is unassigned only when no Bill, Budget or Goal can take it** (#1376). There is one way to
+share money (`fundGoals` in `src/lib/goal-ledger-funding.ts`), whether a deposit brought it or a
+record gave it back: it refills a Ledger below zero, then goes to Bills due, Budgets, other Bills
+and Goals. Money given back is shared as a deposit of that amount on that day would be, with two
+differences: the record it came from takes none of it, and it isn't income, so it stays out of the
+Goal deposit rate and is no transaction.
+
+It covers a lower amount, target or carryover cap, unspent money past a carryover cap as a month
+or period begins, everything unspent in a record that closes (its opening too), what a Goal
+arriving from another Ledger can't hold, and what one leaves behind.
+
+These are deliberate and don't break the rule:
+
+- **Deposits held to match an overspent Goal** stay unassigned until it is repaid (#759).
+- **Unassigned money is never handed out later.** A new Goal takes none of it. A new Budget or
+  Bill does take from it when created, and a Goal's "Already saved" is what the user says it holds.
+- **Deleting or lowering a brand-new, unused record** puts things back as if it never existed or
+  was created that way.
 
 `goal-ledger-funding-tests/period-walk.spec.ts` compares the replay day by day with a plain
 period-by-period count, and `monthly-and-bills-pinned.spec.ts` pins what monthly Budgets and

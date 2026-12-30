@@ -5,6 +5,7 @@ import type { SavingsGoalSettings } from "@/lib/firebase/schema/savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   makeDeposit,
+  makeExpense,
   makeGoal,
   makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
@@ -28,7 +29,7 @@ export interface Scenario {
   /** What the Ledger takes in; just the opening by default. */
   deposits?: readonly Dated[];
   /** Ledger expenses that name no record. */
-  expenses?: number;
+  expenses?: readonly Dated[];
   first: Amount;
   spending?: readonly Dated[];
 }
@@ -66,14 +67,14 @@ export function makeChangedBudget({ changes = [], first }: Scenario) {
   return budget;
 }
 
-const cents = (amount: number) => Math.round(amount * 100) / 100;
+const toCent = (amount: number) => Math.round(amount * 100) / 100;
 
 /**
  * What the Budget holds and has left on `day`, and what "rent" ($500 a month)
  * and the Goal behind it hold. `total` is the whole Ledger.
  */
 export function figuresOn(day: CalendarDay, scenario: Scenario) {
-  const { deposits = [], spending = [] } = scenario;
+  const { deposits = [], expenses = [], spending = [] } = scenario;
   const budget = makeChangedBudget(scenario);
   const rent = makeGoal({
     createdAt: "2027-01-05",
@@ -100,6 +101,7 @@ export function figuresOn(day: CalendarDay, scenario: Scenario) {
       [
         makeDeposit(CREATED, budget.openingAmount),
         ...deposits.map(([on, amount]) => makeDeposit(on, amount)),
+        ...expenses.map(([on, amount]) => makeExpense(on, amount)),
         ...past.map(([on, amount]) =>
           makeGoalPurchase("groceries", on, amount),
         ),
@@ -128,15 +130,15 @@ export function figuresOn(day: CalendarDay, scenario: Scenario) {
   return {
     ahead: collectingAmount,
     carriedOver: carriedOverAmount,
-    held: cents(fundedAmount - spent),
+    held: toCent(fundedAmount - spent),
     inflows,
     left: availableAmount,
-    rent: cents(funded["rent"] ?? NaN),
-    total: cents(
+    rent: toCent(funded["rent"] ?? NaN),
+    total: toCent(
       Object.values(funded).reduce((sum, amount) => sum + amount, 0) +
         unassigned -
         spent,
     ),
-    trip: cents(funded["trip"] ?? NaN),
+    trip: toCent(funded["trip"] ?? NaN),
   };
 }

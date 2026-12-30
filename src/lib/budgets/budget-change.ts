@@ -26,7 +26,7 @@ import {
   repeatsAlike,
   restartedPlan,
 } from "@/lib/budgets/period-plan-change";
-import { carriedCents } from "@/lib/budgets/period-plan-raise";
+import { carriedCents, leftCents } from "@/lib/budgets/period-plan-raise";
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { goalSettingsOn, sameCadence } from "@/lib/goal-settings";
@@ -66,7 +66,7 @@ export function changedPlan(
       goal,
       inForce,
       carriedToRestart(goal.id, plan, date, state),
-      plan,
+      leftCents(goal.id, plan, date, state),
       date,
       state,
     );

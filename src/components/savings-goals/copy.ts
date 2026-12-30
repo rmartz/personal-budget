@@ -11,7 +11,7 @@ export const EDIT_SAVINGS_GOAL_DIALOG_COPY = {
   targetAmountLabel: "Target amount",
   targetOutcome: {
     "excess-funding":
-      "Less than the Goal's funding. The Ledger shares out the excess.",
+      "Less than the Goal's funding. The excess goes back to the Ledger.",
     "spent-meets-target": (spent: string) =>
       `Already spent ${spent}, which meets this target.`,
     "spent-past-target": (spent: string) =>
@@ -71,7 +71,7 @@ export const SAVINGS_GOAL_LIST_ITEM_COPY = {
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",
   deleteConfirmDescription:
-    "Its unspent funding goes to the other Goals. Its purchases stay. This can't be undone.",
+    "Its unspent funding goes back to the Ledger. Its purchases stay. This can't be undone.",
   deleteConfirmOwed: (amount: string) =>
     `It spent ${amount} ahead of funding, which later deposits make up first. This can't be undone.`,
   deleteConfirmTitle: "Delete Goal?",

@@ -43,6 +43,23 @@ import {
 } from "@/lib/schedule";
 
 /**
+ * Whether `plan`'s raise still waits for a deposit as its month ends: the
+ * month never collected more than the earlier amount asked for, even if the
+ * raise needed nothing more from it.
+ */
+function isRaiseWaiting(
+  goalId: string,
+  plan: PeriodPlan,
+  { forMonth }: ReplayState,
+): plan is PeriodPlan & { raisedFrom: PeriodPlan } {
+  return (
+    plan.raisedFrom !== undefined &&
+    (shortCents(goalId, plan, forMonth) > 0 ||
+      centsFor(forMonth, goalId, plan.month) <= plan.raisedFrom.collects)
+  );
+}
+
+/**
  * The plan for the month after `plan`'s, begun on its 1st. What the last
  * period left or overspent stays the user's: the month collects as if that
  * period had spent exactly its amount, so spending never changes what a
@@ -72,16 +89,13 @@ function nextMonthPlan(
     allowance - freed,
     centsFor(state.forMonth, goalId, month),
   );
-  // What the month didn't use of it waits for the one after.
-  const surplus = Math.max(0, Math.min(freed, freed + collects - allowance));
+  // What the month doesn't need of either waits for the one after.
+  const surplus = Math.max(0, freed + collects - allowance);
   return {
     ...plan,
-    // Once collected, a raise is no longer waiting.
-    raisedFrom:
-      shortCents(goalId, plan, state.forMonth) === 0 ||
-      plan.raisedFrom === undefined
-        ? undefined
-        : nextMonthPlan(goalId, plan.raisedFrom, state),
+    raisedFrom: isRaiseWaiting(goalId, plan, state)
+      ? nextMonthPlan(goalId, plan.raisedFrom, state)
+      : undefined,
     ahead: aheadCents({ bufferEnd, cadence, month, periodCents, surplus }),
     bufferEnd,
     collects,

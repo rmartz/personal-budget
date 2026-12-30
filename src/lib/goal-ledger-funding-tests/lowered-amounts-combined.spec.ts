@@ -1,0 +1,137 @@
+import { describe, expect, it } from "vitest";
+
+import { twiceMonthlyCadence, weeksCadence } from "@/lib/budgets/budget-repeat";
+import {
+  CREATED,
+  figuresOn,
+  type Scenario,
+} from "@/lib/goal-ledger-funding-tests/lowered-amounts-fixtures";
+
+const WEEKLY = weeksCadence(1, CREATED, CREATED);
+const TWICE_MONTHLY = twiceMonthlyCadence(1, 15, CREATED);
+const weekly = (amount: number, cap?: number) => ({
+  amount,
+  cadence: WEEKLY,
+  cap,
+});
+
+describe("computeLedgerGoalFunding — several changes in a row (#1376)", () => {
+  const twice: Scenario = {
+    changes: [
+      ["2027-01-05", weekly(80)],
+      ["2027-01-06", weekly(100)],
+    ],
+    first: weekly(60),
+  };
+
+  it("has the same left after raising twice as after raising once", () => {
+    const deposits = [["2027-01-07", 50]] as const;
+    const once: Scenario = {
+      changes: [["2027-01-05", weekly(100)]],
+      deposits,
+      first: weekly(60),
+    };
+    expect(figuresOn("2027-01-07", { ...twice, deposits }).left).toBe(
+      figuresOn("2027-01-07", once).left,
+    );
+  });
+
+  it("doesn't let money a move kept back pay for a raise", () => {
+    const moved = twiceMonthlyCadence(5, 20, CREATED);
+    const scenario: Scenario = {
+      changes: [
+        ["2027-01-17", { amount: 120, cadence: TWICE_MONTHLY }],
+        ["2027-01-20", { amount: 130, cadence: TWICE_MONTHLY }],
+      ],
+      deposits: [["2027-01-16", 900]],
+      first: { amount: 100, cadence: moved },
+    };
+    expect(figuresOn("2027-01-20", scenario).left).toBe(
+      figuresOn("2027-01-19", {
+        ...scenario,
+        changes: scenario.changes?.slice(0, 1),
+      }).left,
+    );
+  });
+
+  it("can't clear money spent ahead across the turn of a month", () => {
+    const amount = (cents: number) => ({
+      amount: cents,
+      cadence: TWICE_MONTHLY,
+    });
+    const untouched: Scenario = {
+      deposits: [
+        ["2027-01-21", 900],
+        ["2027-02-02", 20_000],
+      ],
+      first: amount(100),
+      spending: [
+        ["2027-01-05", 114],
+        ["2027-01-09", 40],
+        ["2027-01-16", 43],
+        ["2027-01-18", 50],
+        ["2027-01-26", 77],
+        ["2027-01-28", 97],
+      ],
+    };
+    const cycled: Scenario = {
+      ...untouched,
+      changes: [
+        ["2027-01-31", amount(20)],
+        ["2027-02-01", amount(100)],
+      ],
+    };
+    // $300 for its three periods less the $421 it spent.
+    expect(figuresOn("2027-02-02", cycled).left).toBe(-121);
+  });
+});
+
+describe("computeLedgerGoalFunding — a dearer repeat (#1376)", () => {
+  // The $482.16 it holds doesn't cover the two $400 periods January needs.
+  const dearer: Scenario = {
+    changes: [["2027-01-05", { amount: 400, cadence: TWICE_MONTHLY, cap: 0 }]],
+    first: weekly(100, 0),
+  };
+
+  it("keeps what was left until a deposit arrives", () => {
+    expect(figuresOn("2027-01-14", dearer).left).toBe(100);
+  });
+
+  it("has the whole amount once a deposit covers the month", () => {
+    const deposits = [["2027-01-07", 5000]] as const;
+    expect(figuresOn("2027-01-07", { ...dearer, deposits }).left).toBe(400);
+  });
+
+  it("replays the same whatever else happens on the days between", () => {
+    const nothing = [6, 11, 13, 18, 20, 25].map(
+      (day) => [`2027-01-${String(day).padStart(2, "0")}`, 0] as const,
+    );
+    expect(figuresOn("2027-01-27", { ...dearer, deposits: nothing })).toEqual(
+      figuresOn("2027-01-27", dearer),
+    );
+  });
+});
+
+describe("computeLedgerGoalFunding — money past a carryover cap (#1376)", () => {
+  it("fills a waiting Budget before the Goals as a month begins", () => {
+    // $400 is left of January, and $0 may be carried over.
+    const monthly: Scenario = { first: { amount: 400, cap: 0 } };
+    expect(figuresOn("2027-02-01", monthly)).toMatchObject({
+      held: 0,
+      rent: 400,
+      trip: 0,
+    });
+  });
+
+  it("does the same when the cap is lowered", () => {
+    const lowered: Scenario = {
+      changes: [["2027-02-03", { amount: 400, cap: 50 }]],
+      first: { amount: 400 },
+    };
+    expect(figuresOn("2027-02-03", lowered)).toMatchObject({
+      held: 50,
+      rent: 350,
+      trip: 0,
+    });
+  });
+});

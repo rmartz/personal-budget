@@ -3,7 +3,6 @@
 import { useId, useState } from "react";
 
 import {
-  amountChange,
   amountForRepeat,
   type BudgetForm,
   type BudgetFormErrors,
@@ -12,9 +11,12 @@ import {
   budgetInputOf,
   type EditedBudget,
   formAmount,
-  isCapLowered,
   isCapValid,
 } from "@/components/budgets/BudgetDialog/budget-form";
+import {
+  amountChange,
+  isCapLowered,
+} from "@/components/budgets/BudgetDialog/budget-form-changes";
 import { BudgetCapField } from "@/components/budgets/BudgetDialog/BudgetCapField";
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
 import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeningNote";

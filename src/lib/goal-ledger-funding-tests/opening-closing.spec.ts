@@ -4,6 +4,8 @@ import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   makeDeposit,
   makeExpense,
+  makeGoal,
+  makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
 import {
   DAY,
@@ -12,147 +14,126 @@ import {
   savedEarlier,
 } from "@/lib/goal-ledger-funding-tests/opening-fixtures";
 
-// Saved without a monthly amount, so a lowered cap limits all it holds and
-// can cut its opening within its first month. A carryover cap never does:
-// the first month's opening is its allowance (#1156).
-const capsAllItHolds = { monthlyAmount: undefined };
+const CLOSED = "2026-03-11";
 
-describe("computeLedgerGoalFunding — a budget closing after its opening (#1068)", () => {
-  it("gives its unspent opening back to unassigned money when deleted", () => {
-    const deleted = makeBudget(60, {
-      closedAt: "2026-03-11",
-      deletedAt: "2026-03-11",
+/** A budget beside the closing one, collecting $50 a month from that day. */
+const rent = (overrides = {}) => {
+  const budget = makeGoal({
+    createdAt: DAY,
+    id: "rent",
+    monthlyAmount: 50,
+    priority: 3,
+    refills: true,
+    ...overrides,
+  });
+  delete budget.targetAmount;
+  return budget;
+};
+
+describe("computeLedgerGoalFunding — closing shares like a deposit (#1376)", () => {
+  it("shares a budget's unspent opening with the goals", () => {
+    const { funded, unassigned } = computeLedgerGoalFunding(
+      [roof(), makeBudget(60, { closedAt: CLOSED })],
+      [savedEarlier(100)],
+    );
+    expect({ roof: funded["roof"], unassigned }).toEqual({
+      roof: 60,
+      unassigned: 40,
     });
-    const { unassigned } = computeLedgerGoalFunding(
-      [roof(), deleted],
-      [savedEarlier(100)],
-    );
-    expect(unassigned).toBe(100);
   });
 
-  it("gives the goals none of its opening", () => {
+  it("shares it the same way when the budget is deleted", () => {
     const { funded } = computeLedgerGoalFunding(
-      [roof(), makeBudget(60, { closedAt: "2026-03-11" })],
+      [roof(), makeBudget(60, { closedAt: CLOSED, deletedAt: CLOSED })],
       [savedEarlier(100)],
     );
-    expect(funded["roof"]).toBe(0);
+    expect(funded["roof"]).toBe(60);
   });
 
-  it("gives back only what it hasn't spent of its opening", () => {
-    const { unassigned } = computeLedgerGoalFunding(
-      [roof(), makeBudget(60, { closedAt: "2026-03-11" })],
+  it("shares only what is unspent", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [roof(), makeBudget(60, { closedAt: CLOSED })],
       [savedEarlier(100), makeExpense(DAY, 20, { goalId: "fuel" })],
     );
-    // $100 less the $20 it spent.
-    expect(unassigned).toBe(80);
+    expect(funded["roof"]).toBe(40);
   });
 
-  it("still gives the goals what it collected from deposits", () => {
-    // It opens with $60, collects $60 of the 03-12 deposit for April
-    // (the roof takes the other $40), then closes on 03-13.
+  it("leaves it unassigned when nothing can take it", () => {
+    const { unassigned } = computeLedgerGoalFunding(
+      [makeBudget(60, { closedAt: CLOSED })],
+      [savedEarlier(100)],
+    );
+    expect(unassigned).toBe(100);
+  });
+
+  it("fills a waiting budget before the goals", () => {
     const { funded } = computeLedgerGoalFunding(
-      [roof(), makeBudget(60, { closedAt: "2026-03-13" })],
-      [savedEarlier(100), makeDeposit("2026-03-12", 100)],
+      [roof(), makeBudget(60, { closedAt: CLOSED }), rent()],
+      [savedEarlier(100)],
     );
-    expect(funded["roof"]).toBe(100);
+    // $50 for March and $10 of April's.
+    expect(funded).toMatchObject({ rent: 60, roof: 0 });
   });
 
-  it("gives its opening back only once when it closes again", () => {
-    const reopened = makeBudget(60, {
-      closedAt: "2026-03-14",
-      closedPeriods: [{ closedAt: "2026-03-11", reopenedAt: "2026-03-12" }],
+  it("fills a Bill that is due before the budgets", () => {
+    const phone = makeGoal({
+      bill: { nextDueOn: "2026-03-20" },
+      cadence: { anchorOn: "2026-03-20", every: 1, unit: "month" },
+      createdAt: DAY,
+      id: "phone",
+      periodAmount: 40,
+      priority: 4,
+      refills: true,
     });
-    // Reopened, it collects $60 of the 03-13 deposit; closing again gives
-    // that to the roof, and the opening isn't given back a second time.
-    const { unassigned } = computeLedgerGoalFunding(
-      [roof(), reopened],
-      [savedEarlier(100), makeDeposit("2026-03-13", 100)],
+    delete phone.targetAmount;
+    const { funded } = computeLedgerGoalFunding(
+      [roof(), makeBudget(60, { closedAt: CLOSED }), rent(), phone],
+      [savedEarlier(100)],
     );
-    expect(unassigned).toBe(100);
+    expect(funded).toMatchObject({ phone: 40, rent: 20, roof: 0 });
   });
 
-  it("gives the goals what it collected after reopening, never more of its opening", () => {
-    // Its cap came down to $20 on 03-11 ($40 to the roof), so closing on
-    // 03-12 gave $20 back. Reopened with its cap back at $60, it collects
-    // $60 of the 03-14 deposit, which its second closing gives the roof.
-    const budget = makeBudget(60, {
-      ...capsAllItHolds,
-      targetAmount: 60,
-      priorSettings: {
-        "2026-03-11": { priority: 2, targetAmount: 60 },
-        "2026-03-13": { priority: 2, targetAmount: 20 },
-      },
-      closedAt: "2026-03-15",
-      closedPeriods: [{ closedAt: "2026-03-12", reopenedAt: "2026-03-13" }],
-    });
-    const { unassigned } = computeLedgerGoalFunding(
-      [roof(), budget],
-      [savedEarlier(100), makeDeposit("2026-03-14", 100)],
+  it("refills a Ledger below zero first", () => {
+    const { funded, unassigned } = computeLedgerGoalFunding(
+      [roof(), makeBudget(60, { closedAt: CLOSED })],
+      [savedEarlier(100), makeExpense(CLOSED, 80)],
     );
-    expect(unassigned).toBe(60);
+    // $40 was free: the $80 leaves it $40 below zero.
+    expect({ roof: funded["roof"], unassigned }).toEqual({
+      roof: 20,
+      unassigned: 0,
+    });
   });
 
-  it("gives back nothing more after a first closing that let nothing go", () => {
-    // Its cap came down to $20 on 03-11 ($40 to the roof) and it spent $20,
-    // so closing on 03-12 lets nothing go. Reopened with its cap at $60, it
-    // collects $60 of the 03-14 deposit, which its next closing gives the
-    // roof.
-    const budget = makeBudget(60, {
-      ...capsAllItHolds,
-      targetAmount: 60,
-      priorSettings: {
-        "2026-03-11": { priority: 2, targetAmount: 60 },
-        "2026-03-13": { priority: 2, targetAmount: 20 },
-      },
-      closedAt: "2026-03-15",
-      closedPeriods: [{ closedAt: "2026-03-12", reopenedAt: "2026-03-13" }],
-    });
-    const { unassigned } = computeLedgerGoalFunding(
-      [roof(), budget],
-      [
-        savedEarlier(100),
-        makeExpense("2026-03-11", 20, { goalId: "fuel" }),
-        makeDeposit("2026-03-14", 100),
-      ],
+  it("shares what a goal closed by its purchase has left", () => {
+    const { funded } = computeLedgerGoalFunding(
+      [makeGoal({ closedAt: CLOSED, id: "bike", targetAmount: 100 }), rent()],
+      [makeDeposit("2026-03-01", 100), makeGoalPurchase("bike", CLOSED, 70)],
     );
-    expect(unassigned).toBe(40);
+    expect(funded).toMatchObject({ bike: 70, rent: 30 });
   });
 
-  it("never gives back opening money a lowered cap gave the goals", () => {
-    // Its cap came down to $20 on 03-11 ($40 of its opening to the roof),
-    // then back up to $60 on 03-12. It collects $40 of the 03-13 deposit
-    // and closes on 03-14, holding $20 of its opening.
-    const budget = makeBudget(60, {
-      ...capsAllItHolds,
-      targetAmount: 60,
-      priorSettings: {
-        "2026-03-11": { priority: 2, targetAmount: 60 },
-        "2026-03-12": { priority: 2, targetAmount: 20 },
-      },
-      closedAt: "2026-03-14",
-    });
-    const { unassigned } = computeLedgerGoalFunding(
-      [roof(), budget],
-      [savedEarlier(100), makeDeposit("2026-03-13", 100)],
+  it("gives as much as a deposit of that amount that day would", () => {
+    const others = [roof(), rent()];
+    const deposited = computeLedgerGoalFunding(others, [
+      savedEarlier(40),
+      makeDeposit(CLOSED, 60),
+    ]);
+    const closed = computeLedgerGoalFunding(
+      [...others, makeBudget(60, { closedAt: CLOSED })],
+      [savedEarlier(100)],
     );
-    expect(unassigned).toBe(60);
+    expect(closed.funded).toMatchObject(deposited.funded);
   });
 
-  it("gives back the same whatever month its cap came down in", () => {
-    // It holds $60 of its opening and $60 collected on 03-12. Its cap comes
-    // down to $60 on 04-05, cutting what it collected first, and it closes
-    // on 04-10 giving its $60 opening back.
-    const budget = makeBudget(60, {
-      targetAmount: 60,
-      priorSettings: {
-        "2026-04-05": { priority: 2, targetAmount: 300, monthlyAmount: 60 },
-      },
-      closedAt: "2026-04-10",
-    });
-    const { unassigned } = computeLedgerGoalFunding(
-      [roof(), budget],
-      [savedEarlier(100), makeDeposit("2026-03-12", 100)],
+  it("never counts as income towards a goal's date", () => {
+    const { budgetInflows, inflows } = computeLedgerGoalFunding(
+      [roof(), makeBudget(60, { closedAt: CLOSED }), rent()],
+      [savedEarlier(100)],
     );
-    expect(unassigned).toBe(100);
+    // Only the deposit the budget opened from is there, on its own day.
+    expect(
+      [...budgetInflows, ...inflows].map(({ date }) => date),
+    ).not.toContain(CLOSED);
   });
 });
