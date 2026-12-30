@@ -7,6 +7,7 @@ import {
 } from "@/lib/budgets/budget-allowance";
 import {
   budgetCollections,
+  neededFromDeposits,
   recordCollections,
 } from "@/lib/budgets/budget-collections";
 import type { CalendarDay } from "@/lib/calendar-day";
@@ -372,6 +373,7 @@ export function computeLedgerGoalFunding(
 
   return ledgerGoalFundingFrom(balances, unassigned, rate, {
     collected,
+    needed: neededFromDeposits(goals, balances, collected, throughMonth),
     opened: openings.opened,
   });
 }

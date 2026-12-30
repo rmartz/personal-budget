@@ -1,6 +1,9 @@
 import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { BudgetCollection } from "@/lib/firebase/schema/savings-goals";
+import type {
+  BudgetCollection,
+  BudgetNeed,
+} from "@/lib/firebase/schema/savings-goals";
 import { type GoalBalances, owedCents } from "@/lib/goal-ledger-recipients";
 
 /** What a day's deposits offered the ledger's goals. */
@@ -52,6 +55,12 @@ export interface LedgerGoalFunding {
    */
   collected: Record<string, BudgetCollection[]>;
   /**
+   * What each open budget needs from the deposits of the month the replay
+   * ran through and of the next (`neededFromDeposits`, #1354), keyed by
+   * budget id. One with neither a monthly amount nor a cadence is left out.
+   */
+  needed: Record<string, BudgetNeed>;
+  /**
    * Each goal's funding history, keyed by goal id: per day, by how much its
    * funding changed, oldest first (`goalFundingHistory`). A goal whose
    * funding never changed is left out.
@@ -81,8 +90,14 @@ export function ledgerGoalFundingFrom(
   }: Pick<LedgerGoalFunding, "budgetInflows" | "history" | "inflows">,
   {
     collected,
+    needed,
     opened,
-  }: { collected: CollectedCents; opened: ReadonlyMap<string, number> },
+  }: {
+    collected: CollectedCents;
+    /** In cents (`neededFromDeposits`). */
+    needed: ReadonlyMap<string, BudgetNeed>;
+    opened: ReadonlyMap<string, number>;
+  },
 ): LedgerGoalFunding {
   return {
     funded: Object.fromEntries(
@@ -105,6 +120,12 @@ export function ledgerGoalFundingFrom(
       ]),
     ),
     history,
+    needed: Object.fromEntries(
+      [...needed].map(([id, { nextMonth, thisMonth }]) => [
+        id,
+        { nextMonth: nextMonth / 100, thisMonth: thisMonth / 100 },
+      ]),
+    ),
     opened: Object.fromEntries(
       [...opened].map(([id, cents]) => [id, cents / 100]),
     ),

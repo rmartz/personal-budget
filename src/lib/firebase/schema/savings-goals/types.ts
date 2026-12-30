@@ -164,6 +164,15 @@ export interface BudgetCollection {
 }
 
 /**
+ * What a budget needs from one month's deposits and the next's (#1354): its
+ * allowances, less what earlier months' deposits collected for them.
+ */
+export interface BudgetNeed {
+  nextMonth: number;
+  thisMonth: number;
+}
+
+/**
  * A goal with its funding, derived by replaying its ledger
  * (`computeLedgerGoalFunding`).
  */
@@ -187,6 +196,11 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
    * for, oldest first, spendable from that month's 1st (#1156).
    */
   collected?: BudgetCollection[];
+  /**
+   * On an open budget with a monthly amount or a cadence: what it needs from
+   * this month's deposits and the next's (`neededFromDeposits`).
+   */
+  needed?: BudgetNeed;
 }
 
 /** A budget (#759): a record that refills (`isBudget`). */

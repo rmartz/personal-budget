@@ -1,5 +1,6 @@
 import type { NewBillInput } from "@/lib/bills/bill-input";
 import type { BillRowFacts } from "@/lib/bills/bill-row";
+import type { DepositsNeeded } from "@/lib/budgets/deposits-needed";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
@@ -20,6 +21,8 @@ export interface SavingsGoalListBudgets {
    * removes as if they never existed (#1068): still new, nothing names them.
    */
   unused?: ReadonlySet<string>;
+  /** What they need from this month's deposits and the next's (#1354). */
+  depositsNeeded?: DepositsNeeded;
   onEdit: (id: string, data: BudgetInput) => Promise<void>;
   /** Its Bills' row facts and edit (#1291): a budget among them is a Bill's row. */
   bills?: SavingsGoalListBills;

@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { goalsHref } from "@/components/goals/goals-href";
 import { LEDGER_GOALS_SUMMARY_COPY } from "@/components/ledger-detail/copy";
+import { DepositsNeededLine } from "@/components/ledger-detail/DepositsNeededLine";
 import {
   defaultLedgerTab,
   isLedgerTab,
@@ -86,6 +87,7 @@ export function LedgerFundingTabs({
   const overdrawingCount = [...(budgets?.bills?.facts.values() ?? [])].filter(
     ({ overdraws }) => overdraws,
   ).length;
+  const needed = budgets?.depositsNeeded;
   const hasBudgets = budgetCount > 0;
   // The goals carry their ledger, so the link needs no ledger to have loaded.
   const moreGoalsLedgerId =
@@ -139,6 +141,9 @@ export function LedgerFundingTabs({
         </TabsTab>
       </TabsList>
       <TabsPanel value="budgets-goals" className="flex flex-col gap-4">
+        {needed?.budgets !== undefined && (
+          <DepositsNeededLine kind="budgets" need={needed.budgets} />
+        )}
         <SavingsGoalListView
           {...listProps}
           limit={hasBudgets ? undefined : LEDGER_PAGE_GOAL_LIMIT}
@@ -152,7 +157,10 @@ export function LedgerFundingTabs({
           </Link>
         )}
       </TabsPanel>
-      <TabsPanel value="bills">
+      <TabsPanel value="bills" className="flex flex-col gap-4">
+        {needed?.bills !== undefined && (
+          <DepositsNeededLine kind="bills" need={needed.bills} />
+        )}
         <SavingsGoalListView {...listProps} lists="bills" />
       </TabsPanel>
     </TabsRoot>

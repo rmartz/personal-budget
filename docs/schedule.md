@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; and how a payment the Ledger couldn't cover is owed and repaid.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Deposits needed" lines total; and how a payment the Ledger couldn't cover is owed and repaid.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -75,6 +75,13 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
   deposits may collect ahead, is the second row of the same `projectFunding` call. An opening
   ("Already set aside") is money the record holds, not an allowance, so it lowers what its
   months collect.
+- **What a month still needs** (`neededFromDeposits`, summed by `depositsNeeded`): the Ledger
+  page's "Deposits needed for Bills" and "for Budgets" lines. Each record adds its allowance less
+  what earlier months' deposits already collected for that month. So a month's figure never moves
+  as its own deposits arrive, while next month's falls as money is collected ahead, and keeps its
+  value when the month turns. If a month ends short, the next one needs more, since a Bill's
+  allowance makes up what is missing. A Budget below zero adds only its monthly amount, which
+  repays it. One saved without a monthly amount or a cadence is left out, and Goals never count.
 - **The funding order** (`fundingTier`) sorts each collection pass: Bills due in the month the
   pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
   A Bill whose old schedule had a payment written in the month, on or before a mid-month

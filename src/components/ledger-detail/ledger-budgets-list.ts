@@ -8,6 +8,7 @@ import type {
 } from "@/components/savings-goals";
 import { billRowFactsById } from "@/lib/bills/bill-row";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
+import { depositsNeeded } from "@/lib/budgets/deposits-needed";
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
@@ -43,10 +44,12 @@ export function ledgerBudgetsList({
   bills,
 }: LedgerBudgetsListInput): SavingsGoalListBudgets {
   const posted = postedTransactions([...transactions], postedThrough);
+  const month = calendarDayMonth(postedThrough);
   return {
+    depositsNeeded: depositsNeeded(openBudgets, month),
     items: openBudgets,
     spent: budgetSpentAmounts(posted),
-    spentThisMonth: budgetSpentAmounts(posted, calendarDayMonth(postedThrough)),
+    spentThisMonth: budgetSpentAmounts(posted, month),
     unused,
     onEdit,
     ...(bills === undefined
@@ -61,7 +64,7 @@ export function ledgerBudgetsList({
               transactions,
               postedThrough,
             ),
-            hintMonth: calendarDayMonth(postedThrough),
+            hintMonth: month,
             onEdit: bills.onEdit,
           },
         }),
