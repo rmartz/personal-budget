@@ -122,7 +122,7 @@ describe("ledgerCounts — a sale the waiting deposits would prevent", () => {
       ...opened,
       makeDated("home", 2000, "2026-12-05", Expense),
       makeDated("trips", 2000, "2026-12-05", Expense),
-      makeDated("home", 600, "2026-12-20"),
+      makeDated("home", 1600, "2026-12-20"),
     ]).map(([target]) => target);
     expect(targets).toEqual([-400, -1000, 0]);
   });
