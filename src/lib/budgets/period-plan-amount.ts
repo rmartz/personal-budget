@@ -64,8 +64,11 @@ export function withAmount(
         bufferEnd,
     };
   };
+  // A period cut short by a month that never collected its amount stays cut.
   const whole = changedWith(
-    Math.max(periodCents, isLower ? ownUsed : before.ownCents),
+    isLower
+      ? Math.max(Math.min(periodCents, before.ownCents), ownUsed)
+      : Math.max(periodCents, before.ownCents),
   );
   const isCovered =
     heldBefore +

@@ -155,6 +155,37 @@ describe("computeLedgerGoalFunding — a raise no deposit has paid for (#1376)",
     expect(undone.left).toBe(100);
   });
 
+  it("shows what part of it was paid ahead once next month begins", () => {
+    const twice = (amount: number) => ({ amount, cadence: TWICE_MONTHLY });
+    const undone = figuresOn("2027-02-02", {
+      changes: [
+        ["2027-01-20", twice(50)],
+        ["2027-01-21", twice(100)],
+      ],
+      deposits: [["2027-01-22", 650]],
+      first: twice(100),
+      spending: [["2027-01-18", 100]],
+    });
+    expect(undone.left).toBe(200);
+  });
+
+  it("adds nothing when a period no deposit filled is lowered", () => {
+    const every2 = (amount: number) => ({
+      amount,
+      cadence: weeksCadence(2, CREATED, CREATED),
+    });
+    const short: Scenario = {
+      deposits: [["2027-04-02", 100]],
+      changes: [],
+      first: every2(120),
+    };
+    const { left } = figuresOn("2027-04-08", {
+      ...short,
+      changes: [["2027-04-08", every2(119.99)]],
+    });
+    expect(left).toBeLessThanOrEqual(figuresOn("2027-04-08", short).left);
+  });
+
   it("is forgotten once the amount is lowered below the first one", () => {
     const scenario: Scenario = {
       changes: [

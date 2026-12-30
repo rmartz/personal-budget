@@ -54,12 +54,17 @@ export function sameCadence(
   );
 }
 
-/** The goal with the settings it had before a change on `day`. */
+/**
+ * The goal with the settings it had before a change on `day`, for what
+ * settles before the change. A target or cap raised or removed that day
+ * applies already, as it does all day.
+ */
 export function goalBeforeChange<T extends GoalWithSettings>(
   goal: T,
   day: CalendarDay,
 ): T {
   const before = goal.priorSettings?.[day];
+  const target = goalSettingsOn(goal, day).targetAmount;
   return before === undefined
     ? goal
     : {
@@ -69,7 +74,10 @@ export function goalBeforeChange<T extends GoalWithSettings>(
         periodAmount: before.periodAmount,
         priority: before.priority,
         priorSettings: undefined,
-        targetAmount: before.targetAmount,
+        targetAmount:
+          before.targetAmount === undefined || target === undefined
+            ? undefined
+            : Math.max(before.targetAmount, target),
       };
 }
 

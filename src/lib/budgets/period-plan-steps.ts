@@ -1,7 +1,7 @@
 /**
  * How the ledger replay carries each Budget's period plan (`period-plan.ts`)
- * from day to day, into the next month and period. `period-plan-change.ts` carries
- * it through a change of its amount or how it repeats.
+ * from day to day, into the next month and period. `period-plan-change.ts`
+ * carries it through a change of its amount or how it repeats.
  */
 import {
   changedPlan,
@@ -54,20 +54,22 @@ function nextMonthRaise(
   state: ReplayState,
 ): WaitingRaise | undefined {
   const { forMonth } = state;
+  const { month, raise } = plan;
   const isUnpaid = unpaidRaise(goalId, plan, forMonth) !== undefined;
-  return plan.raise === undefined ||
+  if (
+    raise === undefined ||
     (!isUnpaid && shortCents(goalId, plan, forMonth) === 0)
-    ? undefined
-    : {
-        aheadAt: 0,
-        from: nextMonthPlan(goalId, plan.raise.from, state),
-        unpaidAt: isUnpaid
-          ? Math.min(
-              centsFor(forMonth, goalId, shiftIsoMonth(plan.month, 1)),
-              Math.max(plan.raise.from.ahead, plan.raise.aheadAt),
-            )
-          : undefined,
-      };
+  )
+    return undefined;
+  const collected = centsFor(forMonth, goalId, shiftIsoMonth(month, 1));
+  const unpaidAt = isUnpaid
+    ? Math.min(collected, Math.max(raise.from.ahead, raise.aheadAt))
+    : undefined;
+  return {
+    aheadAt: 0,
+    from: nextMonthPlan(goalId, raise.from, state, unpaidAt ?? collected),
+    unpaidAt,
+  };
 }
 
 /**
@@ -75,11 +77,14 @@ function nextMonthRaise(
  * period left or overspent stays the user's: the month collects as if that
  * period had spent exactly its amount, so spending never changes what a
  * Budget collects. What it never collected isn't owed to its periods.
+ * `collected` is how much of what the new month already collected is the
+ * plan's own: anything past it paid for a raise of the plan.
  */
 function nextMonthPlan(
   goalId: string,
   plan: PeriodPlan,
   state: ReplayState,
+  collected: number,
 ): PeriodPlan {
   const held = heldCents(goalId, plan.month, state);
   const lastDay = lastCalendarDayOfIsoMonth(plan.month);
@@ -96,10 +101,7 @@ function nextMonthPlan(
   const bufferEnd =
     buffer + allowance - periodCountIn(cadence, month) * periodCents;
   // It may have collected more ahead, before its amount or days changed.
-  const collects = Math.max(
-    allowance - freed,
-    centsFor(state.forMonth, goalId, month),
-  );
+  const collects = Math.max(allowance - freed, collected);
   // What the month doesn't need of either waits for the one after.
   const surplus = Math.max(0, freed + collects - allowance);
   return {
@@ -165,7 +167,12 @@ function planOn(
   const spent = state.balances.spent.get(goalId) ?? 0;
   let current = plan;
   while (current.month < calendarDayMonth(date))
-    current = nextMonthPlan(goalId, current, state);
+    current = nextMonthPlan(
+      goalId,
+      current,
+      state,
+      centsFor(state.forMonth, goalId, shiftIsoMonth(current.month, 1)),
+    );
   current = withPeriodStarted(
     withSpendingNoted(current, date, spent),
     date,

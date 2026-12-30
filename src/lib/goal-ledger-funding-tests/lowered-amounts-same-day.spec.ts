@@ -147,4 +147,26 @@ describe("computeLedgerGoalFunding — spending on the day of a change (#1376)",
       owed: 0,
     });
   });
+
+  it.each([
+    ["its amount", { amount: 99, cap: 50 }],
+    ["its cap", { amount: 100, cap: 40 }],
+  ])("adds nothing to a short week it begins by lowering %s", (_, change) => {
+    const cadence = weeksCadence(1, CREATED, CREATED);
+    const { left } = figuresOn("2027-02-01", {
+      changes: [["2027-02-01", { ...change, cadence }]],
+      first: { amount: 100, cadence, cap: 50 },
+      spending: [["2027-02-01", 150]],
+    });
+    expect(left).toBe(0);
+  });
+
+  it("keeps what it carried over when its cap is removed too", () => {
+    const { left } = figuresOn("2027-02-01", {
+      changes: [["2027-02-01", { amount: 99.99 }]],
+      deposits: [["2027-01-05", 1000]],
+      first: { amount: 100, cap: 0 },
+    });
+    expect(left).toBe(199.99);
+  });
 });

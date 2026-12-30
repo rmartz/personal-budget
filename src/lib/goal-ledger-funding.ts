@@ -3,6 +3,7 @@ import {
   budgetPeriods,
   capsCarryOverOnly,
   changeBudgets,
+  countPastCap,
   newCollectedCents,
   startBudgetDay,
   trimCollected,
@@ -196,7 +197,9 @@ export function computeLedgerGoalFunding(
     startBudgetDay(collected, goals, day.date, balances);
     // A record lowered today starts the day, and spends, as it stood before.
     for (const goal of loweredGoals(goals, day.date)) {
-      releasePastCaps([goalBeforeChange(goal, day.date)]);
+      const before = goalBeforeChange(goal, day.date);
+      countPastCap(collected, before, day.date, balances);
+      releasePastCaps([before]);
       for (const { cents } of takeSpendingBeforeChange(day, goal.id))
         spend(day.date, goal.id, cents);
     }

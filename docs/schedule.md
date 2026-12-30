@@ -167,10 +167,11 @@ and the opening money it no longer takes stays free (`editLedgerRecordIn`, `with
 - **Spending on the day of the change counts as made before it** (`takeSpendingBeforeChange`), for
   a lower amount, target or cap and for a new repeat, since changes are stored without a time. This
   is deliberate: it keeps money already spent from being given back. On the first day of a month or
-  period, money past the old carryover cap leaves before that. The cost is that overspending later
-  that day, which the old amount covered, shows as $0.00 left and not as spent ahead. Spending
-  recorded after a record was created or a Goal moved away that day still counts as made after the
-  change, since the freed money may already have gone there.
+  period, money past the carryover cap (the old or the new one, whichever is more) leaves before
+  that. The cost is that overspending later that day, which the old amount covered, shows as $0.00
+  left and not as spent ahead. Spending recorded after a record was created or a Goal moved away
+  that day still counts as made after the change, since the freed money may already have gone
+  there.
 - **A raise waits** (`raise`, `period-plan-raise.ts`): until a deposit, or money given back, pays
   any of it, this month or ahead for the next (`aheadAt`), the Budget follows the plan at the
   earlier amount in everything, new periods, new months and the carryover cap included. A deposit

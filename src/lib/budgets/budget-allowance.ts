@@ -6,7 +6,10 @@ import {
 import type { CadenceAllowance } from "@/lib/budgets/cadence-allowance";
 import { periodFigures } from "@/lib/budgets/period-figures";
 import type { ChangingState, PeriodPlans } from "@/lib/budgets/period-plan";
-import { periodHeadroomCents } from "@/lib/budgets/period-plan-cap";
+import {
+  periodHeadroomCents,
+  withExcessCounted,
+} from "@/lib/budgets/period-plan-cap";
 import {
   changePeriodPlans,
   startPeriodPlans,
@@ -95,6 +98,22 @@ export function startBudgetDay(
     balances,
     forMonth: collected.forMonth,
   });
+}
+
+/**
+ * Counts what `goal` holds past its carryover cap on `date` towards what its
+ * month has still to collect, if it has a period plan (`withExcessCounted`).
+ */
+export function countPastCap(
+  { forMonth, plans }: CollectedCents,
+  goal: BudgetLedgerSavingsGoal,
+  date: CalendarDay,
+  balances: GoalBalances,
+) {
+  const plan = plans.get(goal.id);
+  if (plan === undefined) return;
+  const state = { balances, forMonth };
+  plans.set(goal.id, withExcessCounted(goal, plan, date, state));
 }
 
 /**
