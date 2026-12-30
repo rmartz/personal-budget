@@ -96,7 +96,7 @@ export function countedBills(inputs: CountedBillsInputs): CountedBills {
   const primaryId = billPrimaryId(inputs);
   const enteredOn = oldestEntryDay(inputs);
   return {
-    nearby: placedOn(inputs, inputs.nearbyBillPayments ?? [], primaryId)
+    nearby: placedOn(inputs, inputs.nearbyBillPayments, primaryId)
       .filter(
         ({ date, due }) =>
           due === "after" || (enteredOn !== undefined && date >= enteredOn),
@@ -109,16 +109,6 @@ export function countedBills(inputs: CountedBillsInputs): CountedBills {
 
 function byDate(a: LedgerBillPayment, b: LedgerBillPayment): number {
   return a.date.localeCompare(b.date) || a.name.localeCompare(b.name);
-}
-
-/** The day an account's balance was entered, if it has one and it is known. */
-function entryDayOf(
-  { accountBalances, cashEnteredOn = {} }: CountedBillsInputs,
-  accountId: string,
-): CalendarDay | undefined {
-  return accountBalances[accountId] === undefined
-    ? undefined
-    : cashEnteredOn[accountId];
 }
 
 /** The payments Everyday still holds cash for: those that don't count as paid. */
@@ -171,7 +161,10 @@ function placedOn<Payment extends LedgerBillPayment>(
         primaryId,
       ) ?? primaryId;
     if (accountId === undefined) return [];
-    const enteredOn = entryDayOf(inputs, accountId);
+    const enteredOn =
+      accountBalances[accountId] === undefined
+        ? undefined
+        : cashEnteredOn[accountId];
     const mark = paidBillPayments[payment.id];
     const isPaidByEntryDay =
       enteredOn !== undefined && payment.date < enteredOn;

@@ -197,9 +197,11 @@ export async function deriveLiveMonth(
     ledgerFigures: counts.ledgers,
     outcome: outcomes[posture],
     posture,
-    // As Reconcile shows it, once there is a result.
+    // As Reconcile shows it, once there is a result. While no Ledger counts yet,
+    // all of it, so a nearby Bill it pays for (#1360) never makes the Ledgers
+    // look unused.
     scheduledDeposits:
-      result === undefined
+      result === undefined || counts.ledgers.length === 0
         ? counts.scheduledDeposits
         : result.scheduledDeposits?.amount,
     setup,

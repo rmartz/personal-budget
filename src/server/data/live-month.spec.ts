@@ -190,6 +190,66 @@ describe("deriveLiveMonth — paid Bills (#1352)", () => {
   });
 });
 
+describe("deriveLiveMonth — a Bill due just after the month (#1360)", () => {
+  /** Rent due December 1, and the Ledger's first deposit on `paidOn`. */
+  const withDeposit = (paidOn: string) => ({
+    budgetLedgerTransactions: {
+      everyday: {
+        pay: {
+          amount: 1500,
+          createdAt: "2026-10-01T12:00:00.000Z",
+          date: paidOn,
+          description: "Pay",
+          order: "V",
+          type: "deposit",
+        },
+        "rent_2026-12-01": {
+          amount: 1800,
+          billDueOn: "2026-12-01",
+          createdAt: "2026-10-01T12:00:00.000Z",
+          date: "2026-12-01",
+          description: "Rent",
+          goalId: "rent",
+          order: "V",
+          type: "expense",
+        },
+      },
+    },
+    reconciliationAccounts: {
+      checking: { name: "Pursue Checking", tier: "short-term" },
+    },
+    reconciliations: {
+      [NOVEMBER]: {
+        accountBalances: { checking: 2500 },
+        accountBalancesEnteredOn: { checking: "2026-11-01" },
+      },
+    },
+  });
+
+  it("holds it, apart from the month's own", async () => {
+    useUser(withDeposit("2026-10-01"));
+    const { bills, outcome } = await deriveNovember();
+    expect(bills.payments).toEqual([]);
+    expect(bills.nearby.map(({ id }) => id)).toEqual(["rent_2026-12-01"]);
+    expect(outcome.result).toMatchObject({
+      nearbyBills: {
+        held: [{ amount: 1800, id: "rent_2026-12-01" }],
+        stillToCome: 0,
+      },
+      tierTargets: { shortTerm: 1800 },
+    });
+  });
+
+  it("still says the Ledger's first deposit is scheduled when it pays for it", async () => {
+    useUser(withDeposit("2026-11-20"));
+    const { ledgerFigures, outcome, scheduledDeposits } =
+      await deriveNovember();
+    expect(ledgerFigures).toEqual([]);
+    expect(outcome.result?.scheduledDeposits).toBeUndefined();
+    expect(scheduledDeposits).toBe(1500);
+  });
+});
+
 describe("deriveLiveMonth — deposits scheduled for Ledgers (#1359)", () => {
   const novemberEnteredOn = (enteredOn: string) => ({
     budgetLedgerTransactions: {

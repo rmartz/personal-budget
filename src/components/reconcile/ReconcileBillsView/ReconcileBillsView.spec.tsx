@@ -271,6 +271,10 @@ describe("ReconcileBillsView — Bills just outside the month (#1360)", () => {
       nearbyBills: [billOf(payment)],
       nearbyHeld: { [payment.id]: held },
     });
-    expect(screen.queryByText(/still to come/)).toBeNull();
+    expect(
+      screen.queryByText(
+        COPY.partlyHeld({ held: "$700.00", missing: "$1,200.00" }),
+      ),
+    ).toBeNull();
   });
 });

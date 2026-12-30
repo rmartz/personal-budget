@@ -22,7 +22,7 @@ import {
   countsOnEntryDay,
   oldestEntryDay,
 } from "@/lib/reconciliation/ledgers-in-month";
-import { monthBills } from "@/lib/reconciliation/month-bills";
+import { listedBills } from "@/lib/reconciliation/month-bills";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
@@ -145,16 +145,10 @@ export function useReconciliation(
   const calculated = useMemo(() => calculateReconciliation(inputs), [inputs]);
 
   // From the same counting as the outcome, so the page lists what it held.
-  const { bills, nearbyBills } = useMemo(() => {
-    const {
-      nearby,
-      payments,
-      primaryAccountId: primary,
-    } = countedBills(inputs);
-    const listed = (own: typeof payments) =>
-      monthBills({ payments: own, primaryAccountId: primary }, inputs.accounts);
-    return { bills: listed(payments), nearbyBills: listed(nearby) };
-  }, [inputs]);
+  const { bills, nearbyBills } = useMemo(
+    () => listedBills(countedBills(inputs), inputs.accounts),
+    [inputs],
+  );
 
   const primaryAccountId =
     calculated.result?.primaryAccountId ?? chosenPrimaryAccountId;

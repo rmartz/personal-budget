@@ -44,7 +44,7 @@ export interface NearbyBillPayment extends LedgerBillPayment {
 }
 
 /** How many days of the next month a month holds Bills for. */
-export const NEARBY_DAYS_AFTER = 5;
+const NEARBY_DAYS_AFTER = 5;
 
 /**
  * The last day whose Bills `month` holds: the next month's 5th, since a user

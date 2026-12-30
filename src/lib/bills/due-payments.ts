@@ -70,12 +70,12 @@ export function billHorizon(today: CalendarDay): CalendarDay {
 /**
  * The multi-path update, relative to `users/{uid}`, that writes every Bill
  * payment due from its Bill's `nextDueOn` through `billHorizon`, and moves each
- * `nextDueOn` past that. Each payment is an expense dated on its due day for the Bill's period amount, whose `goalId` names the
- * Bill, under its own key (`billPaymentId`): one already stored is left as
- * it is, so writing twice changes nothing. A varying Bill's payments are
- * estimated. A closed or deleted Bill writes nothing, and a due day before a
- * Bill was created, or while it was closed, is passed over. Empty when
- * nothing is due.
+ * `nextDueOn` past that. Each payment is an expense dated on its due day for
+ * the Bill's period amount, whose `goalId` names the Bill, under its own key
+ * (`billPaymentId`): one already stored is left as it is, so writing twice
+ * changes nothing. A varying Bill's payments are estimated. A closed or deleted
+ * Bill writes nothing, and a due day before a Bill was created, or while it was
+ * closed, is passed over. Empty when nothing is due.
  *
  * @param goals - Every ledger's records.
  * @param transactions - The transactions of each ledger, by ledger id.

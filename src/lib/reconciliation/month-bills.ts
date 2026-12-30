@@ -109,3 +109,14 @@ export function monthBills(
     },
   );
 }
+
+/** The month's Bills, and those due just outside it (#1360), as listed. */
+export function listedBills(
+  { nearby, payments, primaryAccountId }: CountedBills,
+  accounts: readonly Pick<ReconciliationAccount, "id" | "name">[],
+): { bills: MonthBill[]; nearbyBills: MonthBill[] } {
+  return {
+    bills: monthBills({ payments, primaryAccountId }, accounts),
+    nearbyBills: monthBills({ payments: nearby, primaryAccountId }, accounts),
+  };
+}

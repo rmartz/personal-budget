@@ -29,6 +29,7 @@ function counted(overrides: Partial<CountedBillsInputs> = {}) {
     cardBalances: {},
     cards: [],
     chosenPrimaryAccountId: "early",
+    nearbyBillPayments: [],
     ...overrides,
   });
 }

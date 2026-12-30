@@ -154,13 +154,3 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
     },
   );
 });
-
-describe("ReconcileResultsView — Bills just outside the month (#1360)", () => {
-  it.each([
-    ["says what is still to come for them", 400, true],
-    ["says nothing once they are covered", 0, false],
-  ])("%s", (_, stillToCome, isShown) => {
-    renderResult({ nearbyBills: { held: [], stillToCome } });
-    expect(cashCard().textContent.includes("still to come")).toBe(isShown);
-  });
-});

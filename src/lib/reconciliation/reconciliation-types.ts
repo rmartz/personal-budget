@@ -74,10 +74,10 @@ export interface ReconciliationInputs {
   ledgers: ReconciliationLedgerFigures[];
   /**
    * The Bill payments due around the month (#1360). Everyday holds those of the
-   * next month's first days, and those due since the paying account's balance
-   * was entered (`countedBills`). Absent counts as none.
+   * next month's first days, and those from before the month due since the
+   * oldest balance was entered (`countedBills`).
    */
-  nearbyBillPayments?: NearbyBillPayment[];
+  nearbyBillPayments: NearbyBillPayment[];
   /**
    * The user's corrections to which Bill payments count as paid (#1352), by
    * transaction id. One with none, or one that has lapsed, goes by
@@ -108,8 +108,8 @@ export interface ReconciliationInputs {
   /** The month's recorded trades, as their cash moves. Absent counts as none. */
   recordedTradesThisMonth?: RecordedTradeCash[];
   /**
-   * What the scheduled deposits add to each Ledger's cash, by its id (#1360), so
-   * one that pays for a nearby Bill isn't counted twice.
+   * What the scheduled deposits add to each Ledger's cash, by its id (#1360),
+   * so one that pays for a nearby Bill isn't counted twice.
    */
   scheduledCash?: Record<string, number>;
   /**
@@ -140,7 +140,7 @@ export interface ScheduledDeposits {
 /** The Bill payments due just outside the month, and the cash there is. */
 export interface NearbyBills {
   /**
-   * What Everyday holds for each payment its Ledger hasn't paid yet, by
+   * What Everyday holds for each payment that doesn't count as paid, by
    * transaction id: less than its amount while some is still to come.
    */
   held: { amount: number; id: string }[];
@@ -191,10 +191,10 @@ export interface ReconciliationResult {
    */
   investmentMargin: number;
   /**
-   * Ledger cash portions at the month's end, earmarked in long-term cash,
-   * each less its Bill payments of the month (since #1291) and those due just
-   * outside it (since #1360), which Everyday holds or counts as paid. A ledger with less than those, or
-   * overspent, counts as zero.
+   * Ledger cash portions at the month's end, earmarked in long-term cash, each
+   * less its Bill payments of the month (since #1291) and those due just
+   * outside it (since #1360), which Everyday holds or counts as paid. A ledger
+   * with less than those, or overspent, counts as zero.
    */
   ledgerCash: number;
   /**
@@ -230,8 +230,9 @@ export interface ReconciliationResult {
   recordedSettlements?: AccountTrade[];
   /**
    * What is scheduled for the Ledgers through the month's end (#1359), less
-   * what of it pays for a nearby Bill (#1360), taken off `unallocatedCash`,
-   * and the part of it (`stillToCome`) the accounts don't hold yet. Absent when nothing is, and from months closed before it.
+   * what of it pays for a nearby Bill (#1360), taken off `unallocatedCash`, and
+   * the part of it (`stillToCome`) the accounts don't hold yet. Absent when
+   * nothing is, and from months closed before it.
    */
   scheduledDeposits?: ScheduledDeposits;
   /** Each tier's full target, before any cash gap lowers it. */

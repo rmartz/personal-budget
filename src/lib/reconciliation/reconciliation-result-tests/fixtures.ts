@@ -52,6 +52,7 @@ export function makeInputs(
         monthlyInvestmentTarget: 200,
       },
     ],
+    nearbyBillPayments: [],
     posture: Posture.Balanced,
     ...overrides,
   };

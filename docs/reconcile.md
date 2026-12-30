@@ -69,12 +69,14 @@ charged to a credit card is never held. None of them changes which account is in
 **Known limits**
 
 - A Bill due just before the month that clears late isn't held once every balance is entered after
-  its due day, and it has no Paid box to correct that.
+  its due day, and it has no Paid box to correct that. If the user had marked it not paid against
+  the paying account's balance, entering another account's again can drop that mark too.
 - With one of the balances' entry days unknown, no Bill due before the month is held.
 - A Ledger over its cash cap may have a Bill's money invested. This month sells nothing for it: the
   cash comes from what is unallocated or a smaller buy, and the rest shows as still to come. The
   next month counts the Bill as its own and recommends the Ledger's sale then, even if this month's
-  smaller buy already kept the cash.
+  smaller buy already kept the cash. The part of a scheduled deposit over the cap stays scheduled
+  beside the Bill, so what is unallocated can be understated.
 
 ## Deposits scheduled for Ledgers
 
