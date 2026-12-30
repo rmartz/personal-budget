@@ -64,7 +64,7 @@ Page notes give outcomes and next actions ("Sell before you make the transfers b
 
 ### Collapsed sections
 
-Collapsed sections ("Worked figures", "Advanced") hold calculations and power settings. They are collapsed by default and open automatically when something inside them is set.
+Collapsed sections ("Worked figures", "Advanced") hold calculations and power settings. They are collapsed by default and open automatically when something inside them is set, unless a line under the heading says what is set: the Bill dialog's stays collapsed over "Due Jan 1 · Paid from Thrift Checking" (`AdvancedSection`'s `summary`, #1349). An error inside always opens them.
 
 ## Page layout
 

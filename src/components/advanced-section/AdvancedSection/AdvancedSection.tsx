@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 
 import { ADVANCED_SECTION_COPY } from "@/components/advanced-section/AdvancedSection/AdvancedSection.copy";
 import {
@@ -15,6 +15,11 @@ export interface AdvancedSectionProps {
   hasValue: boolean;
   /** A field inside has an error: the section can't close, so it's seen. */
   hasError: boolean;
+  /**
+   * What the fields inside will save, shown while it is collapsed. A form
+   * that gives one leaves `hasValue` false: the line shows a value instead.
+   */
+  summary?: string;
   children: ReactNode;
 }
 
@@ -23,12 +28,15 @@ export interface AdvancedSectionProps {
  * in it: a ledger's cash cap and starting balances (#1104), a credit card's
  * due day and reserve account. A value opens it, and clearing the value
  * leaves it open; it can still be closed by hand, unless a field in it has
- * an error. A form's add and edit dialogs share it, so the two lay out
- * alike (#1101).
+ * an error. An error opens it too, and fixing the error leaves it open. With
+ * a `summary` it stays collapsed over its values and says them instead, as
+ * the Bill dialog's does (#1349). A form's add and edit dialogs share it, so
+ * the two lay out alike (#1101).
  */
 export function AdvancedSection({
   hasValue,
   hasError,
+  summary,
   children,
 }: AdvancedSectionProps) {
   const [expanded, setExpanded] = useState(hasValue);
@@ -38,22 +46,33 @@ export function AdvancedSection({
     setHadValue(hasValue);
     if (hasValue) setExpanded(true);
   }
-  const open = hasError || expanded;
+  // An error's section stays open as the user fixes it.
+  if (hasError && !expanded) setExpanded(true);
+  const summaryId = useId();
+  const showsSummary = !expanded && summary !== undefined && summary !== "";
   return (
     <Collapsible
-      open={open}
-      onOpenChange={(next) => {
-        setExpanded(next);
-      }}
+      open={expanded}
+      onOpenChange={setExpanded}
       className="flex flex-col gap-4"
     >
-      <CollapsibleTrigger className="group flex w-fit items-center gap-1 rounded-sm text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <ChevronRight
-          aria-hidden="true"
-          className="size-4 transition-transform group-data-[panel-open]:rotate-90"
-        />
-        {ADVANCED_SECTION_COPY.title}
-      </CollapsibleTrigger>
+      <div className="flex flex-col gap-1">
+        <CollapsibleTrigger
+          aria-describedby={showsSummary ? summaryId : undefined}
+          className="group flex w-fit items-center gap-1 rounded-sm text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ChevronRight
+            aria-hidden="true"
+            className="size-4 transition-transform group-data-[panel-open]:rotate-90"
+          />
+          {ADVANCED_SECTION_COPY.title}
+        </CollapsibleTrigger>
+        {showsSummary && (
+          <p id={summaryId} className="pl-5 text-xs text-muted-foreground">
+            {summary}
+          </p>
+        )}
+      </div>
       <CollapsibleContent className="flex flex-col gap-4">
         {children}
       </CollapsibleContent>

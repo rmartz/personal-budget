@@ -2,6 +2,23 @@ import type { BillRepeat } from "@/lib/bills/bill-repeat";
 import { formatOrdinal } from "@/lib/formatters";
 
 export const BILL_DIALOG_COPY = {
+  /** What the fields under Advanced will save, those that have a value. */
+  advancedSummary: ({
+    due,
+    paidFrom,
+    setAside,
+  }: {
+    due: string | undefined;
+    paidFrom: string | undefined;
+    setAside: string | undefined;
+  }) =>
+    [
+      due === undefined ? undefined : `Due ${due}`,
+      setAside === undefined ? undefined : `${setAside} set aside`,
+      paidFrom,
+    ]
+      .filter((part) => part !== undefined)
+      .join(" · "),
   amountInvalid: "Enter an amount above zero.",
   amountLabel: "Amount",
   amountTabsLabel: "How much each payment is",
@@ -29,6 +46,8 @@ export const BILL_DIALOG_COPY = {
   nextDueDefault: ({ day }: { day: string }) => `${day} unless you pick a day.`,
   nextDueInvalid: "Enter a date.",
   nextDueLabel: "Next due",
+  /** In `advancedSummary` until the Accounts and cards load. */
+  paidFromLoading: "Paid from is still loading",
   repeatLabel: "Repeats",
   repeatOptions: {
     halfYear: "Every 6 months",

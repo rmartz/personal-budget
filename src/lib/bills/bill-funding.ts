@@ -1,7 +1,8 @@
 /**
  * The funding figures a Bill's dialog and row show (#1291, design sections
- * 1a and 4a), always read from `projectFunding`, never from the steady
- * amount alone: the allowance can stay above it for months.
+ * 1a and 4a). What it collects is always read from `projectFunding`, never
+ * from the steady amount alone: the allowance can stay above it for months.
+ * The steady amount is what it costs (`monthlyCost`).
  */
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import {
@@ -10,6 +11,7 @@ import {
   type FundingMonth,
   projectFunding,
   proratedSetAsideCents,
+  steadyMonthlyCents,
 } from "@/lib/schedule";
 
 // How far ahead a hint looks for a change in the allowance: past a yearly
@@ -22,6 +24,20 @@ const HINT_MONTHS = 36;
  */
 export function billCapAmount(cadence: Cadence, periodAmount: number): number {
   return capCents(cadence, dollarsToWholeCents(periodAmount)) / 100;
+}
+
+/**
+ * What a Bill costs a month on average, whatever it has set aside: its amount
+ * times its payments a year, over 12. Undefined for a monthly Bill, whose
+ * amount says it (#1349).
+ */
+export function monthlyCost(
+  cadence: Cadence,
+  periodAmount: number,
+): number | undefined {
+  return cadence.unit === "month" && cadence.every === 1
+    ? undefined
+    : steadyMonthlyCents(cadence, dollarsToWholeCents(periodAmount)) / 100;
 }
 
 /**

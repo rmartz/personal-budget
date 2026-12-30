@@ -95,7 +95,8 @@ Good to know:
   for each card balance. Changing Gas to 6 makes Thrift Checking Primary: Rent
   stops naming it, and no row moves.
 - **To see a Bill's payment post without waiting,** set the Bill's
-  **Next due** to tomorrow, then edit it to today.
+  **Next due** (under **Advanced** on a monthly one) to tomorrow, then edit it to
+  today.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
   a day never changes a balance.

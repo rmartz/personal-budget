@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   defaultSetAside,
   fundingHint,
+  monthlyCost,
   settledFrom,
 } from "@/lib/bills/bill-funding";
 import type { Cadence, FundingMonth } from "@/lib/schedule";
@@ -116,5 +117,27 @@ describe("settledFrom (#1291)", () => {
 
   it("is -1 when the last amount doesn't hold for a year", () => {
     expect(settledFrom(months([16000], 10000, 11))).toBe(-1);
+  });
+});
+
+describe("monthlyCost (#1349)", () => {
+  const anchorOn = "2027-03-03";
+  it.each([
+    ["every 6 months", { anchorOn, every: 6, unit: "month" }, 100],
+    ["yearly", { anchorOn, every: 12, unit: "month" }, 50],
+    [
+      "twice a month",
+      { anchorOn, every: 1, secondDay: 18, unit: "twiceMonthly" },
+      1200,
+    ],
+    ["every 2 weeks", { anchorOn, every: 2, unit: "week" }, 1304.44],
+  ] as const)("spreads a $600 payment %s", (_name, cadence, cost) => {
+    expect(monthlyCost(cadence, 600)).toBe(cost);
+  });
+
+  it("is left out for a monthly Bill", () => {
+    expect(
+      monthlyCost({ anchorOn, every: 1, unit: "month" }, 600),
+    ).toBeUndefined();
   });
 });

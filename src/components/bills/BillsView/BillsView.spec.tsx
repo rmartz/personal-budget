@@ -14,7 +14,10 @@ import {
   BillsView,
   type BillsViewProps,
 } from "@/components/bills/BillsView";
-import { BILL_PAID_FROM_COPY } from "@/components/bills/copy";
+import {
+  BILL_FUNDING_COPY,
+  BILL_PAID_FROM_COPY,
+} from "@/components/bills/copy";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 
@@ -64,14 +67,43 @@ describe("BillsView", () => {
   });
 
   it.each([
-    ["Ledger", COPY.ledger({ name: "Pets" })],
+    [
+      "Ledger and period",
+      COPY.ledger({
+        name: "Pets",
+        repeat: BILL_DIALOG_COPY.repeatOptions.halfYear,
+      }),
+    ],
     ["next due date", COPY.due({ day: "Feb 10" })],
     ["amount", "$600.00"],
     ["paid from", BILL_PAID_FROM_COPY.primary],
-    ["period", BILL_DIALOG_COPY.repeatOptions.halfYear],
+    ["monthly cost", BILL_FUNDING_COPY.aboutMonthly({ amount: "$100" })],
   ])("gives a Bill's %s", (_name, text) => {
     renderView();
     expect(rowOf("Vet Plan")).toContain(text);
+  });
+
+  it("gives no monthly cost for a monthly Bill, whose amount says it", () => {
+    const monthly = makeBillEntry({
+      bill: {
+        cadence: { anchorOn: "2027-02-01", every: 1, unit: "month" },
+        name: "Phone",
+      },
+    });
+    renderView({ bills: [monthly] });
+    expect(rowOf("Phone")).not.toContain(
+      BILL_FUNDING_COPY.aboutMonthly({ amount: "$600" }),
+    );
+  });
+
+  it("gives a monthly cost under a dollar in cents, not as $0", () => {
+    const small = makeBillEntry({
+      bill: { name: "Domain", periodAmount: 1.5 },
+    });
+    renderView({ bills: [small] });
+    expect(rowOf("Domain")).toContain(
+      BILL_FUNDING_COPY.aboutMonthly({ amount: "$0.25" }),
+    );
   });
 
   it("gives the year of a payment that could be taken for this year's", () => {

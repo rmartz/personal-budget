@@ -6,9 +6,9 @@ import { ADVANCED_SECTION_COPY } from "@/components/advanced-section/AdvancedSec
 
 afterEach(cleanup);
 
-function section(hasValue: boolean, hasError = false) {
+function section(hasValue: boolean, hasError = false, summary?: string) {
   return (
-    <AdvancedSection hasValue={hasValue} hasError={hasError}>
+    <AdvancedSection hasValue={hasValue} hasError={hasError} summary={summary}>
       <p>Inside</p>
     </AdvancedSection>
   );
@@ -47,6 +47,24 @@ describe("AdvancedSection", () => {
     render(section(true));
     fireEvent.click(trigger());
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("stays open once the error is fixed", () => {
+    const { rerender } = render(section(false, true));
+    rerender(section(false));
+    expect(screen.getByText("Inside")).toBeDefined();
+  });
+
+  it("says its summary with its button while collapsed", () => {
+    render(section(false, false, "Due Feb 1"));
+    const described = trigger().getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(described)?.textContent).toBe("Due Feb 1");
+  });
+
+  it("leaves the summary out while open", () => {
+    render(section(false, false, "Due Feb 1"));
+    fireEvent.click(trigger());
+    expect(screen.queryByText("Due Feb 1")).toBeNull();
   });
 
   it("opens and stays open on an error", () => {
