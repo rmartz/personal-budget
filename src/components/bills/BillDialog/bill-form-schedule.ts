@@ -21,7 +21,7 @@ import type { Cadence } from "@/lib/schedule";
 /** What the schedule fields hold. */
 interface ScheduleFields {
   repeat: BillRepeat;
-  /** A new Bill's first due day; an edited one's next, from today on. */
+  /** "Next due": the day typed on a new Bill, or an edited one's next from today on. */
   firstDue: string;
   secondDay: string;
 }

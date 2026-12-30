@@ -141,7 +141,7 @@ Good to know:
   can attach the file with Claude in Chrome's `file_upload`, on the hidden file
   input beside the button.
 - **To see a Bill due on the 31st that is next due in a shorter month,** create a
-  quarterly Bill first due February 28th, then use the same export and restore to
+  quarterly Bill next due February 28th, then use the same export and restore to
   set its `cadence.anchorOn` (under `budgetLedgerSavingsGoals/<ledger>/<id>`) to
   August 31st. A new Bill's next due day is always its first, so the app can't
   create one directly.

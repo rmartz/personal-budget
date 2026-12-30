@@ -12,9 +12,6 @@ export const BILL_DIALOG_COPY = {
   estimatedAmountHint:
     "Each payment uses this until you enter the actual amount, which becomes the new estimate.",
   estimatedAmountLabel: "Estimated amount",
-  firstDueBeforeToday: "The first payment can't be due before today.",
-  firstDueInvalid: "Enter a date.",
-  firstDueLabel: "First due",
   fixedHint: "Every payment is this amount.",
   fixedLabel: "Same every time",
   monthEndKept: ({ day }: { day: number }) =>
@@ -27,6 +24,7 @@ export const BILL_DIALOG_COPY = {
     "Each payment is written to the Ledger ahead of its due day. The Ledger sets money aside for it every month.",
   newTitle: "New Bill",
   nextDueBeforeToday: "The next payment can't be due before today.",
+  nextDueInvalid: "Enter a date.",
   nextDueLabel: "Next due",
   repeatLabel: "Repeats",
   repeatOptions: {

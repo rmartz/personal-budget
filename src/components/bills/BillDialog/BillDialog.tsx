@@ -126,7 +126,6 @@ export function BillDialog({
           <BillScheduleFields
             idPrefix={baseId}
             repeat={form.repeat}
-            isEdit={isEdit}
             firstDue={form.firstDue}
             monthEndDay={monthEndDueDay(form)}
             secondDay={form.secondDay}

@@ -41,12 +41,12 @@ function fill(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
-/** A $600 Bill due every 6 months, first due in March. */
+/** A $600 Bill due every 6 months, next due in March. */
 function fillInsurance() {
   fill(BILL_DIALOG_COPY.nameLabel, "Car Insurance");
   fill(BILL_DIALOG_COPY.estimatedAmountLabel, "600");
   fill(BILL_DIALOG_COPY.repeatLabel, "halfYear");
-  fill(BILL_DIALOG_COPY.firstDueLabel, "2027-03-03");
+  fill(BILL_DIALOG_COPY.nextDueLabel, "2027-03-03");
 }
 
 function submit() {
@@ -122,7 +122,7 @@ describe("BillDialog (#1291)", () => {
   it.each([
     BILL_DIALOG_COPY.nameLabel,
     BILL_DIALOG_COPY.estimatedAmountLabel,
-    BILL_DIALOG_COPY.firstDueLabel,
+    BILL_DIALOG_COPY.nextDueLabel,
   ])("requires %s", (field) => {
     renderDialog({ freeMoney: 0 });
     submit();
@@ -137,14 +137,12 @@ describe("BillDialog (#1291)", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("refuses a new Bill first due before today", () => {
+  it("refuses a new Bill next due before today", () => {
     renderDialog({ freeMoney: 0 });
     fillInsurance();
-    fill(BILL_DIALOG_COPY.firstDueLabel, "2027-01-01");
+    fill(BILL_DIALOG_COPY.nextDueLabel, "2027-01-01");
     submit();
-    expect(
-      screen.getByText(BILL_DIALOG_COPY.firstDueBeforeToday),
-    ).toBeDefined();
+    expect(screen.getByText(BILL_DIALOG_COPY.nextDueBeforeToday)).toBeDefined();
   });
 
   it("keeps the amount when the tab changes", () => {

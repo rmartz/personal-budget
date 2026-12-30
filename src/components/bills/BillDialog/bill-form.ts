@@ -102,17 +102,13 @@ export function billFormErrors(
     ...(form.firstDue === ""
       ? {
           firstDue: FORM_ERRORS_COPY.requiredField({
-            field: isEdit ? COPY.nextDueLabel : COPY.firstDueLabel,
+            field: COPY.nextDueLabel,
           }),
         }
       : !isCalendarDay(form.firstDue)
-        ? { firstDue: COPY.firstDueInvalid }
+        ? { firstDue: COPY.nextDueInvalid }
         : form.firstDue < today && form.firstDue !== form.loaded?.firstDue
-          ? {
-              firstDue: isEdit
-                ? COPY.nextDueBeforeToday
-                : COPY.firstDueBeforeToday,
-            }
+          ? { firstDue: COPY.nextDueBeforeToday }
           : {}),
     ...(form.repeat === "twiceMonthly" &&
     isCalendarDay(form.firstDue) &&

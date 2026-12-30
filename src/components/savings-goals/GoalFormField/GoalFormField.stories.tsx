@@ -45,7 +45,7 @@ export const EmptyIsZero: Story = {
 /** An empty date says what to choose. */
 export const EmptyDate: Story = {
   args: {
-    label: "First due",
+    label: "Next due",
     placeholder: "Select due date",
     type: "date",
     value: "",

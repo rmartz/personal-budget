@@ -59,8 +59,8 @@ describe("GoalFormField", () => {
   it("shows an empty date field's placeholder", () => {
     render(
       <GoalFormField
-        id="bill-first-due"
-        label="First due"
+        id="bill-next-due"
+        label="Next due"
         type="date"
         placeholder="Select due date"
         value=""

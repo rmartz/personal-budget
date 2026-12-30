@@ -30,9 +30,9 @@ const errorsOf = (form: BillForm, isEdit = false) =>
   billFormErrors(form, isEdit, TODAY, undefined, String);
 
 describe("billFormErrors (#1291)", () => {
-  it("refuses a new Bill first due before today", () => {
+  it("refuses a new Bill next due before today", () => {
     expect(errorsOf({ ...rent, firstDue: "2026-12-01" }).firstDue).toBe(
-      BILL_DIALOG_COPY.firstDueBeforeToday,
+      BILL_DIALOG_COPY.nextDueBeforeToday,
     );
   });
 

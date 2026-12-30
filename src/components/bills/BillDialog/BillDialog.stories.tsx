@@ -123,7 +123,6 @@ function renderMonthEndDay(monthEndDay: MonthEndDueDay) {
     <BillScheduleFields
       idPrefix="bill"
       repeat="month"
-      isEdit
       firstDue="2027-02-28"
       monthEndDay={monthEndDay}
       secondDay=""
