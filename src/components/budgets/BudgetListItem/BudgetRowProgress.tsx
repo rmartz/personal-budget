@@ -51,10 +51,12 @@ export function BudgetRowProgress({
       ? // Only a budget saved before allowances lacks both amounts, and
         // every such budget has a cap; the read refuses one with neither.
         COPY.capValueText(figures.fundedPercent, cap ?? COPY.uncappedLabel)
-      : COPY.monthlyValueText(
-          figures.fundedPercent,
-          formatCurrency(nextMonthTarget),
-        );
+      : nextMonthTarget <= 0
+        ? COPY.nextMonthCoveredValueText
+        : COPY.monthlyValueText(
+            figures.fundedPercent,
+            formatCurrency(nextMonthTarget),
+          );
 
   return (
     <div

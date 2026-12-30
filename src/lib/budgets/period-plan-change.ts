@@ -75,26 +75,35 @@ function spendingKept(
   const left = plannedLeftCents(goalId, before, date, state);
   const used = before.periodCents - left;
   // Moving its days frees money for the next months, not to spend, or moving
-  // them there and back would add to what is left each time.
-  const mostFreed = sameCadence(before.cadence, cadence)
-    ? before.surplus
-    : Infinity;
+  // them there and back would add to what is left each time. What a lower
+  // amount frees is left to spend, whether or not the days move with it.
+  const freedByMove = (spentAlready: number) =>
+    sameCadence(before.cadence, cadence)
+      ? before.surplus
+      : Math.max(
+          0,
+          heldCents(goalId, calendarDayMonth(date), state) +
+            spentAlready -
+            firstMonthNeedCents(cadence, before.periodCents, date),
+        );
   if (start <= startBefore)
     return {
-      mostFreed,
+      mostFreed: freedByMove(used),
       spentAlready: used,
       // Its old period may start today, which `before` doesn't count yet.
       spentBefore:
         startBefore === before.periodStart ? before.spentBefore : spent,
       spentByDay,
     };
-  const spentBefore = spentWhenBegan(spentByDay, start, spent);
-  const spentSince = spent - spentBefore;
+  const spentAtStart = spentWhenBegan(spentByDay, start, spent);
+  const spentSince = spent - spentAtStart;
   const aheadBefore = Math.max(0, -(left + spentSince));
+  const spentAlready = Math.min(used, spentSince + aheadBefore);
   return {
-    mostFreed,
-    spentAlready: Math.min(used, spentSince + aheadBefore),
-    spentBefore,
+    mostFreed: freedByMove(spentAlready),
+    spentAlready,
+    // An earlier move may have kept spending on a period before this one.
+    spentBefore: Math.max(before.spentBefore, spentAtStart),
     spentByDay,
   };
 }

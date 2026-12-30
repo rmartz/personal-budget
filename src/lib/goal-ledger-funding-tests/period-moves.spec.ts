@@ -8,6 +8,7 @@ import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import {
   makeDeposit,
   makeGoal,
+  makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
 import type { Cadence } from "@/lib/schedule";
 
@@ -101,5 +102,92 @@ describe("computeLedgerGoalFunding — days moved and moved back (#1307)", () =>
       replayMoved(usual, other, [], "2027-03-31").funded ?? NaN,
       2,
     );
+  });
+});
+
+describe("computeLedgerGoalFunding — what moving its days leaves to spend (#1307)", () => {
+  /** What a Budget with one or more changes has left on `through`. */
+  function leftOn(
+    settings: readonly [CalendarDay, Cadence, number][],
+    through: CalendarDay,
+    cap?: number,
+    spending: readonly [CalendarDay, number][] = [],
+  ) {
+    const at = ([, cadence, periodAmount]: (typeof settings)[number]) => ({
+      cadence,
+      periodAmount,
+      priority: 1,
+      ...(cap === undefined ? {} : { targetAmount: cap }),
+    });
+    const [first] = settings;
+    const last = settings.at(-1);
+    if (first === undefined || last === undefined) return undefined;
+    const budget = makeGoal({
+      createdAt: first[0],
+      id: "groceries",
+      openingAmount: budgetOpeningCost(
+        { cadence: first[1], periodAmount: first[2] },
+        first[0],
+      ),
+      priorSettings: Object.fromEntries(
+        settings.slice(1).flatMap(([day], index) => {
+          const before = settings[index];
+          return before === undefined ? [] : [[day, at(before)]];
+        }),
+      ),
+      refills: true,
+      ...at(last),
+    });
+    if (cap === undefined) delete budget.targetAmount;
+    return computeLedgerGoalFunding(
+      [budget],
+      [
+        makeDeposit(first[0], 50_000),
+        ...spending.map(([day, amount]) =>
+          makeGoalPurchase("groceries", day, amount),
+        ),
+      ],
+      undefined,
+      calendarDayMonth(through),
+      through,
+    ).periods["groceries"]?.availableAmount;
+  }
+
+  it("leaves what a lower amount frees when the days move with it", () => {
+    const mondays = weeksCadence(1, "2027-01-04", CREATED);
+    const sundays = weeksCadence(1, "2027-01-10", "2027-01-12");
+    expect(
+      leftOn(
+        [
+          [CREATED, mondays, 100],
+          ["2027-01-12", sundays, 10],
+        ],
+        "2027-01-12",
+      ),
+    ).toBe(452.16);
+  });
+
+  it("keeps what is left under a cap when its days move twice", () => {
+    const days = (first: number, second: number) =>
+      twiceMonthlyCadence(first, second, "2027-01-06");
+    expect(
+      leftOn(
+        [
+          ["2027-01-06", days(10, 28), 100],
+          ["2027-02-03", days(10, 11), 100],
+          ["2027-02-05", days(13, 19), 100],
+        ],
+        "2027-02-05",
+        0,
+        [
+          ["2027-01-11", 2.15],
+          ["2027-01-19", 26.74],
+          ["2027-01-21", 65.69],
+          ["2027-01-23", 59.85],
+          ["2027-01-25", 16.74],
+          ["2027-02-02", 9.09],
+        ],
+      ),
+    ).toBe(19.74);
   });
 });

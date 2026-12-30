@@ -121,6 +121,16 @@ describe("BudgetListItemView — a Budget that repeats faster (#1307)", () => {
     expect(screen.getByText(COPY.collectingLabel("$217.41"))).toBeDefined();
   });
 
+  it("shows a full bar when next month needs nothing more", () => {
+    renderRow(makeWeekly({ period: { ...ahead, nextMonthTarget: 0 } }));
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(
+      COPY.nextMonthCoveredValueText,
+    );
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
+      "100",
+    );
+  });
+
   it("shows its weekly amount and what that is a month", () => {
     renderRow(makeWeekly());
     expect(

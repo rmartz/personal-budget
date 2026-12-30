@@ -119,14 +119,14 @@ function periodBudgetFigures(
   month: string,
 ): BudgetFigures {
   const collectingCents = collectingCentsAfter(budget, month);
+  const targetCents = dollarsToWholeCents(period.nextMonthTarget);
   return {
     availableAmount: period.availableAmount,
     carriedOverAmount: period.carriedOverAmount,
     collectingAmount: collectingCents / 100,
-    fundedPercent: wholePercent(
-      collectingCents,
-      dollarsToWholeCents(period.nextMonthTarget),
-    ),
+    // Next month may need nothing more, once moving its days freed enough.
+    fundedPercent:
+      targetCents > 0 ? wholePercent(collectingCents, targetCents) : 100,
     nextMonthAmount: collectingCents / 100,
     spentAheadAmount: Math.max(0, -period.availableAmount),
     spentAheadPercent: 0,
