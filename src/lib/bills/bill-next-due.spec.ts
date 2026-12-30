@@ -58,6 +58,7 @@ describe("withDayOfMonth (#1340)", () => {
     const quarterly = withDayOfMonth(
       { anchorOn: "2027-02-28", every: 3, unit: "month" },
       31,
+      "2027-02-10",
     );
     expect([
       nextDueDay(quarterly, "2027-02-10"),
@@ -71,6 +72,15 @@ describe("withDayOfMonth (#1340)", () => {
       every: 12,
       unit: "month",
     } as const;
-    expect(withDayOfMonth(yearly, 31)).toEqual(yearly);
+    expect(withDayOfMonth(yearly, 31, "2027-02-10")).toEqual(yearly);
+  });
+
+  it("falls back to the due day when an earlier month's payment is still to come", () => {
+    const monthly = {
+      anchorOn: "2027-02-28",
+      every: 1,
+      unit: "month",
+    } as const;
+    expect(withDayOfMonth(monthly, 31, "2027-01-10")).toEqual(monthly);
   });
 });

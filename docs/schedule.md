@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; and how a payment the Ledger couldn't cover is owed and repaid.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -107,9 +107,11 @@ moved anchor) it deletes every payment that hasn't posted, edited ones too, whic
 dialog says first (a skipped one is written again if the new schedule has its day), and moves
 `nextDueOn` to the new schedule's first due day from today. Either
 way it then calls the same endpoint. The Edit dialog shows the next due day from today, not the
-anchor (`nextDueOf`), and saves the stored cadence untouched unless a schedule field changes. A
-Bill due on the 31st stays on it when its next payment falls in a shorter month
-(`withDayOfMonth`). Deleting a Bill deletes its payments dated after today.
+anchor (`nextDueOf`), and saves the stored cadence untouched unless a schedule field changes. When
+its next payment falls in a shorter month, a Bill due on the 31st stays on it and the dialog says
+so. If only how often it repeats changes, it still does, unless that would put a payment before
+the date shown: then that date becomes the anchor (`withDayOfMonth`). Deleting a Bill deletes its
+payments dated after today.
 Editing one payment's amount on a varying Bill (`paymentEditIn`, in `updateTransaction`) makes
 it the Bill's amount from today on, unless a later payment already holds an actual (no estimate
 mark, posted or not), and the Bill's unedited payments after it follow, in the same write; a

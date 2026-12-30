@@ -1,4 +1,5 @@
 import type { BillRepeat } from "@/lib/bills/bill-repeat";
+import { formatOrdinal } from "@/lib/formatters";
 
 export const BILL_DIALOG_COPY = {
   amountInvalid: "Enter an amount above zero.",
@@ -16,6 +17,8 @@ export const BILL_DIALOG_COPY = {
   firstDueLabel: "First due",
   fixedHint: "Every payment is this amount.",
   fixedLabel: "Same every time",
+  monthEndNote: ({ day }: { day: number }) =>
+    `Due on the ${formatOrdinal(day)} or the last day of a shorter month.`,
   nameLabel: "Name",
   namePlaceholder: "e.g. Car Insurance",
   newDescription:

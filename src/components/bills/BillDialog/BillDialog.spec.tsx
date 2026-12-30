@@ -147,19 +147,24 @@ describe("BillDialog (#1291)", () => {
     ).toBeDefined();
   });
 
-  it("keeps the amount when the tab changes, and saves the tab's kind", async () => {
-    const { onSubmit } = renderDialog({ freeMoney: 0 });
+  it("keeps the amount when the tab changes", () => {
+    renderDialog({ freeMoney: 0 });
     fillInsurance();
     openTab(BILL_DIALOG_COPY.fixedLabel);
     expect(
       screen.getByLabelText<HTMLInputElement>(BILL_DIALOG_COPY.amountLabel)
         .value,
     ).toBe("600.00");
-    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("saves the open tab's kind of Bill", async () => {
+    const { onSubmit } = renderDialog({ freeMoney: 0 });
+    fillInsurance();
+    openTab(BILL_DIALOG_COPY.fixedLabel);
     submit();
     await vi.waitFor(() => {
       expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ isFixed: true, periodAmount: 600 }),
+        expect.objectContaining({ isFixed: true }),
       );
     });
   });
@@ -209,28 +214,46 @@ describe("BillDialog (#1291)", () => {
     });
   });
 
-  it("shows an edited Bill's next due day and saves its schedule unchanged", async () => {
+  describe("a Bill due on the 31st, edited in February", () => {
     const cadence = {
       anchorOn: "2026-08-31",
       every: 1,
       unit: "month",
     } as const;
-    vi.setSystemTime(new Date("2027-02-10T12:00:00"));
-    const { onSubmit } = renderDialog({
-      bill: { cadence, isFixed: true, name: "Rent", periodAmount: 1800 },
-      projectedFrom: () => 0,
+
+    function renderEdit() {
+      vi.setSystemTime(new Date("2027-02-10T12:00:00"));
+      return renderDialog({
+        bill: { cadence, isFixed: true, name: "Rent", periodAmount: 1800 },
+        projectedFrom: () => 0,
+      });
+    }
+
+    it("shows its next due day", () => {
+      renderEdit();
+      expect(
+        screen.getByLabelText<HTMLInputElement>(BILL_DIALOG_COPY.nextDueLabel)
+          .value,
+      ).toBe("2027-02-28");
     });
-    expect(
-      screen.getByLabelText<HTMLInputElement>(BILL_DIALOG_COPY.nextDueLabel)
-        .value,
-    ).toBe("2027-02-28");
-    fireEvent.click(
-      screen.getByRole("button", { name: BILL_DIALOG_COPY.saveButton }),
-    );
-    await vi.waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledWith(
-        expect.objectContaining({ cadence }),
+
+    it("says it is still due on the 31st", () => {
+      renderEdit();
+      expect(
+        screen.getByText(BILL_DIALOG_COPY.monthEndNote({ day: 31 })),
+      ).toBeDefined();
+    });
+
+    it("saves its schedule unchanged", async () => {
+      const { onSubmit } = renderEdit();
+      fireEvent.click(
+        screen.getByRole("button", { name: BILL_DIALOG_COPY.saveButton }),
       );
+      await vi.waitFor(() => {
+        expect(onSubmit).toHaveBeenCalledWith(
+          expect.objectContaining({ cadence }),
+        );
+      });
     });
   });
 

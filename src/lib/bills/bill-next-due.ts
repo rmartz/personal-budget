@@ -45,21 +45,32 @@ export function nextDueOf(cadence: Cadence, today: CalendarDay): NextDue {
 }
 
 /**
- * `cadence`, anchored on its next due day, moved to an anchor that keeps
- * `dayOfMonth`: a Bill due on the 31st whose next payment is February 28th
- * stays on the 31st. The anchor is the latest month of its cycle, up to a
- * year back, that has that day, or the due day itself when none does.
+ * `cadence`, anchored on its next due day from `today`, moved to an anchor
+ * that keeps `dayOfMonth`: a Bill due on the 31st whose next payment is
+ * February 28th stays on the 31st. The anchor is the latest month of its
+ * cycle, up to a year back, that has that day and leaves the next due day
+ * where it is. When none does, the due day itself stays the anchor: the next
+ * payment is always on the day the user sees.
  */
-export function withDayOfMonth(cadence: Cadence, dayOfMonth: number): Cadence {
+export function withDayOfMonth(
+  cadence: Cadence,
+  dayOfMonth: number,
+  today: CalendarDay,
+): Cadence {
   if (cadence.unit === "week") return cadence;
-  const dueMonth = calendarDayMonth(cadence.anchorOn);
+  const nextDueOn = cadence.anchorOn;
+  const dueMonth = calendarDayMonth(nextDueOn);
   for (let back = 0; back <= 12; back += cadence.every) {
     const anchorOn = calendarDayInIsoMonth(
       shiftIsoMonth(dueMonth, -back),
       dayOfMonth,
     );
-    if (calendarDayOfMonth(anchorOn) === dayOfMonth) {
-      return { ...cadence, anchorOn };
+    const moved = { ...cadence, anchorOn };
+    if (
+      calendarDayOfMonth(anchorOn) === dayOfMonth &&
+      nextDueDay(moved, today) === nextDueOn
+    ) {
+      return moved;
     }
   }
   return cadence;

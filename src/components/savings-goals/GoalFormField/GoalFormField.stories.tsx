@@ -42,6 +42,16 @@ export const EmptyIsZero: Story = {
   },
 };
 
+/** An empty date says what to choose. */
+export const EmptyDate: Story = {
+  args: {
+    label: "First due",
+    placeholder: "Select due date",
+    type: "date",
+    value: "",
+  },
+};
+
 export const WithError: Story = {
   args: { value: "", error: "Target amount must be a positive number." },
 };

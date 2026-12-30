@@ -17,6 +17,8 @@ export interface BillScheduleFieldsProps {
   /** An edit asks for the next due day, a new Bill for the first. */
   isEdit: boolean;
   firstDue: string;
+  /** The Bill's own day of the month, when a shorter month moved `firstDue`. */
+  monthEndDay: number | undefined;
   secondDay: string;
   firstDueError: string | undefined;
   secondDayError: string | undefined;
@@ -35,6 +37,7 @@ export function BillScheduleFields({
   repeat,
   isEdit,
   firstDue,
+  monthEndDay,
   secondDay,
   firstDueError,
   secondDayError,
@@ -43,6 +46,7 @@ export function BillScheduleFields({
   onSecondDayChange,
 }: BillScheduleFieldsProps) {
   const repeatId = `${idPrefix}-repeat`;
+  const monthEndNoteId = `${idPrefix}-month-end`;
   return (
     <>
       <div className="flex flex-col gap-1">
@@ -68,6 +72,16 @@ export function BillScheduleFields({
         type="date"
         placeholder={COPY.dueDatePlaceholder}
         value={firstDue}
+        aria-describedby={
+          monthEndDay === undefined ? undefined : monthEndNoteId
+        }
+        note={
+          monthEndDay !== undefined && (
+            <p id={monthEndNoteId} className="text-xs text-muted-foreground">
+              {COPY.monthEndNote({ day: monthEndDay })}
+            </p>
+          )
+        }
         error={firstDueError}
         onValueChange={onFirstDueChange}
       />

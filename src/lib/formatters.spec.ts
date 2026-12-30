@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatAmountDigits,
   formatCurrency,
+  formatOrdinal,
   formatSignedCurrency,
   formatWholeCurrency,
 } from "@/lib/formatters";
@@ -56,5 +57,19 @@ describe("formatWholeCurrency", () => {
 
   it("writes a negative amount with a true minus sign", () => {
     expect(formatWholeCurrency(-12.4)).toBe("\u2212$12");
+  });
+});
+
+describe("formatOrdinal", () => {
+  it.each([
+    [1, "1st"],
+    [2, "2nd"],
+    [3, "3rd"],
+    [4, "4th"],
+    [11, "11th"],
+    [22, "22nd"],
+    [31, "31st"],
+  ])("writes %i as %s", (day, text) => {
+    expect(formatOrdinal(day)).toBe(text);
   });
 });

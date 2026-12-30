@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 
+import { monthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
 import { BillNameAmountFields } from "@/components/bills/BillDialog/BillNameAmountFields";
@@ -127,6 +128,7 @@ export function BillDialog({
             repeat={form.repeat}
             isEdit={isEdit}
             firstDue={form.firstDue}
+            monthEndDay={monthEndDueDay(form)}
             secondDay={form.secondDay}
             firstDueError={errors.firstDue}
             secondDayError={errors.secondDay}

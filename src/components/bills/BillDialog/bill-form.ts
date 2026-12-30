@@ -2,6 +2,11 @@
  * The Bill dialog's form, as typed, and how it is checked and turned into
  * what the dialog saves. Pure, so the rules are tested apart from the form.
  */
+import {
+  formCadence,
+  loadedSchedule,
+  type ScheduleForm,
+} from "@/components/bills/BillDialog/bill-form-schedule";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { amountFromText, textFromAmount } from "@/components/currency-input";
 import { sameSchedule } from "@/lib/bills/bill-edit";
@@ -12,20 +17,8 @@ import {
   fundingHint,
 } from "@/lib/bills/bill-funding";
 import type { BillInput } from "@/lib/bills/bill-input";
-import { nextDueOf, withDayOfMonth } from "@/lib/bills/bill-next-due";
-import {
-  type BillRepeat,
-  cadenceOf,
-  defaultSecondDay,
-  isDayOfMonth,
-  repeatOf,
-} from "@/lib/bills/bill-repeat";
 import type { ProjectedFrom } from "@/lib/bills/edit-projection";
-import {
-  type CalendarDay,
-  calendarDayOfMonth,
-  isCalendarDay,
-} from "@/lib/dates";
+import { type CalendarDay, isCalendarDay } from "@/lib/dates";
 import {
   type ExpensePaidFrom,
   paidFromFields,
@@ -35,47 +28,18 @@ import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import type { Cadence } from "@/lib/schedule";
 
-/** An edited Bill's schedule as its fields showed it when the form opened. */
-interface LoadedSchedule extends Pick<
-  BillForm,
-  "firstDue" | "repeat" | "secondDay"
-> {
-  /** The stored cadence, which an untouched schedule saves unchanged. */
-  cadence: Cadence;
-  /** The day of the month `firstDue` stands for (`nextDueOf`). */
-  dayOfMonth: number;
-}
-
 /** What the dialog's fields hold. */
-export interface BillForm {
+export interface BillForm extends ScheduleForm {
   name: string;
   amount: string;
   isFixed: boolean;
-  repeat: BillRepeat;
-  /** A new Bill's first due day; an edited one's next, from today on. */
-  firstDue: string;
-  secondDay: string;
   setAside: string;
   paidFrom: ExpensePaidFrom;
-  /** Undefined on a new Bill; never changed by the fields. */
-  loaded?: LoadedSchedule;
 }
 
 export type BillFormErrors = Partial<
   Record<"amount" | "firstDue" | "name" | "secondDay" | "setAside", string>
 >;
-
-/** An edited Bill's schedule as its fields first show it on `today`. */
-function loadedSchedule(cadence: Cadence, today: CalendarDay): LoadedSchedule {
-  const { dayOfMonth, nextDueOn, otherDay } = nextDueOf(cadence, today);
-  return {
-    cadence,
-    dayOfMonth,
-    firstDue: nextDueOn,
-    repeat: repeatOf(cadence) ?? "month",
-    secondDay: otherDay === undefined ? "" : String(otherDay),
-  };
-}
 
 /** The form for a new Bill, or for editing `bill` on `today`. */
 export function billFormOf(
@@ -95,52 +59,6 @@ export function billFormOf(
     secondDay: loaded?.secondDay ?? "",
     setAside: "",
   };
-}
-
-/** The second day of the month a twice-a-month Bill falls due on, as typed. */
-function secondDayOf(form: BillForm): number {
-  return form.secondDay.trim() === ""
-    ? defaultSecondDay(form.firstDue)
-    : Number(form.secondDay);
-}
-
-/**
- * The day of the month the form's due day stands for: the date's own, unless
- * it is still the one an edit opened with, which a shorter month may have
- * moved from the 31st, say, to the 28th.
- */
-function dueDayOfMonth({ firstDue, loaded }: BillForm): number {
-  return firstDue === loaded?.firstDue
-    ? loaded.dayOfMonth
-    : calendarDayOfMonth(firstDue);
-}
-
-/** Whether a twice-a-month form's second day is a day, and not its first. */
-function hasValidSecondDay(form: BillForm): boolean {
-  const secondDay = secondDayOf(form);
-  return isDayOfMonth(secondDay) && secondDay !== dueDayOfMonth(form);
-}
-
-/**
- * The form's cadence, once its due day is a day. An edit that leaves the
- * schedule alone keeps the stored one, so saving never moves its anchor.
- */
-export function formCadence(form: BillForm): Cadence | undefined {
-  const { firstDue, loaded, repeat, secondDay } = form;
-  if (
-    firstDue === loaded?.firstDue &&
-    repeat === loaded.repeat &&
-    secondDay === loaded.secondDay
-  ) {
-    return loaded.cadence;
-  }
-  if (!isCalendarDay(firstDue)) return undefined;
-  return repeat === "twiceMonthly" && !hasValidSecondDay(form)
-    ? undefined
-    : withDayOfMonth(
-        cadenceOf(repeat, firstDue, secondDayOf(form)),
-        dueDayOfMonth(form),
-      );
 }
 
 /** The form's amount, once it is one above zero. */
@@ -198,7 +116,7 @@ export function billFormErrors(
           : {}),
     ...(form.repeat === "twiceMonthly" &&
     isCalendarDay(form.firstDue) &&
-    !hasValidSecondDay(form)
+    cadence === undefined
       ? { secondDay: COPY.secondDayInvalid }
       : {}),
     ...(!isEdit &&

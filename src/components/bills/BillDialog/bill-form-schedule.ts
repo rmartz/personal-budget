@@ -1,0 +1,116 @@
+/**
+ * The Bill dialog's schedule fields, and the cadence they save. An edit shows
+ * the next due day in place of the stored anchor (`nextDueOf`), so this also
+ * keeps what that hides: a Bill due on the 31st stays on it (#1340).
+ */
+import { nextDueOf, withDayOfMonth } from "@/lib/bills/bill-next-due";
+import {
+  type BillRepeat,
+  cadenceOf,
+  defaultSecondDay,
+  isDayOfMonth,
+  repeatOf,
+} from "@/lib/bills/bill-repeat";
+import {
+  type CalendarDay,
+  calendarDayOfMonth,
+  isCalendarDay,
+} from "@/lib/dates";
+import type { Cadence } from "@/lib/schedule";
+
+/** What the schedule fields hold. */
+interface ScheduleFields {
+  repeat: BillRepeat;
+  /** A new Bill's first due day; an edited one's next, from today on. */
+  firstDue: string;
+  secondDay: string;
+}
+
+/** An edited Bill's schedule as its fields showed it when the form opened. */
+interface LoadedSchedule extends ScheduleFields {
+  /** The stored cadence, which an untouched schedule saves unchanged. */
+  cadence: Cadence;
+  /** The day of the month `firstDue` stands for (`nextDueOf`). */
+  dayOfMonth: number;
+  /** The day the form opened, which `firstDue` is the next due day from. */
+  openedOn: CalendarDay;
+}
+
+export interface ScheduleForm extends ScheduleFields {
+  /** Undefined on a new Bill; never changed by the fields. */
+  loaded?: LoadedSchedule;
+}
+
+/** An edited Bill's schedule as its fields first show it on `today`. */
+export function loadedSchedule(
+  cadence: Cadence,
+  today: CalendarDay,
+): LoadedSchedule {
+  const { dayOfMonth, nextDueOn, otherDay } = nextDueOf(cadence, today);
+  return {
+    cadence,
+    dayOfMonth,
+    firstDue: nextDueOn,
+    openedOn: today,
+    repeat: repeatOf(cadence) ?? "month",
+    secondDay: otherDay === undefined ? "" : String(otherDay),
+  };
+}
+
+/** The second day of the month a twice-a-month Bill falls due on, as typed. */
+function secondDayOf({ firstDue, secondDay }: ScheduleForm): number {
+  return secondDay.trim() === ""
+    ? defaultSecondDay(firstDue)
+    : Number(secondDay);
+}
+
+/**
+ * The form's cadence, or undefined until its due day is a day and, twice a
+ * month, its second day is another one. An edit that leaves the schedule
+ * alone keeps the stored one, so saving never moves its anchor. Otherwise the
+ * next payment is on the due day shown.
+ */
+export function formCadence(form: ScheduleForm): Cadence | undefined {
+  const { firstDue, loaded, repeat, secondDay } = form;
+  const loadedDue = firstDue === loaded?.firstDue ? loaded : undefined;
+  if (repeat === loadedDue?.repeat && secondDay === loadedDue.secondDay) {
+    return loadedDue.cadence;
+  }
+  if (!isCalendarDay(firstDue)) return undefined;
+  const typed = cadenceOf(repeat, firstDue, secondDayOf(form));
+  // The day an edit opened on may stand for a later one: the 28th, say, for
+  // the 31st.
+  const dayOfMonth = loadedDue?.dayOfMonth ?? calendarDayOfMonth(firstDue);
+  if (
+    typed.unit === "twiceMonthly" &&
+    (!isDayOfMonth(typed.secondDay) || typed.secondDay === dayOfMonth)
+  ) {
+    return undefined;
+  }
+  const cadence =
+    loadedDue === undefined
+      ? typed
+      : withDayOfMonth(typed, dayOfMonth, loadedDue.openedOn);
+  return cadence.unit === "twiceMonthly" &&
+    cadence.secondDay === calendarDayOfMonth(cadence.anchorOn)
+    ? undefined
+    : cadence;
+}
+
+/**
+ * The day of the month the form's Bill is due on when the due day shown is
+ * that month's end instead: 31 when it shows February 28th. Undefined when
+ * the Bill is due on the day shown.
+ */
+export function monthEndDueDay(form: ScheduleForm): number | undefined {
+  const { firstDue, loaded } = form;
+  if (firstDue !== loaded?.firstDue) return undefined;
+  const { dayOfMonth } = loaded;
+  if (dayOfMonth === calendarDayOfMonth(firstDue)) return undefined;
+  const cadence = formCadence(form);
+  if (cadence === undefined || cadence.unit === "week") return undefined;
+  const keepsDay =
+    calendarDayOfMonth(cadence.anchorOn) === dayOfMonth ||
+    (cadence.unit === "twiceMonthly" && cadence.secondDay === dayOfMonth);
+  return keepsDay ? dayOfMonth : undefined;
+}

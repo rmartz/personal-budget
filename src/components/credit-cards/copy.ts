@@ -1,10 +1,4 @@
-/** "1st", "2nd", "3rd", "4th" … "21st", "31st". */
-function ordinal(day: number): string {
-  const lastTwo = day % 100;
-  if (lastTwo >= 11 && lastTwo <= 13) return `${String(day)}th`;
-  const suffix = { 1: "st", 2: "nd", 3: "rd" }[day % 10] ?? "th";
-  return `${String(day)}${suffix}`;
-}
+import { formatOrdinal } from "@/lib/formatters";
 
 /**
  * How a card's statement is paid, shown on Accounts and Reconcile (#1211).
@@ -12,10 +6,10 @@ function ordinal(day: number): string {
  */
 export const CARD_PAYMENT_COPY = {
   /** A due day as the dialog offers it, such as "15th". */
-  dueDayOption: ({ day }: { day: number }) => ordinal(day),
+  dueDayOption: ({ day }: { day: number }) => formatOrdinal(day),
   /** A card's due day, when no Everyday Account pays it. */
   dueOnly: ({ dueDay }: { dueDay: number }) =>
-    `Due by the ${ordinal(dueDay)} of each month`,
+    `Due by the ${formatOrdinal(dueDay)} of each month`,
   /** The account a card names to pay its statement, then the day it is due. */
   payment: ({
     account,
@@ -26,7 +20,7 @@ export const CARD_PAYMENT_COPY = {
   }) =>
     dueDay === undefined
       ? `Paid from ${account}`
-      : `Paid from ${account} by the ${ordinal(dueDay)} of each month`,
+      : `Paid from ${account} by the ${formatOrdinal(dueDay)} of each month`,
   /** Why the Primary account pays a card's statement on Reconcile. */
   pickedPayerHint:
     "This card names no Account to pay it, so your Primary account does.",
@@ -44,11 +38,11 @@ export const CARD_PAYMENT_COPY = {
     if (account === undefined) {
       return dueDay === undefined
         ? "Paid from your Primary account"
-        : `Paid from your Primary account by the ${ordinal(dueDay)} of each month`;
+        : `Paid from your Primary account by the ${formatOrdinal(dueDay)} of each month`;
     }
     return dueDay === undefined
       ? `Paid from your Primary account (${account})`
-      : `Paid from your Primary account (${account}) by the ${ordinal(dueDay)} of each month`;
+      : `Paid from your Primary account (${account}) by the ${formatOrdinal(dueDay)} of each month`;
   },
   /**
    * A card's statement still owed, listed under the Everyday account that
@@ -65,5 +59,5 @@ export const CARD_PAYMENT_COPY = {
   }) =>
     dueDay === undefined
       ? `Pays ${card} ${amount}`
-      : `Pays ${card} ${amount} by the ${ordinal(dueDay)} of each month`,
+      : `Pays ${card} ${amount} by the ${formatOrdinal(dueDay)} of each month`,
 } as const;
