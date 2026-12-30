@@ -100,13 +100,19 @@ describe("BudgetDialog — Repeats (#1307)", () => {
     );
   });
 
-  it("puts a start still to come on the 2 weeks today is in", () => {
-    const onSubmit = renderDialog();
+  it("says which 2 weeks today is in when the start is still to come", () => {
+    renderDialog();
     enter("twoWeeks");
     fill(COPY.startDateLabel, "2027-01-15");
     expect(
       screen.getByText(COPY.startDateNote({ end: "Jan 14", start: "Jan 1" })),
     ).toBeDefined();
+  });
+
+  it("saves the start of the 2 weeks today is in when the start is still to come", () => {
+    const onSubmit = renderDialog();
+    enter("twoWeeks");
+    fill(COPY.startDateLabel, "2027-01-15");
     press(COPY.createButton);
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -115,12 +121,19 @@ describe("BudgetDialog — Repeats (#1307)", () => {
     );
   });
 
-  it("opens Advanced on a second day that is the first again", () => {
-    const onSubmit = renderDialog();
+  it("says a second day can't be the first again", () => {
+    renderDialog();
     enter("twiceMonthly");
     fill(COPY.secondDayLabel, "1");
     press(COPY.createButton);
     expect(screen.getByRole("alert").textContent).toBe(COPY.secondDayInvalid);
+  });
+
+  it("doesn't save a second day that is the first again", () => {
+    const onSubmit = renderDialog();
+    enter("twiceMonthly");
+    fill(COPY.secondDayLabel, "1");
+    press(COPY.createButton);
     expect(onSubmit).not.toHaveBeenCalled();
   });
 

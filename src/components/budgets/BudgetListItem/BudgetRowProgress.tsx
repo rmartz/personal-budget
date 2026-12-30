@@ -23,7 +23,7 @@ export interface BudgetRowProgressProps {
 /**
  * A budget row's bar and what it is setting aside for next month: its
  * collection less this month's spending ahead, which the tooltip explains
- * (#1037 UAT).
+ * (#1037 UAT), or all of its collection when it repeats faster than monthly.
  */
 export function BudgetRowProgress({
   budget,

@@ -35,18 +35,21 @@ export interface BudgetFigures {
   collectingAmount: number;
   /**
    * What it spent beyond what was available, 0 if none: next month starts
-   * at what it collects this month less this. Neutral, never a warning.
+   * at what it collects this month less this, or for one that repeats faster
+   * than monthly the next period does (#1307). Neutral, never a warning.
    */
   spentAheadAmount: number;
   /**
    * What next month will actually start with (#1037 UAT): what it is
    * collecting less what it spent ahead. Below zero if it spent ahead more
-   * than it collected.
+   * than it collected. One that repeats faster than monthly keeps all it is
+   * collecting, since its next period makes up what it spent ahead (#1307).
    */
   nextMonthAmount: number;
   /**
    * How much of next month's amount it has collected, as a whole percentage,
-   * 0 to 100 (#1037 UAT): what it collected against its monthly amount, or,
+   * 0 to 100 (#1037 UAT): what it collected against its monthly amount (what
+   * next month asks for, if it repeats faster than monthly, #1307), or,
    * with none, what it holds against its cap. 100 once it holds its cap,
    * since it can't collect more then. A budget with no cap (#1082) always
    * measures against its monthly amount.

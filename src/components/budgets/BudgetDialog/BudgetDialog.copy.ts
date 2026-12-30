@@ -38,14 +38,14 @@ export const BUDGET_DIALOG_COPY = {
   newTitle: "New Budget",
   openingFunded: (amount: string) =>
     `Starts with ${amount} of free money to spend this month.`,
-  /** With weeks that run past the month's end. */
+  /** With a cadence of weeks, whose opening includes the buffer for longer months. */
   openingFundedAhead: ({ amount }: { amount: string }) =>
     `Starts with ${amount} of free money to last into next month.`,
   openingPartlyFunded: (available: string, asked: string) =>
     `Only ${available} is free, so it starts with that of its ${asked}.`,
   openingUnfunded: (asked: string) =>
     `Nothing is free, so it starts with none of its ${asked}.`,
-  repeatChanged: "Applies from today. Past months stay as they are.",
+  repeatChanged: "Applies from today and leaves past months as they are.",
   repeatLabel: "Repeats",
   repeatOptions: {
     month: "Monthly",

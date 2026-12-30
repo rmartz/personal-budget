@@ -105,7 +105,8 @@ function withoutAmount(stored: unknown): object {
  * opening it no longer takes stays free, and what it no longer collected in
  * earlier months goes where those deposits would have gone, the goals
  * first. `undefined` when the record is gone, or when the edit would leave a
- * record with neither a cap nor a monthly amount.
+ * record with neither a cap nor an amount. Throws a `RangeError` for a cadence
+ * a Budget can't repeat on (`assertBudgetRepeats`).
  */
 export function editLedgerRecordIn(
   data: StoredUserData,

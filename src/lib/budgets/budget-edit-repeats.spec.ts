@@ -148,7 +148,8 @@ describe("editLedgerRecordIn — a new Budget's cadence (#1307)", () => {
 
   it("opens with less, as if it had been created with a lower amount", () => {
     const after = edited(created, { periodAmount: 100 });
-    expect(after?.openingAmount).toBeLessThan(700);
+    // March's 5 weeks from the 1st, and April's buffer.
+    expect(after?.openingAmount).toBe(551.8);
     expect(after?.priorSettings).toBeUndefined();
   });
 
@@ -178,6 +179,6 @@ describe("editLedgerRecordIn — a new Budget's cadence (#1307)", () => {
       { cadence: WEEKLY, periodAmount: 100 },
     );
     expect(after?.priorSettings).toBeUndefined();
-    expect(after?.openingAmount).toBeLessThan(900);
+    expect(after?.openingAmount).toBe(551.8);
   });
 });

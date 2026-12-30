@@ -120,10 +120,10 @@ export interface BudgetLedgerSavingsGoal {
   bill?: SavingsGoalBill;
   /**
    * What it takes when it is created, at most (#1068): a new budget starts
-   * funded for its first month from the ledger's free money, up to its room
-   * below its cap and never below zero (`ledgerOpenings`). Not a deposit, so
-   * it counts towards no month's collection. Absent on records saved
-   * without one, which start at zero.
+   * funded for its first month from the ledger's free money, never below zero
+   * (`ledgerOpenings`), and that counts as its first month's collection. Not
+   * a deposit, so it never counts towards a goal's deposit rate. Absent on
+   * records saved without one, which start at zero.
    */
   openingAmount?: number;
   /**
