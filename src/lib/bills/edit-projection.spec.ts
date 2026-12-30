@@ -30,7 +30,7 @@ describe("projectedFromAfterEdit (#1291)", () => {
     expect(
       projectedFromAfterEdit(
         rent(),
-        0,
+        { heldBeforeAmount: 0, paidThisMonthAmount: 100 },
         { cadence: monthlyOn("2026-10-20"), periodAmount: 100 },
         "2026-12-15",
       ),
@@ -41,10 +41,24 @@ describe("projectedFromAfterEdit (#1291)", () => {
     expect(
       projectedFromAfterEdit(
         rent(),
-        40,
+        { heldBeforeAmount: 40, paidThisMonthAmount: 100 },
         { cadence: monthlyOn("2026-10-01"), periodAmount: 100 },
         "2026-12-15",
       ),
     ).toBe(40);
+  });
+
+  it.each([
+    ["gives back what a lower amount leaves over", 0, 50],
+    ["leaves room for what it paid this month", 30, 80],
+  ])("%s", (_, paidThisMonthAmount, expected) => {
+    expect(
+      projectedFromAfterEdit(
+        rent(),
+        { heldBeforeAmount: 100, paidThisMonthAmount },
+        { cadence: monthlyOn("2026-10-01"), periodAmount: 50 },
+        "2026-12-15",
+      ),
+    ).toBe(expected);
   });
 });

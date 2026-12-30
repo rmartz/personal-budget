@@ -1,90 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { billRowFactsById } from "@/lib/bills/bill-row";
 import { monthlyTargets } from "@/lib/budgets/monthly-targets";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
-  type BudgetLedgerSavingsGoal,
-  isGoalOpen,
-  splitBudgets,
-} from "@/lib/firebase/schema/savings-goals";
+  makeBudget,
+  makeInsurance,
+  makeRent,
+  payRent,
+  PRIOR_RENT,
+  targetsOn,
+} from "@/lib/budgets/monthly-targets-tests/fixtures";
 import { withGoalFunding } from "@/lib/funded-savings-goals";
 import {
   makeDeposit,
   makeExpense,
   makeGoal,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
-
-function makeBudget(
-  overrides: Partial<BudgetLedgerSavingsGoal> = {},
-): BudgetLedgerSavingsGoal {
-  const budget = makeGoal({
-    createdAt: "2026-12-01",
-    id: "groceries",
-    refills: true,
-    ...overrides,
-  });
-  if (overrides.targetAmount === undefined) delete budget.targetAmount;
-  return budget;
-}
-
-/** Rent: $1,000 due on the 20th of every month. */
-function makeRent(overrides: Partial<BudgetLedgerSavingsGoal> = {}) {
-  return makeBudget({
-    bill: { nextDueOn: "2026-12-20" },
-    cadence: { anchorOn: "2026-12-20", every: 1, unit: "month" },
-    id: "rent",
-    periodAmount: 1000,
-    ...overrides,
-  });
-}
-
-/** Rent's settings before a change of its amount. */
-const PRIOR_RENT = {
-  cadence: {
-    anchorOn: "2026-12-20",
-    every: 1,
-    unit: "month" as const,
-  },
-  periodAmount: 1000,
-  priority: 1,
-};
-
-/** Car Insurance: $1,200 due every January 20. */
-function makeInsurance(openingAmount: number) {
-  return makeRent({
-    cadence: { anchorOn: "2027-01-20", every: 12, unit: "month" },
-    id: "insurance",
-    openingAmount,
-    periodAmount: 1200,
-  });
-}
-
-const payRent = (date: string) =>
-  makeExpense(date, 1000, { billDueOn: date, goalId: "rent" });
-
-/** The open records' targets on `today`: [this month, next month]. */
-function targetsOn(
-  today: string,
-  records: BudgetLedgerSavingsGoal[],
-  transactions: BudgetLedgerTransaction[] = [],
-) {
-  const { budgets } = splitBudgets(
-    withGoalFunding(records, transactions, today),
-  );
-  const open = budgets.filter(isGoalOpen);
-  const targets = monthlyTargets(
-    open,
-    billRowFactsById(open, {}, transactions, today),
-    today.slice(0, 7),
-  );
-  const amounts = (kind: "bills" | "budgets") =>
-    targets[kind] && [
-      targets[kind].thisMonth.amount,
-      targets[kind].nextMonth.amount,
-    ];
-  return { bills: amounts("bills"), budgets: amounts("budgets") };
-}
 
 describe("monthlyTargets (#1354)", () => {
   it("names the month and the next, across a year's end", () => {
@@ -170,49 +100,6 @@ describe("monthlyTargets (#1354)", () => {
         funded?.collected?.map(({ amount }) => amount),
       );
     });
-  });
-
-  // Lowering an amount gives back what the Bill holds past its new cap.
-  describe("a Bill whose amount goes down during December", () => {
-    const november = [makeDeposit("2026-11-05", 1000), payRent("2026-11-20")];
-    const lowered = (day: string, periodAmount: number) =>
-      makeRent({
-        createdAt: "2026-11-01",
-        periodAmount,
-        priorSettings: { [day]: PRIOR_RENT },
-      });
-
-    it.each([0, 1000, 2000])(
-      "adds its new amount with $%d deposited",
-      (amount) => {
-        const deposits = amount > 0 ? [makeDeposit("2026-12-02", amount)] : [];
-        expect(
-          targetsOn(
-            "2026-12-10",
-            [lowered("2026-12-10", 500)],
-            [...november, ...deposits],
-          ).bills,
-        ).toEqual([500, 500]);
-      },
-    );
-
-    it.each([1000, 1200, 3000])(
-      "carries what its payment left into January with $%d deposited",
-      (amount) => {
-        const transactions = [
-          ...november,
-          makeDeposit("2026-12-02", amount),
-          makeExpense("2026-12-20", 900, {
-            billDueOn: "2026-12-20",
-            goalId: "rent",
-          }),
-        ];
-        expect(
-          targetsOn("2027-01-01", [lowered("2026-12-22", 900)], transactions)
-            .bills,
-        ).toEqual([800, 900]);
-      },
-    );
   });
 
   it.each([

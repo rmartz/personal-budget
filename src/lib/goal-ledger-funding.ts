@@ -1,7 +1,7 @@
 import {
   budgetHeadroomCents,
   capsCarryOverOnly,
-  heldAtMonthStartCents,
+  centsFor,
   newCollectedCents,
   startBudgetMonth,
   trimCollected,
@@ -28,6 +28,7 @@ import {
   ledgerGoalFundingFrom,
 } from "@/lib/goal-ledger-funding-result";
 import { goalInflowTracker } from "@/lib/goal-ledger-inflows";
+import { monthStartTracker } from "@/lib/goal-ledger-month-start";
 import { fixedOpenings, ledgerOpenings } from "@/lib/goal-ledger-opening";
 import {
   fundUpTo,
@@ -290,9 +291,16 @@ export function computeLedgerGoalFunding(
     fundGoals(day, release - back, closingToday);
   };
 
+  const monthStart = monthStartTracker(
+    goals,
+    balances,
+    (goalId, month) => centsFor(collected.forMonth, goalId, month),
+    throughMonth,
+  );
   for (const day of ledgerEventDays(goals, transactions, throughMonth)) {
     rate.startDay();
     startBudgetMonth(collected, goals, day.date, balances);
+    monthStart.startDay(day.date);
     // The goals created later than part `part` of the day take no share of it.
     const notYetCreated = (part: number) => day.timedCreations.slice(part);
 
@@ -349,6 +357,7 @@ export function computeLedgerGoalFunding(
           fundGoals(day, 0, day.closingGoalIds, notYetCreated(part), true);
       }
     });
+    monthStart.addOpenings(day.date, openings.opened);
     rate.countDeposits(day, {
       dayCents: Math.max(
         0,
@@ -373,13 +382,7 @@ export function computeLedgerGoalFunding(
 
   return ledgerGoalFundingFrom(balances, unassigned, rate, {
     collected,
-    heldAtMonthStart: heldAtMonthStartCents(
-      collected,
-      goals,
-      balances,
-      openings.opened,
-      throughMonth,
-    ),
+    heldAtMonthStart: monthStart.finish(),
     opened: openings.opened,
   });
 }

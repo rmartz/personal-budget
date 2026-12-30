@@ -32,6 +32,7 @@ export interface LedgerBudgetsListInput {
   /**
    * Whether every transaction and record of the ledger was read: without
    * them a Bill's target can't be known, so none is totaled (#1354).
+   * A Budget's never depends on transactions, so its line stays.
    */
   isFundingKnown: boolean;
   unused: ReadonlySet<string>;

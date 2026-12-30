@@ -189,7 +189,7 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
   collected?: BudgetCollection[];
   /**
    * On a budget: what it held when this month began, before its allowance
-   * for it (`heldAtMonthStartCents`). Below zero when it owed.
+   * for it (`monthStartTracker`). Below zero when it owed.
    */
   heldAtMonthStart?: number;
 }
