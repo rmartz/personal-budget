@@ -189,9 +189,10 @@ export function useReconciliationInputs(uid: string, month: string) {
     ) => {
       const mark = paidBoxMark({
         accountId,
-        enteredOn: enteredAt.cashDays[accountId],
+        cashEnteredOn: enteredAt.cashDays,
         isPaid,
         isPaidByEntryDay,
+        mark: shown.paidBillPayments[id],
         today: todayCalendarDay(),
       });
       store.edit(month, paidBillKey(id), mark);

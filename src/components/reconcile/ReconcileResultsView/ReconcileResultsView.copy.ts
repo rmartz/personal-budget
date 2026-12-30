@@ -77,7 +77,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   expensesAndReservesHint:
     "The Everyday and Savings targets plus Long-term Reserves.",
   expensesHint:
-    "Bills not yet Paid plus card statements and card charges not yet billed.",
+    "Bills Everyday still holds plus card statements and card charges not yet billed.",
   freeCash: "Free cash",
   freeCashHint: "Cash in Accounts after any trade, less Bills and Reserves.",
   fromInvestments: "From investments",

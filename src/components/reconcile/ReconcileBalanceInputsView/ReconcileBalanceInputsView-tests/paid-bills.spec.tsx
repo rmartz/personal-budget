@@ -53,6 +53,9 @@ describe("ReconcileBalanceInputsView — Bills only a mark counts as paid (#1352
         name: COPY.accountBalanceAriaLabel({ name: "Thrift Checking" }),
       }),
     ).toBeDefined();
+    expect(
+      screen.getByText(COPY.outdatedHint({ amount: "$1,800.00" })).className,
+    ).toContain("text-amber-700");
   });
 
   it("calls no balance out of date before one is entered (#1384)", () => {
@@ -66,7 +69,7 @@ describe("ReconcileBalanceInputsView — Bills only a mark counts as paid (#1352
         }}
       />,
     );
-    expect(screen.getByText(HINT)).toBeDefined();
+    expect(screen.getByText(HINT).className).not.toContain("amber");
   });
 
   it("says nothing while none is marked", () => {

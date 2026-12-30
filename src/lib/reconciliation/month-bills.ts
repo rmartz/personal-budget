@@ -17,7 +17,9 @@ export interface MarkedPaidBills {
  * The paid Bills each account's balance must be entered after, by account id:
  * those marked paid since it was entered (#1384), or else those that only the
  * user's mark counts as paid (#1352), as it may have been entered before them.
- * An account with none isn't listed.
+ * An account with none isn't listed. One out of date leaves out what was marked
+ * before the day was kept (`true`): whether its balance is without that isn't
+ * known.
  */
 export function markedPaidByAccount(
   bills: readonly MonthBill[],

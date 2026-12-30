@@ -72,6 +72,25 @@ describe("useReconciliationInputs — setBillPaid (#1352)", () => {
     });
     expect(sentPatch()).toEqual({ paidBillPayments: { rent: sent } });
   });
+
+  it("keeps the account a payment was marked not paid against (#1384)", () => {
+    const result = renderInputs({
+      paidBillPayments: {
+        rent: { accountId: "checking", enteredOn: "2026-12-01" },
+      },
+    });
+    act(() => {
+      result.current.setBillPaid(
+        { accountId: "thrift", id: "rent", isPaidByEntryDay: true },
+        true,
+      );
+    });
+    expect(sentPatch()).toEqual({
+      paidBillPayments: {
+        rent: { accountId: "checking", paidOn: "2026-12-10" },
+      },
+    });
+  });
 });
 
 describe("useReconciliationInputs — the entry day (#1352)", () => {

@@ -71,12 +71,7 @@ describe("countedBills — what is held", () => {
     expect(
       counted({ accountBalances: {}, billPayments: [rent] }).payments,
     ).toEqual([
-      {
-        ...rent,
-        accountId: "early",
-        isPaid: false,
-        isPaidByEntryDay: false,
-      },
+      { ...rent, accountId: "early", isPaid: false, isPaidByEntryDay: false },
     ]);
   });
 });

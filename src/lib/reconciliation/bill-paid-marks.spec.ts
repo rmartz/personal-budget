@@ -53,13 +53,14 @@ describe("outdatedAccountOf (#1384)", () => {
 describe("paidBoxMark (#1384)", () => {
   const change = {
     accountId: "checking",
-    enteredOn: "2026-12-10",
+    cashEnteredOn: { checking: "2026-12-10" },
     isPaid: true,
     isPaidByEntryDay: false,
+    mark: undefined,
     today: "2026-12-10",
   };
 
-  it("keeps the day a payment is marked paid", () => {
+  it("keeps the account and the day a payment is marked paid", () => {
     expect(paidBoxMark(change)).toEqual(paidOnTheTenth);
   });
 
@@ -71,19 +72,68 @@ describe("paidBoxMark (#1384)", () => {
     expect(
       paidBoxMark({
         ...change,
-        enteredOn: "2026-12-06",
+        cashEnteredOn: { checking: "2026-12-06" },
         isPaidByEntryDay: true,
+        mark: { accountId: "checking", enteredOn: "2026-12-06" },
       }),
     ).toEqual(paidOnTheTenth);
   });
 
   it("takes the mark away when one its date holds is unchecked", () => {
-    expect(paidBoxMark({ ...change, isPaid: false })).toBeUndefined();
+    expect(
+      paidBoxMark({ ...change, isPaid: false, mark: paidOnTheTenth }),
+    ).toBeUndefined();
   });
 
   it("ties one unchecked to the balance it is still in", () => {
     expect(
       paidBoxMark({ ...change, isPaid: false, isPaidByEntryDay: true }),
     ).toEqual({ accountId: "checking", enteredOn: "2026-12-10" });
+  });
+
+  describe("once Thrift pays the Bill", () => {
+    const notPaid = { accountId: "checking", enteredOn: "2026-12-03" };
+    const paidByThrift = {
+      ...change,
+      accountId: "thrift",
+      isPaidByEntryDay: true,
+    };
+
+    it.each([
+      ["today", "2026-12-10"],
+      ["on an earlier day", "2026-12-05"],
+    ])(
+      "marks it paid against Checking's older balance, with Thrift's entered %s",
+      (_name, thrift) => {
+        expect(
+          paidBoxMark({
+            ...paidByThrift,
+            cashEnteredOn: { checking: "2026-12-03", thrift },
+            mark: notPaid,
+          }),
+        ).toEqual(paidOnTheTenth);
+      },
+    );
+
+    it("goes by Thrift once Checking's balance is entered again", () => {
+      expect(
+        paidBoxMark({
+          ...paidByThrift,
+          cashEnteredOn: { checking: "2026-12-06", thrift: "2026-12-05" },
+          mark: notPaid,
+        }),
+      ).toEqual({ accountId: "thrift", paidOn: "2026-12-10" });
+    });
+
+    it("ties one unchecked to Checking's balance while that is older", () => {
+      expect(
+        paidBoxMark({
+          ...paidByThrift,
+          cashEnteredOn: { checking: "2026-12-03", thrift: "2026-12-10" },
+          isPaid: false,
+          mark: paidOnTheTenth,
+        }),
+      ).toEqual(notPaid);
+    });
   });
 });

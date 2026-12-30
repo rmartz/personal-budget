@@ -54,12 +54,15 @@ export function standsAsNotPaid(
 }
 
 export interface PaidBoxChange {
+  /** The account that pays the Bill now. */
   accountId: string;
-  /** The entry day of that account's balance, where it is known. */
-  enteredOn: CalendarDay | undefined;
+  /** The entry day of each account's balance, where it is known. */
+  cashEnteredOn: Record<string, CalendarDay | undefined>;
   isPaid: boolean;
   /** What the entry day says without a mark. */
   isPaidByEntryDay: boolean;
+  /** The mark the payment has. */
+  mark: BillPaidMark | undefined;
   today: CalendarDay;
 }
 
@@ -70,22 +73,44 @@ export interface PaidBoxChange {
  * paid needs no mark. One marked not paid and then paid is held for an older
  * balance too, as that balance was said to have the money. Not paid is tied to
  * the balance the payment is still in, so it lapses once that balance is
- * entered on a later day (`standsAsNotPaid`).
+ * entered on a later day (`standsAsNotPaid`). Either way a payment stays with
+ * the balance its last mark left it in (`accountStillWith`).
  */
 export function paidBoxMark({
-  accountId,
-  enteredOn,
+  accountId: payerId,
+  cashEnteredOn,
   isPaid,
   isPaidByEntryDay,
+  mark,
   today,
 }: PaidBoxChange): BillPaidMark | undefined {
+  const accountId = accountStillWith(mark, cashEnteredOn) ?? payerId;
+  const enteredOn = cashEnteredOn[accountId];
   if (isPaid) {
-    const isBalanceCurrent = enteredOn !== undefined && enteredOn >= today;
-    return isPaidByEntryDay && isBalanceCurrent
-      ? undefined
-      : { accountId, paidOn: today };
+    const needsNoMark =
+      isPaidByEntryDay &&
+      accountId === payerId &&
+      enteredOn !== undefined &&
+      enteredOn >= today;
+    return needsNoMark ? undefined : { accountId, paidOn: today };
   }
   return isPaidByEntryDay && enteredOn !== undefined
     ? { accountId, enteredOn }
     : undefined;
+}
+
+/**
+ * The account a mark was made against, while its balance hasn't been entered
+ * since: that balance may still have the money, whoever pays the Bill now.
+ */
+function accountStillWith(
+  mark: BillPaidMark | undefined,
+  cashEnteredOn: Record<string, CalendarDay | undefined>,
+): string | undefined {
+  if (mark === undefined || mark === true) return undefined;
+  const enteredOn = cashEnteredOn[mark.accountId];
+  const isSince =
+    enteredOn !== undefined &&
+    ("paidOn" in mark ? enteredOn >= mark.paidOn : enteredOn > mark.enteredOn);
+  return isSince ? undefined : mark.accountId;
 }
