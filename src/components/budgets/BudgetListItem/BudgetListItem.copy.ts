@@ -16,8 +16,9 @@ export const BUDGET_LIST_ITEM_COPY = {
   deleteUnusedDescription:
     "Nothing was spent from it, so its money goes back to the Ledger.",
   editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
-  leftThisWeek: "left this week",
-  leftThrough: ({ day }: { day: string }) => `left through ${day}`,
+  leftThisWeek: ({ amount }: { amount: string }) => `${amount} left this week`,
+  leftThrough: ({ amount, day }: { amount: string; day: string }) =>
+    `${amount} left through ${day}`,
   monthlyLabel: (amount: string) => `${amount} a month`,
   monthlyValueText: (percent: number, monthly: string) =>
     `${percent.toString()}% of next month's ${monthly}`,
@@ -27,7 +28,7 @@ export const BUDGET_LIST_ITEM_COPY = {
     twoWeeks: ({ amount }: { amount: string }) => `${amount} every 2 weeks`,
     week: ({ amount }: { amount: string }) => `${amount} a week`,
   },
-  periodSpentAhead: "spent ahead",
+  periodSpentAhead: ({ amount }: { amount: string }) => `${amount} spent ahead`,
   // Read before the name, so a screen reader says "Budget: Eating Out".
   screenReaderPrefix: "Budget: ",
   spentAheadHint: (collected: string, spentAhead: string) =>

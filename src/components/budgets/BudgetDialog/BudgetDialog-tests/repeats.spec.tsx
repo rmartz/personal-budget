@@ -167,6 +167,23 @@ describe("BudgetDialog — editing how it repeats (#1307)", () => {
     expect(screen.getByText(COPY.repeatChanged)).toBeDefined();
   });
 
+  it("asks for the amount again when another choice is picked", () => {
+    renderDialog({ budget: weekly });
+    fill(COPY.repeatLabel, "twoWeeks");
+    expect(
+      screen.getByLabelText<HTMLInputElement>(COPY.amountLabels.twoWeeks).value,
+    ).toBe("");
+  });
+
+  it("brings the saved amount back with the saved choice", () => {
+    renderDialog({ budget: weekly });
+    fill(COPY.repeatLabel, "month");
+    fill(COPY.repeatLabel, "week");
+    expect(
+      screen.getByLabelText<HTMLInputElement>(COPY.amountLabels.week).value,
+    ).toBe("100.00");
+  });
+
   it("says nothing about a change until there is one", () => {
     renderDialog({ budget: weekly });
     expect(screen.queryByText(COPY.repeatChanged)).toBeNull();

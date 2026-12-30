@@ -66,6 +66,20 @@ function latestWeekday(weekday: number, today: CalendarDay): CalendarDay {
   return calendarDayFromNumber(calendarDayNumber(today) - back);
 }
 
+/**
+ * The amount the form shows for `repeat`: the budget's own when that is how
+ * it repeats, else blank. An amount for a month would be far too much for a
+ * week, so one is never carried over to another choice.
+ */
+export function amountForRepeat(
+  budget: EditedBudget | undefined,
+  repeat: BudgetRepeat,
+): string {
+  return budgetRepeatOf(budget?.cadence) === repeat
+    ? textFromAmount(budget?.periodAmount ?? budget?.monthlyAmount)
+    : "";
+}
+
 /** The form for a new budget, or for editing `budget` on `today`. */
 export function budgetFormOf(
   budget: EditedBudget | undefined,
@@ -81,10 +95,7 @@ export function budgetFormOf(
       : [1, 15];
   return {
     // A cadence no Budget offers shows as monthly, its amount asked for again.
-    amount:
-      repeat === undefined
-        ? ""
-        : textFromAmount(budget?.periodAmount ?? budget?.monthlyAmount),
+    amount: amountForRepeat(budget, repeat ?? "month"),
     cap: textFromAmount(budget?.targetAmount),
     firstDay: String(Math.min(...days)),
     name: budget?.name ?? "",

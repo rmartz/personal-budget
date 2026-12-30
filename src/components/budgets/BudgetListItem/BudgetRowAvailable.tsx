@@ -25,22 +25,23 @@ export function BudgetRowAvailable({
 }: BudgetRowAvailableProps) {
   const isWeekly = budgetRepeatOf(cadence) === "week";
   const isAhead = period !== undefined && figures.spentAheadAmount > 0;
+  const amount = formatCurrency(
+    isAhead ? figures.spentAheadAmount : figures.availableAmount,
+  );
   return (
     <div className="flex flex-col items-end gap-1">
-      <span>
-        {formatCurrency(
-          isAhead ? figures.spentAheadAmount : figures.availableAmount,
-        )}
-      </span>
-      {period !== undefined && (
-        <span className={NOTE}>
-          {isAhead
-            ? COPY.periodSpentAhead
+      <span className="@3xl:whitespace-nowrap">
+        {period === undefined
+          ? amount
+          : isAhead
+            ? COPY.periodSpentAhead({ amount })
             : isWeekly
-              ? COPY.leftThisWeek
-              : COPY.leftThrough({ day: formatCalendarDayNoYear(period.end) })}
-        </span>
-      )}
+              ? COPY.leftThisWeek({ amount })
+              : COPY.leftThrough({
+                  amount,
+                  day: formatCalendarDayNoYear(period.end),
+                })}
+      </span>
       {isAhead && (
         <span className={NOTE}>
           {isWeekly

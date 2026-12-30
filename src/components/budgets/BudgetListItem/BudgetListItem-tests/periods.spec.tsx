@@ -75,13 +75,16 @@ const ahead = {
 describe("BudgetListItemView — a Budget that repeats faster (#1307)", () => {
   it("leads with what is left this week", () => {
     renderRow(makeWeekly());
-    expect(screen.getByText("$64.00")).toBeDefined();
-    expect(screen.getByText(COPY.leftThisWeek)).toBeDefined();
+    expect(
+      screen.getByText(COPY.leftThisWeek({ amount: "$64.00" })),
+    ).toBeDefined();
   });
 
   it("says the day a longer period runs through", () => {
     renderRow(makeWeekly(twoWeeks));
-    expect(screen.getByText(COPY.leftThrough({ day: "Mar 14" }))).toBeDefined();
+    expect(
+      screen.getByText(COPY.leftThrough({ amount: "$64.00", day: "Mar 14" })),
+    ).toBeDefined();
   });
 
   it("shows what earlier weeks left", () => {
@@ -93,10 +96,9 @@ describe("BudgetListItemView — a Budget that repeats faster (#1307)", () => {
 
   it("says spending ahead comes off next week, without a warning", () => {
     renderRow(makeWeekly({ period: ahead }));
-    expect(screen.getByText("$50.00").className).toBe("");
-    expect(screen.getByText(COPY.periodSpentAhead).className).toContain(
-      "text-muted-foreground",
-    );
+    expect(
+      screen.getByText(COPY.periodSpentAhead({ amount: "$50.00" })).className,
+    ).not.toMatch(/warning|destructive/);
     expect(screen.getByText(COPY.comesOffNextWeek)).toBeDefined();
   });
 

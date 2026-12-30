@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import {
+  amountForRepeat,
   type BudgetForm,
   type BudgetFormErrors,
   budgetFormErrors,
@@ -165,8 +166,7 @@ export function BudgetDialog({
             }
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
-              // The amount's label changes too, so its error goes with it.
-              change({ amount: form.amount, repeat });
+              change({ amount: amountForRepeat(budget, repeat), repeat });
             }}
             onAmountChange={(amount) => {
               change({ amount });
