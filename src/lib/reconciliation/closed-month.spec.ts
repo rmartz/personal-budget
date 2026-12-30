@@ -2,35 +2,28 @@ import { describe, expect, it } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   buildClosedMonth,
   type ClosedMonthSource,
 } from "@/lib/reconciliation/closed-month";
+import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 
 const CLOSED_AT = new Date("2026-12-01T12:00:00.000Z");
 
-const rent: ReconciliationExpense = {
-  id: "rent",
-  isFixed: true,
-  name: "Rent",
-  typicalAmount: 1900,
+const rent = {
+  ...makeBillPayment({ amount: 1900, isFixed: true }),
+  accountId: "a1",
 };
-const electric: ReconciliationExpense = {
-  id: "electric",
-  name: "Electric",
-  typicalAmount: 95,
-};
-const water: ReconciliationExpense = {
-  ...electric,
-  id: "water",
-  name: "Water",
-};
-const streaming: ReconciliationExpense = {
-  cardId: "card-a",
-  id: "streaming",
-  name: "Streaming",
-  typicalAmount: 15,
+const electric = {
+  ...makeBillPayment({
+    amount: 95,
+    billId: "electric",
+    date: "2026-12-20",
+    estimated: true,
+    id: "electric_2026-12-20",
+    name: "Electric",
+  }),
+  accountId: "a1",
 };
 
 function makeSource(
@@ -40,19 +33,18 @@ function makeSource(
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
+    bills: { payments: [rent, electric] },
     cards: [{ id: "card-a", name: "Rewards Card" }],
     entries: {
       accountBalances: { a1: 5000 },
       alreadyInvestedThisMonth: 130,
       cardBalances: { "card-a": { statementBalance: 480 } },
-      expenseAmounts: { water: 60 },
       holdingBalances: {},
     },
-    expenses: [rent, electric, water, streaming],
     holdings: [{ id: "h1", name: "Index Fund", targetPercent: 100 }],
     outcome: {
       completeness: { isComplete: true, missingAccountIds: [] },
-      estimatedExpenseIds: ["electric"],
+      estimatedExpenseIds: ["electric_2026-12-20"],
       holdingsNeeded: false,
       missingCardIds: ["card-a"],
       missingHoldingIds: ["h1"],
@@ -63,37 +55,28 @@ function makeSource(
   };
 }
 
-function expenseRow(id: string) {
-  return buildClosedMonth(makeSource(), CLOSED_AT).expenses.find(
-    (e) => e.id === id,
-  );
-}
-
 describe("buildClosedMonth", () => {
-  it("keeps a fixed bill at its own amount", () => {
-    expect(expenseRow("rent")).toEqual({
-      amount: 1900,
-      estimated: false,
-      id: "rent",
-      name: "Rent",
-    });
-  });
-
-  it("keeps a bill never entered at its expected amount, estimated", () => {
-    expect(expenseRow("electric")).toEqual({
-      amount: 95,
-      estimated: true,
-      id: "electric",
-      name: "Electric",
-    });
-  });
-
-  it("keeps an entered bill at the amount entered", () => {
-    expect(expenseRow("water")?.amount).toBe(60);
-  });
-
-  it("leaves out a bill that counts toward no target", () => {
-    expect(expenseRow("streaming")).toBeUndefined();
+  it("keeps each Bill payment of the month as it was, on its day", () => {
+    expect(buildClosedMonth(makeSource(), CLOSED_AT).expenses).toEqual([
+      {
+        amount: 1900,
+        billId: "rent",
+        dueOn: "2026-12-01",
+        estimated: false,
+        id: "rent_2026-12-01",
+        ledgerId: "home",
+        name: "Rent",
+      },
+      {
+        amount: 95,
+        billId: "electric",
+        dueOn: "2026-12-20",
+        estimated: true,
+        id: "electric_2026-12-20",
+        ledgerId: "home",
+        name: "Electric",
+      },
+    ]);
   });
 
   it("keeps each account's balance with its name", () => {

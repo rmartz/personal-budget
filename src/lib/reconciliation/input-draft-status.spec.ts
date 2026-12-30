@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   draftValues,
+  type FieldSave,
   fieldSaves,
   saveFailures,
   saveStatus,
+  saveStatusWithBills,
 } from "@/lib/reconciliation/input-draft-status";
 import type {
   Draft,
@@ -163,5 +165,20 @@ describe("draftValues", () => {
       [EARLIER]: { [CHECKING]: makeDraft(1500) },
     });
     expect(draftValues(snapshot, MONTH)).toEqual({});
+  });
+});
+
+describe("saveStatusWithBills", () => {
+  const bill = (state: FieldSave["state"]): FieldSave => ({ edit: 1, state });
+
+  it.each([
+    ["keeps the month's status with no Bill saves", "saved", [], "saved"],
+    ["announces a Bill's save under way", "saved", ["saving"], "saving"],
+    ["counts an amount waiting to be sent", "idle", ["pending"], "saving"],
+    ["announces a Bill saved", "idle", ["saved"], "saved"],
+    ["leaves a Bill's failure to its toast", "saved", ["failed"], "idle"],
+    ["keeps a balance's save over a Bill's", "saving", ["failed"], "saving"],
+  ] as const)("%s", (_name, status, bills, expected) => {
+    expect(saveStatusWithBills(status, bills.map(bill))).toBe(expected);
   });
 });

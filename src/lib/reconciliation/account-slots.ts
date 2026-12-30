@@ -2,7 +2,6 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import { countsTowardTarget } from "@/lib/firebase/schema/reconciliation-expenses";
 import type {
   TierExpense,
   TierTargets,
@@ -49,6 +48,21 @@ export function tierAnchor(
 ): ReconciliationAccount | undefined {
   return accounts.toSorted(
     (a, b) => (balances[b.id] ?? 0) - (balances[a.id] ?? 0) || byName(a, b),
+  )[0];
+}
+
+/**
+ * The slot with the highest target, ties broken by name: which account an
+ * inferred Primary is (`calculateAccountTargets`, `countedBills`).
+ */
+export function highestTarget(slots: readonly Slot[]): Slot | undefined {
+  return slots.toSorted(
+    (a, b) =>
+      b.cents - a.cents ||
+      byName(
+        { id: a.accountId, name: a.name },
+        { id: b.accountId, name: b.name },
+      ),
   )[0];
 }
 
@@ -136,7 +150,6 @@ export interface TierSlotInputs {
    * Everyday's anchor, so it carries Everyday's unassigned bills.
    */
   chosenPrimaryAccountId?: string;
-  expenseAmounts: Record<string, number | undefined>;
   expenses: TierExpense[];
   tierTargets: TierTargets;
 }
@@ -150,7 +163,6 @@ export function tierSlots({
   accountBalances,
   accounts,
   chosenPrimaryAccountId,
-  expenseAmounts,
   expenses,
   tierTargets,
 }: TierSlotInputs): {
@@ -158,7 +170,6 @@ export function tierSlots({
   orphans: OrphanTarget[];
   slots: Slot[];
 } {
-  const counted = expenses.filter(countsTowardTarget);
   const slots: Slot[] = [];
   const orphans: OrphanTarget[] = [];
   const anchors = new Map<ReconciliationAccountTier, string>();
@@ -178,7 +189,7 @@ export function tierSlots({
     }
     anchors.set(tier, anchor.id);
 
-    const inTier = counted.filter(
+    const inTier = expenses.filter(
       (e) =>
         (e.inReserve === true) === (tier === ReconciliationAccountTier.Reserve),
     );
@@ -191,12 +202,7 @@ export function tierSlots({
               .filter(
                 (e) => billAccountIn(e, tierAccounts, anchor.id) === account.id,
               )
-              .reduce(
-                (sum, e) =>
-                  sum +
-                  dollarsToWholeCents(expenseAmounts[e.id] ?? e.typicalAmount),
-                0,
-              );
+              .reduce((sum, e) => sum + dollarsToWholeCents(e.amount), 0);
       const isReserve = tier === ReconciliationAccountTier.Reserve;
       return {
         accountId: account.id,

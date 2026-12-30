@@ -17,7 +17,8 @@ import {
  * Every field is optional, so a partly entered month is a valid record and a
  * new field can be added without a migration. Keys the schema doesn't know,
  * such as the `savedAt` and `result` of months saved before inputs were saved
- * as entered, are dropped on read.
+ * as entered, or the `expenseAmounts` of months from before Bills moved to
+ * the Ledgers (#1291), are dropped on read.
  */
 
 const amountsSchema = z.record(z.string(), z.number());
@@ -35,7 +36,6 @@ const FirebaseReconciliationSchema = z.object({
   cardBalances: z.record(z.string(), cardBalancesSchema).optional(),
   // Read by `firebaseToClosedMonth`.
   closed: z.unknown().optional(),
-  expenseAmounts: amountsSchema.optional(),
   holdingBalances: amountsSchema.optional(),
   holdingBalancesUpdatedAt: z.record(z.string(), z.iso.datetime()).optional(),
   updatedAt: z.iso.datetime().optional(),
@@ -77,11 +77,6 @@ export interface Reconciliation {
    * doesn't know). It stays closed and its inputs stay readable.
    */
   closedUnreadable?: true;
-  /**
-   * Entered expense amounts, keyed by `ReconciliationExpense` id. A fixed
-   * expense's amount comes from the expense and is never stored here.
-   */
-  expenseAmounts: Record<string, number>;
   /** Entered holding balances, keyed by `InvestmentAccount` id. */
   holdingBalances: Record<string, number>;
   /**
@@ -129,7 +124,6 @@ export function firebaseToReconciliation(
       : {}),
     cardBalances: parsed.cardBalances ?? {},
     ...closedFields(month, parsed.closed),
-    expenseAmounts: parsed.expenseAmounts ?? {},
     holdingBalances: parsed.holdingBalances ?? {},
     ...(parsed.holdingBalancesUpdatedAt !== undefined
       ? {

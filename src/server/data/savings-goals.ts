@@ -1,7 +1,10 @@
 import type { CalendarDay } from "@/lib/dates";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { readOrReport } from "@/lib/firebase/read-or-report";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import {
+  parseCollection,
+  storedCollection,
+} from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
@@ -35,6 +38,24 @@ export async function listSavingsGoals(
     `budgetLedgerSavingsGoals/${ledgerId}`,
     snapshot.val(),
     (id, entry) => firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
+  );
+}
+
+/**
+ * Every ledger's records from one read, deleted ones included. A malformed
+ * record is skipped and reported.
+ */
+export async function listAllSavingsGoals(
+  uid: string,
+): Promise<BudgetLedgerSavingsGoal[]> {
+  const path = "budgetLedgerSavingsGoals";
+  const snapshot = await getAdminDatabase().ref(`users/${uid}/${path}`).get();
+  if (!snapshot.exists()) return [];
+  return Object.entries(storedCollection(path, snapshot.val())).flatMap(
+    ([ledgerId, entries]) =>
+      parseCollection(`${path}/${ledgerId}`, entries, (id, entry) =>
+        firebaseToBudgetLedgerSavingsGoal(id, ledgerId, entry),
+      ),
   );
 }
 

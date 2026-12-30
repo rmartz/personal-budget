@@ -17,7 +17,7 @@ export interface TradeRecommendationInput {
   invested: number;
   /**
    * What the ledgers call for this month: a buy (+) or a sale (−). Undefined
-   * when there are no ledgers, or none has been used (`listLedgerMonthFigures`).
+   * when there are no ledgers, or none has been used (`getMonthLedgerFigures`).
    */
   ledgerTarget: number | undefined;
   /**

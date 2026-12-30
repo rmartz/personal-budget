@@ -6,15 +6,14 @@ import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-pa
 
 /**
  * One reconciliation input, named by its path under the month's record:
- * `accountBalances/{id}`, `expenseAmounts/{id}`, `holdingBalances/{id}`,
+ * `accountBalances/{id}`, `holdingBalances/{id}`,
  * `cardBalances/{id}/{statementBalance|totalBalance}`. Inputs save one field
  * at a time, so each is tracked by this key. "Already invested this month" is
  * no longer an input: recorded trades replace it (#1080).
  */
 export type InputFieldKey = string;
 
-export type AmountGroup =
-  "accountBalances" | "expenseAmounts" | "holdingBalances";
+export type AmountGroup = "accountBalances" | "holdingBalances";
 
 export type CardBalanceField = keyof CardBalances;
 
@@ -44,9 +43,7 @@ export function toPatch(values: InputValues): ReconciliationPatch {
         [id]: { ...patch.cardBalances?.[id], [field]: stored },
       };
     } else if (
-      (group === "accountBalances" ||
-        group === "expenseAmounts" ||
-        group === "holdingBalances") &&
+      (group === "accountBalances" || group === "holdingBalances") &&
       id
     ) {
       patch[group] = { ...patch[group], [id]: stored };
@@ -61,7 +58,6 @@ export interface ShownInputs {
   /** As entered before trades were recorded; no longer edited (#1080). */
   alreadyInvested: number | undefined;
   cardBalances: Record<string, CardBalances | undefined>;
-  expenseAmounts: Record<string, number | undefined>;
   holdingBalances: Record<string, number | undefined>;
 }
 
@@ -77,7 +73,6 @@ export function shownInputs(
     accountBalances: { ...stored?.accountBalances },
     alreadyInvested: stored?.alreadyInvestedThisMonth,
     cardBalances: { ...stored?.cardBalances },
-    expenseAmounts: { ...stored?.expenseAmounts },
     holdingBalances: { ...stored?.holdingBalances },
   };
   for (const [key, value] of Object.entries(edits)) {
@@ -85,9 +80,7 @@ export function shownInputs(
     if (group === "cardBalances" && id && field) {
       shown.cardBalances[id] = { ...shown.cardBalances[id], [field]: value };
     } else if (
-      (group === "accountBalances" ||
-        group === "expenseAmounts" ||
-        group === "holdingBalances") &&
+      (group === "accountBalances" || group === "holdingBalances") &&
       id
     ) {
       shown[group][id] = value;

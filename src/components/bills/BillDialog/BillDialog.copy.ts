@@ -14,6 +14,8 @@ export const BILL_DIALOG_COPY = {
   estimatedAmountLabel: "Estimated amount",
   fixedHint: "Every payment is this amount.",
   fixedLabel: "Same every time",
+  ledgerLabel: "Ledger",
+  ledgerPlaceholder: "Choose a Ledger",
   monthEndKept: ({ day }: { day: number }) =>
     `Due on the ${formatOrdinal(day)} or the last day of a shorter month.`,
   monthEndMoved: ({ day, from }: { day: number; from: number }) =>

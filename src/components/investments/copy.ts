@@ -182,6 +182,7 @@ export const HOLDING_SPLIT_COPY = {
 } as const;
 
 export const LEDGER_INVESTMENT_TABLE_COPY = {
+  billsNote: "After the month's Bills.",
   columnCash: "Cash",
   columnInvested: "Invested",
   columnLedger: "Ledger",

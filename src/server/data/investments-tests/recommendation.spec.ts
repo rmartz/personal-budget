@@ -4,7 +4,7 @@ vi.mock("@/lib/firebase/admin", () => ({
   getAdminDatabase: vi.fn(),
 }));
 vi.mock("@/server/data/ledger-figures", () => ({
-  listLedgerMonthFigures: vi.fn(),
+  getMonthLedgerFigures: vi.fn(),
 }));
 
 import { Posture } from "@/lib/firebase/schema/investments";
@@ -20,7 +20,7 @@ import {
   resetFakeDatabase,
   stored,
 } from "@/server/data/investments-tests/fake-database";
-import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
+import { getMonthLedgerFigures } from "@/server/data/ledger-figures";
 
 const DECEMBER = monthBounds("2026-12")!;
 const CLOCK = {
@@ -82,13 +82,16 @@ describe("getInvestmentsSummary — recommendation", () => {
     stored["users/uid-1/reconciliationAccounts"] = {
       checking: { name: "Checking", targetFloat: 1000, tier: "short-term" },
     };
-    vi.mocked(listLedgerMonthFigures).mockResolvedValue([
-      makeLedgerMonthFigures({
-        cashBalance: 0,
-        investmentBalance: 1200,
-        monthlyInvestmentTarget: 200,
-      }),
-    ]);
+    vi.mocked(getMonthLedgerFigures).mockResolvedValue({
+      billPayments: [],
+      ledgers: [
+        makeLedgerMonthFigures({
+          cashBalance: 0,
+          investmentBalance: 1200,
+          monthlyInvestmentTarget: 200,
+        }),
+      ],
+    });
   });
 
   it("works out the trade from the month's entries", async () => {
@@ -153,13 +156,16 @@ describe("getInvestmentsSummary — recommendation", () => {
 
   it("follows today's ledger figures", async () => {
     storeEntries("2026-12");
-    vi.mocked(listLedgerMonthFigures).mockResolvedValue([
-      makeLedgerMonthFigures({
-        cashBalance: 0,
-        investmentBalance: 1500,
-        monthlyInvestmentTarget: 500,
-      }),
-    ]);
+    vi.mocked(getMonthLedgerFigures).mockResolvedValue({
+      billPayments: [],
+      ledgers: [
+        makeLedgerMonthFigures({
+          cashBalance: 0,
+          investmentBalance: 1500,
+          monthlyInvestmentTarget: 500,
+        }),
+      ],
+    });
     expect(await recommendation()).toMatchObject({ recommendedAmount: 500 });
   });
 

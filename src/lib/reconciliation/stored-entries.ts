@@ -7,7 +7,6 @@ export type ReconciliationEntryValues = Pick<
   | "accountBalances"
   | "alreadyInvestedThisMonth"
   | "cardBalances"
-  | "expenseAmounts"
   | "holdingBalances"
 >;
 
@@ -19,7 +18,6 @@ export function storedEntries(
     accountBalances: stored?.accountBalances ?? {},
     alreadyInvestedThisMonth: stored?.alreadyInvestedThisMonth ?? 0,
     cardBalances: stored?.cardBalances ?? {},
-    expenseAmounts: stored?.expenseAmounts ?? {},
     holdingBalances: stored?.holdingBalances ?? {},
   };
 }

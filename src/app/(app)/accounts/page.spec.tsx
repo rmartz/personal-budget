@@ -91,11 +91,9 @@ vi.mock("@/hooks/use-reconciliation-accounts", () => ({
   }),
 }));
 
-vi.mock("@/hooks/use-reconciliation-expenses", () => ({
-  useReconciliationExpenses: () => ({
-    loadedExpenses: [
-      { id: "rent", name: "Rent", payingAccountId: "a2", typicalAmount: 900 },
-    ],
+vi.mock("@/hooks/use-bills", () => ({
+  useBills: () => ({
+    loadedPaidFrom: [{ id: "rent", name: "Rent", payingAccountId: "a2" }],
   }),
 }));
 

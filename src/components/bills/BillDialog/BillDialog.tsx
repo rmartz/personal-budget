@@ -5,6 +5,10 @@ import { useId } from "react";
 import { monthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
+import {
+  type BillLedgerChoice,
+  BillLedgerField,
+} from "@/components/bills/BillDialog/BillLedgerField";
 import { BillNameAmountFields } from "@/components/bills/BillDialog/BillNameAmountFields";
 import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
 import { useBillForm } from "@/components/bills/BillDialog/use-bill-form";
@@ -44,6 +48,8 @@ export interface BillDialogProps {
   /** Undefined until they load; "Paid from" waits for them. */
   accounts: ReconciliationAccount[] | undefined;
   cards: CreditCard[] | undefined;
+  /** When adding away from a Ledger's page: the choice of its Ledger. */
+  ledgerChoice?: BillLedgerChoice;
   /** Saves the Bill; `setAside` is $0 on an edit. */
   onSubmit: (input: NewBillInput) => Promise<void>;
 }
@@ -63,6 +69,7 @@ export function BillDialog({
   freeMoney,
   accounts,
   cards,
+  ledgerChoice,
   onSubmit,
 }: BillDialogProps) {
   const isEdit = bill !== undefined;
@@ -83,6 +90,8 @@ export function BillDialog({
     bill,
     editedUpcomingCount,
     freeMoney,
+    lacksLedger:
+      ledgerChoice !== undefined && ledgerChoice.ledgerId === undefined,
     onOpenChange,
     onSubmit,
     open,
@@ -106,6 +115,18 @@ export function BillDialog({
             void handleSubmit();
           }}
         >
+          {ledgerChoice !== undefined && (
+            <BillLedgerField
+              {...ledgerChoice}
+              id={`${baseId}-ledger`}
+              error={errors.ledger}
+              onLedgerIdChange={(ledgerId) => {
+                // Its errors may stand for the other Ledger's free money.
+                update({});
+                ledgerChoice.onLedgerIdChange(ledgerId);
+              }}
+            />
+          )}
           <BillNameAmountFields
             idPrefix={baseId}
             name={form.name}

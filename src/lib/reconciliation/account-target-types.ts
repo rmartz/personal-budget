@@ -22,7 +22,7 @@ export interface AccountTarget {
    * balance it keeps above those.
    */
   holds: number;
-  /** Bills it pays: expenses and card statements, in Everyday. */
+  /** Bills it pays: Bill payments and card statements, in Everyday. */
   pays: number;
   /**
    * What the account should hold after the transfers: `float + pays + holds`,
@@ -66,7 +66,6 @@ export interface AccountTargetInputs {
    * absent, the primary is inferred.
    */
   chosenPrimaryAccountId?: string;
-  expenseAmounts: Record<string, number | undefined>;
   expenses: TierExpense[];
   /** The tier targets less the cash gap (`plannedTierTargets`). */
   plannedTargets: TierTargets;

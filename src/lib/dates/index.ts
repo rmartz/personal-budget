@@ -14,6 +14,7 @@ export {
   formatCalendarDayNoYear,
   isCalendarDay,
   isTodaySomewhere,
+  latestTodayCalendarDay,
   serverPostedThroughDay,
   todayCalendarDay,
 } from "@/lib/calendar-day";

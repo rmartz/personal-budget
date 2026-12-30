@@ -9,9 +9,8 @@ import {
   missingCardIds,
 } from "@/lib/reconciliation/card-expenses";
 import { calculateCashGap } from "@/lib/reconciliation/cash-gap";
+import { billExpense, countedBills } from "@/lib/reconciliation/counted-bills";
 import { checkDataCompleteness } from "@/lib/reconciliation/data-completeness";
-import { findEstimatedExpenseIds } from "@/lib/reconciliation/estimated-expenses";
-import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
 import { calculateInvestmentMargin } from "@/lib/reconciliation/investment-margin";
 import { plannedTierTargets } from "@/lib/reconciliation/planned-tier-targets";
 import { recommendTrade } from "@/lib/reconciliation/posture-recommendation";
@@ -46,18 +45,20 @@ function sumTier(
 }
 
 /**
- * Runs a month's reconciliation from the entered balances and amounts. A fixed
- * expense counts at its current amount, whatever `expenseAmounts` has for it.
- * A variable expense with no amount entered counts at its expected amount and
- * is listed in `estimatedExpenseIds`.
+ * Runs a month's reconciliation from the entered balances and the Bills'
+ * payments. Every Bill payment of the month (`countedBills`, #1291) counts in
+ * Everyday's target, and the ledgers' figures count it as paid, so the two
+ * never keep the same dollar. One still at its Bill's estimate is listed in
+ * `estimatedExpenseIds`.
  *
  * The investment margin compares the holdings' actual balances, less this
  * month's contributions, with the ledgers' investment portions at the month's
  * start (month-end portion minus the month's target), so it reflects market
  * movement rather than this month's activity. The cash gap before any trade is
  * worked out next, because `recommendTrade` never lets a trade leave cash short
- * of it, under any posture. A recommended buy leaves cash (a sell adds to it) before the remaining cash is
- * split into tier targets, and any gap left after the trade is in the result.
+ * of it, under any posture. A recommended buy leaves cash (a sell adds to it)
+ * before the remaining cash is split into tier targets, and any gap left after
+ * the trade is in the result.
  */
 export function calculateReconciliation(
   inputs: ReconciliationInputs,
@@ -89,15 +90,11 @@ export function calculateReconciliation(
   };
   const estimatedHoldings =
     estimatedHoldingIds.length > 0 ? { estimatedHoldingIds } : {};
-  const expenseAmounts = withFixedAmounts(
-    inputs.expenseAmounts,
-    inputs.expenses,
-  );
   const completeness = checkDataCompleteness({ accountBalances, accounts });
-  const estimatedExpenseIds = findEstimatedExpenseIds(
-    expenseAmounts,
-    inputs.expenses,
-  );
+  const { payments } = countedBills(inputs);
+  const estimatedExpenseIds = payments
+    .filter(({ estimated }) => estimated)
+    .map(({ id }) => id);
   const missingHoldingIds = inputs.holdings
     .filter((h) => holdingBalances[h.id] === undefined)
     .map((h) => h.id);
@@ -186,20 +183,21 @@ export function calculateReconciliation(
     recordedSettlements.reduce((sum, { amount }) => sum + amount, 0),
   );
   const cashAfterRecorded = totalCash - recordedTrades;
-  // One ledger's overspending doesn't free up cash another holds.
+  // One ledger's overspending doesn't free up cash another holds. The
+  // ledgers' cash already leaves out the month's Bill payments, which
+  // Everyday holds (#1291).
   const ledgerCash = inputs.ledgers.reduce(
     (sum, l) => sum + Math.max(0, l.cashBalance),
     0,
   );
   const longTermMinimum = calculateLongTermMinimum(accounts, ledgerCash);
   const expenses = [
-    ...inputs.expenses,
+    ...payments.map(billExpense),
     ...cardExpenses(inputs.cards, inputs.cardBalances),
   ];
   const targetsWith = (cash: number) =>
     calculateTierTargets({
       accounts,
-      expenseAmounts,
       expenses,
       longTermMinimum,
       totalCash: cash,
@@ -274,7 +272,6 @@ export function calculateReconciliation(
         accountBalances,
         accounts,
         chosenPrimaryAccountId: inputs.chosenPrimaryAccountId,
-        expenseAmounts,
         expenses,
         plannedTargets,
         recommendedInvestment,

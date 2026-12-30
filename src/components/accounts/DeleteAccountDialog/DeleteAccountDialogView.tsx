@@ -21,7 +21,7 @@ export interface DeleteAccountDialogViewProps {
   open: boolean;
   /**
    * What names the account, which the delete sets back to any account of its
-   * type. Undefined until the expenses and cards load.
+   * type. Undefined until the Bills and cards load.
    */
   references: AccountReferences | undefined;
 }
@@ -45,7 +45,7 @@ export function DeleteAccountDialogView({
             {DELETE_ACCOUNT_DIALOG_COPY.message(accountName)}
           </p>
           <div className="mt-3">
-            <AccountReferencesNote change="delete" references={references} />
+            <AccountReferencesNote references={references} />
           </div>
 
           {deleteError !== undefined && (

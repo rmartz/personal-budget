@@ -28,7 +28,6 @@ function targetsOf(overrides: Partial<AccountTargetInputs> = {}) {
   return calculateAccountTargets({
     accountBalances: {},
     accounts: [],
-    expenseAmounts: {},
     expenses: [],
     plannedTargets: overrides.tierTargets ?? tiers,
     recommendedInvestment: 0,
@@ -52,7 +51,7 @@ describe("calculateAccountTargets", () => {
         account("savings", Reserve, 2000),
         account("mm", LongTerm),
       ],
-      expenses: [{ id: "rent", name: "Rent", typicalAmount: 1000 }],
+      expenses: [{ id: "rent", name: "Rent", amount: 1000 }],
     });
     expect(result.accountTargets.map((t) => t.target)).toEqual([
       1500, 2000, 5000,
@@ -64,7 +63,7 @@ describe("calculateAccountTargets", () => {
       accountBalances: { a: 900, b: 100 },
       accounts: [account("a", ShortTerm, 250), account("b", ShortTerm, 250)],
       expenses: [
-        { id: "rent", name: "Rent", payingAccountId: "b", typicalAmount: 1000 },
+        { id: "rent", name: "Rent", payingAccountId: "b", amount: 1000 },
       ],
       tierTargets: { longTerm: 0, reserve: 0, shortTerm: 1500 },
     });
@@ -82,7 +81,7 @@ describe("calculateAccountTargets", () => {
     const result = targetsOf({
       accountBalances: { a: 100, b: 900 },
       accounts: [account("a", ShortTerm, 250), account("b", ShortTerm, 250)],
-      expenses: [{ id: "rent", name: "Rent", typicalAmount: 1000 }],
+      expenses: [{ id: "rent", name: "Rent", amount: 1000 }],
     });
     expect(targetOf(result, "b")?.pays).toBe(1000);
   });
@@ -100,29 +99,11 @@ describe("calculateAccountTargets", () => {
           id: "rent",
           name: "Rent",
           payingAccountId: "savings",
-          typicalAmount: 1000,
+          amount: 1000,
         },
       ],
     });
     expect(targetOf(result, "a")?.pays).toBe(1000);
-  });
-
-  it("uses the entered amount over the expected one", () => {
-    const result = targetsOf({
-      accounts: [account("a", ShortTerm, 300)],
-      expenseAmounts: { rent: 1200 },
-      expenses: [{ id: "rent", name: "Rent", typicalAmount: 1000 }],
-      tierTargets: { longTerm: 0, reserve: 0, shortTerm: 1500 },
-    });
-    expect(targetOf(result, "a")?.pays).toBe(1200);
-  });
-
-  it("leaves out an expense charged to a card", () => {
-    const result = targetsOf({
-      accounts: [account("a", ShortTerm, 1500)],
-      expenses: [{ cardId: "card", id: "gym", name: "Gym", typicalAmount: 50 }],
-    });
-    expect(targetOf(result, "a")?.pays).toBe(0);
   });
 
   it("holds a card's pending charges in its reserve account", () => {
@@ -135,7 +116,7 @@ describe("calculateAccountTargets", () => {
           inReserve: true,
           name: "Visa",
           reserveAccountId: "s2",
-          typicalAmount: 200,
+          amount: 200,
         },
       ],
       tierTargets: { longTerm: 0, reserve: 2000, shortTerm: 0 },

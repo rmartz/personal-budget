@@ -17,7 +17,6 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { makeHoldingValue } from "@/lib/investment-trades/fixtures";
 import { makeLedgerMonthFigures } from "@/lib/reconciliation/fixtures";
 
@@ -40,28 +39,14 @@ const mockCards = vi.fn(() => ({
   loadedCards: [] as CreditCard[] | undefined,
   refreshFailed: false,
 }));
-const cardsArgs = vi.fn();
 const mockGetLedgerMonthFigures = vi.fn();
 
 vi.mock("@/hooks/use-credit-cards", () => ({
-  useCreditCards: (...args: unknown[]) => {
-    cardsArgs(...args);
-    return mockCards();
-  },
+  useCreditCards: () => mockCards(),
 }));
 
 vi.mock("@/hooks/use-reconciliation-accounts", () => ({
   useReconciliationAccounts: () => mockAccounts(),
-}));
-
-const mockExpenses = vi.fn(() => [] as ReconciliationExpense[]);
-
-vi.mock("@/hooks/use-reconciliation-expenses", () => ({
-  useReconciliationExpenses: () => ({
-    error: undefined,
-    isLoading: false,
-    reconciliationExpenses: mockExpenses(),
-  }),
 }));
 
 const holdingsRead = vi.hoisted(() => ({ hasUnreadable: false }));
@@ -141,13 +126,15 @@ const entries = {
   accountBalances: { checking: 1000 },
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
-  expenseAmounts: {},
   holdingBalances: { stocks: 300 },
 };
 
 describe("useReconciliation", () => {
   it("gives a result when every holding could be read", async () => {
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
@@ -166,7 +153,10 @@ describe("useReconciliation", () => {
         { ...checking, createdMonth: "2026-06", id: "savings" },
       ],
     });
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     return renderHook(
       () => useReconciliation("uid-1", "2026-05", monthEntries),
       { wrapper },
@@ -225,26 +215,12 @@ describe("useReconciliation", () => {
     ]);
   });
 
-  it("leaves an expense added after the month out of its rows", () => {
-    mockExpenses.mockReturnValue([
-      {
-        createdMonth: "2026-06",
-        id: "gym",
-        name: "Gym",
-        typicalAmount: 40,
-      },
-    ]);
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
-    const { result } = renderHook(
-      () => useReconciliation("uid-1", "2026-05", entries),
-      { wrapper },
-    );
-    expect(result.current.expenses).toEqual([]);
-  });
-
   it("gives no result while a holding can't be read", async () => {
     holdingsRead.hasUnreadable = true;
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
@@ -256,7 +232,10 @@ describe("useReconciliation", () => {
   });
 
   it("requests the ledger figures for the selected month", async () => {
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     renderHook(() => useReconciliation("uid-1", "2026-05", entries), {
       wrapper,
     });
@@ -266,7 +245,10 @@ describe("useReconciliation", () => {
   });
 
   it("reports that there are no ledgers once they load", async () => {
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
@@ -312,7 +294,10 @@ describe("useReconciliation", () => {
       loadedCards: [],
       refreshFailed: false,
     });
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
@@ -324,14 +309,17 @@ describe("useReconciliation", () => {
   });
 
   it("computes the recommendation from the month's ledger figures", async () => {
-    mockGetLedgerMonthFigures.mockResolvedValue([
-      // No ledger cash, so checking covers it and nothing is sold for cash.
-      makeLedgerMonthFigures({
-        cashBalance: 0,
-        investmentBalance: 550,
-        monthlyInvestmentTarget: 250,
-      }),
-    ]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [
+        // No ledger cash, so checking covers it and nothing is sold for cash.
+        makeLedgerMonthFigures({
+          cashBalance: 0,
+          investmentBalance: 550,
+          monthlyInvestmentTarget: 250,
+        }),
+      ],
+    });
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
@@ -352,13 +340,16 @@ describe("useReconciliation", () => {
         kind: "buy",
       },
     ];
-    mockGetLedgerMonthFigures.mockResolvedValue([
-      makeLedgerMonthFigures({
-        cashBalance: 0,
-        investmentBalance: 550,
-        monthlyInvestmentTarget: 250,
-      }),
-    ]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [
+        makeLedgerMonthFigures({
+          cashBalance: 0,
+          investmentBalance: 550,
+          monthlyInvestmentTarget: 250,
+        }),
+      ],
+    });
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
@@ -373,7 +364,10 @@ describe("useReconciliation", () => {
 
   it("gives no result while a recorded trade can't be read", async () => {
     tradesRead.hasUnreadable = true;
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
@@ -386,7 +380,10 @@ describe("useReconciliation", () => {
   });
 
   it("reports a missing holding balance", () => {
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     const { result } = renderHook(
       () =>
         useReconciliation("uid-1", "2026-05", {
@@ -399,7 +396,10 @@ describe("useReconciliation", () => {
   });
 
   it("counts a holding with no balance at its estimate (#1080)", () => {
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     valuesRead.values = [
       makeHoldingValue({ date: "2026-05-02", holdingId: "stocks" }),
     ];
@@ -424,46 +424,15 @@ describe("useReconciliation", () => {
       loadedCards: [{ id: "rewards", name: "Rewards Card" }],
       refreshFailed: false,
     });
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
     );
     expect(result.current.outcome.missingCardIds).toEqual(["rewards"]);
-  });
-
-  it("estimates an expense charged to a deleted card", () => {
-    mockExpenses.mockReturnValue([
-      {
-        cardId: "gone",
-        id: "gym",
-        name: "Gym",
-        typicalAmount: 40,
-      },
-    ]);
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
-    const { result } = renderHook(
-      () => useReconciliation("uid-1", "2026-05", entries),
-      { wrapper },
-    );
-    expect(result.current.outcome.estimatedExpenseIds).toEqual(["gym"]);
-  });
-
-  it("checks the cards against the expenses", () => {
-    const expenses = [
-      {
-        cardId: "rewards",
-        id: "gym",
-        name: "Gym",
-        typicalAmount: 40,
-      },
-    ];
-    mockExpenses.mockReturnValue(expenses);
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
-    renderHook(() => useReconciliation("uid-1", "2026-05", entries), {
-      wrapper,
-    });
-    expect(cardsArgs).toHaveBeenLastCalledWith("uid-1", expenses);
   });
 
   it("surfaces an error loading the cards", () => {
@@ -476,7 +445,10 @@ describe("useReconciliation", () => {
       loadedCards: undefined,
       refreshFailed: false,
     });
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
@@ -493,7 +465,10 @@ describe("useReconciliation", () => {
       loadedCards: undefined,
       refreshFailed: false,
     });
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
@@ -511,7 +486,10 @@ describe("useReconciliation", () => {
       isLoading: false,
       reconciliationAccounts: [checking],
     });
-    mockGetLedgerMonthFigures.mockResolvedValue([]);
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+    });
     const { result } = renderHook(
       () => useReconciliation("uid-1", "2026-05", entries),
       { wrapper },
@@ -554,7 +532,7 @@ describe("useReconciliation", () => {
     ["reports no load error", "error", undefined],
   ] as const)("%s when a refetch fails", async (_name, key, expected) => {
     mockGetLedgerMonthFigures
-      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce({ billPayments: [], ledgers: [] })
       .mockRejectedValue(new Error("figures failed"));
     const { result } = renderHook(
       () => ({

@@ -8,7 +8,10 @@ import {
   budgetLedgerSavingsGoalToFirebase,
 } from "@/lib/firebase/schema/savings-goals";
 import { makeGoal } from "@/lib/goal-ledger-funding-tests/fixtures";
-import { writeDueBills } from "@/server/data/due-bills";
+import {
+  writeDueBills,
+  writeDueBillsBeforeRead,
+} from "@/server/data/due-bills";
 
 const now = new Date("2026-12-28T12:00:00.000Z");
 
@@ -237,5 +240,16 @@ describe("writeDueBills (#1291)", () => {
         at("users/uid-1/budgetLedgerTransactions/ledger-1") as object,
       ),
     ).toEqual(["phone_2027-01-01", "phone_2027-01-15", "phone_2027-01-29"]);
+  });
+});
+
+describe("writeDueBillsBeforeRead", () => {
+  it("writes for a browser whose 1st has begun, while it is still the 31st elsewhere", async () => {
+    // 2 AM on Jan 1 in UTC+14, noon on Dec 31 in UTC: February can be open.
+    storeBill("2027-02-12");
+    await writeDueBillsBeforeRead("uid-1", new Date("2026-12-31T12:00:00Z"));
+    expect(writes).toContain(
+      "users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-02-12",
+    );
   });
 });

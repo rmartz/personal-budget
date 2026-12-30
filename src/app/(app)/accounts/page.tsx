@@ -13,12 +13,12 @@ import { CreditCardSection } from "@/components/credit-cards/CreditCardSection";
 import { MonthBalanceDialog } from "@/components/month-balance/MonthBalanceDialog";
 import { useAccountBalances } from "@/hooks/use-account-balances";
 import { useAuth } from "@/hooks/use-auth";
+import { useBills } from "@/hooks/use-bills";
 import { useCreateAccount } from "@/hooks/use-create-account";
 import { useCreditCards } from "@/hooks/use-credit-cards";
 import { useMonthBalances } from "@/hooks/use-month-balances";
 import { usePrimaryAccount } from "@/hooks/use-primary-account";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
-import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
@@ -39,8 +39,8 @@ export default function AccountsPage() {
     error: balancesError,
   } = useAccountBalances(uid);
   // What an account names, listed before a delete or type change clears it.
-  const { loadedExpenses } = useReconciliationExpenses(uid);
-  const { loadedCards } = useCreditCards(uid, loadedExpenses);
+  const { loadedPaidFrom } = useBills(uid);
+  const { loadedCards } = useCreditCards(uid);
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);
   const [addingCreditCard, setAddingCreditCard] = useState(false);
   const createAccount = useCreateAccount(uid);
@@ -136,8 +136,8 @@ export default function AccountsPage() {
           if (!open) setEditingAccount(undefined);
         }}
         account={editingAccount}
+        bills={loadedPaidFrom}
         cards={loadedCards}
-        expenses={loadedExpenses}
         onSubmit={handleUpdateAccount}
       />
 
@@ -221,8 +221,8 @@ export default function AccountsPage() {
 
       <DeleteAccountDialog
         account={deletingAccount}
+        bills={loadedPaidFrom}
         cards={loadedCards}
-        expenses={loadedExpenses}
         onClose={() => {
           setDeletingAccount(undefined);
         }}

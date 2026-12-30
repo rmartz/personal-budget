@@ -1,5 +1,5 @@
 import type { CalendarDay } from "@/lib/dates";
-import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
+import type { LedgersInMonth } from "@/lib/reconciliation/ledgers-in-month";
 import { fetchApi } from "@/services/api-fetch";
 
 /**
@@ -11,7 +11,7 @@ import { fetchApi } from "@/services/api-fetch";
 export async function getLedgerMonthFigures(
   month: string,
   postedThrough: CalendarDay,
-): Promise<LedgerMonthFigures[]> {
+): Promise<LedgersInMonth> {
   const query = new URLSearchParams({ month, postedThrough });
   const response = await fetchApi(`/api/ledger-figures?${query.toString()}`);
   if (!response.ok) {
@@ -19,8 +19,6 @@ export async function getLedgerMonthFigures(
       `Ledger figures request failed: ${String(response.status)}`,
     );
   }
-  const { ledgers } = (await response.json()) as {
-    ledgers: LedgerMonthFigures[];
-  };
-  return ledgers;
+  const { billPayments, ledgers } = (await response.json()) as LedgersInMonth;
+  return { billPayments, ledgers };
 }

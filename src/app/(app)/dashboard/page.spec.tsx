@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   annuities: vi.fn(),
   auth: vi.fn(),
   transactions: vi.fn(),
-  expenses: vi.fn(),
+  bills: vi.fn(),
   goals: vi.fn(),
   investments: vi.fn(),
   ledgers: vi.fn(),
@@ -45,8 +45,8 @@ vi.mock("@/hooks/use-month-standing", () => ({
 vi.mock("@/hooks/use-reconciliation-accounts", () => ({
   useReconciliationAccounts: (): unknown => mocks.accounts(),
 }));
-vi.mock("@/hooks/use-reconciliation-expenses", () => ({
-  useReconciliationExpenses: (): unknown => mocks.expenses(),
+vi.mock("@/hooks/use-bills", () => ({
+  useBills: (): unknown => mocks.bills(),
 }));
 
 const investmentsLoaded = {
@@ -72,9 +72,9 @@ beforeEach(() => {
   });
   mocks.annuities.mockReturnValue({ annuities: [], isLoading: false });
   mocks.auth.mockReturnValue({ loading: false, user: { uid: "uid-1" } });
-  mocks.expenses.mockReturnValue({
+  mocks.bills.mockReturnValue({
     isLoading: false,
-    reconciliationExpenses: [],
+    bills: [],
   });
   mocks.goals.mockReturnValue({ goals: [], isLoading: false });
   mocks.investments.mockReturnValue(investmentsLoaded);
@@ -131,8 +131,8 @@ describe("DashboardPage", () => {
     ],
     [
       APP_SHELL_COPY.linkBills,
-      mocks.expenses,
-      { error: new Error("offline"), reconciliationExpenses: [] },
+      mocks.bills,
+      { bills: [], error: new Error("offline") },
     ],
     [
       APP_SHELL_COPY.linkGoals,

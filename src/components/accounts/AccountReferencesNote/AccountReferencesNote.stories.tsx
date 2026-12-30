@@ -4,8 +4,11 @@ import { AccountReferencesNote } from "@/components/accounts/AccountReferencesNo
 
 const meta: Meta<typeof AccountReferencesNote> = {
   args: {
-    change: "delete",
-    references: { cards: ["Rewards Card"], expenses: ["Rent", "Electric"] },
+    references: {
+      bills: ["Rent", "Electric"],
+      cards: ["Rewards Card"],
+      reserveCards: [],
+    },
   },
   component: AccountReferencesNote,
   title: "Accounts/AccountReferencesNote",
@@ -14,10 +17,12 @@ const meta: Meta<typeof AccountReferencesNote> = {
 export default meta;
 type Story = StoryObj<typeof AccountReferencesNote>;
 
-export const Delete: Story = {};
+export const Everyday: Story = {};
 
-export const TierChange: Story = {
-  args: { change: "tierChange", references: { cards: [], expenses: ["Rent"] } },
+export const Savings: Story = {
+  args: {
+    references: { bills: [], cards: [], reserveCards: ["Rewards Card"] },
+  },
 };
 
 export const NotLoaded: Story = { args: { references: undefined } };

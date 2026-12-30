@@ -31,7 +31,6 @@ export function buildReconciliations(now: Date) {
       cardBalances: {
         "pursue-rewards": { statementBalance: 410, totalBalance: 520 },
       },
-      expenseAmounts: { electric: 115 },
       updatedAt: `${thisMonth}-01T12:00:00.000Z`,
     },
     [lastMonth]: {
@@ -44,7 +43,6 @@ export function buildReconciliations(now: Date) {
         "pursue-rewards": { statementBalance: 400, totalBalance: 480 },
         "store-card": { statementBalance: 0, totalBalance: 0 },
       },
-      expenseAmounts: { "car-insurance": 650, electric: 130 },
       holdingBalances: { bonds: 4600, "us-stocks": 6900 },
       updatedAt: `${lastMonth}-28T12:00:00.000Z`,
     },

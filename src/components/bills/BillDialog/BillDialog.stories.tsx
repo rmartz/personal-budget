@@ -23,6 +23,21 @@ type Story = StoryObj<typeof meta>;
 
 export const New: Story = {};
 
+/** Added away from a Ledger's page, so it asks for the Ledger. */
+export const NewChoosingLedger: Story = {
+  args: {
+    freeMoney: undefined,
+    ledgerChoice: {
+      ledgerId: undefined,
+      ledgers: [
+        { id: "home", name: "Home" },
+        { id: "household", name: "Household" },
+      ],
+      onLedgerIdChange: fn(),
+    },
+  },
+};
+
 /** The tab for a Bill that costs the same every time. */
 export const NewSameEveryTime: Story = {
   play: async ({ canvasElement }) => {

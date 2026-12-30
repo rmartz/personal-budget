@@ -29,13 +29,18 @@ export interface LedgerMonthFiguresLedger extends LedgerCashCaps {
 
 export interface LedgerMonthFiguresInput {
   bounds: MonthBounds;
+  /**
+   * The month's Bill payments that Everyday holds (`ledgerBillPayments`), by
+   * transaction id. They count before they post too (#1291).
+   */
+  heldPaymentIds?: ReadonlySet<string>;
   ledger: LedgerMonthFiguresLedger;
   /**
    * The last day whose transactions have posted: the browser's today, or the
    * server's (`serverPostedThroughDay`) where no browser asked. In the
-   * current month the figures count only transactions dated by it, so a
-   * scheduled one counts from its date (#1157); a month that has ended is cut
-   * at its end.
+   * current month, and one that hasn't started, the figures count only
+   * transactions dated by it, so a scheduled one counts from its date
+   * (#1157); a month that has ended is cut at its end.
    */
   postedThrough: CalendarDay;
   /** The ledger's transactions; any dated after the month are ignored. */
@@ -56,6 +61,30 @@ export interface LedgerMonthFigures {
 }
 
 /**
+ * Whether a month's figures count a transaction: any dated by the month's
+ * end, once posted. For a month opened before it starts, one dated between
+ * today and its 1st hasn't moved the bank's money yet, so it isn't counted
+ * either. A Bill payment Everyday holds counts whatever today is, so its
+ * money is never kept in its Ledger too, and nothing changes as it posts.
+ */
+export function isInMonthFigures(
+  { date, id }: Pick<BudgetLedgerTransaction, "date" | "id">,
+  {
+    bounds,
+    heldPaymentIds,
+    postedThrough,
+  }: Pick<
+    LedgerMonthFiguresInput,
+    "bounds" | "heldPaymentIds" | "postedThrough"
+  >,
+): boolean {
+  return (
+    date < bounds.end &&
+    (date <= postedThrough || heldPaymentIds?.has(id) === true)
+  );
+}
+
+/**
  * A ledger's cash and investment portions at the end of a month, and that
  * month's investment target. Each transaction counts on its picked calendar
  * day. Transactions before the month give the starting balances; the month's
@@ -63,17 +92,16 @@ export interface LedgerMonthFigures {
  */
 export function calculateLedgerMonthFigures({
   bounds,
+  heldPaymentIds,
   ledger,
   postedThrough,
   transactions,
 }: LedgerMonthFiguresInput): LedgerMonthFigures {
-  const before = transactions.filter((tx) => tx.date < bounds.start);
-  const during = transactions.filter(
-    (tx) =>
-      tx.date >= bounds.start &&
-      tx.date < bounds.end &&
-      tx.date <= postedThrough,
+  const counted = transactions.filter((tx) =>
+    isInMonthFigures(tx, { bounds, heldPaymentIds, postedThrough }),
   );
+  const before = counted.filter((tx) => tx.date < bounds.start);
+  const during = counted.filter((tx) => tx.date >= bounds.start);
   const start = calculateLedgerBalance({
     ledger,
     transactions: before,

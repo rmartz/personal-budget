@@ -9,11 +9,11 @@ import {
   AnnuitiesCard,
   type AnnuitiesCardProps,
 } from "@/components/dashboard/DashboardView/AnnuitiesCard";
-import { DASHBOARD_VIEW_COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import {
-  ExpensesCard,
-  type ExpensesCardProps,
-} from "@/components/dashboard/DashboardView/ExpensesCard";
+  BillsCard,
+  type BillsCardProps,
+} from "@/components/dashboard/DashboardView/BillsCard";
+import { DASHBOARD_VIEW_COPY } from "@/components/dashboard/DashboardView/DashboardView.copy";
 import {
   GoalsCard,
   type GoalsCardProps,
@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
 export interface DashboardViewProps {
   accounts: AccountsCardProps;
   annuities: AnnuitiesCardProps;
-  expenses: ExpensesCardProps;
+  bills: BillsCardProps;
   goals: GoalsCardProps;
   investments: InvestmentsCardProps;
   ledgers: LedgersCardsProps;
@@ -60,22 +60,16 @@ const SKELETON_CARDS = 8;
 export function DashboardView({
   accounts,
   annuities,
-  expenses,
+  bills,
   goals,
   investments,
   ledgers,
   reconcile,
 }: DashboardViewProps) {
   const isHeld = useDashboardHold(
-    [
-      accounts,
-      annuities,
-      expenses,
-      goals,
-      investments,
-      ledgers,
-      reconcile,
-    ].some((area) => area.status === "loading"),
+    [accounts, annuities, bills, goals, investments, ledgers, reconcile].some(
+      (area) => area.status === "loading",
+    ),
   );
 
   return (
@@ -113,7 +107,7 @@ export function DashboardView({
           <ReconcileCard {...reconcile} />
           <InvestmentsCard {...investments} />
           <AccountsCard {...accounts} />
-          <ExpensesCard {...expenses} />
+          <BillsCard {...bills} />
           {(annuities.status !== "ready" || annuities.annuities.length > 0) && (
             <AnnuitiesCard {...annuities} />
           )}

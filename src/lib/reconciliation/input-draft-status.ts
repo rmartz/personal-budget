@@ -26,6 +26,22 @@ export function saveStatus(
 }
 
 /**
+ * What the month's status announces with its Bill amounts' saves (#1291)
+ * counted in. A Bill's failure is left to its toast. A balance's failure
+ * arrives as `idle`, so a Bill saved after it is still announced.
+ */
+export function saveStatusWithBills(
+  status: SaveStatus,
+  billSaves: readonly FieldSave[],
+): SaveStatus {
+  const has = (...states: FieldSave["state"][]) =>
+    billSaves.some(({ state }) => states.includes(state));
+  if (status === "saving" || has("pending", "saving")) return "saving";
+  if (has("failed")) return "idle";
+  return has("saved") ? "saved" : status;
+}
+
+/**
  * Each month with edits that couldn't be stored, the month shown or not, with
  * those edits' numbers: a new failure changes them, so it shows again.
  */

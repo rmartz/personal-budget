@@ -1,14 +1,12 @@
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 
-/** The accounts, cards, expenses and holdings a month is worked out with. */
+/** The accounts, cards and holdings a month is worked out with. */
 export interface MonthSetup {
   accounts: ReconciliationAccount[];
   cards: CreditCard[];
-  expenses: ReconciliationExpense[];
   holdings: InvestmentAccount[];
 }
 
@@ -49,7 +47,7 @@ export function countsInMonth(
  */
 export function setupForMonth(
   month: string,
-  { accounts, cards, expenses, holdings }: MonthSetup,
+  { accounts, cards, holdings }: MonthSetup,
   entries: ReconciliationEntryValues,
 ): MonthSetup {
   const counts = (entered: Record<string, unknown>) => (record: SetupRecord) =>
@@ -58,7 +56,6 @@ export function setupForMonth(
   return {
     accounts: monthAccounts.length > 0 ? monthAccounts : accounts,
     cards: cards.filter(counts(entries.cardBalances)),
-    expenses: expenses.filter(counts(entries.expenseAmounts)),
     holdings: holdings.filter(counts(entries.holdingBalances)),
   };
 }

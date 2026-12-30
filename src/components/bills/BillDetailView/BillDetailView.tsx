@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+
+import { BILL_DETAIL_VIEW_COPY as COPY } from "@/components/bills/BillDetailView/BillDetailView.copy";
+import { BillNotFound } from "@/components/bills/BillDetailView/BillNotFound";
+import { BillPayments } from "@/components/bills/BillDetailView/BillPayments";
+import { BillSummary } from "@/components/bills/BillSummary";
+import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
+import { Button } from "@/components/ui/button";
+import type { BillHistory } from "@/lib/bills/bill-entry";
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+
+export interface BillDetailViewProps {
+  /** Undefined until the accounts load. */
+  accounts: ReconciliationAccount[] | undefined;
+  /** Undefined until the cards load. */
+  cards: CreditCard[] | undefined;
+  /** The Bill failed to load. */
+  hasError?: boolean;
+  /** Undefined while loading, after a failed load, or when none has the ID. */
+  history: BillHistory | undefined;
+  /** The Bill is still loading. */
+  isLoading?: boolean;
+  onEdit: () => void;
+}
+
+/** One Bill: what its list row shows, then its payments from its Ledger. */
+export function BillDetailView({
+  accounts,
+  cards,
+  hasError = false,
+  history,
+  isLoading = false,
+  onEdit,
+}: BillDetailViewProps) {
+  return (
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
+      <PageBreadcrumb
+        ancestors={[{ href: "/bills", label: COPY.breadcrumbParent }]}
+        current={history?.bill.name}
+      />
+
+      {history !== undefined && (
+        <>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
+                {history.bill.name}
+              </h1>
+              <Link
+                href={`/ledgers/${history.bill.ledgerId}`}
+                className="text-sm text-muted-foreground wrap-anywhere hover:underline"
+              >
+                {history.ledgerName}
+              </Link>
+              <BillSummary
+                accounts={accounts}
+                cards={cards}
+                className="mt-1 text-sm"
+                entry={history}
+              />
+            </div>
+            <Button type="button" variant="outline" onClick={onEdit}>
+              {COPY.editButton}
+            </Button>
+          </div>
+          <BillPayments payments={history.payments} />
+        </>
+      )}
+
+      {history === undefined && hasError && (
+        <p role="alert" className="text-sm text-destructive">
+          {COPY.loadError}
+        </p>
+      )}
+
+      {history === undefined && !hasError && isLoading && (
+        <p className="text-sm text-muted-foreground">{COPY.loading}</p>
+      )}
+
+      {history === undefined && !hasError && !isLoading && <BillNotFound />}
+    </div>
+  );
+}

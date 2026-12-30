@@ -48,7 +48,7 @@ describe("DashboardView", () => {
   it("keeps the other areas' figures when one fails to load", () => {
     renderView({ goals: { goals: [], status: "error" } });
     expect(screen.getAllByRole("alert")).toHaveLength(1);
-    expect(screen.getByText(COPY.expenseCount(4))).toBeDefined();
+    expect(screen.getByText(COPY.billCount({ count: 4 }))).toBeDefined();
   });
 
   it("says what each area is missing for a new user", () => {
@@ -56,7 +56,7 @@ describe("DashboardView", () => {
     for (const text of [
       COPY.noOpenGoals,
       COPY.noAccounts,
-      COPY.noExpenses,
+      COPY.noBills,
       MISSING_INPUTS_CARD_COPY.cashAccounts.title,
     ]) {
       expect(screen.getByText(text)).toBeDefined();

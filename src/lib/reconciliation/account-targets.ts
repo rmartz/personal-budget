@@ -1,6 +1,6 @@
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
-  byName,
+  highestTarget,
   type Slot,
   TIER_KEYS,
   tierSlots,
@@ -63,7 +63,6 @@ export function calculateAccountTargets({
   accountBalances,
   accounts,
   chosenPrimaryAccountId,
-  expenseAmounts,
   expenses,
   plannedTargets,
   recommendedInvestment,
@@ -74,7 +73,6 @@ export function calculateAccountTargets({
   const slotInputs = {
     accountBalances,
     accounts,
-    expenseAmounts,
     expenses,
     tierTargets,
   };
@@ -89,20 +87,7 @@ export function calculateAccountTargets({
   const chosen = candidates.find(
     (slot) => slot.accountId === chosenPrimaryAccountId,
   );
-  const primaryId = (
-    chosen ??
-    candidates.toSorted(
-      (a, b) =>
-        b.cents - a.cents ||
-        byName(
-          { id: a.accountId, name: a.name },
-          {
-            id: b.accountId,
-            name: b.name,
-          },
-        ),
-    )[0]
-  )?.accountId;
+  const primaryId = (chosen ?? highestTarget(candidates))?.accountId;
   if (primaryId === undefined) {
     throw new Error("calculateAccountTargets needs at least one account");
   }

@@ -28,7 +28,7 @@ function withStatus(status: "error" | "loading"): DashboardViewProps {
   return {
     accounts: { ...props.accounts, status },
     annuities: { ...props.annuities, status },
-    expenses: { ...props.expenses, status },
+    bills: { ...props.bills, status },
     goals: { ...props.goals, status },
     investments: { ...props.investments, status },
     ledgers: { ...props.ledgers, status },

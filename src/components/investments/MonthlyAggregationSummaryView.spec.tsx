@@ -55,6 +55,15 @@ describe("MonthlyAggregationSummaryView — column headers", () => {
   });
 });
 
+describe("MonthlyAggregationSummaryView — Bills note", () => {
+  it("says the figures come after the month's Bills", () => {
+    render(<MonthlyAggregationSummaryView rows={baseRows} />);
+    expect(
+      screen.getByText(LEDGER_INVESTMENT_TABLE_COPY.billsNote),
+    ).toBeDefined();
+  });
+});
+
 describe("MonthlyAggregationSummaryView — row data", () => {
   it("renders a ledger name", () => {
     render(<MonthlyAggregationSummaryView rows={baseRows} />);

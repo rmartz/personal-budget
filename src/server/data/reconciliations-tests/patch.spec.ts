@@ -98,7 +98,7 @@ describe("patchReconciliation", () => {
     await patchReconciliation(
       "uid-1",
       "2026-12",
-      { expenseAmounts: { rent: 1500 } },
+      { cardBalances: { rewards: { totalBalance: 50 } } },
       new Date("2026-12-24T10:05:00.000Z"),
     );
     const updater = transaction.mock.calls[0]?.[0] as (
@@ -112,7 +112,7 @@ describe("patchReconciliation", () => {
     await patchReconciliation(
       "uid-1",
       "2026-12",
-      { expenseAmounts: { rent: 1500 } },
+      { cardBalances: { rewards: { totalBalance: 50 } } },
       new Date("2026-12-24T10:05:00.000Z"),
     );
     expect(child).toHaveBeenCalledWith("accountBalancesUpdatedAt/alley");
@@ -178,7 +178,7 @@ describe("patchReconciliation", () => {
     await patchReconciliation(
       "uid-1",
       "2026-11",
-      { expenseAmounts: { rent: 1500 } },
+      { cardBalances: { rewards: { totalBalance: 50 } } },
       updatedAt,
     );
     expect(

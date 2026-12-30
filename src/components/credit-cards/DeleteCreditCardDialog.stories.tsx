@@ -8,7 +8,7 @@ const meta: Meta<typeof DeleteCreditCardDialog> = {
   component: DeleteCreditCardDialog,
   args: {
     cardName: "Rewards Card",
-    chargedExpenseNames: [],
+    chargedBillNames: [],
     deleteError: undefined,
     isDeleting: false,
     onConfirm: () => undefined,
@@ -24,11 +24,11 @@ type Story = StoryObj<typeof DeleteCreditCardDialog>;
 export const NoExpenses: Story = {};
 
 export const WithExpenses: Story = {
-  args: { chargedExpenseNames: ["Streaming", "Gym"] },
+  args: { chargedBillNames: ["Streaming", "Gym"] },
 };
 
 export const ExpensesUnknown: Story = {
-  args: { chargedExpenseNames: undefined },
+  args: { chargedBillNames: undefined },
 };
 
 export const Deleting: Story = { args: { isDeleting: true } };

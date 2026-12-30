@@ -14,6 +14,7 @@ import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDial
 import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
 import type { ProjectedFrom } from "@/lib/bills/edit-projection";
 import { calendarDayMonth, todayCalendarDay } from "@/lib/dates";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { formatCurrency } from "@/lib/formatters";
 
 export interface UseBillFormOptions {
@@ -23,6 +24,8 @@ export interface UseBillFormOptions {
   projectedFrom: ProjectedFrom | undefined;
   editedUpcomingCount: number;
   freeMoney: number | undefined;
+  /** The dialog asks for a Ledger and none is chosen. */
+  lacksLedger: boolean;
   onSubmit: (input: NewBillInput) => Promise<void>;
 }
 
@@ -37,6 +40,7 @@ export function useBillForm({
   projectedFrom,
   editedUpcomingCount,
   freeMoney,
+  lacksLedger,
   onSubmit,
 }: UseBillFormOptions) {
   const isEdit = bill !== undefined;
@@ -86,13 +90,14 @@ export function useBillForm({
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
-    const found = billFormErrors(
-      shown,
-      isEdit,
-      today,
-      freeMoney,
-      formatCurrency,
-    );
+    const found = {
+      ...billFormErrors(shown, isEdit, today, freeMoney, formatCurrency),
+      ...(lacksLedger
+        ? {
+            ledger: FORM_ERRORS_COPY.requiredField({ field: COPY.ledgerLabel }),
+          }
+        : {}),
+    };
     setErrors(found);
     const input = billInputOf(shown);
     if (Object.keys(found).length > 0 || input === undefined) return;

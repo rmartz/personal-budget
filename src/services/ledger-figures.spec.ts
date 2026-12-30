@@ -20,13 +20,16 @@ describe("getLedgerMonthFigures", () => {
     );
   });
 
-  it("returns the ledger figures", async () => {
-    const ledgers = [{ ledgerId: "a", monthlyInvestmentTarget: 25 }];
+  it("returns the ledger figures and Bill payments", async () => {
+    const figures = {
+      billPayments: [{ id: "rent_2026-12-15" }],
+      ledgers: [{ ledgerId: "a", monthlyInvestmentTarget: 25 }],
+    };
     fetchMock.mockResolvedValue(
-      new Response(JSON.stringify({ month: "2026-12", ledgers })),
+      new Response(JSON.stringify({ month: "2026-12", ...figures })),
     );
-    expect(await getLedgerMonthFigures("2026-12", "2026-12-22")).toEqual(
-      ledgers,
+    expect(await getLedgerMonthFigures("2026-12", "2026-12-22")).toMatchObject(
+      figures,
     );
   });
 
