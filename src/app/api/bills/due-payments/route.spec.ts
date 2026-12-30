@@ -11,8 +11,8 @@ import { POST } from "@/app/api/bills/due-payments/route";
 import { resolveIdentity } from "@/server/auth/resolve-identity";
 import { writeDueBills } from "@/server/data/due-bills";
 
-// Jan 1 has begun in UTC+10, while it is still Dec 31 in UTC-12.
-const now = new Date("2027-01-01T05:00:00Z");
+// Jan 1 has begun in UTC+14, while it is still Dec 31 in UTC.
+const now = new Date("2026-12-31T12:00:00Z");
 
 beforeEach(() => {
   vi.useFakeTimers({ now });

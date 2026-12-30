@@ -38,10 +38,10 @@ const HEADING = "mb-3 text-sm font-semibold";
 
 /**
  * A closed month's inputs, as text: each row with the name and value it had
- * when the month closed. A Bill's payments keep their dates. A bill never entered
- * shows the expected amount the month counted, marked "est.", as does a card
- * total left blank, which counted as the statement balance. A holding never
- * entered shows the estimate the month counted, marked "est." too.
+ * when the month closed. A Bill's payments keep their dates. A Bill never
+ * entered shows the expected amount the month counted, marked "est.", as does
+ * a card total left blank, which counted as the statement balance. A holding
+ * never entered shows the estimate the month counted, marked "est." too.
  */
 export function ReconcileClosedInputsView({
   closed,

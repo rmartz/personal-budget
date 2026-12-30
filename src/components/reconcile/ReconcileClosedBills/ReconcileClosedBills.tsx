@@ -1,5 +1,5 @@
 import { InfoTooltip } from "@/components/info-tooltip";
-import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
+import { RECONCILE_CLOSED_BILLS_COPY as COPY } from "@/components/reconcile/ReconcileClosedBills/ReconcileClosedBills.copy";
 import { formatCalendarDayNoYear } from "@/lib/dates";
 import type { ClosedMonthExpenseRow } from "@/lib/firebase/schema/closed-months";
 import { formatCurrency } from "@/lib/formatters";

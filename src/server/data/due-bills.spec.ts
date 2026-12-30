@@ -245,9 +245,9 @@ describe("writeDueBills (#1291)", () => {
 
 describe("writeDueBillsBeforeRead", () => {
   it("writes for a browser whose 1st has begun, while it is still the 31st elsewhere", async () => {
-    // 3 PM on Jan 1 in UTC+10, 5 PM on Dec 31 in UTC-12: February can be open.
+    // 2 AM on Jan 1 in UTC+14, noon on Dec 31 in UTC: February can be open.
     storeBill("2027-02-12");
-    await writeDueBillsBeforeRead("uid-1", new Date("2027-01-01T05:00:00Z"));
+    await writeDueBillsBeforeRead("uid-1", new Date("2026-12-31T12:00:00Z"));
     expect(writes).toContain(
       "users/uid-1/budgetLedgerTransactions/ledger-1/phone_2027-02-12",
     );

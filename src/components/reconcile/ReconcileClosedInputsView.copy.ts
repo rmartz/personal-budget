@@ -6,7 +6,6 @@ export const RECONCILE_CLOSED_INPUTS_VIEW_COPY = {
   /** Since #1291, the payments dated in the month. */
   billsHeading: "Bills",
   cardsHeading: "Credit cards",
-  estimatedHint: "The month closed with the expected amount.",
   estimatedHoldingHint: "The month counted the last value plus trades since.",
   estimatedMarker: "est.",
   /** A month closed before #1291, whose rows were monthly amounts. */

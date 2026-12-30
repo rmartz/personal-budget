@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { RECONCILE_CLOSED_BILLS_COPY as BILLS_COPY } from "@/components/reconcile/ReconcileClosedBills";
 import { ReconcileClosedInputsView } from "@/components/reconcile/ReconcileClosedInputsView";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
@@ -59,7 +60,7 @@ describe("ReconcileClosedInputsView", () => {
 
   it("shows a month closed before Bills had due dates as it did", () => {
     expect(listText(makeClosedMonth(), COPY.expensesHeading)).toBe(
-      `Rent$1,900.00Electric${COPY.estimatedMarker} ${COPY.estimatedHint}$95.00`,
+      `Rent$1,900.00Electric${BILLS_COPY.estimatedMarker} ${BILLS_COPY.estimatedHint}$95.00`,
     );
   });
 

@@ -16,17 +16,16 @@ import { listAllTransactions } from "@/server/data/transactions";
  * month's investment target, and the month's Bill payments that Everyday
  * holds, from one read of the ledgers and one of all their transactions. The
  * two come together because the figures count exactly those payments as paid
- * (#1291), whether or not they have posted. Shared by the
- * HTTP endpoint (UI) and the month's outcome.
+ * (#1291), whether or not they have posted. Shared by the HTTP endpoint (UI)
+ * and the month's outcome.
  * Reads ledger records with `listLedgerRecords`, never `listLedgers`, so
  * derived ledger fields can never add a second transactions read.
  *
- * `ledgers` is empty while no ledger has a transaction dated by the month's
- * end. A ledger nobody has used, such as the default one, says nothing about
- * how much to invest: counted, it would make all the user's holdings look like
- * a gain to sell. A ledger that was used and spent down to zero does count.
- * A Bill's payments aren't use: they are written ahead, so a Bill added
- * before any deposit would otherwise do the same.
+ * `ledgers` is empty while no ledger has a transaction the month counts, other
+ * than a Bill's payments, which are written ahead. A ledger nobody has used,
+ * such as the default one, says nothing about how much to invest: counted, it
+ * would make all the user's holdings look like a gain to sell. A ledger that
+ * was used and spent down to zero does count.
  *
  * The current month counts other transactions posted by `postedThrough`: a
  * scheduled one counts from its date (#1157). A month that has ended is cut
