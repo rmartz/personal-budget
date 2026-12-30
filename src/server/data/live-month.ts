@@ -8,6 +8,7 @@ import {
   estimateHoldingValues,
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
+import { balanceEntryTimes } from "@/lib/reconciliation/balance-entry-times";
 import {
   type CountedBills,
   countedBills,
@@ -20,7 +21,6 @@ import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
-import { balanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import {
   type ReconciliationEntryValues,
   storedEntries,
@@ -97,9 +97,9 @@ export interface LiveMonth extends DerivedMonth {
  *
  * This is the month as it stands today, whether or not it has closed: read a
  * month through `deriveMonth`, which keeps a closed one as it closed. The
- * ledgers' figures count the month's held Bill payments (#1291) and the other
- * transactions dated by `postedThrough`: the browser's today for a read it
- * asked for, the server's (UTC−12) when a month closes (#1157).
+ * ledgers' figures count the month's Bill payments, held or paid (#1291), and
+ * the other transactions dated by `postedThrough`: the browser's today for a
+ * read it asked for, the server's (UTC−12) when a month closes (#1157).
  */
 export async function deriveLiveMonth(
   uid: string,

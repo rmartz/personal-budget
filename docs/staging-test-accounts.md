@@ -82,7 +82,9 @@ Good to know:
   Water Bills. A Ledger's page lists its Bills on their own tab
   (`/ledgers/[id]?tab=bills`). The app writes their payments on its first server
   read. On `/reconcile` Thrift Checking holds the month's Rent and Pursue
-  Checking the rest of its Bills. Older closed months have only their old
+  Checking the rest of its Bills, until each counts as Paid: dated before the day
+  that account's balance was entered (the sample enters Pursue Checking's on the
+  1st). Older closed months have only their old
   monthly bills, so `/reconcile` shows them closed with no result. To see the
   load error, on `/bills` make `window.fetch` reject URLs containing
   `/api/bills`, click a Bill and wait about 10 seconds for the retries.
@@ -97,6 +99,13 @@ Good to know:
 - **To see a Bill's payment post without waiting,** set the Bill's
   **Next due** (under **Advanced** on a monthly one) to tomorrow, then edit it to
   today.
+- **To try Reconcile's Paid boxes late in the month,** add a Bill due tomorrow or
+  later (**Next due** is under **Advanced** on a monthly one): by then every sample
+  payment is in the past. What happens when a balance
+  is entered on a later day shows only after a real midnight, so leave
+  `/reconcile` open across it. To enter the same amount again, press its digits as
+  separate keys: a browser tool that types the whole number at once changes
+  nothing.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
   a day never changes a balance.

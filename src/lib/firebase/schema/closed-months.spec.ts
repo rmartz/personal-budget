@@ -116,8 +116,10 @@ describe("a closed month's Bills (#1291)", () => {
     name: "Rent",
   };
 
-  it("reads back the month's payments", () => {
-    const closed = makeClosedMonth({ expenses: [payment] });
+  it("reads back the month's payments, and which were paid (#1352)", () => {
+    const closed = makeClosedMonth({
+      expenses: [payment, { ...payment, id: "rent_2027-01-01", paid: true }],
+    });
     expect(
       firebaseToClosedMonth(throughRtdb(closedMonthToFirebase(closed))),
     ).toEqual(closed);

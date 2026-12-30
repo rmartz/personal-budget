@@ -52,12 +52,13 @@ describe("createReconciliationAccount", () => {
     await createReconciliationAccount(
       "uid-1",
       ACCOUNT,
-      { amount: 1250.5, month: "2026-12" },
+      { amount: 1250.5, enteredOn: "2026-12-21", month: "2026-12" },
       NOW,
     );
     expect(update).toHaveBeenCalledExactlyOnceWith({
       "reconciliationAccounts/acct-new": ACCOUNT,
       "reconciliations/2026-12/accountBalances/acct-new": 1250.5,
+      "reconciliations/2026-12/accountBalancesEnteredOn/acct-new": "2026-12-21",
       "reconciliations/2026-12/accountBalancesUpdatedAt/acct-new":
         "2026-12-20T18:00:00.000Z",
       "reconciliations/2026-12/updatedAt": "2026-12-20T18:00:00.000Z",
@@ -149,6 +150,8 @@ describe("createReconciliationAccount", () => {
     expect(update).toHaveBeenCalledExactlyOnceWith({
       "reconciliationAccounts/client-key": ACCOUNT,
       "reconciliations/2026-12/accountBalances/client-key": 5,
+      "reconciliations/2026-12/accountBalancesEnteredOn/client-key":
+        "2026-12-20",
       "reconciliations/2026-12/accountBalancesUpdatedAt/client-key":
         "2026-12-20T18:00:00.000Z",
       "reconciliations/2026-12/updatedAt": "2026-12-20T18:00:00.000Z",

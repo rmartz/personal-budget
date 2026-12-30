@@ -16,7 +16,7 @@ const meta: Meta<typeof ReconcileClosedBills> = {
   args: {
     heading: "Bills",
     rows: [
-      phone("2027-01-05"),
+      { ...phone("2027-01-05"), paid: true },
       phone("2027-01-19"),
       {
         amount: 120,

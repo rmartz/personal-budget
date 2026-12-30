@@ -12,6 +12,7 @@ const NO_ENTRIES: ReconciliationEntryValues = {
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
   holdingBalances: {},
+  paidBillPayments: {},
 };
 
 function makeSetup(createdMonth: string | undefined): MonthSetup {

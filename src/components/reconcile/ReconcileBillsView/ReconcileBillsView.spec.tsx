@@ -15,6 +15,7 @@ import {
 import { RECONCILE_FIELD_SAVE_VIEW_COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
 import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
+import { paidBillKey } from "@/lib/reconciliation/input-fields";
 
 afterEach(cleanup);
 
@@ -28,10 +29,14 @@ const electric: PlacedBillPayment = {
     name: "Electric",
   }),
   accountId: "checking",
+  isPaid: false,
+  isPaidByEntryDay: false,
 };
 const rent: PlacedBillPayment = {
   ...makeBillPayment({ amount: 1900, date: "2027-01-01", isFixed: true }),
   accountId: "checking",
+  isPaid: false,
+  isPaidByEntryDay: false,
 };
 
 /** One Bill with these payments. */
@@ -44,15 +49,11 @@ function renderView(props: Partial<ReconcileBillsViewProps> = {}) {
   const handlers = {
     onAmountChange: vi.fn(),
     onLeave: vi.fn(),
+    onPaidChange: vi.fn(),
     onRetry: vi.fn(),
   };
   render(
-    <ReconcileBillsView
-      bills={[billOf(electric)]}
-      month="2027-01"
-      {...handlers}
-      {...props}
-    />,
+    <ReconcileBillsView bills={[billOf(electric)]} {...handlers} {...props} />,
   );
   return handlers;
 }
@@ -64,6 +65,11 @@ const electricInput = () =>
   screen.getByLabelText<HTMLInputElement>(
     COPY.amountAriaLabel({ day: "Jan 20", name: "Electric" }),
   );
+
+const paidBox = (name: string, day: string) =>
+  screen.getByRole<HTMLInputElement>("checkbox", {
+    name: COPY.paidAriaLabel({ day, name }),
+  });
 
 describe("ReconcileBillsView", () => {
   it("gives a Bill due once one line, with its day and Ledger", () => {
@@ -93,11 +99,9 @@ describe("ReconcileBillsView", () => {
     ).toEqual(["Jan 20", "Jan 27"]);
   });
 
-  it("says Everyday holds the month's Bills in full", () => {
+  it("says which Bills Everyday holds", () => {
     renderView();
-    expect(
-      screen.getByText(COPY.heldInFull({ month: "January" })),
-    ).toBeDefined();
+    expect(screen.getByText(COPY.holdsUntilPaid)).toBeDefined();
   });
 
   it("shows a varying Bill's amount in an input", () => {
@@ -170,5 +174,62 @@ describe("ReconcileBillsView", () => {
       }),
     );
     expect(onRetry).toHaveBeenCalledExactlyOnceWith(electric.id);
+  });
+});
+
+describe("ReconcileBillsView — Paid (#1352)", () => {
+  it("starts each payment unchecked", () => {
+    renderView();
+    expect(paidBox("Electric", "Jan 20").checked).toBe(false);
+  });
+
+  it("gives each due date of a Bill its own checkbox", () => {
+    renderView({
+      bills: [
+        billOf(
+          { ...electric, isPaid: true },
+          { ...electric, date: "2027-01-27", id: "second" },
+        ),
+      ],
+    });
+    expect(
+      ["Jan 20", "Jan 27"].map((day) => paidBox("Electric", day).checked),
+    ).toEqual([true, false]);
+  });
+
+  it("reports the payment checked", () => {
+    const { onPaidChange } = renderView();
+    fireEvent.click(paidBox("Electric", "Jan 20"));
+    expect(onPaidChange).toHaveBeenCalledExactlyOnceWith(electric, true);
+  });
+
+  it("reports the payment unchecked", () => {
+    const paid = { ...electric, isPaid: true };
+    const { onPaidChange } = renderView({ bills: [billOf(paid)] });
+    fireEvent.click(paidBox("Electric", "Jan 20"));
+    expect(onPaidChange).toHaveBeenCalledExactlyOnceWith(paid, false);
+  });
+
+  it("keeps a paid estimate's amount editable", () => {
+    const { onAmountChange } = renderView({
+      bills: [billOf({ ...electric, isPaid: true })],
+    });
+    fireEvent.change(electricInput(), { target: { value: "131.5" } });
+    expect(onAmountChange).toHaveBeenCalledOnce();
+  });
+
+  it("offers to save a failed mark again, on a fixed Bill too", () => {
+    const onRetrySave = vi.fn();
+    renderView({
+      bills: [billOf(rent)],
+      fieldSaves: { [paidBillKey(rent.id)]: { edit: 1, state: "failed" } },
+      onRetrySave,
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: RECONCILE_FIELD_SAVE_VIEW_COPY.retry("Rent"),
+      }),
+    );
+    expect(onRetrySave).toHaveBeenCalledOnce();
   });
 });

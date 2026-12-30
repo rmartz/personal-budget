@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { calendarDaySchema } from "@/lib/calendar-day";
+import { billPaidMarkSchema } from "@/lib/firebase/schema/reconciliations";
 
 /**
  * Input contract for `PATCH /api/reconciliations/{month}`: the inputs that
@@ -38,9 +39,19 @@ export const reconciliationPatchSchema = z
       .optional(),
     holdingBalances: amountsPatchSchema.optional(),
     /**
-     * The user's today (#1080): a holding balance set or cleared is also
-     * that day's entry in the holding's value history, when the day falls in
-     * the month. Without it, the server's today is used.
+     * Corrections to which Bill payments count as paid (#1352), by
+     * transaction id: a mark (`billPaidMarkSchema`), or `null` to go by the
+     * day the balance was entered. None changes the payment itself.
+     */
+    paidBillPayments: z
+      .record(idSchema, billPaidMarkSchema.nullable())
+      .optional(),
+    /**
+     * The user's own day the balances were entered (#1080): today, or an
+     * earlier one for an edit only being sent now (#1352). A holding balance
+     * set or cleared is also that day's entry in the holding's value history,
+     * when the day falls in the month, and a cash balance keeps it as the day
+     * it was entered. Without it, the earliest day it is anywhere is used.
      */
     valuesDate: calendarDaySchema.optional(),
   })
@@ -50,7 +61,8 @@ export type ReconciliationPatch = z.infer<typeof reconciliationPatchSchema>;
 
 /**
  * The patch as RTDB paths under the month's record, for one multi-path update:
- * `null` removes a value, and a card's record goes once both balances have.
+ * `null` removes a value, and a card's record goes once both balances have. It
+ * covers the amounts; `paidMarkPaths` has the Paid marks.
  */
 export function patchPaths(
   patch: ReconciliationPatch,

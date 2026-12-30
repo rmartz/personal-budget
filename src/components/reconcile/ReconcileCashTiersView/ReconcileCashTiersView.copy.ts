@@ -1,4 +1,6 @@
 export const RECONCILE_CASH_TIERS_VIEW_COPY = {
+  bills: ({ amount }: { amount: string }) => `Bills ${amount}`,
+  creditCards: ({ amount }: { amount: string }) => `Credit cards ${amount}`,
   current: "Current",
   deletedAccount: "Deleted account",
   noBalance: "—",

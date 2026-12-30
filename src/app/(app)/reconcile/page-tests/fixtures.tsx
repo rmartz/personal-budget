@@ -54,6 +54,7 @@ export function reconciliationState(complete: boolean) {
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
     bills: [] as MonthBill[],
+    cardPayments: [],
     cards: [],
     error: undefined,
     hasNoLedgers: false,
