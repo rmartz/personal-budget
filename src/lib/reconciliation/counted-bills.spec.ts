@@ -7,6 +7,7 @@ import {
 import {
   countedBills,
   type CountedBillsInputs,
+  heldPayments,
 } from "@/lib/reconciliation/counted-bills";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 
@@ -69,7 +70,7 @@ describe("countedBills — what is held", () => {
     const rent = payment("rent", "2027-01-01", 1800);
     expect(
       counted({ accountBalances: {}, billPayments: [rent] }).payments,
-    ).toEqual([{ ...rent, accountId: "early" }]);
+    ).toEqual([{ ...rent, accountId: "early", isPaid: false }]);
   });
 });
 
@@ -136,5 +137,53 @@ describe("countedBills — with no Primary chosen", () => {
         billPayments: [payment("water", "2027-01-20", 30)],
       }),
     ).toBe("early");
+  });
+});
+
+describe("countedBills — marked paid (#1352)", () => {
+  const rent = payment("rent", "2027-01-01", 1800);
+  const water = payment("water", "2027-01-10", 30);
+
+  it("holds only the payments not marked paid", () => {
+    expect(
+      heldPayments(
+        counted({
+          billPayments: [rent, water],
+          paidBillPayments: { rent: true },
+        }),
+      ).map(({ id }) => id),
+    ).toEqual(["water"]);
+  });
+
+  it("still lists a paid payment, in its place", () => {
+    expect(
+      counted({
+        billPayments: [rent, water],
+        paidBillPayments: { rent: true },
+      }).payments.map(({ id, isPaid }) => [id, isPaid]),
+    ).toEqual([
+      ["rent", true],
+      ["water", false],
+    ]);
+  });
+
+  it("does nothing for a mark that names no payment of the month", () => {
+    const billPayments = [rent, water];
+    expect(counted({ billPayments, paidBillPayments: { gone: true } })).toEqual(
+      counted({ billPayments }),
+    );
+  });
+
+  it("keeps the inferred Primary when its Bill is marked paid", () => {
+    // Late pays $1,800 of Bills, so it is Primary over Early's $500 float.
+    const lateRent = payment("rent", "2027-01-01", 1800, "late");
+    expect(
+      counted({
+        accounts: [account("early", ShortTerm, 500), account("late")],
+        billPayments: [lateRent, water],
+        chosenPrimaryAccountId: undefined,
+        paidBillPayments: { rent: true },
+      }).primaryAccountId,
+    ).toBe("late");
   });
 });

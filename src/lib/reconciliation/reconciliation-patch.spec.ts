@@ -110,3 +110,28 @@ describe("cardBalancesPatch", () => {
     });
   });
 });
+
+describe("paidBillPayments (#1352)", () => {
+  it.each([
+    ["marks a payment", true, true],
+    ["unmarks one with null", null, true],
+    ["refuses false, which is never stored", false, false],
+  ])("%s", (_name, mark, valid) => {
+    expect(
+      reconciliationPatchSchema.safeParse({
+        paidBillPayments: { "rent_2026-12-01": mark },
+      }).success,
+    ).toBe(valid);
+  });
+
+  it("names each payment by its own path", () => {
+    expect(
+      patchPaths({
+        paidBillPayments: { "phone_2026-12-01": null, "rent_2026-12-01": true },
+      }),
+    ).toEqual({
+      "paidBillPayments/phone_2026-12-01": null,
+      "paidBillPayments/rent_2026-12-01": true,
+    });
+  });
+});

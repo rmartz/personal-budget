@@ -58,7 +58,7 @@ beforeEach(() => {
         isBillDeleted: false,
         ledgerName: electric.ledgerName,
         name: electric.name,
-        payments: [{ ...electric, accountId: "a1" }],
+        payments: [{ ...electric, accountId: "a1", isPaid: false }],
       },
     ],
   });
@@ -135,5 +135,22 @@ describe("ReconcilePage — Bill payments", () => {
       screen.getByRole("button", { name: RECONCILE_VIEW_COPY.actionAddBill }),
     );
     expect(screen.getByLabelText(BILL_DIALOG_COPY.ledgerLabel)).toBeDefined();
+  });
+
+  it("saves a payment marked paid to the month at once (#1352)", async () => {
+    renderPage();
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: COPY.paidAriaLabel({ day: "Dec 20", name: "Electric" }),
+      }),
+    );
+    await waitFor(() => {
+      expect(patchReconciliation).toHaveBeenCalledExactlyOnceWith(
+        storedMonth.month,
+        { paidBillPayments: { [electric.id]: true } },
+        { keepalive: false },
+      );
+    });
+    expect(updatePaymentAmount).not.toHaveBeenCalled();
   });
 });

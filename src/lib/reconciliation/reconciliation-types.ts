@@ -51,7 +51,8 @@ export interface ReconciliationInputs {
   chosenPrimaryAccountId?: string;
   /**
    * The Bills' payments of the month, card-charged ones left out. Everyday
-   * holds them all, and `ledgers` count them all as paid (#1291).
+   * holds each until it is in `paidBillPayments`, and `ledgers` count them all
+   * as paid (#1291).
    */
   billPayments: LedgerBillPayment[];
   /**
@@ -64,6 +65,12 @@ export interface ReconciliationInputs {
   holdingBalances: Record<string, number | undefined>;
   holdings: ReconciliationHolding[];
   ledgers: ReconciliationLedgerFigures[];
+  /**
+   * The Bill payments the user marked paid (#1352), by transaction id: they
+   * have left the balances entered. One that is no payment of the month does
+   * nothing. Absent counts as none.
+   */
+  paidBillPayments?: Record<string, true | undefined>;
   posture: Posture;
   /**
    * When each cash account's balance was last written, by account id
@@ -128,8 +135,9 @@ export interface ReconciliationResult {
   investmentMargin: number;
   /**
    * Ledger cash portions at the month's end, earmarked in long-term cash,
-   * each less its Bill payments that Everyday already holds cash for (since
-   * #1291). A ledger with less than those, or overspent, counts as zero.
+   * each less its Bill payments of the month (since #1291), which Everyday
+   * holds or the user marked paid. A ledger with less than those, or
+   * overspent, counts as zero.
    */
   ledgerCash: number;
   /**
@@ -188,8 +196,8 @@ export interface ReconciliationResult {
 export interface ReconciliationOutcome {
   completeness: DataCompletenessResult;
   /**
-   * The counted Bill payments still at their Bill's estimate, by transaction
-   * id. In a month closed before #1291, the ids of the varying expenses that
+   * The held Bill payments still at their Bill's estimate, by transaction id:
+   * none the user marked paid (#1352). In a month closed before #1291, the ids of the varying expenses that
    * counted at their expected amount.
    */
   estimatedExpenseIds: string[];

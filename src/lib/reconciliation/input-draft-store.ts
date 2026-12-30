@@ -7,6 +7,7 @@ import {
 } from "@/lib/reconciliation/input-drafts";
 import {
   type InputFieldKey,
+  type InputValue,
   type InputValues,
   toPatch,
 } from "@/lib/reconciliation/input-fields";
@@ -56,9 +57,9 @@ export class InputDraftStore {
   getSnapshot = (): InputDraftSnapshot => this.snapshot;
 
   /** Records an edit of one field and sends it once typing pauses. */
-  edit(month: string, key: InputFieldKey, value: number | undefined): void {
+  edit(month: string, key: InputFieldKey, value: InputValue): void {
     // An amount too large to store would be sent as `null` and clear the field.
-    if (value !== undefined && !Number.isFinite(value)) return;
+    if (typeof value === "number" && !Number.isFinite(value)) return;
     this.edits += 1;
     this.setDrafts(month, {
       ...this.snapshot.drafts[month],

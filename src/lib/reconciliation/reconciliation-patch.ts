@@ -38,6 +38,11 @@ export const reconciliationPatchSchema = z
       .optional(),
     holdingBalances: amountsPatchSchema.optional(),
     /**
+     * Bill payments marked paid (#1352), by transaction id; `null` unmarks
+     * one. It never changes the payment itself.
+     */
+    paidBillPayments: z.record(idSchema, z.literal(true).nullable()).optional(),
+    /**
      * The user's today (#1080): a holding balance set or cleared is also
      * that day's entry in the holding's value history, when the day falls in
      * the month. Without it, the server's today is used.
@@ -54,16 +59,17 @@ export type ReconciliationPatch = z.infer<typeof reconciliationPatchSchema>;
  */
 export function patchPaths(
   patch: ReconciliationPatch,
-): Record<string, number | null> {
+): Record<string, number | true | null> {
   const { alreadyInvestedThisMonth, cardBalances } = patch;
   // `valuesDate` names a day, not an input, so it is no path of the month's.
-  const amounts = {
+  const byId = {
     accountBalances: patch.accountBalances ?? {},
     holdingBalances: patch.holdingBalances ?? {},
+    paidBillPayments: patch.paidBillPayments ?? {},
   };
   return {
     ...Object.fromEntries(
-      Object.entries(amounts).flatMap(([group, values]) =>
+      Object.entries(byId).flatMap(([group, values]) =>
         Object.entries(values).map(([id, value]) => [`${group}/${id}`, value]),
       ),
     ),

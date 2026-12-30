@@ -1,4 +1,7 @@
-import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
+import type {
+  InputFieldKey,
+  InputValue,
+} from "@/lib/reconciliation/input-fields";
 import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
 
 /**
@@ -14,7 +17,7 @@ export type DraftState =
 export type Draft = DraftState & {
   /** Which edit of the field this is; a response for an older one is ignored. */
   edit: number;
-  value: number | undefined;
+  value: InputValue;
 };
 
 /** The edits of each month, keyed by `YYYY-MM`, then by field. */

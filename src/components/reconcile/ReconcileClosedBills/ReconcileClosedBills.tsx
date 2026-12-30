@@ -32,6 +32,14 @@ function PaymentFigures({ row }: PaymentFiguresProps) {
           {COPY.estimatedMarker}
         </InfoTooltip>
       )}
+      {row.paid === true && (
+        <InfoTooltip
+          className="text-xs text-muted-foreground"
+          label={COPY.paidHint}
+        >
+          {COPY.paidMarker}
+        </InfoTooltip>
+      )}
       <span>{formatCurrency(row.amount)}</span>
     </>
   );

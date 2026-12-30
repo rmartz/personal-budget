@@ -34,3 +34,11 @@ export const NothingEntered: Story = {};
 export const Entered: Story = {
   args: { accountBalances: { "1": 4200, "2": 18500 } },
 };
+
+/** Bills marked paid must already be out of the balance (#1352). */
+export const PaidBills: Story = {
+  args: {
+    accountBalances: { "1": 3200, "2": 18500 },
+    paidBills: { "1": 1800 },
+  },
+};

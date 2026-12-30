@@ -52,6 +52,7 @@ const rent = makeBillPayment({
 const bills = {
   onAmountChange: () => undefined,
   onLeave: () => undefined,
+  onPaidChange: () => undefined,
   onRetry: () => undefined,
   bills: [
     {
@@ -59,7 +60,7 @@ const bills = {
       isBillDeleted: false,
       ledgerName: rent.ledgerName,
       name: rent.name,
-      payments: [{ ...rent, accountId: "checking" }],
+      payments: [{ ...rent, accountId: "checking", isPaid: false }],
     },
   ],
 };

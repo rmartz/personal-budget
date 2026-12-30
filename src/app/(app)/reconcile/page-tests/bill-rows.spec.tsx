@@ -86,6 +86,7 @@ const entries = {
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
   holdingBalances: {},
+  paidBillPayments: {},
 } as const;
 
 /** What the Ledgers hold, which a save changes. */
@@ -132,6 +133,7 @@ function Bills() {
         editedAmounts={edits.amounts}
         onAmountChange={edits.setAmount}
         onLeave={edits.leave}
+        onPaidChange={vi.fn()}
         onRetry={edits.retry}
         saves={edits.saves}
       />

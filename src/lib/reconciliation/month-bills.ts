@@ -3,6 +3,27 @@ import type {
   CountedBills,
   PlacedBillPayment,
 } from "@/lib/reconciliation/counted-bills";
+import { toCents } from "@/lib/reconciliation/to-cents";
+
+/**
+ * What each account has already paid of the month's Bills: its payments
+ * marked paid (#1352), by account id. An account with none isn't listed.
+ */
+export function paidByAccount(
+  bills: readonly MonthBill[],
+): Record<string, number> {
+  const paid = bills
+    .flatMap(({ payments }) => payments)
+    .filter(({ isPaid }) => isPaid);
+  return Object.fromEntries(
+    [...Map.groupBy(paid, ({ accountId }) => accountId)].map(
+      ([accountId, own]) => [
+        accountId,
+        toCents(own.reduce((sum, { amount }) => sum + amount, 0)),
+      ],
+    ),
+  );
+}
 
 /** A Bill and its payments in one month, by date. */
 export interface MonthBill {

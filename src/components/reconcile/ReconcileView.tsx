@@ -32,6 +32,7 @@ import type { HoldingEstimate } from "@/lib/investment-trades/holding-estimate";
 import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
+import { paidByAccount } from "@/lib/reconciliation/month-bills";
 import type { PastMonthValues } from "@/lib/reconciliation/past-month-values";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
@@ -39,7 +40,7 @@ export interface ReconcileViewProps {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
   /** The Bill payments the month counts, and their edits (#1291). */
-  bills: Omit<ReconcileBillsViewProps, "month">;
+  bills: Omit<ReconcileBillsViewProps, "fieldSaves" | "month" | "onRetrySave">;
   cardBalances: Record<string, CardBalances | undefined>;
   /** Each card's statement on the account paying it (`cardPayments`). */
   cardPayments: CardPayment[];
@@ -223,11 +224,17 @@ export function ReconcileView({
                 accountBalances={accountBalances}
                 accounts={accounts}
                 fieldSaves={fieldSaves}
+                paidBills={paidByAccount(bills.bills)}
                 onRetrySave={onRetrySave}
                 onAccountBalanceChange={onAccountBalanceChange}
               />
               {bills.bills.length > 0 && (
-                <ReconcileBillsView {...bills} month={month} />
+                <ReconcileBillsView
+                  {...bills}
+                  fieldSaves={fieldSaves}
+                  month={month}
+                  onRetrySave={onRetrySave}
+                />
               )}
               {cards.length > 0 && (
                 <ReconcileCardInputsView

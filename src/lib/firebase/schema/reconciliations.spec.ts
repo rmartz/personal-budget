@@ -96,6 +96,22 @@ describe("firebaseToReconciliation", () => {
   });
 });
 
+describe("firebaseToReconciliation — Bills marked paid (#1352)", () => {
+  it("reads the marks by transaction id", () => {
+    expect(
+      firebaseToReconciliation("2026-11", {
+        paidBillPayments: { "rent_2026-11-01": true },
+      }).paidBillPayments,
+    ).toEqual({ "rent_2026-11-01": true });
+  });
+
+  it("reads a month from before them as having none", () => {
+    expect(
+      firebaseToReconciliation("2026-11", stored).paidBillPayments,
+    ).toBeUndefined();
+  });
+});
+
 describe("firebaseToReconciliation with a closed snapshot", () => {
   it("reads the month as it closed", () => {
     const closed = makeClosedMonth();

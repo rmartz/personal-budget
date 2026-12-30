@@ -134,3 +134,40 @@ describe("deriveLiveMonth — the chosen Primary account (#1212)", () => {
     expect(outcome.result?.primaryAccountId).toBe("pursue");
   });
 });
+
+describe("deriveLiveMonth — Bills marked paid (#1352)", () => {
+  it("holds nothing for a Bill payment the month has marked paid", async () => {
+    useUser({
+      budgetLedgerTransactions: {
+        everyday: {
+          "rent_2026-11-05": {
+            amount: 1800,
+            billDueOn: "2026-11-05",
+            createdAt: "2026-11-01T12:00:00.000Z",
+            date: "2026-11-05",
+            description: "Rent",
+            goalId: "rent",
+            order: "V",
+            type: "expense",
+          },
+        },
+      },
+      reconciliationAccounts: {
+        checking: { name: "Pursue Checking", tier: "short-term" },
+      },
+      reconciliations: {
+        [NOVEMBER]: {
+          accountBalances: { checking: 2500 },
+          paidBillPayments: { "rent_2026-11-05": true },
+        },
+      },
+    });
+
+    const { bills, outcome } = await deriveNovember();
+
+    expect(bills.payments.map(({ id, isPaid }) => [id, isPaid])).toEqual([
+      ["rent_2026-11-05", true],
+    ]);
+    expect(outcome.result?.tierTargets.shortTerm).toBe(0);
+  });
+});

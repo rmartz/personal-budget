@@ -62,6 +62,7 @@ export function renderView(props: Partial<ReconcileViewProps> = {}) {
         bills: [],
         onAmountChange: vi.fn(),
         onLeave: vi.fn(),
+        onPaidChange: vi.fn(),
         onRetry: vi.fn(),
       }}
       fieldSaves={{}}

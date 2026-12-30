@@ -70,6 +70,8 @@ interface Plan {
   entered?: { checking: number; mm: number };
   holdings?: number;
   month?: string;
+  /** The payments marked paid, by transaction id (#1352). */
+  paid?: string[];
   today: string;
 }
 
@@ -79,6 +81,7 @@ async function planOf({
   enteredAt = "2026-12-01",
   holdings = 0,
   month = "2026-12",
+  paid = [],
   today,
 }: Plan) {
   const { billPayments, ledgers } = await getMonthLedgerFigures(
@@ -106,6 +109,7 @@ async function planOf({
     holdingBalances: { index: holdings },
     holdings: [{ id: "index", targetPercent: 100 }],
     ledgers,
+    paidBillPayments: Object.fromEntries(paid.map((id) => [id, true as const])),
     posture: Posture.Balanced,
   });
 }
@@ -141,6 +145,22 @@ describe("getMonthLedgerFigures — the month's Bills, held in full", () => {
       today: "2026-12-10",
     });
     expect(cashGap).toBe(1800);
+  });
+
+  it("isn't short by it once it is marked paid, on whatever day (#1352)", async () => {
+    store([opening, bill(1800, "2026-12-05")]);
+    for (const today of VIEWED) {
+      const { cashGap, ledgerCash, unallocatedCash } = await planOf({
+        entered: { checking: 200, mm: 3000 },
+        paid: ["rent_2026-12-05"],
+        today,
+      });
+      expect({ cashGap, ledgerCash, unallocatedCash }).toEqual({
+        cashGap: 0,
+        ledgerCash: 3200,
+        unallocatedCash: 0,
+      });
+    }
   });
 
   it.each(ENTERED)(

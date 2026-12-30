@@ -47,7 +47,8 @@ export const TIERS_ABOVE = {
  * while it is an Everyday account or there is none. Otherwise it is inferred:
  * the Everyday account with the highest full target, ties broken by name;
  * with no Everyday account, the account with the highest full target of any
- * tier. Either way, in Everyday it is also the anchor, so it carries the bills
+ * tier. `inferredPrimaryAccountId` names the inferred Everyday one, when the
+ * caller has worked it out. Either way, in Everyday it is also the anchor, so it carries the bills
  * no account is chosen for. A tier with a target but no accounts keeps it in
  * the nearest tier above with accounts (Long-term, then Savings, then
  * Everyday): on the primary account in Everyday, else on that tier's anchor.
@@ -64,6 +65,7 @@ export function calculateAccountTargets({
   accounts,
   chosenPrimaryAccountId,
   expenses,
+  inferredPrimaryAccountId,
   plannedTargets,
   recommendedInvestment,
   recordedTradeShares = [],
@@ -87,7 +89,10 @@ export function calculateAccountTargets({
   const chosen = candidates.find(
     (slot) => slot.accountId === chosenPrimaryAccountId,
   );
-  const primaryId = (chosen ?? highestTarget(candidates))?.accountId;
+  const inferred =
+    everyday.find((slot) => slot.accountId === inferredPrimaryAccountId) ??
+    highestTarget(candidates);
+  const primaryId = (chosen ?? inferred)?.accountId;
   if (primaryId === undefined) {
     throw new Error("calculateAccountTargets needs at least one account");
   }

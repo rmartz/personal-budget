@@ -28,6 +28,7 @@ import {
   amountKey,
   type CardBalanceField,
   cardBalanceKey,
+  paidBillKey,
   shownInputs,
 } from "@/lib/reconciliation/input-fields";
 import {
@@ -159,6 +160,11 @@ export function useReconciliationInputs(uid: string, month: string) {
     saveStatus: saveStatus(snapshot, month),
     setAmount: (group: AmountGroup, id: string, amount: number | undefined) => {
       store.edit(month, amountKey(group, id), amount);
+    },
+    /** Marks a Bill payment paid or not (#1352), and saves it at once. */
+    setBillPaid: (transactionId: string, isPaid: boolean) => {
+      store.edit(month, paidBillKey(transactionId), isPaid ? true : undefined);
+      store.flush(month);
     },
     /** Saves only the balance that changed, so the other is left as stored. */
     setCardBalances: (cardId: string, balances: CardBalances) => {

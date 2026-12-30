@@ -13,6 +13,7 @@ const CLOSED_AT = new Date("2026-12-01T12:00:00.000Z");
 const rent = {
   ...makeBillPayment({ amount: 1900, isFixed: true }),
   accountId: "a1",
+  isPaid: false,
 };
 const electric = {
   ...makeBillPayment({
@@ -24,6 +25,7 @@ const electric = {
     name: "Electric",
   }),
   accountId: "a1",
+  isPaid: false,
 };
 
 function makeSource(
@@ -40,6 +42,7 @@ function makeSource(
       alreadyInvestedThisMonth: 130,
       cardBalances: { "card-a": { statementBalance: 480 } },
       holdingBalances: {},
+      paidBillPayments: {},
     },
     holdings: [{ id: "h1", name: "Index Fund", targetPercent: 100 }],
     outcome: {
@@ -142,5 +145,22 @@ describe("buildClosedMonth", () => {
 
   it("records when it closed", () => {
     expect(buildClosedMonth(makeSource(), CLOSED_AT).closedAt).toBe(CLOSED_AT);
+  });
+
+  it("keeps which Bill payments were marked paid (#1352)", () => {
+    const source = makeSource();
+    const closed = buildClosedMonth(
+      {
+        ...source,
+        bills: {
+          payments: source.bills.payments.map((payment, index) => ({
+            ...payment,
+            isPaid: index === 0,
+          })),
+        },
+      },
+      CLOSED_AT,
+    );
+    expect(closed.expenses.map(({ paid }) => paid)).toEqual([true, undefined]);
   });
 });

@@ -61,6 +61,19 @@ describe("patchReconciliation", () => {
     );
   });
 
+  it("writes only the Paid mark, leaving the balances alone (#1352)", async () => {
+    await patchReconciliation(
+      "uid-1",
+      "2026-11",
+      { paidBillPayments: { "rent_2026-11-01": true } },
+      updatedAt,
+    );
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      "reconciliations/2026-11/paidBillPayments/rent_2026-11-01": true,
+      "reconciliations/2026-11/updatedAt": "2026-11-30T18:00:00.000Z",
+    });
+  });
+
   it("stamps when each cash balance was written (#1210)", async () => {
     await patchReconciliation(
       "uid-1",

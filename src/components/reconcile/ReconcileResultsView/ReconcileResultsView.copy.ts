@@ -77,7 +77,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   expensesAndReservesHint:
     "The Everyday and Savings targets plus Long-term Reserves.",
   expensesHint:
-    "The listed Bills plus card statements and card charges not yet billed.",
+    "Bills not marked Paid plus card statements and card charges not yet billed.",
   freeCash: "Free cash",
   freeCashHint: "Cash in Accounts after any trade, less Bills and Reserves.",
   fromInvestments: "From investments",
@@ -98,7 +98,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   investmentValue: "Investment value",
   investmentValueHint: "The Holding balances entered on this page.",
   ledgerCash: "Ledger cash",
-  ledgerCashHint: "Your Ledgers' cash, without the Bills Everyday holds.",
+  ledgerCashHint: "Your Ledgers' cash after the month's Bills.",
   ledgerTradesHint: "Every Ledger's trades this month added together.",
   ledgerTradesStep: "Total ledger trades",
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],

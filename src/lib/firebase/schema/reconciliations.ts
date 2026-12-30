@@ -38,6 +38,7 @@ const FirebaseReconciliationSchema = z.object({
   closed: z.unknown().optional(),
   holdingBalances: amountsSchema.optional(),
   holdingBalancesUpdatedAt: z.record(z.string(), z.iso.datetime()).optional(),
+  paidBillPayments: z.record(z.string(), z.literal(true)).optional(),
   updatedAt: z.iso.datetime().optional(),
 });
 
@@ -88,6 +89,13 @@ export interface Reconciliation {
   holdingBalancesUpdatedAt?: Record<string, Date>;
   /** `YYYY-MM` */
   month: string;
+  /**
+   * The Bill payments the user marked paid (#1352), by transaction id: the
+   * money has left the balances entered, so Everyday holds none for them.
+   * Absent when there are none. One whose payment was deleted or moved to
+   * another month does nothing.
+   */
+  paidBillPayments?: Record<string, true>;
   /** When an input was last written; absent on a record that predates it. */
   updatedAt?: Date;
 }
@@ -133,6 +141,9 @@ export function firebaseToReconciliation(
         }
       : {}),
     month,
+    ...(parsed.paidBillPayments !== undefined
+      ? { paidBillPayments: parsed.paidBillPayments }
+      : {}),
     ...(parsed.updatedAt !== undefined
       ? { updatedAt: parseIsoTimestamp(parsed.updatedAt) }
       : {}),

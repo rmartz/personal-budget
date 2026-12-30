@@ -9,7 +9,11 @@ afterEach(cleanup);
 
 describe("ReconcileView — Bills", () => {
   it("shows the Bills section with any Bill payment", () => {
-    const payment = { ...makeBillPayment(), accountId: "a1" };
+    const payment = {
+      ...makeBillPayment(),
+      accountId: "a1",
+      isPaid: false,
+    };
     renderView({
       bills: {
         bills: [
@@ -23,6 +27,7 @@ describe("ReconcileView — Bills", () => {
         ],
         onAmountChange: vi.fn(),
         onLeave: vi.fn(),
+        onPaidChange: vi.fn(),
         onRetry: vi.fn(),
       },
     });

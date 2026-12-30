@@ -35,6 +35,7 @@ export default function ReconcilePage() {
       alreadyInvestedThisMonth: shown.alreadyInvested ?? 0,
       cardBalances: shown.cardBalances,
       holdingBalances: shown.holdingBalances,
+      paidBillPayments: shown.paidBillPayments,
     }),
     [shown],
   );
@@ -73,6 +74,9 @@ export default function ReconcilePage() {
           editedAmounts: billEdits.amounts,
           onAmountChange: billEdits.setAmount,
           onLeave: billEdits.leave,
+          onPaidChange: ({ id }, isPaid) => {
+            inputs.setBillPaid(id, isPaid);
+          },
           onRetry: billEdits.retry,
           saves: billEdits.saves,
         }}

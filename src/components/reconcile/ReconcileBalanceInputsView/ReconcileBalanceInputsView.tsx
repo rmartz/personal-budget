@@ -11,6 +11,7 @@ import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileB
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { Label } from "@/components/ui/label";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
+import { formatCurrency } from "@/lib/formatters";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import {
   amountKey,
@@ -23,6 +24,8 @@ export interface ReconcileBalanceInputsViewProps {
   accountBalances: Record<string, number | undefined>;
   /** How each field's latest edit is saving, by field key. */
   fieldSaves?: Record<InputFieldKey, FieldSave>;
+  /** What each account has paid of the Bills marked paid (`paidByAccount`). */
+  paidBills?: Record<string, number>;
   /** Resends the month's failed edits, from a field's failed mark. */
   onRetrySave?: () => void;
   onAccountBalanceChange: (
@@ -35,6 +38,7 @@ export function ReconcileBalanceInputsView({
   accounts,
   accountBalances,
   fieldSaves = {},
+  paidBills = {},
   onRetrySave,
   onAccountBalanceChange,
 }: ReconcileBalanceInputsViewProps) {
@@ -53,20 +57,34 @@ export function ReconcileBalanceInputsView({
         {accounts.map((account) => {
           const inputId = `${instanceId}-account-balance-${account.id}`;
           const currentValue = accountBalances[account.id];
+          const paid = paidBills[account.id];
           return (
             <li key={account.id} className="flex items-center gap-3">
-              <Label
-                htmlFor={inputId}
-                className="min-w-0 flex-1 text-sm break-words"
-              >
-                {account.name}
-              </Label>
+              <div className="min-w-0 flex-1">
+                <Label htmlFor={inputId} className="text-sm break-words">
+                  {account.name}
+                </Label>
+                {paid !== undefined && (
+                  <p
+                    id={`${inputId}-paid`}
+                    className="text-xs text-muted-foreground"
+                  >
+                    {RECONCILE_BALANCE_INPUTS_COPY.paidBillsHint({
+                      amount: formatCurrency(paid),
+                    })}
+                  </p>
+                )}
+              </div>
               <CurrencyInput
                 id={inputId}
                 aria-label={RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
                   { name: account.name },
                 )}
-                aria-describedby={`${inputId}-save`}
+                aria-describedby={
+                  paid === undefined
+                    ? `${inputId}-save`
+                    : `${inputId}-paid ${inputId}-save`
+                }
                 className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
                 amount={currentValue}
                 onAmountChange={(amount) => {

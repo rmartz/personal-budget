@@ -85,6 +85,7 @@ describe("ReconcilePage — loading a month", () => {
       alreadyInvestedThisMonth: 60,
       cardBalances: { rewards: { totalBalance: 450 } },
       holdingBalances: { h1: 4000 },
+      paidBillPayments: {},
     });
   });
 
