@@ -18,6 +18,8 @@ export interface ReconcileBillAmountProps {
   amount: number | undefined;
   /** The due day, as shown. */
   day: string;
+  /** Whether the user changed it, so it is no longer the Bill's estimate. */
+  isEdited?: boolean;
   onAmountChange: (amount: number | undefined) => void;
   onLeave: () => void;
   onRetry: () => void;
@@ -29,6 +31,7 @@ export interface ReconcileBillAmountProps {
 export function ReconcileBillAmount({
   amount,
   day,
+  isEdited = false,
   onAmountChange,
   onLeave,
   onRetry,
@@ -53,7 +56,9 @@ export function ReconcileBillAmount({
         />
       )}
       <span className={AMOUNT_ASIDE_CLASS}>
-        {estimated && (
+        {/* Gone from the first edit, not once saved: Tab from the input would
+            land on it just before the save took it away. */}
+        {estimated && !isEdited && (
           <InfoTooltip
             className="text-xs text-muted-foreground"
             label={COPY.estimatedHint}

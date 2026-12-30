@@ -55,6 +55,7 @@ export function ReconcileBillsView({
                 payment.id in editedAmounts
                   ? editedAmounts[payment.id]
                   : payment.amount,
+              isEdited: payment.id in editedAmounts,
               onAmountChange: (amount) => {
                 onAmountChange(payment, amount);
               },

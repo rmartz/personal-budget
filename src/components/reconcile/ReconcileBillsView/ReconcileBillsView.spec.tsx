@@ -110,6 +110,11 @@ describe("ReconcileBillsView", () => {
     expect(screen.getByText(COPY.estimatedMarker)).toBeDefined();
   });
 
+  it("stops marking an estimate once it is edited, before it saves", () => {
+    renderView({ editedAmounts: { [electric.id]: 131.5 } });
+    expect(screen.queryByText(COPY.estimatedMarker)).toBeNull();
+  });
+
   it("doesn't mark an amount the user entered", () => {
     renderView({ bills: [billOf({ ...electric, estimated: false })] });
     expect(screen.queryByText(COPY.estimatedMarker)).toBeNull();
