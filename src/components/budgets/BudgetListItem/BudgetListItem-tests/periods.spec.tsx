@@ -73,6 +73,13 @@ const ahead = {
 };
 
 describe("BudgetListItemView — a Budget that repeats faster (#1307)", () => {
+  it("says more than the next week pays for spending past a week's amount", () => {
+    renderRow(makeWeekly({ period: { ...ahead, availableAmount: -300 } }));
+    expect(
+      screen.getByText(COPY.comesOffNextPeriods({ day: "Mar 15" })),
+    ).toBeDefined();
+  });
+
   it("leads with what is left this week", () => {
     renderRow(makeWeekly());
     expect(

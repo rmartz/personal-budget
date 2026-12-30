@@ -10,7 +10,7 @@ import { formatCurrency } from "@/lib/formatters";
 const NOTE = "text-xs text-muted-foreground @3xl:whitespace-nowrap";
 
 export interface BudgetRowAvailableProps {
-  budget: Pick<FundedBudget, "cadence" | "period">;
+  budget: Pick<FundedBudget, "cadence" | "period" | "periodAmount">;
   figures: BudgetFigures;
 }
 
@@ -20,7 +20,7 @@ export interface BudgetRowAvailableProps {
  * it comes off, never as a warning.
  */
 export function BudgetRowAvailable({
-  budget: { cadence, period },
+  budget: { cadence, period, periodAmount = 0 },
   figures,
 }: BudgetRowAvailableProps) {
   const isWeekly = budgetRepeatOf(cadence) === "week";
@@ -28,6 +28,8 @@ export function BudgetRowAvailable({
   const amount = formatCurrency(
     isAhead ? figures.spentAheadAmount : figures.availableAmount,
   );
+  const nextOn =
+    period === undefined ? "" : formatCalendarDayNoYear(dayAfter(period.end));
   return (
     <div className="flex flex-col items-end gap-1">
       <span className="@3xl:whitespace-nowrap">
@@ -44,11 +46,11 @@ export function BudgetRowAvailable({
       </span>
       {isAhead && (
         <span className={NOTE}>
-          {isWeekly
-            ? COPY.comesOffNextWeek
-            : COPY.comesOffNextPeriod({
-                day: formatCalendarDayNoYear(dayAfter(period.end)),
-              })}
+          {figures.spentAheadAmount > periodAmount
+            ? COPY.comesOffNextPeriods({ day: nextOn })
+            : isWeekly
+              ? COPY.comesOffNextWeek
+              : COPY.comesOffNextPeriod({ day: nextOn })}
         </span>
       )}
       {/* The part it carried over, which its carryover cap limits

@@ -7,6 +7,9 @@ export const BUDGET_LIST_ITEM_COPY = {
   collectingLabel: (amount: string) => `${amount} set aside for next month`,
   comesOffNextPeriod: ({ day }: { day: string }) =>
     `Comes off the next amount on ${day}`,
+  /** When it spent more ahead than its next period's whole amount. */
+  comesOffNextPeriods: ({ day }: { day: string }) =>
+    `Comes off its amounts from ${day}`,
   comesOffNextWeek: "Comes off next week",
   deleteCancelButton: "Cancel",
   deleteConfirmButton: "Delete",

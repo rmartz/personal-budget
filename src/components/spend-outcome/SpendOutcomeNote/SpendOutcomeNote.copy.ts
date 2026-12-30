@@ -12,7 +12,7 @@ export const SPEND_OUTCOME_NOTE_COPY = {
     budget: string;
     day: string;
   }) =>
-    `${budget} will be ${amount} over. It comes out of its next amount on ${day}, so plan to spend less then.`,
+    `${budget} will be ${amount} over. It comes out of its money from ${day}, so plan to spend less then.`,
   fromInvested: ({ amount }: { amount: string }) =>
     `${amount} of this comes from the Ledger's Investments. Reconcile may ask you to sell some.`,
 } as const;
