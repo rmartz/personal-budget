@@ -47,7 +47,8 @@ function changedAmount(
 export interface MonthBalanceDialogProps {
   /**
    * The fields, each with the month's stored amount it starts from. Read
-   * once, when the dialog opens.
+   * once, when the dialog opens, but for the amount of a field that
+   * `savesUnchanged`, which is followed until it is edited.
    */
   fields: MonthBalanceFieldView[];
   /**
@@ -89,9 +90,21 @@ export function MonthBalanceDialog({
 }: MonthBalanceDialogProps) {
   // The props follow the live record; the dialog keeps what it opened with.
   const [opened] = useState(() => ({ fields, month }));
-  const [amounts, setAmounts] = useState<Amounts>(() =>
-    Object.fromEntries(fields.map((field) => [field.key, field.amount])),
-  );
+  const [edits, setEdits] = useState<Amounts>({});
+  // A field saved even if unchanged follows the live record until it is edited,
+  // so it never puts back a balance replaced elsewhere since.
+  const liveFields = new Map(fields.map((field) => [field.key, field]));
+  const amounts: Amounts = {
+    ...Object.fromEntries(
+      opened.fields.map((field) => [
+        field.key,
+        field.savesUnchanged === true
+          ? liveFields.get(field.key)?.amount
+          : field.amount,
+      ]),
+    ),
+    ...edits,
+  };
   // Errors show once Save has been tried, then follow each edit.
   const [hasTriedSave, setHasTriedSave] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -156,7 +169,7 @@ export function MonthBalanceDialog({
       isSubmitting={isSubmitting}
       monthLabel={monthLabel}
       onAmountChange={(key, amount) => {
-        setAmounts((previous) => ({ ...previous, [key]: amount }));
+        setEdits((previous) => ({ ...previous, [key]: amount }));
       }}
       onClose={() => {
         if (!isSubmitting) onClose();

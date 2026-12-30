@@ -302,6 +302,30 @@ describe("MonthBalanceDialog", () => {
     });
   });
 
+  it("saves the newer balance if an unedited one was replaced meanwhile (#1352)", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const dialog = (amount: number) => (
+      <MonthBalanceDialog
+        fields={[
+          { amount, key: "balance", label: "Balance", savesUnchanged: true },
+        ]}
+        month="2026-12"
+        onClose={vi.fn()}
+        onSubmit={onSubmit}
+        title="Checking balance"
+      />
+    );
+    const { rerender } = render(dialog(5000));
+    rerender(dialog(3200));
+    save();
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+        { balance: 3200 },
+        "2026-12",
+      );
+    });
+  });
+
   it("closes once the balances are saved", async () => {
     const { onClose } = renderDialog();
     type(STATEMENT, "1");

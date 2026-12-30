@@ -59,19 +59,19 @@ export type CountedBillsInputs = Pick<
  * Everyday holds each in full (`heldPayments`) until it counts as paid (#1352):
  * when it is dated before the day its account's balance was entered, or when
  * the user says so. A payment marked paid stays paid. One marked not paid is
- * held until that account's balance is entered on a later day. One
- * dated on the entry day is held, since holding too much is safer than showing
- * cash that isn't spare. The month's Ledger figures already count them all as
- * paid (`isInMonthFigures`), so Long-term never holds the same money. The day
- * the month is viewed never changes the result.
+ * held until that account's balance is entered on a later day. One dated on the
+ * entry day is held, since holding too much is safer than showing cash that
+ * isn't spare. The month's Ledger figures already count them all as paid
+ * (`isInMonthFigures`), so Long-term never holds the same money. The day the
+ * month is viewed never changes the result.
  *
  * With no Primary chosen, which account is Primary depends on the targets,
  * and so on what is held. It is settled as `calculateAccountTargets` does:
  * the unassigned payments first sit on the account with the largest balance,
  * and then on the one that makes the highest target. Each payment names its
- * account, so the targets can't put it anywhere else. Paid payments
- * count here too: what is paid never moves Primary to another account, and
- * Primary can be settled before the entry day of the account it lands on.
+ * account, so the targets can't put it anywhere else. Paid payments count here
+ * too: what is paid never moves Primary to another account, and Primary can be
+ * settled before the entry day of the account it lands on.
  */
 export function countedBills(inputs: CountedBillsInputs): CountedBills {
   const primaryId = billPrimaryId(inputs);
@@ -92,18 +92,22 @@ export function heldPayments({
 
 /**
  * Whether a payment is still marked not paid: until the balance the mark was
- * made against is entered on a later day. It goes by that account even if the
- * Bill's payer or Primary has changed since: a mark that stands then holds the
- * payment, the safe side, and one that has lapsed never comes back. (#1335
- * would keep a posted payment on the account that paid it.)
+ * made against is entered on a later day. If the Bill's payer or Primary has
+ * changed since, the balance of the account that now pays it must be later
+ * too, or a balance the user never looked at again could count the payment as
+ * paid. Until then it is held, the safe side. (#1335 would keep a posted
+ * payment on the account that paid it.)
  */
 function standsAsNotPaid(
   mark: BillPaidMark | undefined,
+  accountId: string,
   cashEnteredOn: Record<string, CalendarDay | undefined>,
 ): boolean {
   if (mark === undefined || mark === true) return false;
-  const enteredOn = cashEnteredOn[mark.accountId];
-  return enteredOn === undefined || enteredOn <= mark.enteredOn;
+  return [accountId, mark.accountId].some((id) => {
+    const enteredOn = cashEnteredOn[id];
+    return enteredOn === undefined || enteredOn <= mark.enteredOn;
+  });
 }
 
 /** Each payment on its account, the unassigned ones on `primaryId`. */
@@ -140,7 +144,8 @@ function placedOn(
         accountId,
         isPaid:
           mark === true ||
-          (isPaidByEntryDay && !standsAsNotPaid(mark, cashEnteredOn)),
+          (isPaidByEntryDay &&
+            !standsAsNotPaid(mark, accountId, cashEnteredOn)),
         isPaidByEntryDay,
       },
     ];

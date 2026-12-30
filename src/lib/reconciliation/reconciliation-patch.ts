@@ -60,17 +60,18 @@ export type ReconciliationPatch = z.infer<typeof reconciliationPatchSchema>;
 
 /**
  * The patch as RTDB paths under the month's record, for one multi-path update:
- * `null` removes a value, and a card's record goes once both balances have.
+ * `null` removes a value, and a card's record goes once both balances have. It
+ * covers the amounts; `paidMarkPaths` has the Paid marks.
  */
 export function patchPaths(
   patch: ReconciliationPatch,
-): Record<string, number | boolean | null> {
+): Record<string, number | null> {
   const { alreadyInvestedThisMonth, cardBalances } = patch;
   // `valuesDate` names a day, not an input, so it is no path of the month's.
+  // Paid marks have their days bounded, by `paidMarkPaths` on the server.
   const byId = {
     accountBalances: patch.accountBalances ?? {},
     holdingBalances: patch.holdingBalances ?? {},
-    paidBillPayments: patch.paidBillPayments ?? {},
   };
   return {
     ...Object.fromEntries(

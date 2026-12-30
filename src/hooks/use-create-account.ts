@@ -37,8 +37,8 @@ function requestBody(
 /**
  * Adds accounts from the Accounts page's dialog through
  * `useIdempotentCreate`, so a retry can't add two (#985). A retry resends the
- * first request exactly, its month and day included, even if
- * either has turned since. Call `close` when the dialog closes.
+ * first request exactly, its month and day included, even if either has
+ * turned since. Call `close` when the dialog closes.
  */
 export function useCreateAccount(uid: string) {
   const queryClient = useQueryClient();

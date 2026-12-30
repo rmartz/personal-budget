@@ -129,15 +129,4 @@ describe("paidBillPayments (#1352)", () => {
       }).success,
     ).toBe(valid);
   });
-
-  it("names each payment by its own path", () => {
-    expect(
-      patchPaths({
-        paidBillPayments: { "phone_2026-12-01": null, "rent_2026-12-01": true },
-      }),
-    ).toEqual({
-      "paidBillPayments/phone_2026-12-01": null,
-      "paidBillPayments/rent_2026-12-01": true,
-    });
-  });
 });

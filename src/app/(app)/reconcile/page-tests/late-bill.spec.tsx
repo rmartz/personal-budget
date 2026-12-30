@@ -151,10 +151,7 @@ const paidCheckbox = () =>
   screen.findByRole<HTMLInputElement>("checkbox", {
     name: COPY.paidAriaLabel({ day: "Dec 1", name: "Rent" }),
   });
-const isPaid = async () => {
-  const box = await paidCheckbox();
-  return box.getAttribute("aria-checked") === "true" || box.checked;
-};
+const isPaid = async () => (await paidCheckbox()).checked;
 
 async function togglePaid() {
   const calls = vi.mocked(patchReconciliation).mock.calls.length;

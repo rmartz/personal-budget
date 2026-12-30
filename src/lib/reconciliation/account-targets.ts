@@ -51,8 +51,8 @@ export const TIERS_ABOVE = {
  * caller has worked it out. Either way, in Everyday it is also the anchor, so
  * it carries the bills no account is chosen for. A tier with a target but no
  * accounts keeps it in the nearest tier above with accounts (Long-term, then
- * Savings, then Everyday): on the primary account in Everyday, else on that tier's anchor.
- * With no such tier, it goes on the primary account. The trade settles where
+ * Savings, then Everyday): on the primary account in Everyday, else on that
+ * tier's anchor. With no such tier, it goes on the primary account. The trade settles where
  * Long-term's target is kept, unless a holding names its own account
  * (`tradeShares`); each account's balance counts after its part of the trade.
  * In a gap month, once every balance above its floor is given, the floors are

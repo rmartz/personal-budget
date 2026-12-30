@@ -13,8 +13,8 @@ import { listAllTransactions } from "@/server/data/transactions";
 
 /**
  * Every ledger's cash and investment portions at the end of a month, plus that
- * month's investment target, and the month's Bill payments that Everyday
- * holds, from one read of the ledgers and one of all their transactions. The
+ * month's investment target, and the month's Bill payments, held or
+ * paid, from one read of the ledgers and one of all their transactions. The
  * two come together because the figures count exactly those payments as paid
  * (#1291), whether or not they have posted. Shared by the HTTP endpoint (UI)
  * and the month's outcome.
