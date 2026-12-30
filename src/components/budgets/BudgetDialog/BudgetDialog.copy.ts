@@ -75,7 +75,7 @@ export const BUDGET_DIALOG_COPY = {
     twiceMonthly: ({ amount }: { amount: string }) =>
       `Collects ${amount} a month.`,
     twoWeeks: ({ amount }: { amount: string }) =>
-      `Collects about ${amount} a month because some months have 3 starts.`,
+      `Collects about ${amount} a month because 2 weeks is less than half a month.`,
     week: ({ amount }: { amount: string }) =>
       `Collects about ${amount} a month because some months have 5 weeks.`,
   },

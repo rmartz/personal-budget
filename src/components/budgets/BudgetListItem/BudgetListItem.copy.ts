@@ -36,7 +36,8 @@ export const BUDGET_LIST_ITEM_COPY = {
     `${base}, less ${amount} spent ahead`,
   /** What a faster Budget collects a month, and why it isn't 4 weeks' worth. */
   steadyHints: {
-    twoWeeks: "Some months have 3 starts so it collects more than 2 of them.",
+    twoWeeks:
+      "2 weeks is less than half a month so it collects more than twice its amount.",
     week: "Some months have 5 weeks so it collects more than 4 weeks' worth.",
   },
   steadyLabel: ({ amount }: { amount: string }) => `About ${amount} a month`,
