@@ -36,12 +36,12 @@ export function markedPaidByAccount(
       : [{ accountId: outdatedAccountId, amount }],
   );
   return {
-    ...withOutdated(sumByAccount(marked), false),
-    ...withOutdated(sumByAccount(outdated), true),
+    ...toMarkedPaidBills(sumByAccount(marked), false),
+    ...toMarkedPaidBills(sumByAccount(outdated), true),
   };
 }
 
-function withOutdated(
+function toMarkedPaidBills(
   amounts: Record<string, number>,
   isBalanceOutdated: boolean,
 ): Record<string, MarkedPaidBills> {

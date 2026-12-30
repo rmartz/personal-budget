@@ -82,11 +82,12 @@ Good to know:
   Water Bills. A Ledger's page lists its Bills on their own tab
   (`/ledgers/[id]?tab=bills`). The app writes their payments on its first server
   read. On `/reconcile` Thrift Checking holds the month's Rent and Pursue
-  Checking the rest of its Bills. Each is held until it is dated before the day
-  that account's balance was entered (the sample enters Pursue Checking's on the
-  1st), or until it is checked as Paid and that balance is entered or confirmed
+  Checking the rest of its Bills. Each is held unless it is dated before the
+  day that account's balance was entered (the sample enters Pursue Checking's on
+  the 1st), or it is checked as Paid and that balance was entered or confirmed
   that day or later. Older closed months have only their old monthly bills, so
-  `/reconcile` shows them closed with no result. To see the load error, on `/bills` make `window.fetch` reject URLs containing
+  `/reconcile` shows them closed with no result. To see the load error, on
+  `/bills` make `window.fetch` reject URLs containing
   `/api/bills`, click a Bill and wait about 10 seconds for the retries.
 - **To make Reconcile's pick of Primary change with a Bill's amount,** leave
   Primary unchosen. On `/bills` add two monthly varying Bills to Home, paid from

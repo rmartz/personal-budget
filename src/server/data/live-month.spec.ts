@@ -168,7 +168,7 @@ describe("deriveLiveMonth — paid Bills (#1352)", () => {
       0,
     ],
   ])(
-    "holds what it should for a Bill payment %s",
+    "holds the cash of a Bill payment only until its balance is without it: %s",
     async (_name, inputs, held) => {
       useUser({
         budgetLedgerTransactions: {
