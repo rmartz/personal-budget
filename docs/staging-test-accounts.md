@@ -87,14 +87,14 @@ Good to know:
   click a Bill and wait about 10 seconds for the retries.
 - **To make Reconcile's pick of Primary change with a Bill's amount,** leave
   Primary unchosen. On `/bills` add two monthly varying Bills to Home, paid from
-  your Primary account: Gas, $2,000, first due on the 5th of next month, and
+  your Primary account: Gas, $2,000, **Next due** the 5th of next month, and
   Internet, $50, on the 8th. On `/accounts` set Pursue Checking's reserve to
   $1,500. On `/reconcile` go to next month, where both Bills can be edited, and
   enter Pursue Checking 3,200, Thrift Checking 2,000, Alley Savings 20,000 and 0
   for each card balance. Changing Gas to 6 makes Thrift Checking Primary: Rent
   stops naming it, and no row moves.
-- **To see a Bill's payment post without waiting,** give the Bill a first due
-  day of tomorrow, then edit it to today.
+- **To see a Bill's payment post without waiting,** set the Bill's
+  **Next due** to tomorrow, then edit it to today.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
   a day never changes a balance.
@@ -152,6 +152,11 @@ Good to know:
   copy with **Restore from a file…**. Restoring the original repairs it. An agent
   can attach the file with Claude in Chrome's `file_upload`, on the hidden file
   input beside the button.
+- **To see a Bill due on the 31st that is next due in a shorter month,** create a
+  quarterly Bill next due February 28th, then use the same export and restore to
+  set its `cadence.anchorOn` (under `budgetLedgerSavingsGoals/<ledger>/<id>`) to
+  August 31st. A new Bill's next due day is always its first, so the app can't
+  create one directly.
 - **To try a negative amount,** use New Account's Starting balance on
   `/accounts` and cancel: most amount fields take only positive amounts and
   refuse a "-", and Reconcile's inputs that take negatives save as you type.

@@ -2,9 +2,9 @@
 
 import { useId } from "react";
 
+import { monthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
-import { BillFixedField } from "@/components/bills/BillDialog/BillFixedField";
 import {
   type BillLedgerChoice,
   BillLedgerField,
@@ -131,6 +131,7 @@ export function BillDialog({
             idPrefix={baseId}
             name={form.name}
             amount={form.amount}
+            isFixed={form.isFixed}
             nameError={errors.name}
             amountError={errors.amount}
             onNameChange={(name) => {
@@ -139,10 +140,6 @@ export function BillDialog({
             onAmountChange={(amount) => {
               update({ amount });
             }}
-          />
-          <BillFixedField
-            id={`${baseId}-fixed`}
-            isFixed={form.isFixed}
             onIsFixedChange={(isFixed) => {
               update({ isFixed });
             }}
@@ -151,6 +148,7 @@ export function BillDialog({
             idPrefix={baseId}
             repeat={form.repeat}
             firstDue={form.firstDue}
+            monthEndDay={monthEndDueDay(form)}
             secondDay={form.secondDay}
             firstDueError={errors.firstDue}
             secondDayError={errors.secondDay}

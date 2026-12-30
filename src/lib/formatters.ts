@@ -62,3 +62,11 @@ const wholeCurrencyFormatter = new Intl.NumberFormat("en-US", {
 export function formatWholeCurrency(amount: number): string {
   return wholeCurrencyFormatter.format(amount).replace("-", "\u2212");
 }
+
+/** "1st", "2nd", "3rd", "4th" … "21st", "31st". */
+export function formatOrdinal(day: number): string {
+  const lastTwo = day % 100;
+  if (lastTwo >= 11 && lastTwo <= 13) return `${String(day)}th`;
+  const suffix = { 1: "st", 2: "nd", 3: "rd" }[day % 10] ?? "th";
+  return `${String(day)}${suffix}`;
+}

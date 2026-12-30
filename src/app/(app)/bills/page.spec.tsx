@@ -87,8 +87,8 @@ describe("BillsPage", () => {
     render(<BillsPage />);
     click(COPY.addButton);
     enter(BILL_DIALOG_COPY.nameLabel, "Internet");
-    enter(BILL_DIALOG_COPY.amountLabel, "70");
-    enter(BILL_DIALOG_COPY.firstDueLabel, todayCalendarDay());
+    enter(BILL_DIALOG_COPY.estimatedAmountLabel, "70");
+    enter(BILL_DIALOG_COPY.nextDueLabel, todayCalendarDay());
     click(BILL_DIALOG_COPY.createButton);
     await waitFor(() => {
       expect(mocks.addBill).toHaveBeenCalledExactlyOnceWith(

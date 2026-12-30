@@ -62,10 +62,13 @@ function submit() {
   fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.nameLabel), {
     target: { value: "Vet Plan" },
   });
-  fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.amountLabel), {
-    target: { value: "40" },
-  });
-  fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.firstDueLabel), {
+  fireEvent.change(
+    screen.getByLabelText(BILL_DIALOG_COPY.estimatedAmountLabel),
+    {
+      target: { value: "40" },
+    },
+  );
+  fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.nextDueLabel), {
     target: { value: todayCalendarDay() },
   });
   fireEvent.click(
