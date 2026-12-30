@@ -98,6 +98,12 @@ Good to know:
   stops naming it, and no row moves.
 - **To see a Bill's payment post without waiting,** set the Bill's
   **Next due** to tomorrow, then edit it to today.
+- **To try Reconcile's Paid boxes late in the month,** add a Bill due tomorrow or
+  later: by then every sample payment is in the past. What happens when a balance
+  is entered on a later day shows only after a real midnight, so leave
+  `/reconcile` open across it. To enter the same amount again, press its digits as
+  separate keys: a browser tool that types the whole number at once changes
+  nothing.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
   a day never changes a balance.
