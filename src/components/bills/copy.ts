@@ -16,6 +16,6 @@ export const BILL_PAID_FROM_COPY = {
   account: ({ account }: { account: string }) => `Paid from ${account}`,
   card: ({ card }: { card: string }) => `Charged to ${card}`,
   /** A Bill that names no account is paid from the Primary (#1212). */
-  primary: "Paid from your Primary account",
+  primary: "Paid from Primary account",
   unknownCard: "Charged to a card",
 } as const;
