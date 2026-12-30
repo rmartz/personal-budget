@@ -53,7 +53,7 @@ export interface BudgetFigures {
    * with none, what it holds against its cap. 100 once it holds its cap,
    * since it can't collect more then. A budget with no cap (#1082) always
    * measures against its monthly amount. 100 when next month needs
-   * nothing more, as lowering a faster one's amount can leave it.
+   * nothing more, as moving a faster one's days can leave it.
    */
   fundedPercent: number;
   /**

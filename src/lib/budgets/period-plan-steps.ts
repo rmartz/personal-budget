@@ -1,21 +1,27 @@
 /**
  * How the ledger replay carries each Budget's period plan (`period-plan.ts`)
- * from day to day, into the next month and period. `period-plan-change.ts`
- * begins one, and carries it through a change of its amount or its cadence.
+ * from day to day, into the next month and period. `budget-change.ts` carries
+ * it through a change of its amount or how it repeats.
  */
-import { centsFor, setCents } from "@/lib/budgets/budget-months";
+import {
+  changedPlan,
+  firstPlan,
+  settleMonthly,
+} from "@/lib/budgets/budget-change";
+import { centsFor } from "@/lib/budgets/budget-months";
 import { cadenceOn } from "@/lib/budgets/cadence-allowance";
 import {
   aheadCents,
+  type ChangingState,
   heldCents,
-  ownLeftCents,
   type PeriodPlan,
   type PeriodPlans,
   plannedLeftCents,
   type ReplayState,
   shortCents,
 } from "@/lib/budgets/period-plan";
-import { planFrom } from "@/lib/budgets/period-plan-change";
+import { withExcessCounted } from "@/lib/budgets/period-plan-cap";
+import { leftCents } from "@/lib/budgets/period-plan-raise";
 import {
   type CalendarDay,
   calendarDayFromNumber,
@@ -29,18 +35,12 @@ import {
   isBill,
   isBudget,
 } from "@/lib/firebase/schema/savings-goals";
-import { goalSettingsOn, sameCadence } from "@/lib/goal-settings";
-import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+import { sameCadence } from "@/lib/goal-settings";
 import {
   allowanceCents,
   periodContaining,
   periodCountIn,
 } from "@/lib/schedule";
-
-/** Whether `goal` follows a period plan on `date`. */
-function hasPeriods(goal: BudgetLedgerSavingsGoal, date: CalendarDay): boolean {
-  return isBudget(goal) && !isBill(goal) && cadenceOn(goal, date) !== undefined;
-}
 
 /**
  * The plan for the month after `plan`'s, begun on its 1st. What the last
@@ -54,15 +54,11 @@ function nextMonthPlan(
   state: ReplayState,
 ): PeriodPlan {
   const held = heldCents(goalId, plan.month, state);
-  const left = Math.min(
-    held,
-    plannedLeftCents(
-      goalId,
-      plan,
-      lastCalendarDayOfIsoMonth(plan.month),
-      state,
-    ),
-  );
+  const lastDay = lastCalendarDayOfIsoMonth(plan.month);
+  const left = Math.min(held, leftCents(goalId, plan, lastDay, state));
+  const uncollected = plannedLeftCents(goalId, plan, lastDay, state) - left;
+  const spentInPeriod =
+    (state.balances.spent.get(goalId) ?? 0) - plan.spentBefore;
   const kept = held - left;
   const freed = Math.min(plan.surplus, kept);
   const buffer = kept - freed;
@@ -76,15 +72,24 @@ function nextMonthPlan(
     allowance - freed,
     centsFor(state.forMonth, goalId, month),
   );
-  // What the month didn't use of it, and what it collected ahead past its
-  // need, wait for the one after.
-  const surplus = freed + collects - allowance;
+  // What the month didn't use of it waits for the one after.
+  const surplus = Math.max(0, Math.min(freed, freed + collects - allowance));
   return {
     ...plan,
+    // Once collected, a raise is no longer waiting.
+    raisedFrom:
+      shortCents(goalId, plan, state.forMonth) === 0 ||
+      plan.raisedFrom === undefined
+        ? undefined
+        : nextMonthPlan(goalId, plan.raisedFrom, state),
     ahead: aheadCents({ bufferEnd, cadence, month, periodCents, surplus }),
     bufferEnd,
     collects,
     month,
+    ownCents: Math.max(
+      Math.min(plan.ownCents, spentInPeriod),
+      plan.ownCents - uncollected,
+    ),
     surplus,
   };
 }
@@ -110,71 +115,81 @@ function withSpendingNoted(
   };
 }
 
-/**
- * Counts leftover money above a Budget's carryover cap towards what its
- * month has still to collect, so only what the month doesn't need goes back
- * to the ledger (`periodHeadroomCents`).
- */
-function countExcessAsCollected(
-  goal: BudgetLedgerSavingsGoal,
+/** `plan` with the period of `date` started, if a new one has. */
+function withPeriodStarted(
+  plan: PeriodPlan,
+  date: CalendarDay,
+  spentCents: number,
+): PeriodPlan {
+  const start = periodContaining(plan.cadence, date)?.start;
+  return start === plan.periodStart
+    ? plan
+    : {
+        ...plan,
+        ownCents: plan.periodCents,
+        periodStart: start,
+        spentBefore: spentCents,
+      };
+}
+
+/** `plan`, and any it was raised from, brought up to `date`. */
+function planOn(
+  goalId: string,
   plan: PeriodPlan,
   date: CalendarDay,
   state: ReplayState,
-) {
-  const { targetAmount } = goalSettingsOn(goal, date);
-  if (targetAmount === undefined) return;
-  const carried =
-    plannedLeftCents(goal.id, plan, date, state) -
-    ownLeftCents(plan, state.balances.spent.get(goal.id) ?? 0);
-  const counted = Math.min(
-    shortCents(goal.id, plan, state.forMonth),
-    carried - dollarsToWholeCents(targetAmount),
+): PeriodPlan {
+  const spent = state.balances.spent.get(goalId) ?? 0;
+  let current = plan;
+  while (current.month < calendarDayMonth(date))
+    current = nextMonthPlan(goalId, current, state);
+  current = withPeriodStarted(
+    withSpendingNoted(current, date, spent),
+    date,
+    spent,
   );
-  if (counted > 0)
-    setCents(
-      state.forMonth,
-      goal.id,
-      plan.month,
-      centsFor(state.forMonth, goal.id, plan.month) + counted,
-    );
+  return current.raisedFrom === undefined
+    ? current
+    : {
+        ...current,
+        raisedFrom: planOn(goalId, current.raisedFrom, date, state),
+      };
 }
 
 /**
- * Brings each Budget's plan up to `date`, before anything that day settles.
- * The replay stops on the 1st of each month and on each period's first day
- * (`ledgerEventDays`), so no month or period is passed over.
+ * Brings each Budget up to `date`, before anything that day settles: its
+ * plan, if it has periods, and what a change of its amount or how it repeats
+ * gives back that day (#1376). `spentThisMonth` reads what one spent since the
+ * month began, in cents. The replay stops on the 1st of each month and on
+ * each period's first day (`ledgerEventDays`), so none is passed over.
  */
 export function startPeriodPlans(
   plans: PeriodPlans,
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
-  state: ReplayState,
+  spentThisMonth: (goalId: string) => number,
+  state: ChangingState,
 ) {
   for (const goal of goals) {
+    if (!isBudget(goal) || isBill(goal)) continue;
     if (goal.createdAt !== undefined && goal.createdAt > date) continue;
     const inForce = cadenceOn(goal, date);
-    if (inForce === undefined || !hasPeriods(goal, date)) {
+    const kept = plans.get(goal.id);
+    const plan =
+      kept === undefined ? undefined : planOn(goal.id, kept, date, state);
+    const spent = spentThisMonth(goal.id);
+    if (inForce === undefined) {
+      settleMonthly(goal, plan, date, spent, state);
       plans.delete(goal.id);
       continue;
     }
-    let plan = plans.get(goal.id);
-    while (plan !== undefined && plan.month < calendarDayMonth(date))
-      plan = nextMonthPlan(goal.id, plan, state);
-    const spent = state.balances.spent.get(goal.id) ?? 0;
-    if (plan !== undefined) plan = withSpendingNoted(plan, date, spent);
-    if (
-      plan?.periodCents !== inForce.periodCents ||
-      !sameCadence(plan.cadence, inForce.cadence)
-    )
-      plan = planFrom(goal, inForce, plan, date, state);
-    const start = periodContaining(plan.cadence, date)?.start;
-    if (start !== plan.periodStart)
-      plan = {
-        ...plan,
-        periodStart: start,
-        spentBefore: spent,
-      };
-    plans.set(goal.id, plan);
-    countExcessAsCollected(goal, plan, date, state);
+    const current =
+      plan === undefined
+        ? firstPlan(goal, inForce, date, spent, state)
+        : plan.periodCents === inForce.periodCents &&
+            sameCadence(plan.cadence, inForce.cadence)
+          ? plan
+          : changedPlan(goal, plan, inForce, date, state);
+    plans.set(goal.id, withExcessCounted(goal, current, date, state));
   }
 }

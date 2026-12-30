@@ -40,6 +40,12 @@ function enter(repeat: BudgetRepeat) {
   fill(COPY.amountLabels[repeat], "100");
 }
 
+const weekly = {
+  cadence: { anchorOn: "2026-11-06", every: 1, unit: "week" },
+  name: "Groceries",
+  periodAmount: 100,
+} as const;
+
 describe("BudgetDialog — Repeats (#1307)", () => {
   it("starts on Monthly, with no Advanced section", () => {
     renderDialog();
@@ -167,12 +173,6 @@ describe("BudgetDialog — Repeats (#1307)", () => {
 });
 
 describe("BudgetDialog — editing how it repeats (#1307)", () => {
-  const weekly = {
-    cadence: { anchorOn: "2026-11-06", every: 1, unit: "week" },
-    name: "Groceries",
-    periodAmount: 100,
-  } as const;
-
   it("shows a weekly Budget's amount and weekday", () => {
     renderDialog({ budget: weekly });
     expect(
@@ -232,5 +232,38 @@ describe("BudgetDialog — editing how it repeats (#1307)", () => {
     expect(
       screen.getByLabelText<HTMLInputElement>(COPY.amountLabels.month).value,
     ).toBe("");
+  });
+});
+
+describe("BudgetDialog — what an edit does to the money (#1376)", () => {
+  it("says a lower amount goes back to the Ledger", () => {
+    renderDialog({ budget: weekly });
+    fill(COPY.amountLabels.week, "60");
+    expect(screen.getByText(COPY.amountChanged.lowered)).toBeDefined();
+  });
+
+  it("says a higher amount waits for a deposit", () => {
+    renderDialog({ budget: weekly });
+    fill(COPY.amountLabels.week, "120");
+    expect(screen.getByText(COPY.amountChanged.raised)).toBeDefined();
+  });
+
+  it("says a lower cap gives back what is above it", () => {
+    renderDialog({ budget: weekly });
+    fill(COPY.capLabel, "50");
+    expect(screen.getByText(COPY.capLowered)).toBeDefined();
+  });
+
+  it("says nothing before anything changes", () => {
+    renderDialog({ budget: weekly });
+    expect(screen.queryByText(COPY.amountChanged.lowered)).toBeNull();
+    expect(screen.queryByText(COPY.amountChanged.raised)).toBeNull();
+    expect(screen.queryByText(COPY.capLowered)).toBeNull();
+  });
+
+  it("says nothing on a new Budget", () => {
+    renderDialog({});
+    fill(COPY.capLabel, "50");
+    expect(screen.queryByText(COPY.capLowered)).toBeNull();
   });
 });

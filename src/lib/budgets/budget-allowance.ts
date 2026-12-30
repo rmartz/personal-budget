@@ -4,11 +4,9 @@ import {
   setCents,
 } from "@/lib/budgets/budget-months";
 import type { CadenceAllowance } from "@/lib/budgets/cadence-allowance";
-import {
-  periodFigures,
-  periodHeadroomCents,
-  type PeriodPlans,
-} from "@/lib/budgets/period-plan";
+import { periodFigures } from "@/lib/budgets/period-figures";
+import type { ChangingState, PeriodPlans } from "@/lib/budgets/period-plan";
+import { periodHeadroomCents } from "@/lib/budgets/period-plan-cap";
 import { startPeriodPlans } from "@/lib/budgets/period-plan-steps";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
@@ -81,19 +79,27 @@ export function newCollectedCents(
 /**
  * Readies the budgets for `date`, before anything that day settles: notes
  * what each had spent when a new month begins, so its spending this month
- * can be told apart, and brings each period plan up to that day (#1307).
+ * can be told apart, brings each period plan up to that day (#1307), and
+ * gives back what a lower amount no longer needs (#1376): `release` takes it
+ * off the budget's funding.
  */
 export function startBudgetDay(
   collected: CollectedCents,
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
   balances: GoalBalances,
+  release: ChangingState["release"],
 ) {
   startBudgetMonth(collected, goals, date, balances);
-  startPeriodPlans(collected.plans, goals, date, {
-    balances,
-    forMonth: collected.forMonth,
-  });
+  startPeriodPlans(
+    collected.plans,
+    goals,
+    date,
+    (goalId) =>
+      (balances.spent.get(goalId) ?? 0) -
+      (collected.spentAtMonthStart.get(goalId) ?? 0),
+    { balances, forMonth: collected.forMonth, release },
+  );
 }
 
 function startBudgetMonth(

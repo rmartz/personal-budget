@@ -184,3 +184,17 @@ export const EditAboveCashCap: Story = {
     ).toBeVisible();
   },
 };
+
+/** Lowering an amount, which gives back what it no longer needs (#1376). */
+export const EditLowerAmount: Story = {
+  args: { budget: { monthlyAmount: 400, name: "Groceries" } },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const amount = body.getByLabelText(BUDGET_DIALOG_COPY.amountLabels.month);
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "240");
+    await expect(
+      body.getByText(BUDGET_DIALOG_COPY.amountChanged.lowered),
+    ).toBeVisible();
+  },
+};

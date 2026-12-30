@@ -63,6 +63,34 @@ describe("computeLedgerGoalFunding — settings changes", () => {
     expect(funded).toEqual({ trip: 50, buffer: 250 });
   });
 
+  it("shares a lowered target's excess with Budgets before Goals (#1376)", () => {
+    const groceries = makeGoal({
+      createdAt: "2026-01-06",
+      id: "groceries",
+      monthlyAmount: 50,
+      priority: 3,
+      refills: true,
+    });
+    delete groceries.targetAmount;
+    const { funded } = computeLedgerGoalFunding(
+      [
+        makeGoal({
+          id: "a",
+          targetAmount: 100,
+          priority: 1,
+          priorSettings: { "2026-01-10": { targetAmount: 300, priority: 1 } },
+        }),
+        makeGoal({ id: "b", targetAmount: 500, priority: 2 }),
+        groceries,
+      ],
+      [makeDeposit("2026-01-05", 300)],
+    );
+    // $50 for each of January and February, and the rest for the Goal.
+    expect(funded["groceries"]).toBe(100);
+    expect(funded["a"]).toBe(100);
+    expect(funded["b"]).toBe(100);
+  });
+
   it("refills unassigned money below zero before giving a lowered target's excess on", () => {
     const { funded } = computeLedgerGoalFunding(
       [

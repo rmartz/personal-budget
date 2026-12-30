@@ -3,8 +3,10 @@
  * its current period, as the ledger replay follows it (docs/schedule.md, "A
  * Budget that repeats faster than monthly"). Bills have their own rules
  * (`cadence-allowance.ts`), and a monthly Budget needs none of this.
- * `period-plan-steps.ts` carries a plan from day to day, and
- * `period-plan-change.ts` through a change of amount or cadence.
+ * `period-plan-steps.ts` carries a plan from day to day,
+ * `period-plan-change.ts` through a change of cadence, and
+ * `period-plan-amount.ts` through a change of amount. What it shows is in
+ * `period-figures.ts`.
  */
 import {
   type BudgetMonthCollections,
@@ -12,7 +14,6 @@ import {
 } from "@/lib/budgets/budget-months";
 import type { CadenceInForce } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
-import type { BudgetPeriodFigures } from "@/lib/firebase/schema/savings-goals";
 import type { GoalBalances } from "@/lib/goal-ledger-recipients";
 import {
   allowanceCents,
@@ -39,14 +40,27 @@ export interface PeriodPlan extends CadenceInForce {
   /** What it keeps past the month's periods, for months with more of them. */
   bufferEnd: number;
   /**
-   * What lowering its amount or moving its periods to other days freed, 0 if
-   * nothing: not left to spend, since the next months collect that much less.
+   * What moving its periods to other days freed, 0 if nothing: neither left
+   * to spend nor hidden for good, since the next months collect that much
+   * less.
    */
   surplus: number;
   /** The day the current period started, if one has. */
   periodStart: CalendarDay | undefined;
   /** What it had spent when the current period started. */
   spentBefore: number;
+  /**
+   * The current period's own amount. Above `periodCents` when the amount was
+   * lowered after more than that was spent, since money already spent stays
+   * paid for, and below it when its month ended before it was all collected
+   * (#1376).
+   */
+  ownCents: number;
+  /**
+   * The plan before its need went up, while the month has still to collect
+   * the difference (#1376): what is left to spend follows it until then.
+   */
+  raisedFrom?: PeriodPlan;
   /**
    * What it had spent when each of the last days the replay stopped on began,
    * oldest first: every day it spent on is one.
@@ -61,6 +75,12 @@ export type PeriodPlans = Map<string, PeriodPlan>;
 export interface ReplayState {
   balances: GoalBalances;
   forMonth: BudgetMonthCollections;
+}
+
+/** The replay as a change of amount acts on it (#1376). */
+export interface ChangingState extends ReplayState {
+  /** Takes money a Budget no longer needs off its funding, to be shared. */
+  release: (goalId: string, cents: number) => void;
 }
 
 /**
@@ -119,7 +139,7 @@ export function shortCents(
 /**
  * What the periods through `date`'s have left, once the month has collected
  * all it should: what the Budget holds, less what its later periods and its
- * buffer need and what a change freed. Below zero once it has spent ahead.
+ * buffer need and what a move freed. Below zero once it has spent ahead.
  */
 export function plannedLeftCents(
   goalId: string,
@@ -136,69 +156,16 @@ export function plannedLeftCents(
   );
 }
 
-/** What the current period has not spent of its own amount. */
-export function ownLeftCents(plan: PeriodPlan, spentCents: number): number {
+/** The current period's own amount less its spending, below zero past it. */
+export function ownBalanceCents(plan: PeriodPlan, spentCents: number): number {
   return plan.periodStart === undefined
     ? 0
-    : Math.max(0, plan.periodCents - (spentCents - plan.spentBefore));
+    : plan.ownCents - (spentCents - plan.spentBefore);
 }
 
-/**
- * What a Budget may hold on `date` beyond its carryover cap, in cents: its
- * current period's own amount less that period's spending, what its later
- * periods this month and its buffer need, and what it collected for next
- * month. So the cap limits only what earlier periods left. `spentCents` is
- * everything it has spent.
- */
-export function periodHeadroomCents(
-  goalId: string,
-  plan: PeriodPlan,
-  date: CalendarDay,
-  spentCents: number,
-  forMonth: BudgetMonthCollections,
-): number {
-  return (
-    centsFor(forMonth, goalId, shiftIsoMonth(plan.month, 1)) +
-    ownLeftCents(plan, spentCents) +
-    periodsLeftInMonth(plan.cadence, date) * plan.periodCents +
-    plan.bufferEnd +
-    plan.surplus
-  );
-}
-
-/**
- * What each Budget with a plan has left in its period on `date`, in dollars
- * by its id. Never more than it holds, so a month whose deposits fell short
- * shows what there really is.
- */
-export function periodFigures(
-  plans: PeriodPlans,
-  date: CalendarDay,
-  state: ReplayState,
-): Record<string, BudgetPeriodFigures> {
-  return Object.fromEntries(
-    [...plans].flatMap(([goalId, plan]) => {
-      const period = periodContaining(plan.cadence, date);
-      if (period === undefined) return [];
-      const available = Math.min(
-        plannedLeftCents(goalId, plan, date, state),
-        heldCents(goalId, plan.month, state),
-      );
-      const own = ownLeftCents(plan, state.balances.spent.get(goalId) ?? 0);
-      return [
-        [
-          goalId,
-          {
-            availableAmount: available / 100,
-            carriedOverAmount: Math.max(0, available - own) / 100,
-            end: period.end,
-            nextMonthTarget: plan.ahead / 100,
-            start: period.start,
-          },
-        ],
-      ];
-    }),
-  );
+/** What the current period has not spent of its own amount. */
+export function ownLeftCents(plan: PeriodPlan, spentCents: number): number {
+  return Math.max(0, ownBalanceCents(plan, spentCents));
 }
 
 /** What a plan collects ahead for the month after its own. */

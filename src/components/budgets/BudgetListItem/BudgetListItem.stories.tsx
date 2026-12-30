@@ -127,7 +127,7 @@ export const WeeklySpentAhead: Story = {
   },
 };
 
-/** Lowering its amount can leave next month needing nothing more. */
+/** Moving its days can leave next month needing nothing more. */
 export const WeeklyNextMonthCovered: Story = {
   args: {
     budget: {

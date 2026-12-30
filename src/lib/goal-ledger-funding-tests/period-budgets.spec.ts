@@ -277,22 +277,22 @@ describe("computeLedgerGoalFunding — changing what a Budget repeats (#1307)", 
       return { collected, funded, unassigned };
     };
     expect(pastMonths(after)).toEqual(pastMonths(before));
-    // Overspent for March by then, the week still starts with its $100.
+    // The week starts with its $100, beside January's and February's $420.
     expect(
       replay(
         after,
         [...transactions, makeDeposit("2027-03-10", 2000)],
         "2027-03-10",
       ).periods["groceries"],
-    ).toMatchObject({ availableAmount: 100, carriedOverAmount: 0 });
+    ).toMatchObject({ availableAmount: 520, carriedOverAmount: 420 });
   });
 
-  it("shows money the month no longer needs as carried over", () => {
+  it("gives back money the month no longer needs", () => {
     const { cadence, periodAmount, ...rest } = makeGroceries({
       openingAmount: 1000,
       createdAt: "2027-01-01",
     });
-    const { periods } = replay(
+    const { funded, periods } = replay(
       {
         ...rest,
         cadence,
@@ -304,10 +304,12 @@ describe("computeLedgerGoalFunding — changing what a Budget repeats (#1307)", 
       [START],
       "2027-01-27",
     );
-    // $1,000 less the week's $100 and February's $82.16 buffer.
+    // It keeps the week's $100, February's $82.16 buffer and the $434.82 it
+    // collects for February (#1376).
+    expect(funded["groceries"]).toBe(616.98);
     expect(periods["groceries"]).toMatchObject({
-      availableAmount: 917.84,
-      carriedOverAmount: 817.84,
+      availableAmount: 100,
+      carriedOverAmount: 0,
     });
   });
 

@@ -12,6 +12,8 @@ export interface BudgetCapFieldProps {
   /** The cap as typed: blank for no cap (#1082). */
   value: string;
   error: string | undefined;
+  /** An edit that lowers it, which gives back unspent money (#1376). */
+  isLowered?: boolean;
   /**
    * The budget's ledger: a cap typed above its cash cap shows a warning that
    * names it (#1062).
@@ -28,23 +30,30 @@ export function BudgetCapField({
   id,
   value,
   error,
+  isLowered = false,
   ledger,
   onValueChange,
 }: BudgetCapFieldProps) {
   const hintId = `${id}-hint`;
   const cashCapId = `${id}-cash-cap`;
+  const loweredId = `${id}-lowered`;
   return (
     <GoalFormField
       id={id}
       label={COPY.capLabel}
       optional
       currency
-      aria-describedby={`${hintId} ${cashCapId}`}
+      aria-describedby={`${hintId} ${loweredId} ${cashCapId}`}
       note={
         <>
           <p id={hintId} className="text-xs text-muted-foreground">
             {COPY.capHint}
           </p>
+          {isLowered && (
+            <p id={loweredId} className="text-xs text-muted-foreground">
+              {COPY.capLowered}
+            </p>
+          )}
           <TargetCashCapWarning
             id={cashCapId}
             ledger={ledger}

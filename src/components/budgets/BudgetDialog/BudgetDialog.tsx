@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 
 import {
+  amountChange,
   amountForRepeat,
   type BudgetForm,
   type BudgetFormErrors,
@@ -11,6 +12,7 @@ import {
   budgetInputOf,
   type EditedBudget,
   formAmount,
+  isCapLowered,
   isCapValid,
 } from "@/components/budgets/BudgetDialog/budget-form";
 import { BudgetCapField } from "@/components/budgets/BudgetDialog/BudgetCapField";
@@ -164,6 +166,7 @@ export function BudgetDialog({
             isChanged={
               isEdit && form.repeat !== (budgetRepeatOf(budget.cadence) ?? "")
             }
+            amountChange={amountChange(budget, form)}
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
               change({ amount: amountForRepeat(budget, repeat), repeat });
@@ -175,6 +178,7 @@ export function BudgetDialog({
           <BudgetCapField
             id={`${baseId}-cap`}
             error={errors.cap}
+            isLowered={isCapLowered(budget, form.cap)}
             ledger={ledger}
             value={form.cap}
             onValueChange={(cap) => {

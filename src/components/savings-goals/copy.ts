@@ -11,7 +11,7 @@ export const EDIT_SAVINGS_GOAL_DIALOG_COPY = {
   targetAmountLabel: "Target amount",
   targetOutcome: {
     "excess-funding":
-      "Less than the Goal's funding. The excess goes to the other Goals.",
+      "Less than the Goal's funding. The Ledger shares out the excess.",
     "spent-meets-target": (spent: string) =>
       `Already spent ${spent}, which meets this target.`,
     "spent-past-target": (spent: string) =>
