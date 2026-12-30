@@ -109,12 +109,12 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   neededSaleStep: "Needed sale",
   neededSaleStepHint:
     "The sale the steps above call for, before the Holdings' worth.",
-  /** An amount taken away in the cash rows. */
   noCashAfterDeposits: "All the cash left is scheduled for Ledgers.",
   noFreeCash: "No cash is free for a buy this month.",
   noHoldingsToSell: "There are no holdings to sell.",
   notInLedger: "Not yet in a Ledger",
-  notInLedgerHint: "Account cash no Ledger holds yet.",
+  notInLedgerHint:
+    "Cash left after Bills, Reserves, Ledger cash and any trade.",
   noTrade: "No trade this month",
   noTradeAfterRecorded: "No further trades needed",
   noTradeAfterRecordedHint:
@@ -161,7 +161,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   salesHeading: "Sell by holding",
   scheduledForLedgers: "Scheduled for Ledgers",
   scheduledForLedgersHint:
-    "Deposits dated after your oldest balance. Enter your balances again to count the ones already made.",
+    "Deposits dated after your oldest balance. They count once newer balances are entered.",
   sellHint: {
     beforeTransfers: (amount: string) =>
       `Sell ${amount} into Long-term cash before the transfers below. Targets are after the sale.`,

@@ -4,21 +4,14 @@ import {
   firstCalendarDayOfMonth,
   shiftIsoMonth,
 } from "@/lib/dates";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { ledgerBillPayments } from "@/lib/reconciliation/bill-payments";
+import { ledgerCounts } from "@/lib/reconciliation/ledger-counts";
 import {
-  calculateLedgerMonthFigures,
   isInMonthFigures,
   type MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
-import type {
-  LedgerCounts,
-  LedgersInMonth,
-} from "@/lib/reconciliation/ledgers-in-month";
-import {
-  scheduledDepositTotal,
-  waitsForBalances,
-} from "@/lib/reconciliation/scheduled-deposits";
+import type { LedgersInMonth } from "@/lib/reconciliation/ledgers-in-month";
+import { waitsForBalances } from "@/lib/reconciliation/scheduled-deposits";
 import { listCreditCards } from "@/server/data/credit-cards";
 import { listLedgerRecords } from "@/server/data/ledgers";
 import { listAllSavingsGoals } from "@/server/data/savings-goals";
@@ -73,37 +66,8 @@ export async function getMonthLedgerFigures(
     billPaymentIds: new Set(billPayments.map(({ id }) => id)),
     postedThrough,
   };
-  const ledgerIds = new Set(ledgers.map((ledger) => ledger.id));
-  const countsWith = (depositsBefore?: CalendarDay): LedgerCounts => {
-    const isCounted = (tx: BudgetLedgerTransaction) =>
-      isInMonthFigures(tx, { ...counting, depositsBefore });
-    const hasBeenUsed = transactions.some(
-      (tx) =>
-        tx.billDueOn === undefined &&
-        ledgerIds.has(tx.ledgerId) &&
-        isCounted(tx),
-    );
-    return {
-      ledgers: hasBeenUsed
-        ? ledgers.map((ledger) =>
-            calculateLedgerMonthFigures({
-              ...counting,
-              depositsBefore,
-              ledger,
-              transactions: transactions.filter(
-                (tx) => tx.ledgerId === ledger.id,
-              ),
-            }),
-          )
-        : [],
-      scheduledDeposits: scheduledDepositTotal({
-        end: bounds.end,
-        isCounted,
-        ledgers,
-        transactions,
-      }),
-    };
-  };
+  const countsWith = (depositsBefore?: CalendarDay) =>
+    ledgerCounts({ ...counting, depositsBefore, ledgers, transactions });
   const earliestEntry = firstCalendarDayOfMonth(
     shiftIsoMonth(calendarDayMonth(bounds.start), -1),
   );

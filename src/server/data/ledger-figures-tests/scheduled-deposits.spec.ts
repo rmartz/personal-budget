@@ -4,11 +4,12 @@ import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger
 import { Posture } from "@/lib/firebase/schema/investments";
 import { listCreditCards } from "@/server/data/credit-cards";
 import {
+  makeBill,
+  makeTransaction,
   opening,
   type Plan,
   planOf,
   store,
-  transaction,
 } from "@/server/data/ledger-figures-tests/fixtures";
 import { listAllSavingsGoals } from "@/server/data/savings-goals";
 
@@ -19,10 +20,10 @@ vi.mock("@/server/data/savings-goals", () => ({
 vi.mock("@/server/data/ledgers", () => ({ listLedgerRecords: vi.fn() }));
 vi.mock("@/server/data/transactions", () => ({ listAllTransactions: vi.fn() }));
 
-const { Deposit } = BudgetLedgerTransactionType;
+const { Deposit, Expense } = BudgetLedgerTransactionType;
 
 const deposit = (amount: number, date: string) =>
-  transaction(Deposit, amount, date);
+  makeTransaction(Deposit, amount, date);
 
 /** The Ledger's $1,000 from before the month. */
 const held = deposit(1000, "2026-11-01");
@@ -178,5 +179,89 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
       ...before,
       scheduled: { amount: 1000, stillToCome: 1000 },
     });
+  });
+
+  // A Ledger with $1,000 of cash and $3,000 invested, matched by the holdings.
+  it.each([
+    ["an expense", () => makeTransaction(Expense, 1500, "2026-12-12"), 2000],
+    ["a Bill", () => makeBill(1500, "2026-12-12"), 3500],
+  ])(
+    "sells nothing for %s its scheduled deposit pays for",
+    async (_name, makeSpending, checking) => {
+      store(
+        [
+          deposit(4000, "2026-11-01"),
+          deposit(500, "2026-12-10"),
+          makeSpending(),
+        ],
+        1000,
+      );
+      for (const today of [
+        "2026-12-01",
+        "2026-12-10",
+        "2026-12-12",
+        "2026-12-31",
+      ]) {
+        expect(
+          await cashOf({
+            entered: { checking, mm: 1000 },
+            holdings: 3000,
+            reserve: 2000,
+            today,
+          }),
+        ).toMatchObject({ buy: 0, cashGap: 0 });
+      }
+    },
+  );
+
+  it("still sells what the month's deposits don't pay for", async () => {
+    store(
+      [
+        deposit(4000, "2026-11-01"),
+        deposit(500, "2026-12-10"),
+        makeBill(1800, "2026-12-12"),
+      ],
+      1000,
+    );
+    for (const today of ["2026-12-01", "2026-12-12"]) {
+      expect((await cashOf({ holdings: 3000, reserve: 0, today })).buy).toBe(
+        -300,
+      );
+    }
+  });
+
+  it("leaves no shortfall when a transfer moves a scheduled deposit on", async () => {
+    const half = (type: BudgetLedgerTransactionType, ledgerId: string) =>
+      makeTransaction(type, 500, "2026-12-12", {
+        id: `move_${ledgerId}`,
+        ledgerId,
+        transferId: "move",
+      });
+    store(
+      [
+        makeTransaction(Deposit, 1000, "2026-11-01", { ledgerId: "trips" }),
+        deposit(500, "2026-12-10"),
+        half(Expense, "home"),
+        half(Deposit, "trips"),
+      ],
+      undefined,
+      [{ cashCap: undefined, id: "trips", name: "Trips" }],
+    );
+    for (const today of ["2026-12-01", "2026-12-10", "2026-12-12"]) {
+      expect(
+        await cashOf({
+          entered: { checking: 0, mm: 1000 },
+          holdings: 3000,
+          reserve: 0,
+          today,
+        }),
+      ).toEqual({
+        buy: 0,
+        cashGap: 0,
+        ledgerCash: 1000,
+        scheduled: { amount: 500, stillToCome: 500 },
+        unallocated: 0,
+      });
+    }
   });
 });

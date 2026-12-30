@@ -203,8 +203,9 @@ export function useReconciliation(
       primaryQuery.error ??
       figuresQuery.error ??
       undefined,
-    /** The ledgers have loaded and there are none. */
-    hasNoLedgers: counts?.ledgers.length === 0,
+    /** The ledgers have loaded, and no money is in them or scheduled (#1359). */
+    hasNoLedgers:
+      counts?.ledgers.length === 0 && (counts.scheduledDeposits ?? 0) === 0,
     /**
      * A holding, recorded trade or holding value couldn't be read, so
      * `outcome` has no result.

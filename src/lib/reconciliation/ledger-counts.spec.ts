@@ -4,7 +4,7 @@ import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { scheduledDepositTotal } from "@/lib/reconciliation/scheduled-deposits";
+import { ledgerCounts } from "@/lib/reconciliation/ledger-counts";
 
 const { Deposit, Expense } = BudgetLedgerTransactionType;
 
@@ -26,14 +26,15 @@ function makeTransaction(
 
 /** What is scheduled on December 10, with everything by then counted. */
 const totalOf = (transactions: BudgetLedgerTransaction[], cashCap?: number) =>
-  scheduledDepositTotal({
-    end: "2027-01-01",
-    isCounted: ({ date }) => date <= "2026-12-10",
-    ledgers: [{ cashCap, id: "home" }],
+  ledgerCounts({
+    billPaymentIds: new Set(),
+    bounds: { end: "2027-01-01", start: "2026-12-01" },
+    ledgers: [{ cashCap, id: "home", name: "Home" }],
+    postedThrough: "2026-12-10",
     transactions,
-  });
+  }).scheduledDeposits;
 
-describe("scheduledDepositTotal", () => {
+describe("ledgerCounts — scheduled deposits", () => {
   it("counts the part over a cash cap, which is to invest", () => {
     expect(totalOf([makeTransaction()], 200)).toBe(500);
   });

@@ -6,6 +6,7 @@ import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/Reco
 import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
 import {
   groupRows,
+  termHint,
   termText,
 } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { Posture } from "@/lib/firebase/schema/investments";
@@ -33,6 +34,16 @@ const cardRows = () =>
     termText(row.querySelector("dt")),
     row.querySelector("dd")?.textContent,
   ]);
+
+/** Why the trade isn't the planned one: the tooltip on its last row. */
+const outcomeHint = () =>
+  termHint(
+    Array.from(
+      screen
+        .getByRole("group", { name: COPY.tradeBreakdown })
+        .querySelectorAll("dt"),
+    ).at(-1),
+  );
 
 /** A buy cut to what of $2,000 the scheduled deposits leave. */
 function renderCutBuy(scheduledDeposits: number) {
@@ -117,4 +128,15 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
       "$300.00",
     ]);
   });
+
+  it.each([
+    ["part of", 1500, COPY.setByUnallocatedCash({ amount: "$500.00" })],
+    ["all", 2000, COPY.noCashAfterDeposits],
+  ])(
+    "says why when deposits take %s the buy's cash",
+    (_name, scheduled, hint) => {
+      renderCutBuy(scheduled);
+      expect(outcomeHint()).toBe(hint);
+    },
+  );
 });

@@ -4,8 +4,10 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { Buy } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.stories";
+import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
+import { recommendTrade } from "@/lib/reconciliation/posture-recommendation";
 
 /** The Cash card's worked figures: the rows the cash splits into. */
 const meta: Meta<typeof ReconcileResultsView> = {
@@ -16,6 +18,16 @@ const meta: Meta<typeof ReconcileResultsView> = {
 export default meta;
 
 type Story = StoryObj<typeof ReconcileResultsView>;
+
+const loweredBuy = recommendTrade({
+  alreadyInvestedThisMonth: 0,
+  freeCash: 2000,
+  invested: 5000,
+  ledgerTarget: 800,
+  margin: 0,
+  posture: Posture.Balanced,
+  scheduledDeposits: 1500,
+});
 
 /** Opens the Cash card's worked figures and hovers a row's label. */
 async function expectCashTermHint(
@@ -121,6 +133,20 @@ export const ScheduledBeyondTheCash: Story = {
     ...Buy.args,
     result: makeReconciliationResult({
       scheduledDeposits: { amount: 9780, stillToCome: 600 },
+      unallocatedCash: 0,
+    }),
+  },
+};
+
+/** An $800 buy lowered to the $500 that isn't scheduled for the Ledgers. */
+export const BuyLoweredByScheduledDeposits: Story = {
+  args: {
+    ...Buy.args,
+    result: makeReconciliationResult({
+      grossInvestmentTarget: 800,
+      recommendedInvestment: loweredBuy.amount,
+      scheduledDeposits: { amount: 1500, stillToCome: 0 },
+      trade: loweredBuy,
       unallocatedCash: 0,
     }),
   },

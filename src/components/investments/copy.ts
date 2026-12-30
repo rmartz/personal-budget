@@ -3,6 +3,8 @@ export const INVESTMENTS_VIEW_COPY = {
   loadFailed: "Couldn't load your investment figures. Refresh to try again.",
   recordTradesButton: "Record trades",
   refreshFailed: "Couldn't refresh your figures. Reload the page to try again.",
+  scheduledDeposits: ({ amount }: { amount: string }) =>
+    `${amount} is scheduled for your Ledgers. It counts once you enter balances after the deposit dates.`,
   tagline:
     "What to buy or sell this month, from your Ledgers and your Posture.",
   title: "Investments",
@@ -81,7 +83,7 @@ export const TRADE_EXPLANATION_COPY = {
     `Before this month's trades, your investments were ${amount} behind your ledgers' invested balances.`,
   marginEven:
     "Before this month's trades, your investments matched your ledgers' invested balances.",
-  noLedgers: "No money had gone into your Ledgers by the end of the month.",
+  noLedgers: "No money in your Ledgers counted toward this month.",
   notAheadAfterLedgers:
     "Counting this month's ledger buys and sells, your investments aren't ahead.",
   notAheadBeforeInvesting:
@@ -120,7 +122,7 @@ export const TRADE_EXPLANATION_COPY = {
         `Conservative trades what your Ledgers ask and sells any gain, so ${outcome}.`,
     },
   },
-  scheduledDeposits: (amount: string) =>
+  scheduledDeposits: ({ amount }: { amount: string }) =>
     `${amount} is scheduled for your Ledgers.`,
 } as const;
 

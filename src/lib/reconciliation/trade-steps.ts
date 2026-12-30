@@ -1,10 +1,10 @@
 import {
-  affordableBuy,
   ledgerTradeOf,
   postureTradeOf,
   type TradeBreakdown,
   type TradeRule,
 } from "@/lib/reconciliation/posture-recommendation";
+import { affordableBuy } from "@/lib/reconciliation/scheduled-deposits";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**

@@ -6,8 +6,7 @@ them too (see [`src/app/AGENTS.md`](../app/AGENTS.md)). The general code rules i
 [`docs/ux/guidelines.md`](../../docs/ux/guidelines.md): where each kind of text goes (labels,
 page descriptions, help text, tooltips, page notes, collapsed sections), page layout, copy
 style, level of detail, and how figures and states read. It builds on the User-Facing Text,
-Hover Information and Form Fields rules here rather than repeating them. Before changing Reconcile, read
-[what it is for](../../docs/reconcile.md).
+Hover Information and Form Fields rules here rather than repeating them.
 
 ## Framework
 

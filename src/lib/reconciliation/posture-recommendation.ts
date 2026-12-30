@@ -1,4 +1,5 @@
 import { Posture } from "@/lib/firebase/schema/investments";
+import { affordableBuy } from "@/lib/reconciliation/scheduled-deposits";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
 export interface TradeRecommendationInput {
@@ -198,20 +199,6 @@ export function recommendTrade({
     rule,
     ...(loweredByDeposits && { scheduledDeposits: toCents(scheduledDeposits) }),
   };
-}
-
-/**
- * The most a trade can buy: the cash left over less what is scheduled for the
- * Ledgers (#1359), down to nothing. Cash already short stays short by as much,
- * so what is scheduled never adds to a sale.
- */
-export function affordableBuy(
-  freeCash: number,
-  scheduledDeposits: number,
-): number {
-  return freeCash <= 0
-    ? freeCash
-    : Math.max(0, toCents(freeCash - scheduledDeposits));
 }
 
 /**

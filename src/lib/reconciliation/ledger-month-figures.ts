@@ -4,7 +4,7 @@ import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledge
 import { cashCapBefore, type LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { calculateMonthlyInvestmentTarget } from "@/lib/reconciliation/monthly-investment-target";
-import { waitsForBalances } from "@/lib/reconciliation/scheduled-deposits";
+import { waitsWithDeposits } from "@/lib/reconciliation/scheduled-deposits";
 
 export interface MonthBounds {
   /** The month's first calendar day, as `YYYY-MM-DD`. */
@@ -36,8 +36,9 @@ export interface LedgerMonthFiguresInput {
    */
   billPaymentIds?: ReadonlySet<string>;
   /**
-   * For balances entered before this day: a deposit dated from it on isn't
-   * counted, even once its date has come (`waitsForBalances`, #1359).
+   * For balances entered before this day, the date of a deposit they can't
+   * include: that deposit, and what waits with it (`waitsWithDeposits`), isn't
+   * counted, even once its date has come (#1359).
    */
   depositsBefore?: CalendarDay;
   ledger: LedgerMonthFiguresLedger;
@@ -74,7 +75,7 @@ export interface LedgerMonthFigures {
  * their money is never kept in a Ledger too, and nothing changes as they post.
  * A deposit dated after the balances were entered waits for newer ones
  * (`depositsBefore`, #1359): it can't be in them, so counting it could show a
- * shortfall no new entry caused.
+ * shortfall no new entry caused. A transfer between Ledgers after it waits too.
  */
 export function isInMonthFigures(
   tx: Pick<
@@ -97,7 +98,7 @@ export function isInMonthFigures(
     tx.date <= postedThrough &&
     (depositsBefore === undefined ||
       tx.date < depositsBefore ||
-      !waitsForBalances(tx))
+      !waitsWithDeposits(tx))
   );
 }
 

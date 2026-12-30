@@ -86,6 +86,8 @@ export interface InvestmentsSummaryData {
   holdingSnapshot?: HoldingSnapshot;
   ledgerFigures: LedgerMonthFigures[];
   posture: Posture;
+  /** Ledger deposits `ledgerFigures` doesn't count yet (#1359). */
+  scheduledDeposits?: number;
   summary: InvestmentsSummary;
 }
 

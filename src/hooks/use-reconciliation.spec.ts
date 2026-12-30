@@ -259,6 +259,22 @@ describe("useReconciliation", () => {
     });
   });
 
+  it("doesn't report no ledgers when their first deposits are scheduled", async () => {
+    mockGetLedgerMonthFigures.mockResolvedValue({
+      billPayments: [],
+      ledgers: [],
+      scheduledDeposits: 600,
+    });
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper },
+    );
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+    expect(result.current.hasNoLedgers).toBe(false);
+  });
+
   it("doesn't report no ledgers while they load", () => {
     mockGetLedgerMonthFigures.mockReturnValue(new Promise(() => undefined));
     const { result } = renderHook(

@@ -56,6 +56,8 @@ export interface DerivedMonth {
    */
   inputs: Reconciliation | undefined;
   ledgerFigures: LedgerMonthFigures[];
+  /** Ledger deposits `ledgerFigures` doesn't count yet (#1359). */
+  scheduledDeposits?: number;
   outcome: ReconciliationOutcome;
   posture: Posture;
   /**
@@ -192,6 +194,7 @@ export async function deriveLiveMonth(
     ledgerFigures,
     outcome: outcomes[posture],
     posture,
+    scheduledDeposits,
     setup,
     ...(aggressive && balanced && conservative
       ? {

@@ -100,7 +100,7 @@ export interface ReconciliationInputs {
   recordedTradesThisMonth?: RecordedTradeCash[];
   /**
    * What is still scheduled for the Ledgers through the month's end, which
-   * `ledgers` don't count yet (`scheduledDepositTotal`, #1359). It lowers a buy
+   * `ledgers` don't count yet (`ledgerCounts`, #1359). It lowers a buy
    * and the unallocated cash, and changes nothing else. Absent counts as none.
    */
   scheduledDeposits?: number;

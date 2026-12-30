@@ -34,9 +34,9 @@ such as a Bill's Paid box, are optional.
 
 `calculateReconciliation` works a month out, in the browser for /reconcile and on the server for
 the dashboard's data, /investments, the MCP tools and closing a month, so all of them agree. Cash
-in the accounts covers, in order: Bills and Reserves, the Ledgers' cash, a recommended buy, then
-the deposits scheduled for Ledgers. What is left is **unallocated cash**. Never call money "free"
-in new copy.
+in the accounts covers, in order: Bills and Reserves, the Ledgers' cash, the deposits scheduled for
+Ledgers, then a recommended buy. What is left is **unallocated cash**, never "free"
+([Copy style](ux/guidelines.md#copy-style)).
 
 How Bills are held and when they count as paid is in the
 [database schema](database-schema.md) ("Holding cash for Bills" and "Which Bills count as paid").
@@ -51,15 +51,22 @@ isn't known, a deposit counts from its own date.
 
 - Every deposit through the month's end is scheduled, with the part over a cash cap, which is to
   invest. For a month opened early that includes those dated before it starts. In an overspent
-  Ledger only what goes above $0 counts (`scheduledDepositTotal`).
+  Ledger only what goes above $0 counts (`ledgerCounts`).
 - They come off the cash no Ledger holds yet, never below $0. The rest is "still to come from
   income".
-- They can lower or remove a buy. They never cause a sale, a transfer or a shortfall.
+- They can lower or remove a buy. They never cause a sale, a transfer or a shortfall. A Bill or
+  expense may count before the deposit that pays for it. The Ledger then sells only what it would
+  sell with the month's deposits in, and its cash is lower by the rest until they count
+  (`withoutEarlySale`).
 - A starting balance is money already there, so it counts from its own date. Before that, its
-  cash part is scheduled. Transfers between Ledgers and investment moves bring no money in, so
-  they are never scheduled and count from their own date.
+  cash part is scheduled. An investment move brings no money in and also counts from its own date.
+- A transfer between Ledgers brings no money in either, so it is never scheduled. One dated on or
+  after a waiting deposit waits with it, since it may move that money (`waitsWithDeposits`).
 - `GET /api/ledger-figures` returns the counts for each day the balances could have been entered
   (`enteredEarlier`), so the page switches as a balance is typed (`countsOnEntryDay`).
 
 **Accepted tradeoff:** a buy that comes from a deposit dated after the balances waits until they
-are entered again. Money assigned on the entry day counts at once.
+are entered again. If that is only in the next month, Balanced and Conservative never recommend it
+and the money reads as unallocated, as it did before for a user who didn't look again.
+[#1368](https://github.com/rmartz/personal-budget/issues/1368) is to settle both. Money assigned on
+the entry day counts at once.

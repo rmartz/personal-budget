@@ -63,7 +63,7 @@ describe("explainTrade — with recommendTrade's own figures", () => {
         COPY.ledgersBuy("$800.00"),
         COPY.marginEven,
         COPY.cashLeft("$2,000.00"),
-        COPY.scheduledDeposits("$1,500.00"),
+        COPY.scheduledDeposits({ amount: "$1,500.00" }),
         rule.cashShortfall(outcome.buy("$500.00")),
       ],
     ],

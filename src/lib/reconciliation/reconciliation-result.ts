@@ -50,6 +50,8 @@ function sumTier(
 }
 
 /**
+ * What every change here must keep is in `docs/reconcile.md`.
+ *
  * Runs a month's reconciliation from the entered balances and the Bills'
  * payments. Every Bill payment of the month (`countedBills`, #1291) counts in
  * Everyday's target until it counts as paid (#1352), and the ledgers'

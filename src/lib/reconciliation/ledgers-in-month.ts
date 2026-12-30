@@ -8,7 +8,7 @@ export interface LedgerCounts {
   ledgers: LedgerMonthFigures[];
   /**
    * What the deposits `ledgers` don't count yet will take by the month's end
-   * (`scheduledDepositTotal`). Absent counts as none.
+   * (`ledgerCounts`). Absent counts as none.
    */
   scheduledDeposits?: number;
 }

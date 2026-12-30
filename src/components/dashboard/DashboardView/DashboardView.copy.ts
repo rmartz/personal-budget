@@ -20,6 +20,7 @@ export const DASHBOARD_VIEW_COPY = {
   },
   lastUnavailable: (month: string) => `${month} couldn't be shown`,
   ledgerBalances: "Ledger Balances",
+  ledgersScheduled: "Ledger deposits are scheduled",
   ledgersUnused: "No money in ledgers as of this month",
   loading: "Loading your dashboard",
   monthInOut: ({

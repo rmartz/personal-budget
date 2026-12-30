@@ -17,7 +17,7 @@ import { listAllTransactions } from "@/server/data/transactions";
 
 const { Deposit, Expense } = BudgetLedgerTransactionType;
 
-export function transaction(
+export function makeTransaction(
   type: BudgetLedgerTransactionType,
   amount: number,
   date: string,
@@ -37,23 +37,27 @@ export function transaction(
 }
 
 /** A Bill's payment, held until it counts as paid. */
-export const bill = (amount: number, date: string, billId = "rent") =>
-  transaction(Expense, amount, date, {
+export const makeBill = (amount: number, date: string, billId = "rent") =>
+  makeTransaction(Expense, amount, date, {
     billDueOn: date,
     goalId: billId,
     id: `${billId}_${date}`,
   });
 
 /** $5,000 put into the Ledger the month before. */
-export const opening = transaction(Deposit, 5000, "2026-11-01");
+export const opening = makeTransaction(Deposit, 5000, "2026-11-01");
 
-/** Stores one Ledger, "home", holding `transactions`. */
+type LedgerRecord = Awaited<ReturnType<typeof listLedgerRecords>>[number];
+
+/** Stores a Ledger, "home", and any `others`, with `transactions`. */
 export function store(
   transactions: BudgetLedgerTransaction[],
   cashCap?: number,
+  others: LedgerRecord[] = [],
 ) {
   vi.mocked(listLedgerRecords).mockResolvedValue([
     { cashCap, id: "home", name: "Home" },
+    ...others,
   ]);
   vi.mocked(listAllTransactions).mockResolvedValue(transactions);
 }
