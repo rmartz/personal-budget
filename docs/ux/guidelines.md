@@ -93,7 +93,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 - **Colour:**
   - Red only for a negative Ledger balance.
   - Amber for warnings: an over-target Goal, a spend or a deposit's edit or delete that would take a Ledger's cash below zero, a Bill's next payment that would take its Ledger's cash below zero, or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
-  - On a Goal's bar, light amber for the part spent ahead of its funding and the warning amber for the part spent past its target. The "spent ahead" label beside it stays neutral, and a Budget's bar shows spending ahead in grey (`Bar`'s `owedTone`).
+  - On a Goal's bar, light amber for the part spent ahead of its funding and the warning amber for what is also past its target. Funded spending stays pale blue, past the target too. The "spent ahead" label beside it stays neutral, and a Budget's bar shows spending ahead in grey (`Bar`'s `owedTone`).
   - Muted grey, never amber, for a spend that goes over a Budget or draws on a Ledger's Investments: a neutral note that gives the next step (`SpendOutcomeNote`). A Bill behind its pace stays neutral too.
   - No green yet. A positive signal is planned in [#1182](https://github.com/rmartz/personal-budget/issues/1182).
 - **Warn rather than refuse.**
