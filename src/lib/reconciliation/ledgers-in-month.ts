@@ -3,7 +3,7 @@ import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figur
 
 /** What a month's reconciliation takes from the ledgers, as one read. */
 export interface LedgersInMonth {
-  /** The Bill payments around the month (`ledgerBillPayments`, #1291). */
+  /** The month's Bill payments that Everyday holds (`ledgerBillPayments`, #1291). */
   billPayments: LedgerBillPayment[];
   ledgers: LedgerMonthFigures[];
 }

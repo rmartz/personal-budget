@@ -96,7 +96,7 @@ describe("ReconcileBillsView", () => {
   it("says Everyday holds the month's Bills in full", () => {
     renderView();
     expect(
-      screen.getByText("Everyday holds January's Bills in full, paid or not."),
+      screen.getByText(COPY.heldInFull({ month: "January" })),
     ).toBeDefined();
   });
 

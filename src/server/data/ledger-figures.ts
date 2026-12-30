@@ -25,6 +25,8 @@ import { listAllTransactions } from "@/server/data/transactions";
  * end. A ledger nobody has used, such as the default one, says nothing about
  * how much to invest: counted, it would make all the user's holdings look like
  * a gain to sell. A ledger that was used and spent down to zero does count.
+ * A Bill's payments aren't use: they are written ahead, so a Bill added
+ * before any deposit would otherwise do the same.
  *
  * The current month counts other transactions posted by `postedThrough`: a
  * scheduled one counts from its date (#1157). A month that has ended is cut
@@ -55,7 +57,10 @@ export async function getMonthLedgerFigures(
   };
   const ledgerIds = new Set(ledgers.map((ledger) => ledger.id));
   const hasBeenUsed = transactions.some(
-    (tx) => ledgerIds.has(tx.ledgerId) && isInMonthFigures(tx, counting),
+    (tx) =>
+      tx.billDueOn === undefined &&
+      ledgerIds.has(tx.ledgerId) &&
+      isInMonthFigures(tx, counting),
   );
   return {
     billPayments,

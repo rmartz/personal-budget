@@ -49,7 +49,7 @@ export function useReconciliation(
   const postureQuery = useReconciliationPosture(uid);
   const primaryQuery = usePrimaryAccountSetting(uid);
   // The month's figures count the transactions dated by the browser's today
-  // (#1157).
+  // (#1157), and the month's held Bill payments whatever their day (#1291).
   const postedThrough = usePostedThroughDay();
   const figuresQuery = useLedgersInMonth(uid, month, postedThrough);
 

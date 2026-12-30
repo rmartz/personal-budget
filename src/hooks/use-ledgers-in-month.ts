@@ -10,7 +10,7 @@ import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
 const NO_PAYMENTS: LedgerBillPayment[] = [];
 
-/** A month's ledger figures and the Bill payments around it (#1291). */
+/** A month's ledger figures and the Bill payments Everyday holds (#1291). */
 export function useLedgersInMonth(
   uid: string,
   month: string,

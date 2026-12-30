@@ -4,10 +4,8 @@ import {
   ReconcileBillAmount,
   type ReconcileBillAmountProps,
 } from "@/components/reconcile/ReconcileBillsView/ReconcileBillAmount";
-import {
-  ReconcileBillDetail,
-  ReconcileBillName,
-} from "@/components/reconcile/ReconcileBillsView/ReconcileBillHeading";
+import { ReconcileBillDetail } from "@/components/reconcile/ReconcileBillsView/ReconcileBillDetail";
+import { ReconcileBillName } from "@/components/reconcile/ReconcileBillsView/ReconcileBillName";
 import { formatCalendarDayNoYear } from "@/lib/dates";
 import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import type { MonthBill } from "@/lib/reconciliation/month-bills";

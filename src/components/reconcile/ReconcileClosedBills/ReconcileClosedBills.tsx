@@ -37,6 +37,33 @@ function PaymentFigures({ row }: PaymentFiguresProps) {
   );
 }
 
+interface ClosedBillProps {
+  payments: ClosedMonthExpenseRow[];
+}
+
+/** A Bill's name with its payment beside it, or its payments under it. */
+function ClosedBill({ payments }: ClosedBillProps) {
+  const [first] = payments;
+  if (first === undefined) return undefined;
+  return payments.length === 1 ? (
+    <li className={ROW}>
+      <span className="min-w-0 flex-1 break-words">{first.name}</span>
+      <PaymentFigures row={first} />
+    </li>
+  ) : (
+    <li>
+      <span className="text-sm break-words">{first.name}</span>
+      <ul aria-label={first.name} className="mt-1 space-y-1">
+        {payments.map((payment) => (
+          <li key={payment.id} className={`${ROW} justify-end`}>
+            <PaymentFigures row={payment} />
+          </li>
+        ))}
+      </ul>
+    </li>
+  );
+}
+
 /**
  * A closed month's Bills, each once with its payments under it. A month
  * closed before #1291 has one row a Bill, with no date.
@@ -50,27 +77,9 @@ export function ReconcileClosedBills({
     <section>
       <h3 className="text-sm font-semibold">{heading}</h3>
       <ul aria-label={heading} className="mt-3 space-y-2">
-        {[...bills].map(([billId, payments]) => {
-          const [first] = payments;
-          if (first === undefined) return null;
-          return payments.length === 1 ? (
-            <li key={billId} className={ROW}>
-              <span className="min-w-0 flex-1 break-words">{first.name}</span>
-              <PaymentFigures row={first} />
-            </li>
-          ) : (
-            <li key={billId}>
-              <span className="text-sm break-words">{first.name}</span>
-              <ul aria-label={first.name} className="mt-1 space-y-1">
-                {payments.map((payment) => (
-                  <li key={payment.id} className={`${ROW} justify-end`}>
-                    <PaymentFigures row={payment} />
-                  </li>
-                ))}
-              </ul>
-            </li>
-          );
-        })}
+        {[...bills].map(([billId, payments]) => (
+          <ClosedBill key={billId} payments={payments} />
+        ))}
       </ul>
     </section>
   );

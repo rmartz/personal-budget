@@ -247,3 +247,21 @@ describe("getMonthLedgerFigures — the month's Bills, held in full", () => {
     ]);
   });
 });
+
+describe("a Bill on a Ledger that never had a deposit", () => {
+  it.each(["2026-12-01", "2026-12-31"])(
+    "leaves the Ledgers unused on %s, so no holding looks like a gain to sell",
+    async (today) => {
+      store([bill(1800, "2026-12-20")]);
+      const { billPayments, ledgers } = await getMonthLedgerFigures(
+        "uid-1",
+        monthBounds("2026-12")!,
+        today,
+      );
+      expect({ held: billPayments.length, ledgers }).toEqual({
+        held: 1,
+        ledgers: [],
+      });
+    },
+  );
+});
