@@ -9,6 +9,7 @@ import {
 } from "@/components/reconcile/ReconcileResultsView/ReconcileCashBreakdown";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { ReconcileWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileWorkedFigures";
+import { WorkedFigureRow } from "@/components/reconcile/WorkedFigureRow";
 import { formatCurrency } from "@/lib/formatters";
 import { cashBreakdown } from "@/lib/reconciliation/cash-breakdown";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
@@ -21,13 +22,27 @@ export interface ReconcileCashCardProps {
 /**
  * What the month's cash comes to at a glance, unallocated cash or a cash gap,
  * with the rows that add up to it collapsed below. A gap is negative and
- * amber; its label keeps the normal colour, with an info tooltip.
+ * amber; its label keeps the normal colour, with an info tooltip. With
+ * deposits scheduled for the Ledgers (#1359) it also shows them: taken off the
+ * cash no Ledger holds yet, down to what is unallocated, or under the gap.
  */
 export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
   const headingId = useId();
   const breakdown = cashBreakdown(result);
-  const { remainder } = breakdown;
+  const { remainder, scheduled } = breakdown;
   const isGap = remainder.kind === "gap";
+  const scheduledRow = scheduled !== undefined && (
+    <WorkedFigureRow
+      label={
+        <InfoTooltip label={COPY.scheduledForLedgersHint}>
+          {COPY.scheduledForLedgers}
+        </InfoTooltip>
+      }
+      // A gap isn't what they come out of, so there they only stand beside it.
+      subtracted={!isGap}
+      value={formatCurrency(scheduled.amount)}
+    />
+  );
 
   return (
     <section aria-labelledby={headingId} className="rounded-lg border text-sm">
@@ -35,6 +50,19 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
         {COPY.cashHeading}
       </h3>
       <dl>
+        {scheduled !== undefined && !isGap && (
+          <>
+            <WorkedFigureRow
+              label={
+                <InfoTooltip label={COPY.notInLedgerHint}>
+                  {COPY.notInLedger}
+                </InfoTooltip>
+              }
+              value={formatCurrency(remainder.amount)}
+            />
+            {scheduledRow}
+          </>
+        )}
         <div className="flex justify-between px-4 py-2 text-base">
           <dt>
             {isGap ? (
@@ -59,10 +87,16 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
           >
             {isGap
               ? formatCurrency(-remainder.amount)
-              : formatCurrency(remainder.amount)}
+              : formatCurrency(scheduled?.unallocated ?? remainder.amount)}
           </dd>
         </div>
+        {isGap && scheduledRow}
       </dl>
+      {scheduled !== undefined && scheduled.notCovered > 0 && (
+        <p className="px-4 pb-3 text-muted-foreground">
+          {COPY.notCovered({ amount: formatCurrency(scheduled.notCovered) })}
+        </p>
+      )}
       <ReconcileWorkedFigures headingId={headingId}>
         <ReconcileCashBreakdown breakdown={breakdown} />
       </ReconcileWorkedFigures>

@@ -265,3 +265,23 @@ export const CashShortfall: Story = {
     }),
   },
 };
+
+/** Conservative keeps the part of a gain that is scheduled for the Ledgers. */
+export const ConservativeKeepsScheduled: Story = {
+  args: {
+    buysTotal: 0,
+    recommendedAmount: 0,
+    sellsTotal: 0,
+    trade: makeTradeBreakdown({
+      ahead: 0,
+      amount: 0,
+      behind: 0,
+      freeCash: 1200,
+      ledgerTarget: 0,
+      margin: 800,
+      posture: Posture.Conservative,
+      rule: "ledgersOnly",
+      scheduledToInvest: 800,
+    }),
+  },
+};

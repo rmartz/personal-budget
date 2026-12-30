@@ -113,6 +113,8 @@ beforeEach(() => {
         }),
       ),
       ledgers: [],
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
     }),
   );
 });

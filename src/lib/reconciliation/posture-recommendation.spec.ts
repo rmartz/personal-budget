@@ -54,6 +54,17 @@ describe("recommendTrade — the ledgers' own trades (#709)", () => {
 });
 
 describe("recommendTrade — Conservative", () => {
+  it.each([
+    [Aggressive, undefined],
+    [Balanced, undefined],
+    [Conservative, 300],
+  ])("%s records %s of a lead scheduled to invest", (posture, kept) => {
+    expect(
+      breakdown({ margin: 400, posture, scheduledToInvest: 300 })
+        .scheduledToInvest,
+    ).toBe(kept);
+  });
+
   it("sells what investments are ahead", () => {
     expect(trade({ margin: 400, posture: Conservative })).toBe(-400);
   });
