@@ -48,3 +48,17 @@ describe("ReconcileClosedBills", () => {
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 });
+
+describe("ReconcileClosedBills — a Bill held in part (#1360)", () => {
+  it("shows what the month held beside its amount", () => {
+    render(
+      <ReconcileClosedBills
+        heading="Bills"
+        rows={[{ ...phone("2027-02-01"), held: 25 }]}
+      />,
+    );
+    expect(screen.getByRole("listitem").textContent).toContain(
+      `${COPY.heldMarker({ held: "$25.00" })}$60.00`,
+    );
+  });
+});

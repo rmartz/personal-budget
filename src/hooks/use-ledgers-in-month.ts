@@ -4,11 +4,15 @@ import { useQuery } from "@tanstack/react-query";
 
 import { keepAcrossDays } from "@/hooks/keep-across-days";
 import type { CalendarDay } from "@/lib/dates";
-import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
+import type {
+  LedgerBillPayment,
+  NearbyBillPayment,
+} from "@/lib/reconciliation/bill-payments";
 import type { LedgersInMonth } from "@/lib/reconciliation/ledgers-in-month";
 import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
 const NO_PAYMENTS: LedgerBillPayment[] = [];
+const NO_NEARBY: NearbyBillPayment[] = [];
 
 /**
  * A month's ledger figures and its Bill payments (#1291). `inMonth` has the
@@ -36,6 +40,7 @@ export function useLedgersInMonth(
     isLoading: uid.length > 0 && isPending,
     isRefreshing: fetchStatus !== "idle",
     inMonth: data,
+    nearbyBillPayments: data?.nearbyBillPayments ?? NO_NEARBY,
     refreshFailed: isRefetchError,
   };
 }

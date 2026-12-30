@@ -88,6 +88,22 @@ describe("tradeSteps", () => {
     });
   });
 
+  it("limits a buy to the cash not held for nearby Bills either (#1360)", () => {
+    expect(
+      tradeSteps(
+        tradeOf({
+          freeCash: 2000,
+          ledgerTarget: 800,
+          nearbyBills: 1000,
+          scheduledDeposits: 500,
+        }),
+      ),
+    ).toMatchObject({
+      amount: 500,
+      limit: { amount: 500, by: "scheduledDeposits" },
+    });
+  });
+
   it("limits a trade to the raw cash shortfall, the planned buy absorbed", () => {
     // $2,565 short before any trade, with a $600 buy planned.
     expect(

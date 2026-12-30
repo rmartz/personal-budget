@@ -13,6 +13,10 @@ import type { MonthBill } from "@/lib/reconciliation/month-bills";
 
 export interface ReconcileBillsViewProps {
   bills: MonthBill[];
+  /** The Bills due just outside the month, listed apart (#1360). */
+  nearbyBills?: MonthBill[];
+  /** What the plan holds for each of their payments, by payment id. */
+  nearbyHeld?: Record<string, number>;
   /** What each edited input shows until its payment has it, by payment id. */
   editedAmounts?: Record<string, number | undefined>;
   /** How each input of the month is saving, by field key: the Paid marks. */
@@ -35,12 +39,15 @@ export interface ReconcileBillsViewProps {
 
 /**
  * The month's Bill payments, from its 1st through its last day, each Bill
- * once. A paid one keeps its place, muted.
+ * once. A paid one keeps its place, muted. Those due just outside the month are
+ * in a list of their own (#1360).
  */
 export function ReconcileBillsView({
   bills,
   editedAmounts = {},
   fieldSaves = {},
+  nearbyBills = [],
+  nearbyHeld,
   onAmountChange,
   onLeave,
   onPaidChange,
@@ -48,17 +55,27 @@ export function ReconcileBillsView({
   onRetrySave,
   saves = {},
 }: ReconcileBillsViewProps) {
-  return (
-    <section className="space-y-3">
+  const lists = [
+    { bills, heading: COPY.heading, hint: COPY.holdsUntilPaid },
+    {
+      bills: nearbyBills,
+      heading: COPY.nearbyHeading,
+      held: nearbyHeld,
+      hint: COPY.nearbyHint,
+    },
+  ].filter((list) => list.bills.length > 0);
+  return lists.map((list) => (
+    <section key={list.heading} className="space-y-3">
       <div>
-        <h3 className="text-sm font-semibold">{COPY.heading}</h3>
-        <p className="text-xs text-muted-foreground">{COPY.holdsUntilPaid}</p>
+        <h3 className="text-sm font-semibold">{list.heading}</h3>
+        <p className="text-xs text-muted-foreground">{list.hint}</p>
       </div>
-      <ul aria-label={COPY.heading} className="space-y-2">
-        {bills.map((bill) => (
+      <ul aria-label={list.heading} className="space-y-2">
+        {list.bills.map((bill) => (
           <ReconcileBillRow
             key={bill.billId}
             bill={bill}
+            held={list.held}
             onPaidChange={onPaidChange}
             amountProps={(payment) => ({
               amount:
@@ -84,5 +101,5 @@ export function ReconcileBillsView({
         ))}
       </ul>
     </section>
-  );
+  ));
 }

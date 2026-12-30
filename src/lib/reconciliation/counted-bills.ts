@@ -10,7 +10,10 @@ import {
   tierBillAccountId,
   tierSlots,
 } from "@/lib/reconciliation/account-slots";
-import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
+import type {
+  LedgerBillPayment,
+  NearbyBillPayment,
+} from "@/lib/reconciliation/bill-payments";
 import { cardExpenses } from "@/lib/reconciliation/card-expenses";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 import {
@@ -18,8 +21,8 @@ import {
   type TierExpense,
 } from "@/lib/reconciliation/tier-targets";
 
-/** A payment on the account that keeps the cash for it. */
-export interface PlacedBillPayment extends LedgerBillPayment {
+/** The account that keeps the cash for a payment, and whether it is paid. */
+interface Placement {
   accountId: string;
   /**
    * It counts as paid (#1352): the balance entered is already without it, so
@@ -33,7 +36,19 @@ export interface PlacedBillPayment extends LedgerBillPayment {
   isPaidByEntryDay: boolean;
 }
 
+/** A payment on the account that keeps the cash for it. */
+export interface PlacedBillPayment extends LedgerBillPayment, Placement {}
+
+/** A payment due just outside the month (#1360), on its account. */
+export interface PlacedNearbyPayment extends NearbyBillPayment, Placement {}
+
 export interface CountedBills {
+  /**
+   * The payments due just outside the month that it holds too (#1360), by date:
+   * the next month's first days', and those due since the paying account's
+   * balance was entered in a month opened before it starts.
+   */
+  nearby: PlacedNearbyPayment[];
   /** Every payment of the month, paid or not, each on one account, by date. */
   payments: PlacedBillPayment[];
   /** The account that pays the Bills that name none. */
@@ -49,6 +64,7 @@ export type CountedBillsInputs = Pick<
   | "cards"
   | "cashEnteredOn"
   | "chosenPrimaryAccountId"
+  | "nearbyBillPayments"
   | "paidBillPayments"
 >;
 
@@ -71,16 +87,36 @@ export type CountedBillsInputs = Pick<
  * and then on the one that makes the highest target. Each payment names its
  * account, so the targets can't put it anywhere else. Paid payments count here
  * too: what is paid never moves Primary to another account, and Primary can be
- * settled before the entry day of the account it lands on.
+ * settled before the entry day of the account it lands on. The payments due
+ * just outside the month never count here.
  */
 export function countedBills(inputs: CountedBillsInputs): CountedBills {
   const primaryId = billPrimaryId(inputs);
   return {
-    payments: placedOn(inputs, primaryId).toSorted(
-      (a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name),
-    ),
+    nearby: placedOn(inputs, inputs.nearbyBillPayments ?? [], primaryId)
+      .filter(
+        ({ accountId, due, isPaidByEntryDay }) =>
+          due === "after" ||
+          (entryDayOf(inputs, accountId) !== undefined && !isPaidByEntryDay),
+      )
+      .toSorted(byDate),
+    payments: placedOn(inputs, inputs.billPayments, primaryId).toSorted(byDate),
     ...(primaryId !== undefined ? { primaryAccountId: primaryId } : {}),
   };
+}
+
+function byDate(a: LedgerBillPayment, b: LedgerBillPayment): number {
+  return a.date.localeCompare(b.date) || a.name.localeCompare(b.name);
+}
+
+/** The day an account's balance was entered, if it has one and it is known. */
+function entryDayOf(
+  { accountBalances, cashEnteredOn = {} }: CountedBillsInputs,
+  accountId: string,
+): CalendarDay | undefined {
+  return accountBalances[accountId] === undefined
+    ? undefined
+    : cashEnteredOn[accountId];
 }
 
 /** The payments Everyday still holds cash for: those that don't count as paid. */
@@ -112,17 +148,18 @@ function standsAsNotPaid(
 }
 
 /** Each payment on its account, the unassigned ones on `primaryId`. */
-function placedOn(
-  {
+function placedOn<Payment extends LedgerBillPayment>(
+  inputs: CountedBillsInputs,
+  payments: readonly Payment[],
+  primaryId: string | undefined,
+): (Payment & Placement)[] {
+  const {
     accountBalances,
     accounts,
-    billPayments,
     cashEnteredOn = {},
     paidBillPayments = {},
-  }: CountedBillsInputs,
-  primaryId: string | undefined,
-): PlacedBillPayment[] {
-  return billPayments.flatMap((payment) => {
+  } = inputs;
+  return payments.flatMap((payment) => {
     const accountId =
       tierBillAccountId(
         payment,
@@ -132,10 +169,7 @@ function placedOn(
         primaryId,
       ) ?? primaryId;
     if (accountId === undefined) return [];
-    const enteredOn =
-      accountBalances[accountId] === undefined
-        ? undefined
-        : cashEnteredOn[accountId];
+    const enteredOn = entryDayOf(inputs, accountId);
     const mark = paidBillPayments[payment.id];
     const isPaidByEntryDay =
       enteredOn !== undefined && payment.date < enteredOn;
@@ -167,7 +201,7 @@ function billPrimaryId(inputs: CountedBillsInputs): string | undefined {
   if (chosen !== undefined || everyday.length === 0) return first?.id;
 
   const expenses = [
-    ...placedOn(inputs, first?.id).map(billExpense),
+    ...placedOn(inputs, inputs.billPayments, first?.id).map(billExpense),
     ...cardExpenses(inputs.cards, inputs.cardBalances),
   ];
   const { slots } = tierSlots({

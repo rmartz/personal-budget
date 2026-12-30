@@ -76,7 +76,7 @@ export function useReconciliation(
   );
   const { posture } = postureQuery;
   const { chosenPrimaryAccountId } = primaryQuery;
-  const { billPayments, inMonth } = figuresQuery;
+  const { billPayments, inMonth, nearbyBillPayments } = figuresQuery;
   // A deposit dated after the balances stays scheduled until they are newer
   // (#1359).
   const enteredOn = oldestEntryDay({
@@ -125,6 +125,7 @@ export function useReconciliation(
         ]),
       ),
       ...(counts ?? { ledgers: [] }),
+      nearbyBillPayments,
       posture,
     }),
     [
@@ -136,6 +137,7 @@ export function useReconciliation(
       holdingEstimates,
       month,
       monthSetup,
+      nearbyBillPayments,
       posture,
       tradesQuery.trades,
     ],
@@ -143,10 +145,16 @@ export function useReconciliation(
   const calculated = useMemo(() => calculateReconciliation(inputs), [inputs]);
 
   // From the same counting as the outcome, so the page lists what it held.
-  const bills = useMemo(
-    () => monthBills(countedBills(inputs), inputs.accounts),
-    [inputs],
-  );
+  const { bills, nearbyBills } = useMemo(() => {
+    const {
+      nearby,
+      payments,
+      primaryAccountId: primary,
+    } = countedBills(inputs);
+    const listed = (own: typeof payments) =>
+      monthBills({ payments: own, primaryAccountId: primary }, inputs.accounts);
+    return { bills: listed(payments), nearbyBills: listed(nearby) };
+  }, [inputs]);
 
   const primaryAccountId =
     calculated.result?.primaryAccountId ?? chosenPrimaryAccountId;
@@ -227,6 +235,8 @@ export function useReconciliation(
      * network. The rest update live.
      */
     isRefreshing: figuresQuery.isRefreshing || cardsQuery.isFetching,
+    /** The Bills due just outside the month, held too (#1360). */
+    nearbyBills,
     loadedAccounts: accountsQuery.loadedAccounts,
     loadedCards,
     outcome,

@@ -1,18 +1,18 @@
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_CLOSED_BILLS_COPY as COPY } from "@/components/reconcile/ReconcileClosedBills/ReconcileClosedBills.copy";
 import { formatCalendarDayNoYear } from "@/lib/dates";
-import type { ClosedMonthExpenseRow } from "@/lib/firebase/schema/closed-months";
+import type { ClosedMonthNearbyRow } from "@/lib/firebase/schema/closed-months";
 import { formatCurrency } from "@/lib/formatters";
 
 export interface ReconcileClosedBillsProps {
   heading: string;
-  rows: ClosedMonthExpenseRow[];
+  rows: ClosedMonthNearbyRow[];
 }
 
 const ROW = "flex items-center gap-3 text-sm";
 
 interface PaymentFiguresProps {
-  row: ClosedMonthExpenseRow;
+  row: ClosedMonthNearbyRow;
 }
 
 /** What follows a row's name: its date, its marks and its amount. */
@@ -40,13 +40,18 @@ function PaymentFigures({ row }: PaymentFiguresProps) {
           {COPY.paidMarker}
         </InfoTooltip>
       )}
+      {row.held !== undefined && (
+        <span className="text-xs text-muted-foreground">
+          {COPY.heldMarker({ held: formatCurrency(row.held) })}
+        </span>
+      )}
       <span>{formatCurrency(row.amount)}</span>
     </>
   );
 }
 
 interface ClosedBillProps {
-  payments: ClosedMonthExpenseRow[];
+  payments: ClosedMonthNearbyRow[];
 }
 
 /** A Bill's name with its payment beside it, or its payments under it. */

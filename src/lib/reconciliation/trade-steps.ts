@@ -14,7 +14,8 @@ import type {
  * trade, as a positive amount: the cash missing, the free cash a buy was cut
  * to, or what the holdings were worth, the most a sale could raise. A sale
  * capped at the holdings' worth carries the shortfall it was covering, if any.
- * `scheduledDeposits` is the cash left after them, when they cut the buy (#1359).
+ * `scheduledDeposits` is the cash left after them and the Bills due just outside
+ * the month, when they cut the buy (#1359, #1360).
  */
 export type TradeLimit =
   | { amount: number; by: "cashShortfall" }
@@ -113,8 +114,10 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   const amount = dollarsToWholeCents(trade.amount);
   const freeCash = dollarsToWholeCents(trade.freeCash);
   const short = trade.rule === "cashShortfall";
+  // The cash a buy has to leave (#1359, #1360).
+  const setAside = (trade.scheduledDeposits ?? 0) + (trade.nearbyBills ?? 0);
   const affordable = dollarsToWholeCents(
-    affordableBuy(trade.freeCash, trade.scheduledDeposits ?? 0),
+    affordableBuy(trade.freeCash, setAside),
   );
   // `+ 0` turns a −0 (an empty holdings floor) into 0, which formats unsigned.
   const dollars = (cents: number) => cents / 100 + 0;
@@ -131,7 +134,7 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
         ? undefined
         : freeCash < 0
           ? { amount: dollars(-freeCash), by: "cashShortfall" }
-          : trade.scheduledDeposits !== undefined
+          : setAside > 0
             ? { amount: dollars(affordable), by: "scheduledDeposits" }
             : { amount: dollars(freeCash), by: "freeCash" };
   return {

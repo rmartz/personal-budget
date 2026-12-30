@@ -145,3 +145,23 @@ export const SaveFailed: Story = {
     saves: { "Electric Bill_2026-12-20": { edit: 1, state: "failed" } },
   },
 };
+
+/**
+ * Two Bills due before the next reconcile (#1360): the Ledgers and the cash left
+ * cover all of Water but only part of Rent.
+ */
+export const JustOutsideTheMonth: Story = {
+  args: {
+    nearbyBills: [
+      sampleBill({
+        accountName: "Thrift Checking",
+        amount: 1800,
+        dates: ["2027-01-01"],
+        isFixed: true,
+        name: "Rent",
+      }),
+      sampleBill({ amount: 45, dates: ["2027-01-04"], name: "Water" }),
+    ],
+    nearbyHeld: { "Rent_2027-01-01": 700, "Water_2027-01-04": 45 },
+  },
+};

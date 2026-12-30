@@ -4,6 +4,7 @@ import {
   heldPayments,
   type PlacedBillPayment,
 } from "@/lib/reconciliation/counted-bills";
+import type { NearbyBills } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
 /**
@@ -21,11 +22,31 @@ export function markedPaidByAccount(
   );
 }
 
-/** What Everyday holds for each account's Bills, by account id. */
+/**
+ * What Everyday holds for each account's Bills, by account id: the month's own
+ * in full, and those due just outside it as far as `held` says (#1360).
+ */
 export function heldByAccount(
   bills: readonly MonthBill[],
+  nearbyBills: readonly MonthBill[] = [],
+  held: Record<string, number> = {},
 ): Record<string, number> {
-  return sumByAccount(heldPayments({ payments: paymentsOf(bills) }));
+  return sumByAccount([
+    ...heldPayments({ payments: paymentsOf(bills) }),
+    ...heldPayments({ payments: paymentsOf(nearbyBills) }).map((payment) => ({
+      ...payment,
+      amount: held[payment.id] ?? payment.amount,
+    })),
+  ]);
+}
+
+/** What the plan holds for each nearby payment, by its id (#1360). */
+export function nearbyHeldById(
+  nearbyBills: NearbyBills | undefined,
+): Record<string, number> {
+  return Object.fromEntries(
+    (nearbyBills?.held ?? []).map(({ amount, id }) => [id, amount]),
+  );
 }
 
 function paymentsOf(bills: readonly MonthBill[]): PlacedBillPayment[] {
@@ -59,7 +80,10 @@ export interface MonthBill {
 
 /** The month's Bills as /reconcile lists them, by first due date (#1291). */
 export function monthBills(
-  { payments, primaryAccountId }: CountedBills,
+  {
+    payments,
+    primaryAccountId,
+  }: Pick<CountedBills, "payments"> & { primaryAccountId?: string | undefined },
   accounts: readonly Pick<ReconciliationAccount, "id" | "name">[],
 ): MonthBill[] {
   // The payments come by date, so each Bill takes its first one's place.

@@ -12,7 +12,10 @@ import type {
 import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import type { AccountTransfer } from "@/lib/reconciliation/account-transfers";
 import type { AllocationResult } from "@/lib/reconciliation/allocation-distribution";
-import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
+import type {
+  LedgerBillPayment,
+  NearbyBillPayment,
+} from "@/lib/reconciliation/bill-payments";
 import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import type {
@@ -70,6 +73,12 @@ export interface ReconciliationInputs {
   holdings: ReconciliationHolding[];
   ledgers: ReconciliationLedgerFigures[];
   /**
+   * The Bill payments due around the month (#1360). Everyday holds those of the
+   * next month's first days, and those due since the paying account's balance
+   * was entered (`countedBills`). Absent counts as none.
+   */
+  nearbyBillPayments?: NearbyBillPayment[];
+  /**
    * The user's corrections to which Bill payments count as paid (#1352), by
    * transaction id. One with none, or one that has lapsed, goes by
    * `cashEnteredOn`. One that is no payment of the month does nothing. Absent
@@ -99,6 +108,11 @@ export interface ReconciliationInputs {
   /** The month's recorded trades, as their cash moves. Absent counts as none. */
   recordedTradesThisMonth?: RecordedTradeCash[];
   /**
+   * What the scheduled deposits add to each Ledger's cash, by its id (#1360), so
+   * one that pays for a nearby Bill isn't counted twice.
+   */
+  scheduledCash?: Record<string, number>;
+  /**
    * What is still scheduled for the Ledgers through the month's end, which
    * `ledgers` don't count yet (`ledgerCounts`, #1359). It lowers a buy
    * and the unallocated cash. Absent counts as none.
@@ -120,6 +134,17 @@ export interface ReconciliationInputs {
 export interface ScheduledDeposits {
   amount: number;
   /** The part of `amount` still to come from income, 0 when none is. */
+  stillToCome: number;
+}
+
+/** The Bill payments due just outside the month, and the cash there is. */
+export interface NearbyBills {
+  /**
+   * What Everyday holds for each payment its Ledger hasn't paid yet, by
+   * transaction id: less than its amount while some is still to come.
+   */
+  held: { amount: number; id: string }[];
+  /** What neither the Ledgers nor the accounts have for them yet. */
   stillToCome: number;
 }
 
@@ -164,8 +189,8 @@ export interface ReconciliationResult {
   investmentMargin: number;
   /**
    * Ledger cash portions at the month's end, earmarked in long-term cash,
-   * each less its Bill payments of the month (since #1291), which Everyday
-   * holds or counts as paid. A ledger with less than those, or
+   * each less its Bill payments of the month (since #1291) and those due just
+   * outside it (since #1360), which Everyday holds or counts as paid. A ledger with less than those, or
    * overspent, counts as zero.
    */
   ledgerCash: number;
@@ -175,6 +200,11 @@ export interface ReconciliationResult {
    * #1180.
    */
   ledgerInvestedTotal?: number;
+  /**
+   * The Bill payments due just outside the month that aren't paid (#1360).
+   * Absent when there are none, and from months closed before it.
+   */
+  nearbyBills?: NearbyBills;
   /** The account every account transfer goes to or from. */
   primaryAccountId?: string;
   /**
@@ -196,8 +226,8 @@ export interface ReconciliationResult {
    */
   recordedSettlements?: AccountTrade[];
   /**
-   * What is scheduled for the Ledgers through the month's end (#1359), taken
-   * off `unallocatedCash`, and the part of it (`stillToCome`) the accounts
+   * What is scheduled for the Ledgers through the month's end (#1359), less
+   * what of it pays for a nearby Bill (#1360), taken off `unallocatedCash`, and the part of it (`stillToCome`) the accounts
    * don't hold yet. Absent when nothing is, and from months closed before it.
    */
   scheduledDeposits?: ScheduledDeposits;

@@ -74,6 +74,14 @@ export function ledgerCounts({
   const toCash = waiting.length > 0 ? cash(landed) - cash(figures) : 0;
   return {
     ledgers: counted.some((tx) => tx.billDueOn === undefined) ? figures : [],
+    scheduledCash: Object.fromEntries(
+      landed.flatMap((after, index) => {
+        const added = toCents(
+          cash([after]) - cash(figures.slice(index, index + 1)),
+        );
+        return added > 0 ? [[after.ledgerId, added]] : [];
+      }),
+    ),
     scheduledDeposits: Math.max(0, toCents(toCash + toInvest)),
     scheduledToInvest: Math.max(0, toCents(toInvest)),
   };

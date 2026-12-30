@@ -70,6 +70,8 @@ export interface Plan {
   entered?: { checking: number; mm: number };
   holdings?: number;
   posture?: Posture;
+  /** The balance of "bills", a second Everyday account that isn't Primary. */
+  otherEveryday?: number;
   /** What the Everyday account always keeps. */
   reserve?: number;
   month?: string;
@@ -86,6 +88,7 @@ export async function planOf({
   holdings = 0,
   month = "2026-12",
   paid = [],
+  otherEveryday,
   posture = Posture.Balanced,
   reserve = 0,
   today,
@@ -107,7 +110,11 @@ export async function planOf({
               holdingId: "index",
             },
           ],
-    accountBalances: entered,
+    accountBalances: {
+      ...entered,
+      ...(otherEveryday !== undefined && { bills: otherEveryday }),
+    },
+    chosenPrimaryAccountId: "checking",
     accounts: [
       {
         id: "checking",
@@ -120,10 +127,20 @@ export async function planOf({
         name: "Money market",
         tier: ReconciliationAccountTier.LongTerm,
       },
+      ...(otherEveryday !== undefined
+        ? [
+            {
+              id: "bills",
+              name: "Bills",
+              tier: ReconciliationAccountTier.ShortTerm,
+            },
+          ]
+        : []),
     ],
     billPayments: inMonth.billPayments,
-    cashEnteredAt: { checking: at, mm: at },
-    cashEnteredOn: { checking: enteredAt, mm: enteredAt },
+    nearbyBillPayments: inMonth.nearbyBillPayments,
+    cashEnteredAt: { bills: at, checking: at, mm: at },
+    cashEnteredOn: { bills: enteredAt, checking: enteredAt, mm: enteredAt },
     holdingBalances: { index: holdings },
     holdings: [{ id: "index", targetPercent: 100 }],
     ...countsOnEntryDay(inMonth, enteredAt),

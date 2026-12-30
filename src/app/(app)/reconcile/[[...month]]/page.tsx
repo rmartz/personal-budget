@@ -74,6 +74,7 @@ export default function ReconcilePage() {
         balanceDays={inputs.enteredAt.cashDays}
         bills={{
           bills: reconciliation.bills,
+          nearbyBills: reconciliation.nearbyBills,
           editedAmounts: billEdits.amounts,
           onAmountChange: billEdits.setAmount,
           onLeave: billEdits.leave,

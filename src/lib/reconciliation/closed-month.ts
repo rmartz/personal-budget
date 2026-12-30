@@ -1,6 +1,7 @@
 import type {
   ClosedMonth,
   ClosedMonthExpenseRow,
+  ClosedMonthNearbyRow,
 } from "@/lib/firebase/schema/closed-months";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
@@ -12,14 +13,17 @@ import type {
   CountedBills,
   PlacedBillPayment,
 } from "@/lib/reconciliation/counted-bills";
-import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
+import type {
+  NearbyBills,
+  ReconciliationOutcome,
+} from "@/lib/reconciliation/reconciliation-types";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 
 /** What a month was worked out from as it closes, and the outcome. */
 export interface ClosedMonthSource {
   accounts: ReconciliationAccount[];
-  /** The month's Bill payments, held or paid (`countedBills`). */
-  bills: Pick<CountedBills, "payments">;
+  /** The month's Bill payments, and those nearby, held or paid (`countedBills`). */
+  bills: Pick<CountedBills, "nearby" | "payments">;
   cards: CreditCard[];
   entries: ReconciliationEntryValues;
   holdings: InvestmentAccount[];
@@ -36,7 +40,8 @@ export interface ClosedMonthSource {
  * The month as fixed history: each row it listed, with its name and the value
  * it counted at, and its outcome. Every Bill payment dated in the month is
  * kept as it was, with whether it counted as paid (#1352), so later changes to
- * a payment or its Bill don't reach it.
+ * a payment or its Bill don't reach it. So is each one due just outside the
+ * month that it held too (#1360).
  */
 export function buildClosedMonth(
   {
@@ -78,8 +83,24 @@ export function buildClosedMonth(
         name,
       };
     }),
+    ...(bills.nearby.length > 0 && {
+      nearbyExpenses: bills.nearby.map((payment) =>
+        nearbyRow(payment, outcome.result?.nearbyBills),
+      ),
+    }),
     outcome,
     posture,
+  };
+}
+
+function nearbyRow(
+  payment: PlacedBillPayment,
+  nearbyBills: NearbyBills | undefined,
+): ClosedMonthNearbyRow {
+  const held = nearbyBills?.held.find(({ id }) => id === payment.id)?.amount;
+  return {
+    ...paymentRow(payment),
+    ...(held !== undefined && held < payment.amount ? { held } : {}),
   };
 }
 

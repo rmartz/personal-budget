@@ -85,6 +85,8 @@ export const TRADE_EXPLANATION_COPY = {
     `Before this month's trades, your investments were ${amount} behind your ledgers' invested balances.`,
   marginEven:
     "Before this month's trades, your investments matched your ledgers' invested balances.",
+  nearbyBills: ({ amount }: { amount: string }) =>
+    `${amount} is held for Bills due just outside the month.`,
   noLedgers: "No money in your Ledgers counted toward this month.",
   notAheadAfterLedgers:
     "Counting this month's ledger buys and sells, your investments aren't ahead.",

@@ -1,11 +1,25 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
+import type {
+  LedgerBillPayment,
+  NearbyBillPayment,
+} from "@/lib/reconciliation/bill-payments";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
+
+/** A Ledger's cash, by its id. */
+export type LedgerCashFigures = Pick<
+  LedgerMonthFigures,
+  "cashBalance" | "ledgerId"
+>;
 
 /** The Ledgers' figures, and what is still scheduled for them (#1359). */
 export interface LedgerCounts {
   ledgers: LedgerMonthFigures[];
+  /**
+   * What the scheduled deposits add to each Ledger's cash, by its id (#1360).
+   * A Ledger they add none to isn't listed.
+   */
+  scheduledCash: Record<string, number>;
   /**
    * What the deposits `ledgers` don't count yet will take by the month's end
    * (`ledgerCounts`).
@@ -30,6 +44,11 @@ export interface LedgersInMonth extends LedgerCounts {
   /** The month's Bill payments, held or paid (`ledgerBillPayments`, #1291). */
   billPayments: LedgerBillPayment[];
   enteredEarlier?: EarlierLedgerCounts[];
+  /**
+   * The Bill payments due around the month, which it may hold too
+   * (`nearbyBillPayments`, #1360).
+   */
+  nearbyBillPayments: NearbyBillPayment[];
 }
 
 /**
@@ -61,6 +80,7 @@ export function countsOnEntryDay(
     enteredOn === undefined
       ? undefined
       : month.enteredEarlier?.find(({ before }) => enteredOn < before);
-  const { ledgers, scheduledDeposits, scheduledToInvest } = earlier ?? month;
-  return { ledgers, scheduledDeposits, scheduledToInvest };
+  const { ledgers, scheduledCash, scheduledDeposits, scheduledToInvest } =
+    earlier ?? month;
+  return { ledgers, scheduledCash, scheduledDeposits, scheduledToInvest };
 }

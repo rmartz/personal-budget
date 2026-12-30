@@ -22,7 +22,7 @@ import { dueDaysBetween } from "@/lib/schedule";
 
 /**
  * Writes each Bill's payments as Ledger Expenses ahead of their due days,
- * through the end of next month (`billHorizon`), and moves each Bill's
+ * through `billHorizon`, and moves each Bill's
  * `nextDueOn` past them (#1291, design section 2, `duePaymentWrites`). A
  * payment posts on its date as any scheduled transaction does (#1157), so
  * nothing has to run on the due day. With no daily job (#844), this is what

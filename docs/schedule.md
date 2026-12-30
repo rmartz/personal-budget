@@ -91,8 +91,9 @@ Which of a Bill's payments Reconcile holds cash for is in
 [the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills" and
 "Which Bills count as paid").
 
-Each Bill's payments are written ahead, through the end of next month
-(`billHorizon`, the latest month Reconcile opens), by `writeDueBills`
+Each Bill's payments are written ahead, through the 5th of the month
+after next (`billHorizon`: next month is the latest Reconcile opens, and it holds
+[Bills due just after it](reconcile.md#bills-just-outside-the-month)), by `writeDueBills`
 (`src/server/data/due-bills.ts`, the pure part in `src/lib/bills/due-payments.ts`). There is
 no daily job (that is #844, after the MVP), so reads keep payments written. These run it
 first, through `writeDueBillsBeforeRead`:

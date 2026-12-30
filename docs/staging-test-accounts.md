@@ -104,6 +104,10 @@ Good to know:
   `/reconcile` open across it. To enter the same amount again, press its digits as
   separate keys: a browser tool that types the whole number at once changes
   nothing.
+- **To see Bills just outside the month on Reconcile,** open this month: Rent is due on the 1st
+  of the next, from Thrift Checking, and Home holds enough for it. Raise Rent past what Home
+  holds and lower the balances to see part of it still to come. For one due before a month
+  starts, open next month, enter its balances today and add a Bill due today or tomorrow.
 - **To see deposits scheduled for Ledgers on Reconcile,** add a Ledger deposit dated after
   the sample balances' entry day, the 1st: `/reconcile` lists it as "Scheduled for Ledgers"
   even once its date has passed. Entering every account's balance again counts the ones

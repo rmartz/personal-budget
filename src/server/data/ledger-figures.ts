@@ -4,7 +4,10 @@ import {
   firstCalendarDayOfMonth,
   shiftIsoMonth,
 } from "@/lib/dates";
-import { ledgerBillPayments } from "@/lib/reconciliation/bill-payments";
+import {
+  ledgerBillPayments,
+  nearbyBillPayments,
+} from "@/lib/reconciliation/bill-payments";
 import { ledgerCounts } from "@/lib/reconciliation/ledger-counts";
 import {
   isInMonthFigures,
@@ -42,6 +45,9 @@ import { listAllTransactions } from "@/server/data/transactions";
  * balance is typed, so `enteredEarlier` has the counts for balances entered
  * before each deposit since the month before, the earliest a month's balances
  * can be entered. `countsOnEntryDay` picks from them.
+ *
+ * `nearbyBillPayments` are the ones due around the month, which it may hold too
+ * (#1360). The figures count only those that have posted before it starts.
  */
 export async function getMonthLedgerFigures(
   uid: string,
@@ -54,13 +60,14 @@ export async function getMonthLedgerFigures(
     listLedgerRecords(uid),
     listAllTransactions(uid),
   ]);
-  const billPayments = ledgerBillPayments({
+  const billsInput = {
     cards,
     goals,
     ledgers,
     month: calendarDayMonth(bounds.start),
     transactions,
-  });
+  };
+  const billPayments = ledgerBillPayments(billsInput);
   const counting = {
     bounds,
     billPaymentIds: new Set(billPayments.map(({ id }) => id)),
@@ -87,5 +94,6 @@ export async function getMonthLedgerFigures(
     enteredEarlier: [...depositDays]
       .toSorted()
       .map((before) => ({ before, ...countsWith(before) })),
+    nearbyBillPayments: nearbyBillPayments(billsInput, postedThrough),
   };
 }

@@ -73,6 +73,11 @@ export interface TradeBreakdown {
    */
   scheduledDeposits?: number;
   /**
+   * What Bills due just outside the month still need from the cash left
+   * (#1360), when that or the scheduled deposits lowered the trade.
+   */
+  nearbyBills?: number;
+  /**
    * How much of the lead is scheduled to invest (#1359) and so left out of
    * `ahead`. Only under Conservative, which would sell it.
    */

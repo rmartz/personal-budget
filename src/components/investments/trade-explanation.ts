@@ -70,6 +70,9 @@ function ruleSentences(trade: TradeBreakdown): string[] {
                 amount: money(trade.scheduledDeposits),
               }),
             ]),
+        ...(trade.nearbyBills === undefined
+          ? []
+          : [COPY.nearbyBills({ amount: money(trade.nearbyBills) })]),
         COPY.rule.cashShortfall(result),
       ];
     case "conservativeAhead":

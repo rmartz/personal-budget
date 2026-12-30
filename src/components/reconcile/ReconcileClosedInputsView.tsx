@@ -68,6 +68,12 @@ export function ReconcileClosedInputsView({
       {closed.expenses.length > 0 && (
         <ReconcileClosedBills heading={billsHeading} rows={closed.expenses} />
       )}
+      {closed.nearbyExpenses !== undefined && (
+        <ReconcileClosedBills
+          heading={COPY.nearbyBillsHeading}
+          rows={closed.nearbyExpenses}
+        />
+      )}
       {closed.cards.length > 0 && (
         <section>
           <h3 className={HEADING}>{COPY.cardsHeading}</h3>

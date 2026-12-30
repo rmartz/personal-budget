@@ -77,6 +77,13 @@ const resultSchema = z.object({
   recordedSettlements: z
     .array(z.object({ accountId: z.string(), amount: z.number() }))
     .optional(),
+  // Absent when there were none, and on months closed before #1360.
+  nearbyBills: z
+    .object({
+      held: listOf(z.object({ amount: z.number(), id: z.string() })),
+      stillToCome: z.number(),
+    })
+    .optional(),
   // Absent when nothing was scheduled, and on months closed before #1359.
   scheduledDeposits: z
     .object({ amount: z.number(), stillToCome: z.number() })
@@ -95,6 +102,7 @@ const resultSchema = z.object({
       freeCash: z.number().optional(),
       ledgerTarget: z.number().optional(),
       margin: z.number(),
+      nearbyBills: z.number().optional(),
       posture: z.enum(Posture),
       rule: z.enum(TRADE_RULES),
       scheduledDeposits: z.number().optional(),
@@ -135,6 +143,10 @@ const expenseRowSchema = z.object({
   paid: z.literal(true).optional().catch(undefined),
 });
 
+const nearbyExpenseRowSchema = expenseRowSchema.extend({
+  held: z.number().optional().catch(undefined),
+});
+
 const FirebaseClosedMonthSchema = z.object({
   accounts: listOf(z.object({ ...rowSchema, balance: z.number().optional() })),
   alreadyInvested: z.number().optional(),
@@ -147,6 +159,8 @@ const FirebaseClosedMonthSchema = z.object({
   ),
   closedAt: z.iso.datetime(),
   expenses: listOf(expenseRowSchema),
+  // Absent when there were none, and on months closed before #1360.
+  nearbyExpenses: z.array(nearbyExpenseRowSchema).optional(),
   holdings: listOf(
     z.object({
       ...rowSchema,
@@ -204,6 +218,12 @@ export interface ClosedMonthExpenseRow extends ClosedMonthRow {
   paid?: true;
 }
 
+/** A payment due just outside a closed month, which it held too (#1360). */
+export interface ClosedMonthNearbyRow extends ClosedMonthExpenseRow {
+  /** What Everyday held for it, when that was less than its amount. */
+  held?: number;
+}
+
 export interface ClosedMonth {
   /** The cash accounts the month listed. */
   accounts: ClosedMonthBalanceRow[];
@@ -212,12 +232,17 @@ export interface ClosedMonth {
   closedAt: Date;
   /**
    * Since #1291, every Bill payment dated in the month, each held in
-   * Everyday unless it is `paid`. A month that holds another month's Bills
-   * (#1342) can say so in an optional field of its own: absent means this
-   * month's.
+   * Everyday unless it is `paid`. Those due just outside it are in
+   * `nearbyExpenses`. A month that holds another month's Bills (#1342) can say
+   * so in an optional field of its own: absent means this month's.
    */
   expenses: ClosedMonthExpenseRow[];
   holdings: ClosedMonthHoldingRow[];
+  /**
+   * The Bill payments due just outside the month that it held or counted as
+   * paid too (#1360). Absent when there were none, and on months closed before.
+   */
+  nearbyExpenses?: ClosedMonthNearbyRow[];
   outcome: ReconciliationOutcome;
   /** The posture the outcome was worked out under. */
   posture: Posture;
@@ -239,14 +264,14 @@ function withAccountTransfers(
 function expenseFromFirebase({
   estimated,
   ...row
-}: z.output<typeof expenseRowSchema>): ClosedMonthExpenseRow {
+}: z.output<typeof nearbyExpenseRowSchema>): ClosedMonthNearbyRow {
   return { ...definedOnly(row), estimated: estimated === true };
 }
 
 function expenseToFirebase({
   estimated,
   ...row
-}: ClosedMonthExpenseRow): z.input<typeof expenseRowSchema> {
+}: ClosedMonthNearbyRow): z.input<typeof nearbyExpenseRowSchema> {
   return {
     ...definedOnly(row),
     ...(estimated ? { estimated: true as const } : {}),
@@ -265,6 +290,9 @@ export function firebaseToClosedMonth(data: unknown): ClosedMonth {
       ...row,
       estimated: estimated === true,
     })),
+    ...(parsed.nearbyExpenses !== undefined && {
+      nearbyExpenses: parsed.nearbyExpenses.map(expenseFromFirebase),
+    }),
     outcome: {
       ...parsed.outcome,
       result:
@@ -304,6 +332,9 @@ export function closedMonthToFirebase(
       ...definedOnly(row),
       ...(estimated ? { estimated: true as const } : {}),
     })),
+    ...(closed.nearbyExpenses !== undefined && {
+      nearbyExpenses: closed.nearbyExpenses.map(expenseToFirebase),
+    }),
     outcome: definedOnly({
       ...outcome,
       result:

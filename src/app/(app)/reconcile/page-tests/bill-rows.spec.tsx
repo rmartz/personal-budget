@@ -113,6 +113,8 @@ beforeEach(() => {
         }),
       ),
       ledgers: [],
+      nearbyBillPayments: [],
+      scheduledCash: {},
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     }),

@@ -6,7 +6,10 @@ import {
   buildClosedMonth,
   type ClosedMonthSource,
 } from "@/lib/reconciliation/closed-month";
-import { makeBillPayment } from "@/lib/reconciliation/fixtures";
+import {
+  makeBillPayment,
+  makeReconciliationResult,
+} from "@/lib/reconciliation/fixtures";
 
 const CLOSED_AT = new Date("2026-12-01T12:00:00.000Z");
 
@@ -37,7 +40,7 @@ function makeSource(
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
-    bills: { payments: [rent, electric] },
+    bills: { nearby: [], payments: [rent, electric] },
     cards: [{ id: "card-a", name: "Rewards Card" }],
     entries: {
       accountBalances: { a1: 5000 },
@@ -155,6 +158,7 @@ describe("buildClosedMonth", () => {
       {
         ...source,
         bills: {
+          nearby: [],
           payments: source.bills.payments.map((payment, index) => ({
             ...payment,
             isPaid: index === 0,
@@ -164,5 +168,56 @@ describe("buildClosedMonth", () => {
       CLOSED_AT,
     );
     expect(closed.expenses.map(({ paid }) => paid)).toEqual([true, undefined]);
+  });
+});
+
+describe("buildClosedMonth — Bills just outside the month (#1360)", () => {
+  const nearby = {
+    ...rent,
+    date: "2027-01-01",
+    due: "after" as const,
+    id: "rent_2027-01-01",
+    isInLedgerFigures: false,
+  };
+  const closeWith = (held: number) => {
+    const source = makeSource({
+      bills: { nearby: [nearby], payments: [rent] },
+    });
+    return buildClosedMonth(
+      {
+        ...source,
+        outcome: {
+          ...source.outcome,
+          result: makeReconciliationResult({
+            nearbyBills: {
+              held: [{ amount: held, id: nearby.id }],
+              stillToCome: 1900 - held,
+            },
+          }),
+        },
+      },
+      CLOSED_AT,
+    );
+  };
+
+  it("keeps them apart from the month's own", () => {
+    const closed = closeWith(1900);
+    expect(closed.expenses.map(({ id }) => id)).toEqual(["rent_2026-12-01"]);
+    expect(closed.nearbyExpenses).toMatchObject([
+      { amount: 1900, dueOn: "2027-01-01", id: "rent_2027-01-01" },
+    ]);
+    expect(closed.nearbyExpenses?.[0]).not.toHaveProperty("held");
+  });
+
+  it("keeps what it held of one still to come", () => {
+    expect(closeWith(700).nearbyExpenses).toMatchObject([
+      { amount: 1900, held: 700 },
+    ]);
+  });
+
+  it("keeps no such list when there are none", () => {
+    expect(buildClosedMonth(makeSource(), CLOSED_AT)).not.toHaveProperty(
+      "nearbyExpenses",
+    );
   });
 });

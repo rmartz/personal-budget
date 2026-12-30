@@ -105,6 +105,15 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
     ]).toEqual([[COPY.unallocatedCash, "$0.00"], true]);
   });
 
+  it("says what is still to come for the Bills just outside the month (#1360)", () => {
+    const line = COPY.nearbyStillToCome({ amount: "$400.00" });
+    renderResult({ nearbyBills: { held: [], stillToCome: 400 } });
+    expect(cashCard().textContent).toContain(line);
+    cleanup();
+    renderResult({ nearbyBills: { held: [], stillToCome: 0 } });
+    expect(cashCard().textContent).not.toContain(line);
+  });
+
   it("shows them under a cash gap", () => {
     // $7,000 is needed before the Ledgers' $2,000, and $6,500 is there.
     renderResult({

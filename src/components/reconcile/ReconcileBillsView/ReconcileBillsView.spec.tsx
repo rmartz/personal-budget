@@ -233,3 +233,44 @@ describe("ReconcileBillsView — Paid (#1352)", () => {
     expect(onRetrySave).toHaveBeenCalledOnce();
   });
 });
+
+describe("ReconcileBillsView — Bills just outside the month (#1360)", () => {
+  const nextRent = { ...rent, date: "2027-02-01", id: "rent_2027-02-01" };
+  const partly = COPY.partlyHeld({ held: "$700.00", missing: "$1,200.00" });
+
+  it("lists them apart from the month's own", () => {
+    renderView({ nearbyBills: [billOf(nextRent)] });
+    expect(itemsIn(COPY.heading)).toHaveLength(1);
+    expect(itemsIn(COPY.nearbyHeading)[0]?.textContent).toContain("Feb 1");
+  });
+
+  it("shows no second list without any", () => {
+    renderView();
+    expect(screen.queryByText(COPY.nearbyHeading)).toBeNull();
+  });
+
+  it("shows only that list when the month has no Bills of its own", () => {
+    renderView({ bills: [], nearbyBills: [billOf(nextRent)] });
+    expect(screen.queryByRole("list", { name: COPY.heading })).toBeNull();
+    expect(itemsIn(COPY.nearbyHeading)).toHaveLength(1);
+  });
+
+  it("says what is still to come for one held in part", () => {
+    renderView({
+      nearbyBills: [billOf(nextRent)],
+      nearbyHeld: { [nextRent.id]: 700 },
+    });
+    expect(screen.getByText(partly)).toBeDefined();
+  });
+
+  it.each([
+    ["held in full", nextRent, 1900],
+    ["paid", { ...nextRent, isPaid: true }, 700],
+  ])("says nothing more for one %s", (_, payment, held) => {
+    renderView({
+      nearbyBills: [billOf(payment)],
+      nearbyHeld: { [payment.id]: held },
+    });
+    expect(screen.queryByText(/still to come/)).toBeNull();
+  });
+});

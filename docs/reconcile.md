@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: What Reconcile is for, and what it counts as unallocated
-description: The goal every change to Reconcile must keep (enter balances and upcoming Bills once a month, follow the recommendations and walk away), what "unallocated cash" means, and why a Ledger deposit dated after the balances stays scheduled until they are entered again.
+description: The goal every change to Reconcile must keep (enter balances and upcoming Bills once a month, follow the recommendations and walk away), what "unallocated cash" means, which Bills due just before and after the month it holds, and why a Ledger deposit dated after the balances stays scheduled until they are entered again.
 resource: src/lib/reconciliation/
 tags:
   [
@@ -34,12 +34,40 @@ such as a Bill's Paid box, are optional.
 
 `calculateReconciliation` works a month out, in the browser for /reconcile and on the server for
 the dashboard's data, /investments, the MCP tools and closing a month, so all of them agree. Cash
-in the accounts covers, in order: Bills and Reserves, the Ledgers' cash, the deposits scheduled for
-Ledgers, then a recommended buy. What is left is **unallocated cash**, never "free"
+in the accounts covers, in order: Bills and Reserves, the Ledgers' cash, what the Bills just outside
+the month still need, the deposits scheduled for Ledgers, then a recommended buy. What is left is **unallocated cash**, never "free"
 ([Copy style](ux/guidelines.md#copy-style)).
 
 How Bills are held and when they count as paid is in the
 [database schema](database-schema.md) ("Holding cash for Bills" and "Which Bills count as paid").
+
+## Bills just outside the month
+
+A Bill due on the 1st can be taken before the user next reconciles, so a month holds more than its
+own Bills (`nearbyBillPayments`, #1360):
+
+- those due in the **first 5 days of the next month** (`lastNearbyDay`);
+- in a month opened before it starts, those due **from the day the paying account's balance was
+  entered** up to the 1st. Later balances drop them, since they are then without that money.
+
+Each is on the account that pays it, listed apart from the month's own, with the same Paid box. One
+charged to a credit card is never held. None of them changes which account is inferred as Primary.
+
+- What the Bill's Ledger holds moves to Everyday with it, so no total changes (`nearbyClaims`).
+- What the Ledger hasn't collected yet comes from the cash no Ledger holds, after any trade and
+  down to $0 (`holdNearbyBills`). The rest is "still to come from income".
+- It can lower or remove a buy. **It never causes a sale or a shortfall.** So the Ledgers' figures
+  leave out a payment that hasn't posted: counted there, one its Ledger can't cover would sell
+  investments. One that posted before the month started is already in them, and is held in full
+  like the month's own.
+- A scheduled deposit that pays for one is counted with the Bill, not as scheduled too.
+- The next month counts the payment as its own, by the usual rules, and this month's marks and
+  holds don't reach it. So it is held or paid once there.
+- Bill payments are written far enough ahead for next month's plan (`billHorizon`).
+- A closed month keeps them in `nearbyExpenses`. One closed before #1360 has none.
+
+**Known limit:** a Bill due just before the month that clears late isn't held once balances are
+entered after its due day, and it has no Paid box to correct that.
 
 ## Deposits scheduled for Ledgers
 

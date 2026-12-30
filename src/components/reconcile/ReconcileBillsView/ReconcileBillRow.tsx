@@ -14,8 +14,10 @@ import { ReconcileBillName } from "@/components/reconcile/ReconcileBillsView/Rec
 import { ReconcileBillPaid } from "@/components/reconcile/ReconcileBillsView/ReconcileBillPaid";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
 import { formatCalendarDayNoYear } from "@/lib/dates";
+import { formatCurrency } from "@/lib/formatters";
 import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import type { MonthBill } from "@/lib/reconciliation/month-bills";
+import { toCents } from "@/lib/reconciliation/to-cents";
 import { cn } from "@/lib/utils";
 
 export interface ReconcileBillRowProps {
@@ -24,6 +26,8 @@ export interface ReconcileBillRowProps {
     payment: PlacedBillPayment,
   ) => Omit<ReconcileBillAmountProps, "day" | "payment">;
   bill: MonthBill;
+  /** What the plan holds for each payment, by its id, where it may be less. */
+  held?: Record<string, number>;
   onPaidChange: (payment: PlacedBillPayment, isPaid: boolean) => void;
 }
 
@@ -37,6 +41,7 @@ export interface ReconcileBillRowProps {
 export function ReconcileBillRow({
   amountProps,
   bill,
+  held = {},
   onPaidChange,
 }: ReconcileBillRowProps) {
   const { accountName, ledgerName, payments } = bill;
@@ -59,6 +64,21 @@ export function ReconcileBillRow({
       }}
     />
   );
+  const partlyHeldOf = ({ amount, id, isPaid }: PlacedBillPayment) => {
+    const own = held[id];
+    return (
+      !isPaid &&
+      own !== undefined &&
+      own < amount && (
+        <p className="text-xs">
+          {COPY.partlyHeld({
+            held: formatCurrency(own),
+            missing: formatCurrency(toCents(amount - own)),
+          })}
+        </p>
+      )
+    );
+  };
   return payments.length === 1 ? (
     <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
       <div className="col-span-2 min-w-0 sm:col-span-1 sm:self-end">
@@ -74,6 +94,7 @@ export function ReconcileBillRow({
         <ReconcileBillDetail
           parts={[formatCalendarDayNoYear(first.date), ledgerName, accountName]}
         />
+        {partlyHeldOf(first)}
       </div>
     </li>
   ) : (
@@ -93,14 +114,17 @@ export function ReconcileBillRow({
       </div>
       <ul aria-label={bill.name} className="mt-1 space-y-1">
         {payments.map((payment) => (
-          <li key={payment.id} className="flex items-center gap-3">
-            <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:pl-4">
-              <ReconcileBillDetail
-                parts={[formatCalendarDayNoYear(payment.date)]}
-              />
-              {paidBoxOf(payment, true)}
+          <li key={payment.id}>
+            <div className="flex items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:pl-4">
+                <ReconcileBillDetail
+                  parts={[formatCalendarDayNoYear(payment.date)]}
+                />
+                {paidBoxOf(payment, true)}
+              </div>
+              {amountOf(payment)}
             </div>
-            {amountOf(payment)}
+            <div className="sm:pl-4">{partlyHeldOf(payment)}</div>
           </li>
         ))}
       </ul>

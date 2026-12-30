@@ -36,6 +36,7 @@ import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
 import {
   heldByAccount,
   markedPaidByAccount,
+  nearbyHeldById,
   sumByAccount,
 } from "@/lib/reconciliation/month-bills";
 import type { PastMonthValues } from "@/lib/reconciliation/past-month-values";
@@ -47,7 +48,10 @@ export interface ReconcileViewProps {
   /** The day each cash balance was entered, by account id (#1352). */
   balanceDays: Record<string, CalendarDay>;
   /** The Bill payments the month counts, and their edits (#1291). */
-  bills: Omit<ReconcileBillsViewProps, "fieldSaves" | "onRetrySave">;
+  bills: Omit<
+    ReconcileBillsViewProps,
+    "fieldSaves" | "nearbyHeld" | "onRetrySave"
+  >;
   cardBalances: Record<string, CardBalances | undefined>;
   /** Each card's statement on the account paying it (`cardPayments`). */
   cardPayments: CardPayment[];
@@ -144,6 +148,8 @@ export function ReconcileView({
   today,
 }: ReconcileViewProps) {
   const inputsHeadingId = useId();
+  const { nearbyBills = [] } = bills;
+  const nearbyHeld = nearbyHeldById(outcome.result?.nearbyBills);
   const missingCount =
     isLoading ||
     hasError ||
@@ -239,15 +245,19 @@ export function ReconcileView({
                 accounts={accounts}
                 fieldSaves={fieldSaves}
                 enteredOn={balanceDays}
-                markedPaidBills={markedPaidByAccount(bills.bills)}
+                markedPaidBills={markedPaidByAccount([
+                  ...bills.bills,
+                  ...nearbyBills,
+                ])}
                 onAccountBalanceReenter={onAccountBalanceReenter}
                 today={today}
                 onRetrySave={onRetrySave}
                 onAccountBalanceChange={onAccountBalanceChange}
               />
-              {bills.bills.length > 0 && (
+              {bills.bills.length + nearbyBills.length > 0 && (
                 <ReconcileBillsView
                   {...bills}
+                  nearbyHeld={nearbyHeld}
                   fieldSaves={fieldSaves}
                   onRetrySave={onRetrySave}
                 />
@@ -278,7 +288,7 @@ export function ReconcileView({
           <ReconcileOutcomeView
             accountBalances={accountBalances}
             accounts={accounts}
-            billTotals={heldByAccount(bills.bills)}
+            billTotals={heldByAccount(bills.bills, nearbyBills, nearbyHeld)}
             cardTotals={sumByAccount(cardPayments)}
             cards={cards}
             hasNoLedgers={hasNoLedgers}

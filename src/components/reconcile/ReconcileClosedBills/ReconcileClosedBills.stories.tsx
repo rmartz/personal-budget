@@ -55,3 +55,11 @@ export const BeforeLedgers: Story = {
     ],
   },
 };
+
+/** A Bill due just after the month, which it held only part of (#1360). */
+export const HeldInPart: Story = {
+  args: {
+    heading: "Bills just outside the month",
+    rows: [{ ...phone("2027-02-01"), held: 25 }],
+  },
+};

@@ -168,6 +168,7 @@ export async function deriveLiveMonth(
     ...entries,
     ...(chosenPrimaryAccountId !== undefined ? { chosenPrimaryAccountId } : {}),
     billPayments: ledgersInMonth.billPayments,
+    nearbyBillPayments: ledgersInMonth.nearbyBillPayments,
   };
   const outcomeUnder = (p: Posture) =>
     calculateReconciliation({

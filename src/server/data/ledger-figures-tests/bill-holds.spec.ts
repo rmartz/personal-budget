@@ -105,7 +105,8 @@ describe("getMonthLedgerFigures — the month's Bills, held until paid", () => {
         makeBill(1800, "2026-12-01"),
         makeBill(120, "2026-12-15", "electric"),
         makeBill(60, "2026-12-31", "phone"),
-        makeBill(9000, "2027-01-01"),
+        // Too far into January for December to hold (#1360).
+        makeBill(9000, "2027-01-06"),
       ]);
       const expected = await planOf({ enteredAt, today: "2026-12-01" });
       expect(expected.tierTargets.shortTerm).toBe(held);
@@ -161,12 +162,12 @@ describe("getMonthLedgerFigures — the month's Bills, held until paid", () => {
     );
   });
 
-  it("leaves December's last Bill out of January until it posts", async () => {
+  it("takes December's last Bill off January's Ledger cash before it posts too (#1360)", async () => {
     store([opening, makeBill(400, "2026-12-30", "phone")]);
     const cashOn = async (today: string) =>
       (await planOf({ month: "2027-01", today })).ledgerCash;
     expect([await cashOn("2026-12-29"), await cashOn("2026-12-30")]).toEqual([
-      5000, 4600,
+      4600, 4600,
     ]);
   });
 

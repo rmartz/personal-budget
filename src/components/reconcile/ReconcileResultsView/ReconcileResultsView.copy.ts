@@ -17,7 +17,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     "A buy can't spend more than the cash left after Bills, Reserves and Ledger cash.",
   beyondUnallocatedCashStep: "Beyond your unallocated cash",
   beyondUnallocatedCashStepHint:
-    "A buy can't spend cash scheduled for Ledgers.",
+    "A buy can't spend cash scheduled for Ledgers or held for Bills.",
   buyFromAccountHint: {
     afterTransfers: ({
       account,
@@ -101,15 +101,20 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   investmentValue: "Investment value",
   investmentValueHint: "The Holding balances entered on this page.",
   ledgerCash: "Ledger cash",
-  ledgerCashHint: "Your Ledgers' cash after the month's Bills.",
+  ledgerCashHint:
+    "Your Ledgers' cash after the month's Bills and those just outside it.",
   ledgerTradesHint: "Every Ledger's trades this month added together.",
   ledgerTradesStep: "Total ledger trades",
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
   marginBreakdown: "How the margin adds up",
+  /** Below the card's figures, when they can't cover the Bills just outside. */
+  nearbyStillToCome: ({ amount }: { amount: string }) =>
+    `${amount} for Bills just outside the month is still to come from income.`,
   neededSaleStep: "Needed sale",
   neededSaleStepHint:
     "The sale the steps above call for, before the Holdings' worth.",
-  noCashAfterDeposits: "All the cash left is scheduled for Ledgers.",
+  noCashAfterDeposits:
+    "The cash left is all scheduled for Ledgers or held for Bills.",
   noFreeCash: "No cash is free for a buy this month.",
   noHoldingsToSell: "There are no holdings to sell.",
   notInLedger: "Not yet in a Ledger",
@@ -209,7 +214,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   setByFreeCash: ({ amount }: { amount: string }) =>
     `Set by the ${amount} of free cash.`,
   setByUnallocatedCash: ({ amount }: { amount: string }) =>
-    `Set by the ${amount} not scheduled for Ledgers.`,
+    `Set by the ${amount} not scheduled for Ledgers or held for Bills.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
   /** Below the card's figures, when the accounts can't cover every deposit. */
   stillToCome: ({ amount }: { amount: string }) =>

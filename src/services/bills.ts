@@ -9,7 +9,7 @@ import { runUserDataTransaction } from "@/services/user-data-transaction";
 /**
  * Creates a Bill on a ledger (#1291), first among its open records,
  * through `createSavingsGoal`; the server then writes its payments through
- * the end of next month (`writeDueBills`, the one writer of payments).
+ * `billHorizon` (`writeDueBills`, the one writer of payments).
  */
 export async function createBill(
   uid: string,

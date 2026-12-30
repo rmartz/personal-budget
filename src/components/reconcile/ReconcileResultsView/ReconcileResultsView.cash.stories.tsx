@@ -173,3 +173,20 @@ export const ScheduledInACashGap: Story = {
     }),
   },
 };
+
+/** All the cash left goes to a Bill due on the 1st, and $400 is to come. */
+export const NearbyBillStillToCome: Story = {
+  args: {
+    ...Buy.args,
+    result: makeReconciliationResult({
+      nearbyBills: {
+        held: [{ amount: 11180, id: "rent_2027-01-01" }],
+        stillToCome: 400,
+      },
+      ledgerCash: 0,
+      tierTargets: { longTerm: 0, reserve: 3200, shortTerm: 12980 },
+      tierTransfers: [],
+      unallocatedCash: 0,
+    }),
+  },
+};

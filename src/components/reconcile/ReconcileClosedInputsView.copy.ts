@@ -11,6 +11,8 @@ export const RECONCILE_CLOSED_INPUTS_VIEW_COPY = {
   /** A month closed before #1291, whose rows were monthly amounts. */
   expensesHeading: "Bill amounts",
   holdingsHeading: "Investment balances",
+  /** The payments due just outside the month, which it held too (#1360). */
+  nearbyBillsHeading: "Bills just outside the month",
   notEntered: "Not entered",
   statementBalanceLabel: "Statement",
   totalBalanceLabel: "Total",
