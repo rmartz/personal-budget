@@ -73,7 +73,11 @@ function secondDayOf({ firstDue, secondDay }: ScheduleForm): number {
 export function formCadence(form: ScheduleForm): Cadence | undefined {
   const { firstDue, loaded, repeat, secondDay } = form;
   const loadedDue = firstDue === loaded?.firstDue ? loaded : undefined;
-  if (repeat === loadedDue?.repeat && secondDay === loadedDue.secondDay) {
+  if (
+    repeat === loadedDue?.repeat &&
+    // Hidden otherwise, so a day typed there before is no change.
+    (repeat !== "twiceMonthly" || secondDay === loadedDue.secondDay)
+  ) {
     return loadedDue.cadence;
   }
   if (!isCalendarDay(firstDue)) return undefined;
@@ -97,20 +101,35 @@ export function formCadence(form: ScheduleForm): Cadence | undefined {
     : cadence;
 }
 
+/** What saving does to a due day that the date shown doesn't tell. */
+export type MonthEndDueDay =
+  /** It stays `day`, the 31st say, though February 28th is shown. */
+  | { day: number; kind: "kept" }
+  /** The new schedule can't keep `from`, so it is `day`, as shown, from now on. */
+  | { day: number; from: number; kind: "moved" };
+
 /**
- * The day of the month the form's Bill is due on when the due day shown is
- * that month's end instead: 31 when it shows February 28th. Undefined when
- * the Bill is due on the day shown.
+ * What becomes of an edited Bill's day of the month when the due day shown is
+ * a shorter month's end in its place. Undefined when the Bill is due on the
+ * day shown, or is no longer due by the month.
  */
-export function monthEndDueDay(form: ScheduleForm): number | undefined {
+export function monthEndDueDay(form: ScheduleForm): MonthEndDueDay | undefined {
   const { firstDue, loaded } = form;
   if (firstDue !== loaded?.firstDue) return undefined;
   const { dayOfMonth } = loaded;
-  if (dayOfMonth === calendarDayOfMonth(firstDue)) return undefined;
+  const shownDay = calendarDayOfMonth(firstDue);
   const cadence = formCadence(form);
-  if (cadence === undefined || cadence.unit === "week") return undefined;
-  const keepsDay =
+  if (
+    dayOfMonth === shownDay ||
+    cadence === undefined ||
+    cadence.unit === "week"
+  ) {
+    return undefined;
+  }
+  const isKept =
     calendarDayOfMonth(cadence.anchorOn) === dayOfMonth ||
     (cadence.unit === "twiceMonthly" && cadence.secondDay === dayOfMonth);
-  return keepsDay ? dayOfMonth : undefined;
+  return isKept
+    ? { day: dayOfMonth, kind: "kept" }
+    : { day: shownDay, from: dayOfMonth, kind: "moved" };
 }

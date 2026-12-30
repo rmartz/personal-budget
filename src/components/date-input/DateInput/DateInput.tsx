@@ -38,7 +38,10 @@ export function DateInput({
         value={value}
         // Safari colours an empty date itself, so its text part is hidden
         // too; transparent text is for browsers without that part.
+        // iOS sizes its own date control past the field's width and height,
+        // so it is drawn as a plain field there.
         className={cn(
+          "min-w-0 appearance-none",
           className,
           showsPlaceholder &&
             "not-focus:text-transparent not-focus:[&::-webkit-datetime-edit]:opacity-0",

@@ -240,7 +240,7 @@ describe("BillDialog (#1291)", () => {
     it("says it is still due on the 31st", () => {
       renderEdit();
       expect(
-        screen.getByText(BILL_DIALOG_COPY.monthEndNote({ day: 31 })),
+        screen.getByText(BILL_DIALOG_COPY.monthEndKept({ day: 31 })),
       ).toBeDefined();
     });
 

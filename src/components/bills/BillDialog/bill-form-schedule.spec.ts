@@ -55,6 +55,17 @@ describe("editing a Bill's schedule (#1340)", () => {
     expect(formCadence(makeEditForm(cadence, february))).toEqual(cadence);
   });
 
+  it("ignores a second day typed before going back to the stored choice", () => {
+    const leapDay: Cadence = {
+      anchorOn: "2024-02-29",
+      every: 12,
+      unit: "month",
+    };
+    expect(
+      formCadence({ ...makeEditForm(leapDay, february), secondDay: "10" }),
+    ).toEqual(leapDay);
+  });
+
   it("keeps the 31st when only how often it repeats changes", () => {
     expect(
       formCadence({ ...makeEditForm(monthEnd, february), repeat: "quarter" }),
@@ -131,7 +142,10 @@ describe("editing a Bill's schedule (#1340)", () => {
 
 describe("monthEndDueDay (#1340)", () => {
   it("names the 31st when February's last day is shown", () => {
-    expect(monthEndDueDay(makeEditForm(monthEnd, february))).toBe(31);
+    expect(monthEndDueDay(makeEditForm(monthEnd, february))).toEqual({
+      day: 31,
+      kind: "kept",
+    });
   });
 
   it("names nothing when the Bill is due on the day shown", () => {
@@ -149,15 +163,21 @@ describe("monthEndDueDay (#1340)", () => {
     ).toBeUndefined();
   });
 
-  it("names nothing once the new schedule can't keep the day", () => {
+  it("says the day moves when a new second day comes before the date shown", () => {
+    const form = makeEditForm(
+      { anchorOn: "2026-12-05", every: 1, secondDay: 31, unit: "twiceMonthly" },
+      "2027-04-10",
+    );
+    expect(monthEndDueDay({ ...form, secondDay: "20" })).toEqual({
+      day: 30,
+      from: 31,
+      kind: "moved",
+    });
+  });
+
+  it("names nothing once the Bill is due by the week", () => {
     expect(
-      monthEndDueDay({
-        ...makeEditForm(
-          { anchorOn: "2026-11-30", every: 3, unit: "month" },
-          "2027-01-10",
-        ),
-        repeat: "month",
-      }),
+      monthEndDueDay({ ...makeEditForm(monthEnd, february), repeat: "week" }),
     ).toBeUndefined();
   });
 });

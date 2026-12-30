@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 
 import { BILL_DIALOG_COPY, BillDialog } from "@/components/bills/BillDialog";
+import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
 
 const meta = {
   title: "Bills/BillDialog",
@@ -113,4 +114,26 @@ export const EditTwiceAMonth: Story = {
     freeMoney: undefined,
     projectedFrom: () => 0,
   },
+};
+
+/**
+ * A Bill due on the 31st whose next payment is on February 28th: a note says
+ * so. Shown on its own, since the dialog works out the date from today.
+ */
+export const NextDueOnShorterMonthsEnd: Story = {
+  render: () => (
+    <BillScheduleFields
+      idPrefix="bill"
+      repeat="month"
+      isEdit
+      firstDue="2027-02-28"
+      monthEndDay={{ day: 31, kind: "kept" }}
+      secondDay=""
+      firstDueError={undefined}
+      secondDayError={undefined}
+      onRepeatChange={fn()}
+      onFirstDueChange={fn()}
+      onSecondDayChange={fn()}
+    />
+  ),
 };

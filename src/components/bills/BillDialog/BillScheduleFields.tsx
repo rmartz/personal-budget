@@ -1,5 +1,6 @@
 "use client";
 
+import type { MonthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import { Label } from "@/components/ui/label";
@@ -18,7 +19,7 @@ export interface BillScheduleFieldsProps {
   isEdit: boolean;
   firstDue: string;
   /** The Bill's own day of the month, when a shorter month moved `firstDue`. */
-  monthEndDay: number | undefined;
+  monthEndDay: MonthEndDueDay | undefined;
   secondDay: string;
   firstDueError: string | undefined;
   secondDayError: string | undefined;
@@ -78,7 +79,9 @@ export function BillScheduleFields({
         note={
           monthEndDay !== undefined && (
             <p id={monthEndNoteId} className="text-xs text-muted-foreground">
-              {COPY.monthEndNote({ day: monthEndDay })}
+              {monthEndDay.kind === "kept"
+                ? COPY.monthEndKept(monthEndDay)
+                : COPY.monthEndMoved(monthEndDay)}
             </p>
           )
         }

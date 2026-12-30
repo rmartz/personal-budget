@@ -17,8 +17,10 @@ export const BILL_DIALOG_COPY = {
   firstDueLabel: "First due",
   fixedHint: "Every payment is this amount.",
   fixedLabel: "Same every time",
-  monthEndNote: ({ day }: { day: number }) =>
+  monthEndKept: ({ day }: { day: number }) =>
     `Due on the ${formatOrdinal(day)} or the last day of a shorter month.`,
+  monthEndMoved: ({ day, from }: { day: number; from: number }) =>
+    `Due on the ${formatOrdinal(day)} from now on instead of the ${formatOrdinal(from)}.`,
   nameLabel: "Name",
   namePlaceholder: "e.g. Car Insurance",
   newDescription:

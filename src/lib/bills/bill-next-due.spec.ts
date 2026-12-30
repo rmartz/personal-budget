@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { nextDueOf, withDayOfMonth } from "@/lib/bills/bill-next-due";
-import { nextDueDay } from "@/lib/schedule";
 
 describe("nextDueOf (#1340)", () => {
   it("reads a month-end Bill's day as the 31st in a shorter month", () => {
@@ -55,15 +54,13 @@ describe("nextDueOf (#1340)", () => {
 
 describe("withDayOfMonth (#1340)", () => {
   it("keeps the 31st when the next payment falls in February", () => {
-    const quarterly = withDayOfMonth(
-      { anchorOn: "2027-02-28", every: 3, unit: "month" },
-      31,
-      "2027-02-10",
-    );
-    expect([
-      nextDueDay(quarterly, "2027-02-10"),
-      nextDueDay(quarterly, "2027-03-01"),
-    ]).toEqual(["2027-02-28", "2027-05-31"]);
+    expect(
+      withDayOfMonth(
+        { anchorOn: "2027-02-28", every: 3, unit: "month" },
+        31,
+        "2027-02-10",
+      ),
+    ).toEqual({ anchorOn: "2026-08-31", every: 3, unit: "month" });
   });
 
   it("falls back to the due day when its cycle never has that day", () => {

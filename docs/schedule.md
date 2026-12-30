@@ -109,9 +109,9 @@ dialog says first (a skipped one is written again if the new schedule has its da
 way it then calls the same endpoint. The Edit dialog shows the next due day from today, not the
 anchor (`nextDueOf`), and saves the stored cadence untouched unless a schedule field changes. When
 its next payment falls in a shorter month, a Bill due on the 31st stays on it and the dialog says
-so. If only how often it repeats changes, it still does, unless that would put a payment before
-the date shown: then that date becomes the anchor (`withDayOfMonth`). Deleting a Bill deletes its
-payments dated after today.
+so. Changing the schedule but not the date shown keeps the 31st too, unless that would put a
+payment before that date: then the date shown becomes the anchor (`withDayOfMonth`) and the
+dialog says the day moves. Deleting a Bill deletes its payments dated after today.
 Editing one payment's amount on a varying Bill (`paymentEditIn`, in `updateTransaction`) makes
 it the Bill's amount from today on, unless a later payment already holds an actual (no estimate
 mark, posted or not), and the Bill's unedited payments after it follow, in the same write; a
