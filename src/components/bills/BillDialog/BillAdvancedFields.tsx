@@ -74,25 +74,27 @@ export function BillAdvancedFields({
   const setAsideAmount = hasSetAside ? (amountFromText(setAside) ?? 0) : 0;
   return (
     <AdvancedSection
-      hasValue={false}
       hasError={
         (hasNextDue && nextDueError !== undefined) ||
         (hasSetAside && setAsideError !== undefined)
       }
-      summary={COPY.advancedSummary({
-        due:
-          hasNextDue && nextDue !== undefined
-            ? formatCalendarDayNear(nextDue, todayCalendarDay())
-            : undefined,
-        paidFrom: hasChoice
-          ? paidFromChoiceText(paidFrom, accounts, cards)
-          : isLoaded
-            ? undefined
-            : EXPENSE_PAID_FROM_FIELD_COPY.notLoaded,
-        setAside:
-          setAsideAmount > 0 ? formatCurrency(setAsideAmount) : undefined,
-        usualDay: monthEndDay?.kind === "kept" ? monthEndDay.day : undefined,
-      })}
+      summary={
+        isLoaded
+          ? COPY.advancedSummary({
+              due:
+                hasNextDue && nextDue !== undefined
+                  ? formatCalendarDayNear(nextDue, todayCalendarDay())
+                  : undefined,
+              monthEndDay,
+              paidFrom: hasChoice
+                ? paidFromChoiceText(paidFrom, accounts, cards)
+                : undefined,
+              setAside:
+                setAsideAmount > 0 ? formatCurrency(setAsideAmount) : undefined,
+            })
+          : // Not worth saving yet, so it says to wait instead.
+            EXPENSE_PAID_FROM_FIELD_COPY.notLoaded
+      }
     >
       {nextDueField}
       {hasSetAside && (

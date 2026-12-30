@@ -1,29 +1,32 @@
+import type { MonthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
 import type { BillRepeat } from "@/lib/bills/bill-repeat";
 import { formatOrdinal } from "@/lib/formatters";
 
 export const BILL_DIALOG_COPY = {
   /**
    * What the fields under Advanced will save. $0 set aside is left out, as is
-   * a due day not picked yet. `usualDay` is the day of the month a shorter
-   * month moved `due` from.
+   * a due day not picked yet. `monthEndDay` is there when a shorter month moved
+   * `due`.
    */
   advancedSummary: ({
     due,
+    monthEndDay,
     paidFrom,
     setAside,
-    usualDay,
   }: {
     due: string | undefined;
+    monthEndDay: MonthEndDueDay | undefined;
     paidFrom: string | undefined;
     setAside: string | undefined;
-    usualDay: number | undefined;
   }) =>
     [
       due === undefined
         ? undefined
-        : usualDay === undefined
+        : monthEndDay === undefined
           ? `Due ${due}`
-          : `Due ${due} (normally the ${formatOrdinal(usualDay)})`,
+          : monthEndDay.kind === "kept"
+            ? `Due ${due} (normally the ${formatOrdinal(monthEndDay.day)})`
+            : `Due ${due} (the ${formatOrdinal(monthEndDay.day)} from now on instead of the ${formatOrdinal(monthEndDay.from)})`,
       setAside === undefined ? undefined : `${setAside} set aside`,
       paidFrom,
     ]

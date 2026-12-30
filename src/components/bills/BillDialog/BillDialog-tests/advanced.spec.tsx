@@ -76,18 +76,18 @@ const summary = () =>
   document.getElementById(advanced().getAttribute("aria-describedby") ?? "")
     ?.textContent;
 
-const summaryOf = (parts: {
-  due?: string;
-  paidFrom?: string;
-  setAside?: string;
-  usualDay?: number;
-}) =>
+type SummaryParts = Parameters<typeof BILL_DIALOG_COPY.advancedSummary>[0];
+const summaryOf = (parts: Partial<SummaryParts>) =>
   BILL_DIALOG_COPY.advancedSummary({
     due: parts.due,
+    monthEndDay: parts.monthEndDay,
     paidFrom: parts.paidFrom,
     setAside: parts.setAside,
-    usualDay: parts.usualDay,
   });
+
+/** Whether a field is out of the section, or in it and open. */
+const isShown = (label: string) =>
+  screen.getByLabelText(label).closest("[hidden]") === null;
 
 describe("BillDialog — Advanced (#1349)", () => {
   it.each([
@@ -132,7 +132,28 @@ describe("BillDialog — Advanced (#1349)", () => {
     } as const;
     render(dialog({ bill: { ...rent, cadence } }));
     expect(summary()).toBe(
-      summaryOf({ due: "Feb 28", paidFrom: PAID_FROM_THRIFT, usualDay: 31 }),
+      summaryOf({
+        due: "Feb 28",
+        monthEndDay: { day: 31, kind: "kept" },
+        paidFrom: PAID_FROM_THRIFT,
+      }),
+    );
+  });
+
+  it("says when changing to monthly moves the day for good", () => {
+    const cadence = {
+      anchorOn: "2026-08-31",
+      every: 6,
+      unit: "month",
+    } as const;
+    render(dialog({ bill: { ...rent, cadence } }));
+    fill(BILL_DIALOG_COPY.repeatLabel, "month");
+    expect(summary()).toBe(
+      summaryOf({
+        due: "Feb 28",
+        monthEndDay: { day: 28, from: 31, kind: "moved" },
+        paidFrom: PAID_FROM_THRIFT,
+      }),
     );
   });
 
@@ -192,6 +213,27 @@ describe("BillDialog — Advanced (#1349)", () => {
     expect(
       screen.getByText(FORM_ERRORS_COPY.requiredField({ field: NEXT_DUE })),
     ).toBeDefined();
+    expect(isOpen()).toBe(true);
+  });
+
+  it("opens on a half-typed day inside, rather than saving the default", () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(dialog({ onSubmit }));
+    fill(BILL_DIALOG_COPY.nameLabel, "Rent");
+    fill(BILL_DIALOG_COPY.amountLabel, "100");
+    openAdvanced();
+    Object.defineProperty(
+      screen.getByLabelText(NEXT_DUE_OPTIONAL),
+      "validity",
+      { value: { badInput: true } },
+    );
+    openAdvanced();
+    fireEvent.click(
+      screen.getByRole("button", { name: BILL_DIALOG_COPY.createButton }),
+    );
+    expect(screen.getByText(BILL_DIALOG_COPY.nextDueInvalid)).toBeDefined();
+    expect(isOpen()).toBe(true);
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("stays collapsed on an error outside it", () => {
@@ -206,9 +248,9 @@ describe("BillDialog — Advanced (#1349)", () => {
 describe("BillDialog — where Next due is (#1349)", () => {
   it("is under Advanced for a monthly Bill", () => {
     render(dialog());
-    expect(screen.queryByLabelText(NEXT_DUE_OPTIONAL)).toBeNull();
+    expect(isShown(NEXT_DUE_OPTIONAL)).toBe(false);
     openAdvanced();
-    expect(screen.getByLabelText(NEXT_DUE_OPTIONAL)).toBeDefined();
+    expect(isShown(NEXT_DUE_OPTIONAL)).toBe(true);
   });
 
   it("is a required field beside Repeats for any other", () => {
@@ -246,12 +288,8 @@ describe("BillDialog — where Next due is (#1349)", () => {
 
   it("keeps Paid from under Advanced either way", () => {
     render(dialog({ bill: phone }));
-    expect(
-      screen.queryByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
-    ).toBeNull();
+    expect(isShown(EXPENSE_PAID_FROM_FIELD_COPY.label)).toBe(false);
     openAdvanced();
-    expect(
-      screen.getByLabelText(EXPENSE_PAID_FROM_FIELD_COPY.label),
-    ).toBeDefined();
+    expect(isShown(EXPENSE_PAID_FROM_FIELD_COPY.label)).toBe(true);
   });
 });

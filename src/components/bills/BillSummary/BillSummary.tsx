@@ -19,7 +19,8 @@ export interface BillSummaryProps {
 }
 
 /**
- * A Bill's next payment, amount, schedule, what it holds and what pays it.
+ * A Bill's next payment, amount, schedule, average monthly cost, what it
+ * holds and what pays it.
  * The Bill's own page shows it, so the page has all that its list row has.
  */
 export function BillSummary({

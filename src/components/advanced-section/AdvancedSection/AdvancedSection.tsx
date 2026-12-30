@@ -10,18 +10,22 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
-export interface AdvancedSectionProps {
-  /** A field inside has a value: the section opens, and stays open. */
-  hasValue: boolean;
+export type AdvancedSectionProps = {
   /** A field inside has an error: the section can't close, so it's seen. */
   hasError: boolean;
-  /**
-   * What the fields inside will save, shown while it is collapsed. A form
-   * that gives one leaves `hasValue` false: the line shows a value instead.
-   */
-  summary?: string;
   children: ReactNode;
-}
+} & (
+  | {
+      /** A field inside has a value: the section opens, and stays open. */
+      hasValue: boolean;
+      summary?: undefined;
+    }
+  | {
+      hasValue?: undefined;
+      /** What the fields inside will save, shown while it is collapsed. */
+      summary: string;
+    }
+);
 
 /**
  * A form's "Advanced" settings, collapsed unless one of them has something
@@ -30,11 +34,12 @@ export interface AdvancedSectionProps {
  * leaves it open; it can still be closed by hand, unless a field in it has
  * an error. An error opens it too, and fixing the error leaves it open. With
  * a `summary` it stays collapsed over its values and says them instead, as
- * the Bill dialog's does (#1349). A form's add and edit dialogs share it, so
+ * the Bill dialog's does (#1349), and the fields stay in the page while
+ * hidden, so a half-typed date is kept and can still be refused. A form's add and edit dialogs share it, so
  * the two lay out alike (#1101).
  */
 export function AdvancedSection({
-  hasValue,
+  hasValue = false,
   hasError,
   summary,
   children,
@@ -73,7 +78,10 @@ export function AdvancedSection({
           </p>
         )}
       </div>
-      <CollapsibleContent className="flex flex-col gap-4">
+      <CollapsibleContent
+        keepMounted={summary !== undefined}
+        className="flex flex-col gap-4"
+      >
         {children}
       </CollapsibleContent>
     </Collapsible>
