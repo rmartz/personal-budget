@@ -92,10 +92,10 @@ Good to know:
   Primary unchosen. On `/bills` add two monthly varying Bills to Home, paid from
   your Primary account: Gas, $2,000, first due on the 5th of next month, and
   Internet, $50, on the 8th. On `/accounts` set Pursue Checking's reserve to
-  $1,500. On `/reconcile` keep Pursue Checking's balance, and enter Thrift
-  Checking 2,000 and Alley Savings 20,000. Changing Gas to 6 makes Thrift
-  Checking Primary: Rent then stops naming it, the Bills that name no account
-  are counted from the day its balance was entered, and no row moves.
+  $1,500. On `/reconcile` go to next month, where both Bills can be edited, and
+  enter Pursue Checking 3,200, Thrift Checking 2,000, Alley Savings 20,000 and 0
+  for each card balance. Changing Gas to 6 makes Thrift Checking Primary: Rent
+  stops naming it, and no row moves.
 - **To see Earlier Bills on `/reconcile`,** go to next month and enter a balance
   there, with a Bill due before the 1st.
 - **To see a Bill's payment post without waiting,** give the Bill a first due
