@@ -56,7 +56,10 @@ export interface CountedBills {
   primaryAccountId?: string;
 }
 
-export type CountedBillsInputs = Pick<
+/** `earlyBills` can't be left out: without it, the early Bills held go missing. */
+export type CountedBillsInputs = {
+  earlyBills: ReconciliationInputs["earlyBills"];
+} & Pick<
   ReconciliationInputs,
   | "accountBalances"
   | "accounts"
@@ -65,7 +68,6 @@ export type CountedBillsInputs = Pick<
   | "cards"
   | "cashEnteredOn"
   | "chosenPrimaryAccountId"
-  | "earlyBills"
   | "nearbyBillPayments"
   | "paidBillPayments"
 >;

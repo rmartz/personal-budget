@@ -13,9 +13,9 @@ import { withIdentity } from "@/server/http/with-identity";
  * `nearbyBillPayments` (#1360). Deposits it doesn't count yet are in
  * `scheduledDeposits`, with what they add to each Ledger's cash in
  * `scheduledCash`. `earlyBills` has the payments from before the month that its
- * balances still hold, with what their Ledgers cover. `enteredEarlier` has the counts for balances entered before
- * a deposit's day (#1359), or before the day after a Bill payment due before
- * the month.
+ * balances still hold, with what their Ledgers cover. `enteredEarlier` has the
+ * counts for balances entered before a deposit's day (#1359), or before the day
+ * after a Bill payment due before the month.
  */
 export const GET = withIdentity(async (uid, request) => {
   const month = request.nextUrl.searchParams.get("month") ?? "";

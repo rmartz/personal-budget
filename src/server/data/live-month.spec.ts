@@ -250,6 +250,53 @@ describe("deriveLiveMonth — a Bill due just after the month (#1360)", () => {
   });
 });
 
+describe("deriveLiveMonth — a Bill due just before the month (#1360)", () => {
+  /** Rent due October 30, in a November whose balance was entered on October 28. */
+  const openedEarly = {
+    budgetLedgerTransactions: {
+      everyday: {
+        pay: {
+          amount: 3000,
+          createdAt: "2026-10-01T12:00:00.000Z",
+          date: "2026-10-01",
+          description: "Pay",
+          order: "V",
+          type: "deposit",
+        },
+        "rent_2026-10-30": {
+          amount: 1800,
+          billDueOn: "2026-10-30",
+          createdAt: "2026-10-01T12:00:00.000Z",
+          date: "2026-10-30",
+          description: "Rent",
+          goalId: "rent",
+          order: "V",
+          type: "expense",
+        },
+      },
+    },
+    reconciliationAccounts: {
+      checking: { name: "Pursue Checking", tier: "short-term" },
+    },
+    reconciliations: {
+      [NOVEMBER]: {
+        accountBalances: { checking: 3000 },
+        accountBalancesEnteredOn: { checking: "2026-10-28" },
+      },
+    },
+  };
+
+  // A closed month keeps this list, and never works it out again.
+  it("lists the one the result holds", async () => {
+    useUser(openedEarly);
+    const { bills, outcome } = await deriveNovember();
+    expect(outcome.result?.nearbyBills?.held).toEqual([
+      { amount: 1800, id: "rent_2026-10-30" },
+    ]);
+    expect(bills.nearby.map(({ id }) => id)).toEqual(["rent_2026-10-30"]);
+  });
+});
+
 describe("deriveLiveMonth — deposits scheduled for Ledgers (#1359)", () => {
   const novemberEnteredOn = (enteredOn: string) => ({
     budgetLedgerTransactions: {

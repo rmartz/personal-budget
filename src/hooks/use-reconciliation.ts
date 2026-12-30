@@ -146,8 +146,12 @@ export function useReconciliation(
 
   // From the same counting as the outcome, so the page lists what it held.
   const { bills, nearbyBills } = useMemo(
-    () => listedBills(countedBills(inputs), inputs.accounts),
-    [inputs],
+    () =>
+      listedBills(
+        countedBills({ ...inputs, earlyBills: counts?.earlyBills }),
+        inputs.accounts,
+      ),
+    [counts, inputs],
   );
 
   const primaryAccountId =

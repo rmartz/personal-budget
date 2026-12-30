@@ -53,8 +53,8 @@ own Bills (`nearbyBillPayments`, #1360):
 
 Each is on the account that pays it, listed apart from the month's own, with the same Paid box. One
 charged to a credit card is never held. Holding one never changes which account is inferred as
-Primary (`inferredPrimaryId`). With no Everyday account, a smaller buy or a payment that has
-already left can, as they change the cash itself.
+Primary (`inferredPrimaryId`). With no Everyday account, Primary can still change when a buy is
+smaller or a payment has already left, since those change the cash itself.
 
 - **One due before the month comes before the month's own Bills**, as far as its Ledger's cash
   covers it on its due day (`coverEarlyBills`). That part is held in full, and the Ledgers' figures
@@ -92,7 +92,7 @@ already left can, as they change the cash itself.
   due day.
 - **The next month can overstate what is unallocated** (#1368). When this month's buy is made
   smaller to keep the cash for a Bill, the holdings end the month behind what the Ledgers count as
-  invested. Balanced and Conservative ignore that the next month, and recommend the Ledger's whole
+  invested. The next month, Balanced and Conservative ignore that and recommend the Ledger's whole
   sale for the Bill. For example, $4,500 deposited with a $500 cap, a $2,000 Bill due on the 1st
   and $5,000 in the accounts: this month buys $3,000 instead of $4,000, and the next recommends
   selling $1,500 where $500 is enough, showing $1,500 as unallocated where only $500 is.

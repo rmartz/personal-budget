@@ -166,6 +166,7 @@ export async function deriveLiveMonth(
   const shared = {
     ...setup,
     ...entries,
+    ...counts,
     ...(chosenPrimaryAccountId !== undefined ? { chosenPrimaryAccountId } : {}),
     billPayments: ledgersInMonth.billPayments,
     nearbyBillPayments: ledgersInMonth.nearbyBillPayments,
@@ -175,7 +176,6 @@ export async function deriveLiveMonth(
       ...shared,
       estimatedHoldingBalances: holdingEstimates,
       holdings,
-      ...counts,
       posture: p,
     });
   const outcomes: Record<Posture, ReconciliationOutcome> = {
@@ -188,7 +188,7 @@ export async function deriveLiveMonth(
   const balanced = outcomes[Posture.Balanced].result;
   const conservative = outcomes[Posture.Conservative].result;
   return {
-    bills: countedBills(shared),
+    bills: countedBills({ ...shared, earlyBills: counts.earlyBills }),
     entries,
     hasCashAccounts: setup.accounts.length > 0,
     holdingEstimates,

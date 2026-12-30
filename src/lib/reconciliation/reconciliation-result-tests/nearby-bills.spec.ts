@@ -109,6 +109,22 @@ describe("calculateReconciliation — a nearby Bill and an inferred Primary (#13
     ).toBe("mm");
   });
 
+  it("never moves it for one due before the month", () => {
+    // The Ledger held $3,000, and its figures count the $2,000 as spent.
+    expect(
+      resultOf({
+        accountBalances: { mm: 1000, savings: 2000 },
+        accounts: [{ ...savings, targetFloat: 1500 }, moneyMarket],
+        billPayments: [],
+        earlyBills: { rent: 2000 },
+        ledgers: homeWith(1000),
+        nearbyBillPayments: [
+          { ...makeNearby("rent", 2000, "2026-11-30"), due: "before" },
+        ],
+      }).primaryAccountId,
+    ).toBe("mm");
+  });
+
   it("keeps it where following the plan leaves nothing more to move", () => {
     // The largest balance is Savings, but the highest target is not.
     const planFrom = (accountBalances: Record<string, number>) =>

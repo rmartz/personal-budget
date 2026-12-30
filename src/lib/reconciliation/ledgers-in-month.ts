@@ -68,9 +68,9 @@ export interface LedgersInMonth extends LedgerCounts {
 
 /**
  * The day the oldest of the month's cash balances was entered. A Bill payment
- * from before the month dated on it or later is held (`earlyBills`), and a deposit
+ * from before the month dated on it or later is held (`earlyBills`). A deposit
  * dated after it may not be in the accounts yet, and nothing says which one it
- * goes into, so it stays scheduled until every balance is newer (#1359).
+ * goes into, so the deposit stays scheduled until every balance is newer (#1359).
  * Undefined with no balance, or one whose day isn't known.
  */
 export function oldestEntryDay({

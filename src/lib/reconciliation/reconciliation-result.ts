@@ -52,8 +52,10 @@ import { toCents } from "@/lib/reconciliation/to-cents";
  * Everyday's target until it counts as paid (#1352), and the ledgers'
  * figures count it as paid either way, so the two never keep the same dollar.
  * A held one still at its Bill's estimate is listed in `estimatedExpenseIds`.
- * Those due just outside the month are held as far as the cash goes, and never
- * add to a sale or a gap (`nearbyClaims`, #1360).
+ * Those due just outside the month are held too (#1360). What its Ledger covered
+ * of one due before the month counts like the month's own Bills
+ * (`coveredExpenses`). The rest is held as far as the cash goes, and never adds
+ * to a sale or a gap (`nearbyClaims`).
  *
  * The investment margin compares the holdings' actual balances, less this
  * month's contributions, with the ledgers' investment portions at the month's
@@ -71,7 +73,7 @@ export function calculateReconciliation(
   const { enteredHoldings, estimatedHoldings, holdingBalances } =
     countedHoldings(inputs);
   const completeness = checkDataCompleteness({ accountBalances, accounts });
-  const bills = countedBills(inputs);
+  const bills = countedBills({ ...inputs, earlyBills: inputs.earlyBills });
   const held = heldPayments(bills);
   const estimatedExpenseIds = heldPayments({
     payments: [...bills.payments, ...bills.nearby],
