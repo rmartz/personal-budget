@@ -60,10 +60,10 @@ export function ReconcileBillRow({
       <div className="flex items-center gap-3 sm:col-start-3 sm:row-span-2 sm:row-start-1">
         {amountOf(first)}
       </div>
-      <div className="sm:col-start-2 sm:row-span-2 sm:row-start-1">
+      <div className="sm:col-start-2 sm:row-start-1 sm:self-end">
         {paidBoxOf(first)}
       </div>
-      <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-1 sm:self-start">
+      <div className="col-span-2 min-w-0 sm:col-start-1 sm:self-start">
         <ReconcileBillDetail
           parts={[formatCalendarDayNoYear(first.date), ledgerName, accountName]}
         />
