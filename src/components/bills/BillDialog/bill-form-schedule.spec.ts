@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  defaultFirstDue,
   formCadence,
   loadedSchedule,
   monthEndDueDay,
   type ScheduleForm,
 } from "@/components/bills/BillDialog/bill-form-schedule";
-import type { BillRepeat } from "@/lib/bills/bill-repeat";
+import { BILL_REPEATS, type BillRepeat } from "@/lib/bills/bill-repeat";
 import type { CalendarDay } from "@/lib/dates";
 import { type Cadence, nextDueDay } from "@/lib/schedule";
 
@@ -38,6 +39,39 @@ describe("formCadence (#1291)", () => {
     expect(formCadence({ ...newForm, repeat: "twiceMonthly" })).toMatchObject({
       secondDay: 15,
     });
+  });
+});
+
+describe("defaultFirstDue (#1346)", () => {
+  it("is the 1st of next month on a new monthly Bill", () => {
+    expect(defaultFirstDue({ repeat: "month" }, "2027-01-10")).toBe(
+      "2027-02-01",
+    );
+  });
+
+  it("is next month's even on the 1st", () => {
+    expect(defaultFirstDue({ repeat: "month" }, "2027-01-01")).toBe(
+      "2027-02-01",
+    );
+  });
+
+  it("goes into the next year", () => {
+    expect(defaultFirstDue({ repeat: "month" }, "2026-12-29")).toBe(
+      "2027-01-01",
+    );
+  });
+
+  it.each(BILL_REPEATS.filter((repeat) => repeat !== "month"))(
+    "leaves the day to be picked for %s",
+    (repeat) => {
+      expect(defaultFirstDue({ repeat }, "2027-01-10")).toBeUndefined();
+    },
+  );
+
+  it("leaves an edited monthly Bill's day to be picked", () => {
+    expect(
+      defaultFirstDue(makeEditForm(monthEnd, february), february),
+    ).toBeUndefined();
   });
 });
 

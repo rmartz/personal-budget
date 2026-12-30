@@ -5,7 +5,10 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import type { BudgetInput } from "@/services/budgets";
 
-/** A ledger's budgets, listed ahead of its goals (#1064). */
+/**
+ * A ledger's budgets, listed ahead of its goals (#1064), and its Bills, listed
+ * apart (#1346).
+ */
 export interface SavingsGoalListBudgets {
   items: FundedBudget[];
   /** What each has spent, keyed by its id (`budgetSpentAmounts`). */

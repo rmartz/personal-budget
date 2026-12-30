@@ -4,5 +4,4 @@ export const BILL_LIST_ITEM_COPY = {
   editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
   // Read before the name, so a screen reader says "Bill: Phone".
   screenReaderPrefix: "Bill: ",
-  setAsideLabel: "set aside",
 } as const;

@@ -7,12 +7,14 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
 import { BILL_DUE_LINE_COPY } from "@/components/bills/BillDueLine/BillDueLine.copy";
 import {
   BILLS_VIEW_COPY as COPY,
   BillsView,
   type BillsViewProps,
 } from "@/components/bills/BillsView";
+import { BILL_PAID_FROM_COPY } from "@/components/bills/copy";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 
@@ -35,7 +37,16 @@ const vet = makeBillEntry({
 
 function renderView(props: Partial<BillsViewProps> = {}) {
   const handlers = { onAdd: vi.fn(), onDelete: vi.fn(), onEdit: vi.fn() };
-  render(<BillsView bills={[insurance, rent, vet]} {...handlers} {...props} />);
+  render(
+    <BillsView
+      accounts={[]}
+      bills={[insurance, rent, vet]}
+      cards={[]}
+      today="2027-01-10"
+      {...handlers}
+      {...props}
+    />,
+  );
   return handlers;
 }
 
@@ -52,12 +63,33 @@ describe("BillsView", () => {
     ).toEqual(["/bills/vet", "/bills/insurance", "/bills/rent"]);
   });
 
-  it("gives a Bill's Ledger, next due date and amount", () => {
+  it.each([
+    ["Ledger", COPY.ledger({ name: "Pets" })],
+    ["next due date", COPY.due({ day: "Feb 10" })],
+    ["amount", "$600.00"],
+    ["paid from", BILL_PAID_FROM_COPY.primary],
+    ["period", BILL_DIALOG_COPY.repeatOptions.halfYear],
+  ])("gives a Bill's %s", (_name, text) => {
     renderView();
-    expect(rowOf("Vet Plan")).toContain("Pets");
-    expect(rowOf("Vet Plan")).toContain("Feb 10");
-    expect(rowOf("Vet Plan")).toContain("$600.00");
+    expect(rowOf("Vet Plan")).toContain(text);
   });
+
+  it("gives the year of a payment that could be taken for this year's", () => {
+    const warehouse = makeBillEntry({
+      bill: { id: "club", name: "Warehouse Club" },
+      facts: dueOn("2028-01-03"),
+    });
+    renderView({ bills: [warehouse] });
+    expect(rowOf("Warehouse Club")).toContain("Jan 3, 2028");
+  });
+
+  it.each(["accounts", "cards"])(
+    "leaves out what pays a Bill until the %s load",
+    (missing) => {
+      renderView({ [missing]: undefined });
+      expect(rowOf("Rent")).not.toContain(BILL_PAID_FROM_COPY.primary);
+    },
+  );
 
   it("marks an amount that is an estimate, and no other", () => {
     const water = makeBillEntry({

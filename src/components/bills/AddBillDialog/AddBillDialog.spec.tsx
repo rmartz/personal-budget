@@ -9,7 +9,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AddBillDialog } from "@/components/bills/AddBillDialog";
 import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
-import { todayCalendarDay } from "@/lib/dates";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 const mocks = vi.hoisted(() => ({ addBill: vi.fn(), goalsArgs: vi.fn() }));
@@ -62,14 +61,8 @@ function submit() {
   fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.nameLabel), {
     target: { value: "Vet Plan" },
   });
-  fireEvent.change(
-    screen.getByLabelText(BILL_DIALOG_COPY.estimatedAmountLabel),
-    {
-      target: { value: "40" },
-    },
-  );
-  fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.nextDueLabel), {
-    target: { value: todayCalendarDay() },
+  fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.amountLabel), {
+    target: { value: "40" },
   });
   fireEvent.click(
     screen.getByRole("button", { name: BILL_DIALOG_COPY.createButton }),

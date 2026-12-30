@@ -41,8 +41,9 @@ function fill(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
-/** A $600 Bill due every 6 months, next due in March. */
+/** A $600 Bill due every 6 months, next due in March, that varies. */
 function fillInsurance() {
+  openTab(BILL_DIALOG_COPY.variesLabel);
   fill(BILL_DIALOG_COPY.nameLabel, "Car Insurance");
   fill(BILL_DIALOG_COPY.estimatedAmountLabel, "600");
   fill(BILL_DIALOG_COPY.repeatLabel, "halfYear");
@@ -121,10 +122,11 @@ describe("BillDialog (#1291)", () => {
 
   it.each([
     BILL_DIALOG_COPY.nameLabel,
-    BILL_DIALOG_COPY.estimatedAmountLabel,
+    BILL_DIALOG_COPY.amountLabel,
     BILL_DIALOG_COPY.nextDueLabel,
   ])("requires %s", (field) => {
     renderDialog({ freeMoney: 0 });
+    fill(BILL_DIALOG_COPY.repeatLabel, "halfYear");
     submit();
     expect(
       screen.getByText(FORM_ERRORS_COPY.requiredField({ field })),
@@ -169,7 +171,6 @@ describe("BillDialog (#1291)", () => {
 
   it("says a varying Bill's amount is an estimate", () => {
     renderDialog({ freeMoney: 0 });
-    openTab(BILL_DIALOG_COPY.fixedLabel);
     openTab(BILL_DIALOG_COPY.variesLabel);
     expect(
       screen.getByText(BILL_DIALOG_COPY.estimatedAmountHint),

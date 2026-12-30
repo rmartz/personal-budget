@@ -14,7 +14,6 @@ import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
 import { BILLS_VIEW_COPY as COPY } from "@/components/bills/BillsView";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
-import { todayCalendarDay } from "@/lib/dates";
 
 const mocks = vi.hoisted(() => ({
   addBill: vi.fn(),
@@ -87,8 +86,7 @@ describe("BillsPage", () => {
     render(<BillsPage />);
     click(COPY.addButton);
     enter(BILL_DIALOG_COPY.nameLabel, "Internet");
-    enter(BILL_DIALOG_COPY.estimatedAmountLabel, "70");
-    enter(BILL_DIALOG_COPY.nextDueLabel, todayCalendarDay());
+    enter(BILL_DIALOG_COPY.amountLabel, "70");
     click(BILL_DIALOG_COPY.createButton);
     await waitFor(() => {
       expect(mocks.addBill).toHaveBeenCalledExactlyOnceWith(

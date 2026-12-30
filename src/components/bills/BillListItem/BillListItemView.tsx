@@ -63,11 +63,10 @@ export interface BillListItemViewProps {
 }
 
 /**
- * A Bill's row in a Ledger's Budgets & Goals (#1291, design section 6),
- * among the Budgets: what it has set aside, its next payment and how often
- * it repeats, with what it collects a month. Amber only when its next
- * payment would take the Ledger's cash below zero; being behind its pace
- * alone is neutral.
+ * A Bill's row on a Ledger's Bills tab (#1291, #1346): what it has set aside,
+ * its next payment and how often it repeats, with what it collects a month.
+ * Amber only when its next payment would take the Ledger's cash below zero;
+ * being behind its pace alone is neutral.
  */
 export function BillListItemView({
   bill,
@@ -150,12 +149,9 @@ export function BillListItemView({
       <td className={cn(GOALS_CELL, "text-right text-sm")}>
         <div className="flex flex-col items-end gap-1">
           <span>{formatCurrency(facts.heldAmount)}</span>
-          <span className="text-xs text-muted-foreground">
-            {COPY.setAsideLabel}
-          </span>
           {/* Nothing collected ahead yet says nothing (the owner's UAT). */}
           {facts.collectingAmount > 0 && (
-            <span className="text-xs whitespace-nowrap text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {COPY.collectingLabel({
                 amount: formatCurrency(facts.collectingAmount),
                 month: formatIsoMonthName(shiftIsoMonth(hintMonth, 1)),

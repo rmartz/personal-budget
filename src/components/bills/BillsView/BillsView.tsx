@@ -7,10 +7,17 @@ import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { BillEntry } from "@/lib/bills/bill-entry";
+import type { CalendarDay } from "@/lib/dates";
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
 export interface BillsViewProps {
+  /** For what pays each Bill; undefined until they load. */
+  accounts: ReconciliationAccount[] | undefined;
   /** Every Ledger's Bills (`listBills`). */
   bills: BillEntry[];
+  /** Undefined until they load. */
+  cards: CreditCard[] | undefined;
   /** The Bills failed to load. */
   hasError?: boolean;
   /** The Bills are still loading. */
@@ -19,16 +26,21 @@ export interface BillsViewProps {
   onAdd?: () => void;
   onDelete: (entry: BillEntry) => void;
   onEdit: (entry: BillEntry) => void;
+  /** Whether a due day needs its year is told from it. */
+  today: CalendarDay;
 }
 
 /** Every Ledger's Bills in one list (#1291), by next due date. */
 export function BillsView({
+  accounts,
   bills,
+  cards,
   hasError = false,
   isLoading = false,
   onAdd,
   onDelete,
   onEdit,
+  today,
 }: BillsViewProps) {
   const isReady = !isLoading && !hasError;
   const swipeRow = useSwipeOpenRow();
@@ -72,6 +84,8 @@ export function BillsView({
             {byNextDue.map((entry) => (
               <BillsViewRow
                 key={entry.bill.id}
+                accounts={accounts}
+                cards={cards}
                 entry={entry}
                 onDelete={() => {
                   onDelete(entry);
@@ -80,6 +94,7 @@ export function BillsView({
                   onEdit(entry);
                 }}
                 swipe={swipeRow(entry.bill.id)}
+                today={today}
               />
             ))}
           </ul>

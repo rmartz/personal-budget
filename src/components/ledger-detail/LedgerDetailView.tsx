@@ -9,17 +9,18 @@ import {
   ledgerBudgetsList,
   type LedgerDetailBills,
 } from "@/components/ledger-detail/ledger-budgets-list";
+import type { LedgerTab } from "@/components/ledger-detail/ledger-tab";
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
 import { LedgerNextSteps } from "@/components/ledger-detail/LedgerNextSteps";
 import { LedgerSummaryCards } from "@/components/ledger-detail/LedgerSummaryCards";
 import type { LoadState } from "@/components/ledger-detail/load-state";
 import { StartingBalancePrompt } from "@/components/ledger-detail/StartingBalancePrompt";
+import { unusedRecordIds } from "@/components/ledger-detail/unused-record-ids";
 import { LedgerTransactionListView } from "@/components/ledger-transactions";
 import { EditLedgerDialog } from "@/components/ledgers";
 import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoalDialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { recordsNamedIn } from "@/lib/budgets/budget-removal";
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
@@ -28,7 +29,6 @@ import {
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { formatCurrency } from "@/lib/formatters";
-import { mayRemoveBudget, removesOutrightWhenNew } from "@/lib/goal-delete";
 import { closingPurchaseOf } from "@/lib/goal-reopen";
 import type { GoalEtas } from "@/lib/ledger-goal-etas";
 import { cashCapHistory } from "@/lib/ledgers/cash-cap-history";
@@ -94,6 +94,10 @@ export interface LedgerDetailViewProps {
   onLoadAlreadySaved?: LoadAlreadySaved;
   onReorderGoal: (goalId: string, order: readonly string[]) => Promise<void>;
   onEditBudget: (id: string, data: BudgetInput) => Promise<void>;
+  /** The tab the URL names, Budgets & Goals or Bills (#1346), if any. */
+  tab?: LedgerTab;
+  /** Called with the tab the user picks; the page puts it in the URL. */
+  onTabChange?: (tab: LedgerTab) => void;
   /** Adding and editing its Bills (#1291); without it, no Add bill. */
   bills?: LedgerDetailBills;
 }
@@ -127,6 +131,8 @@ export function LedgerDetailView({
   onLoadAlreadySaved,
   onReorderGoal,
   onEditBudget,
+  tab,
+  onTabChange,
   bills,
 }: LedgerDetailViewProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -139,21 +145,15 @@ export function LedgerDetailView({
   const posted = postedTransactions(transactions, postedThrough);
   const openGoals = savingsGoals.filter(isGoalOpen);
   const openBudgets = budgets.filter(isGoalOpen);
-  // Which budgets, and goals with money already saved (#849), deleting
-  // removes outright, as `deleteLedgerRecord` decides: only once every
-  // transaction and record was read (`available`).
-  const named = recordsNamedIn(transactions);
-  const unusedBudgetIds = new Set(
+  // Only once every transaction and record was read (`available`).
+  const unusedBudgetIds =
     transactionsState === "ready" && available !== undefined
-      ? [...openBudgets, ...openGoals]
-          .filter(
-            (record) =>
-              removesOutrightWhenNew(record) &&
-              mayRemoveBudget(record, named, movedOutThrough, new Date()),
-          )
-          .map(({ id }) => id)
-      : [],
-  );
+      ? unusedRecordIds(
+          [...openBudgets, ...openGoals],
+          transactions,
+          movedOutThrough,
+        )
+      : new Set<string>();
   const showSplit = ledger !== undefined && hasInvestmentSplit(ledger);
   const capHistory =
     ledger === undefined ? undefined : cashCapHistory(ledger, transactions);
@@ -346,6 +346,8 @@ export function LedgerDetailView({
             onEditGoal={onEditGoal}
             onLoadAlreadySaved={onLoadAlreadySaved}
             onReorderGoal={onReorderGoal}
+            tab={tab}
+            onTabChange={onTabChange}
           />
 
           {showTransactions && (

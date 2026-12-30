@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BILL_DELETE_DIALOG_COPY } from "@/components/bills/BillDeleteDialog";
 import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
@@ -18,7 +18,14 @@ import type { BillRowFacts } from "@/lib/bills/bill-row";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 
 stubSwipeActionsWidth(160);
-afterEach(cleanup);
+// Whether a due day shows its year is told from today.
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2027-01-10T12:00:00"), toFake: ["Date"] });
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 function makeBill(overrides: Partial<FundedBudget> = {}): FundedBudget {
   return {

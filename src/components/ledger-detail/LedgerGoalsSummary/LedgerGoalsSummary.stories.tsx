@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
+import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 function makeGoal(
@@ -29,6 +30,8 @@ const goals = [
   makeGoal("laptop", "New laptop", 4, 0),
   makeGoal("couch", "New couch", 5, 0),
 ];
+
+const insurance = makeBillEntry();
 
 const meta: Meta<typeof LedgerGoalsSummary> = {
   component: LedgerGoalsSummary,
@@ -82,5 +85,28 @@ export const WithAddBill: Story = {
     openGoals: goals.slice(0, 3),
     // eslint-disable-next-line @typescript-eslint/no-empty-function
     onAddBill: () => {},
+  },
+};
+
+/** Bills on their own tab, marked as one would overdraw the ledger (#1346). */
+export const BillsTab: Story = {
+  args: {
+    openGoals: goals.slice(0, 3),
+    tab: "bills",
+    budgets: {
+      bills: {
+        accounts: [],
+        cards: [],
+        facts: new Map([
+          [insurance.bill.id, { ...insurance.facts, overdraws: true }],
+        ]),
+        hintMonth: "2027-01",
+        onEdit: () => Promise.resolve(),
+      },
+      items: [insurance.bill],
+      onEdit: () => Promise.resolve(),
+      spent: {},
+      spentThisMonth: {},
+    },
   },
 };

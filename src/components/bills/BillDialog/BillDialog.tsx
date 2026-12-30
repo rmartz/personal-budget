@@ -10,7 +10,10 @@ import {
   BillLedgerField,
 } from "@/components/bills/BillDialog/BillLedgerField";
 import { BillNameAmountFields } from "@/components/bills/BillDialog/BillNameAmountFields";
-import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
+import {
+  BillScheduleFields,
+  nextDueFieldId,
+} from "@/components/bills/BillDialog/BillScheduleFields";
 import { useBillForm } from "@/components/bills/BillDialog/use-bill-form";
 import { fundingText } from "@/components/bills/funding-text";
 import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
@@ -75,6 +78,7 @@ export function BillDialog({
   const isEdit = bill !== undefined;
   const baseId = useId();
   const {
+    defaultDue,
     errors,
     form,
     handleOpenChange,
@@ -112,7 +116,12 @@ export function BillDialog({
           className="flex flex-col gap-4 py-2"
           onSubmit={(e) => {
             e.preventDefault();
-            void handleSubmit();
+            const nextDue = e.currentTarget.elements.namedItem(
+              nextDueFieldId(baseId),
+            );
+            void handleSubmit(
+              nextDue instanceof HTMLInputElement && nextDue.validity.badInput,
+            );
           }}
         >
           {ledgerChoice !== undefined && (
@@ -148,6 +157,7 @@ export function BillDialog({
             idPrefix={baseId}
             repeat={form.repeat}
             firstDue={form.firstDue}
+            defaultFirstDue={defaultDue}
             monthEndDay={monthEndDueDay(form)}
             secondDay={form.secondDay}
             firstDueError={errors.firstDue}

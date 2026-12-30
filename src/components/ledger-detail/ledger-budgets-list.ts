@@ -1,6 +1,6 @@
 /**
- * The Ledger page's Budgets & Goals list of budgets, Bills among them
- * (#1064, #1291): what each has spent, and each Bill's row facts.
+ * The budgets a Ledger's page lists, its Bills among them, on two tabs
+ * (#1064, #1291, #1346): what each has spent, and each Bill's row facts.
  */
 import type {
   SavingsGoalListBills,

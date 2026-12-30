@@ -5,6 +5,8 @@ import Link from "next/link";
 
 import { BILL_DUE_LINE_COPY } from "@/components/bills/BillDueLine/BillDueLine.copy";
 import { BILLS_VIEW_COPY as COPY } from "@/components/bills/BillsView/BillsView.copy";
+import { paidFromText } from "@/components/bills/paid-from-text";
+import { repeatText } from "@/components/bills/repeat-text";
 import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
 import { HOVER_ROW_ACTIONS_PANEL } from "@/components/row-actions/hover-row-actions";
 import { RowChevron } from "@/components/row-chevron/RowChevron";
@@ -16,33 +18,52 @@ import {
 } from "@/components/swipe-reveal/SwipeReveal";
 import { Button } from "@/components/ui/button";
 import type { BillEntry } from "@/lib/bills/bill-entry";
-import { formatCalendarDayNoYear } from "@/lib/dates";
+import { type CalendarDay, formatCalendarDayNear } from "@/lib/dates";
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 export interface BillsViewRowProps {
+  /** Undefined until they load. */
+  accounts: ReconciliationAccount[] | undefined;
+  /** Undefined until they load. */
+  cards: CreditCard[] | undefined;
   entry: BillEntry;
   onDelete: () => void;
   onEdit: () => void;
   swipe: SwipeOpenRowProps;
+  today: CalendarDay;
 }
 
 /**
- * A Bill in the Bills list: its name, Ledger, next due date and amount, on one
- * line where there is room and two on a phone. Everything else is on its own
- * page. Its name link stretches over the row, so a tap anywhere opens it. Edit
- * and Delete show on hover, or by a left swipe on a touch screen.
+ * A Bill in the Bills list: its name, next due date and amount, then its
+ * Ledger, how often it repeats and what pays it. That is two lines, or three
+ * on a phone, where the due date sits under the amount. Everything else is on
+ * its own page. Its name link stretches over the row, so a tap anywhere opens
+ * it. Edit and Delete show on hover, or by a left swipe on a touch screen.
  */
 export function BillsViewRow({
+  accounts,
+  cards,
   entry,
   onDelete,
   onEdit,
   swipe,
+  today,
 }: BillsViewRowProps) {
   const { bill, facts, ledgerName } = entry;
   const { id, name } = bill;
   const { amount, dueOn, estimated } = facts.nextPayment;
-  const day = formatCalendarDayNoYear(dueOn);
+  const dueText = COPY.due({ day: formatCalendarDayNear(dueOn, today) });
+  const schedule = COPY.schedule({
+    // Until both load, a named account would read as the Primary.
+    paidFrom:
+      accounts === undefined || cards === undefined
+        ? undefined
+        : paidFromText(bill, accounts, cards),
+    repeat: repeatText(bill),
+  });
   const due = facts.overdraws ? (
     // Above the row's stretched link, so its warning can be opened.
     <span className="relative z-10">
@@ -50,42 +71,47 @@ export function BillsViewRow({
         variant="warning"
         label={BILL_DUE_LINE_COPY.overdrawsWarning}
       >
-        <span className="text-amber-700 dark:text-amber-400">{day}</span>
+        <span className="text-amber-700 dark:text-amber-400">{dueText}</span>
       </InfoTooltip>
     </span>
   ) : (
-    <span>{day}</span>
+    <span>{dueText}</span>
   );
   return (
     <li>
       <SwipeReveal actions={editDeleteActions({ onDelete, onEdit })} {...swipe}>
         <div className="group relative flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted/30">
-          <div className="min-w-0 flex-1">
-            <Link
-              href={`/bills/${id}`}
-              className="font-medium wrap-anywhere after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-            >
-              {name}
-            </Link>
-            <div className="flex gap-1 text-xs text-muted-foreground sm:hidden">
-              {due}
-              <span className="min-w-0 truncate">· {ledgerName}</span>
+          <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_8.5rem_6.5rem]">
+            <div className="truncate">
+              <Link
+                href={`/bills/${id}`}
+                className="font-medium after:absolute after:inset-0 hover:underline focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+              >
+                {name}
+              </Link>
             </div>
+            <span className="col-start-2 row-start-2 text-right text-xs/5 whitespace-nowrap text-muted-foreground sm:row-start-1 sm:text-left sm:text-sm">
+              {due}
+            </span>
+            <span className="col-start-2 row-start-1 text-right whitespace-nowrap sm:col-start-3">
+              {estimated && (
+                <span className="mr-1 text-xs text-muted-foreground">
+                  {COPY.estimatedMarker}
+                </span>
+              )}
+              {formatCurrency(amount)}
+            </span>
+            <span className="col-start-1 row-start-2 truncate text-xs/5 text-muted-foreground sm:col-span-full">
+              {COPY.ledger({ name: ledgerName })}
+              {schedule !== "" && (
+                <span className="hidden sm:inline"> · {schedule}</span>
+              )}
+            </span>
+            {/* A phone has no room for it beside the due date. */}
+            <span className="col-span-full row-start-3 truncate text-xs text-muted-foreground sm:hidden">
+              {schedule}
+            </span>
           </div>
-          <span className="hidden w-36 truncate text-muted-foreground sm:block">
-            {ledgerName}
-          </span>
-          <span className="hidden w-20 text-muted-foreground sm:block">
-            {due}
-          </span>
-          <span className="w-28 shrink-0 text-right whitespace-nowrap">
-            {estimated && (
-              <span className="mr-1 text-xs text-muted-foreground">
-                {COPY.estimatedMarker}
-              </span>
-            )}
-            {formatCurrency(amount)}
-          </span>
           <RowChevron />
           <div
             className={cn(

@@ -1,7 +1,7 @@
 /**
- * What a Bill's row in a Ledger's Budgets & Goals shows (#1291, design
- * sections 4a and 6), from its replayed funding and the Ledger's
- * transactions, scheduled ones included.
+ * What a Bill's row on a Ledger's page shows (#1291, design sections 4a and
+ * 6), from its replayed funding and the Ledger's transactions, scheduled ones
+ * included.
  */
 import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
