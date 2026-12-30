@@ -81,7 +81,7 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
   began. A Budget adds its monthly amount, or its steady one with a cadence, even at its carryover
   cap; one saved with neither is left out. Deposits never move a target. Next month's keeps its
   value when the month turns, unless a Bill's month ended short (the next one then makes up what is
-  missing) or its amount changed after a payment (#1362). Neither line shows while a record of the
+  missing) or its amount changed after a payment (#1321). Neither line shows while a record of the
   Ledger can't be read.
 - **What a Bill held when the month began** (`monthStartTracker`) is recorded by the replay,
   plus an opening taken since and less what a lowered cap gave back, and a Bill's row, its Edit dialog and its target
