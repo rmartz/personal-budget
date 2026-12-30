@@ -46,7 +46,6 @@ function sampleBill({
           name,
         }),
         accountId: "pursue",
-        isBalanceOutdated: false,
         isPaid: date < balanceEnteredOn,
         isPaidByEntryDay: date < balanceEnteredOn,
       };

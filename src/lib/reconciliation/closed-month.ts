@@ -89,10 +89,10 @@ function paymentRow({
   date,
   estimated,
   id,
-  isBalanceOutdated,
   isPaid,
   ledgerId,
   name,
+  outdatedAccountId,
 }: PlacedBillPayment): ClosedMonthExpenseRow {
   return {
     amount,
@@ -103,6 +103,6 @@ function paymentRow({
     ledgerId,
     name,
     ...(isPaid ? { paid: true as const } : {}),
-    ...(isPaid && isBalanceOutdated ? { held: true as const } : {}),
+    ...(outdatedAccountId !== undefined ? { held: true as const } : {}),
   };
 }

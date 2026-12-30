@@ -25,16 +25,19 @@ import {
 /**
  * A correction to whether a Bill payment counts as paid (#1352). Paid is for
  * good: money that has left stays gone. `paidOn` is the user's day they said so
- * (#1384): a balance from before it may still have the money, so the cash stays
- * held until that account's balance is entered on that day or later. `true` is
- * paid from before that day was kept, and holds nothing. Not paid says only that one
- * balance still had the money in it, the one of `accountId` entered on
- * `enteredOn`, so it lapses once that account's balance is entered on a later
- * day (and, if another account pays the Bill by then, that one's too).
+ * and `accountId` the account that paid it then (#1384): a balance of that
+ * account from before it may still have the money, so the cash stays held until
+ * it is entered on that day or later. `true` is paid from before these were
+ * kept, and holds nothing. Not paid says only that one balance still had the
+ * money in it, the one of `accountId` entered on `enteredOn`, so it lapses once
+ * that account's balance is entered on a later day (and, if another account
+ * pays the Bill by then, that one's too).
  */
 export const billPaidMarkSchema = z.union([
   z.literal(true),
-  z.object({ paidOn: calendarDaySchema }).strict(),
+  z
+    .object({ accountId: z.string().min(1), paidOn: calendarDaySchema })
+    .strict(),
   z
     .object({ accountId: z.string().min(1), enteredOn: calendarDaySchema })
     .strict(),

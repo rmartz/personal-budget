@@ -89,7 +89,9 @@ describe("calculateReconciliation — Bills marked paid (#1352)", () => {
         monthOf({
           accountBalances: { checking },
           cashEnteredOn: { checking: enteredOn },
-          paidBillPayments: { rent: { paidOn: "2026-12-10" } },
+          paidBillPayments: {
+            rent: { accountId: "checking", paidOn: "2026-12-10" },
+          },
         }),
       ),
     ).toEqual({ cashGap: 0, unallocatedCash: 0 });
@@ -100,10 +102,57 @@ describe("calculateReconciliation — Bills marked paid (#1352)", () => {
       spare(
         monthOf({
           cashEnteredOn: { checking: "2026-12-10" },
-          paidBillPayments: { rent: { paidOn: "2026-12-10" } },
+          paidBillPayments: {
+            rent: { accountId: "checking", paidOn: "2026-12-10" },
+          },
         }),
       ),
     ).toEqual({ cashGap: 0, unallocatedCash: 1800 });
+  });
+
+  // Thrift becomes the inferred Primary, so it pays Rent from then on.
+  it.each([
+    ["Checking's older balance still has it", 5000, "2026-12-01"],
+    ["Checking's new balance is without it", 3200, "2026-12-12"],
+  ])(
+    "stays right as another account becomes Primary: %s (#1384)",
+    (_name, checking, enteredOn) => {
+      const { primaryAccountId, ...result } = monthOf({
+        accountBalances: { checking, thrift: 6000 },
+        accounts: [everyday("checking"), everyday("thrift")],
+        cashEnteredOn: { checking: enteredOn, thrift: "2026-12-10" },
+        ledgers: [
+          {
+            cashBalance: 9200,
+            investmentBalance: 0,
+            ledgerId: "home",
+            monthlyInvestmentTarget: 0,
+          },
+        ],
+        paidBillPayments: {
+          rent: { accountId: "checking", paidOn: "2026-12-10" },
+        },
+      });
+      expect(primaryAccountId).toBe("thrift");
+      expect(spare({ primaryAccountId, ...result })).toEqual({
+        cashGap: 0,
+        unallocatedCash: 0,
+      });
+    },
+  );
+
+  it("counts an estimate still held as estimated (#1384)", () => {
+    expect(
+      calculateReconciliation(
+        makeInputs({
+          accounts: [everyday("checking")],
+          billPayments: [{ ...rent, estimated: true }],
+          paidBillPayments: {
+            rent: { accountId: "checking", paidOn: "2026-12-10" },
+          },
+        }),
+      ).estimatedExpenseIds,
+    ).toEqual(["rent"]);
   });
 
   it("is short by a paid Bill whose entry day isn't known", () => {

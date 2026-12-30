@@ -46,7 +46,7 @@ export function paidMarkPaths(
 function withBoundedDay(mark: BillPaidMark, at: Date): BillPaidMark {
   if (mark === true) return true;
   return "paidOn" in mark
-    ? { paidOn: notAfterToday(mark.paidOn, at) }
+    ? { ...mark, paidOn: notAfterToday(mark.paidOn, at) }
     : { ...mark, enteredOn: notAfterToday(mark.enteredOn, at) };
 }
 

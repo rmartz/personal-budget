@@ -9,8 +9,8 @@ import {
   tierSlots,
 } from "@/lib/reconciliation/account-slots";
 import {
-  isBalanceBeforeMark,
   isMarkedPaid,
+  outdatedAccountOf,
   standsAsNotPaid,
 } from "@/lib/reconciliation/bill-paid-marks";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
@@ -25,13 +25,9 @@ import {
 export interface PlacedBillPayment extends LedgerBillPayment {
   accountId: string;
   /**
-   * It is paid, but its account's balance is from before the user said so
-   * (#1384) and may still have the money in it, so its cash stays held.
-   */
-  isBalanceOutdated: boolean;
-  /**
    * It counts as paid (#1352): the user's correction, else
-   * `isPaidByEntryDay`. No cash is held for it unless `isBalanceOutdated`.
+   * `isPaidByEntryDay`. No cash is held for it unless there is an
+   * `outdatedAccountId`.
    */
   isPaid: boolean;
   /**
@@ -39,6 +35,11 @@ export interface PlacedBillPayment extends LedgerBillPayment {
    * balance is taken to be without it.
    */
   isPaidByEntryDay: boolean;
+  /**
+   * The account whose balance is from before the user marked the payment paid
+   * (#1384) and may still have the money in it, so its cash stays held.
+   */
+  outdatedAccountId?: string;
 }
 
 export interface CountedBills {
@@ -66,10 +67,10 @@ export type CountedBillsInputs = Pick<
  * the Everyday account its Bill names, or else on the Primary account. Everyday
  * holds each in full (`heldPayments`) until it counts as paid (#1352): when it
  * is dated before the day its account's balance was entered, or when the user
- * says so. A payment marked paid stays paid, but its cash is held until its
- * account's balance is from that day or later (#1384). One marked not paid is held until
- * that account's balance is entered on a later day (`standsAsNotPaid`). One
- * dated on the entry day is held, since holding too much is safer than showing
+ * says so. A payment marked paid stays paid, but its cash is held until the
+ * balance it was marked against is entered on that day or later (#1384). One
+ * marked not paid is held until that account's balance is entered on a later
+ * day (`standsAsNotPaid`). One dated on the entry day is held, since holding too much is safer than showing
  * cash that isn't spare. The month's Ledger figures already count them all as
  * paid (`isInMonthFigures`), so Long-term never holds the same money. The day
  * the month is viewed never changes the result.
@@ -100,7 +101,8 @@ export function heldPayments({
   payments,
 }: Pick<CountedBills, "payments">): PlacedBillPayment[] {
   return payments.filter(
-    ({ isBalanceOutdated, isPaid }) => !isPaid || isBalanceOutdated,
+    ({ isPaid, outdatedAccountId }) =>
+      !isPaid || outdatedAccountId !== undefined,
   );
 }
 
@@ -130,18 +132,19 @@ function placedOn(
         ? undefined
         : cashEnteredOn[accountId];
     const mark = paidBillPayments[payment.id];
+    const outdatedAccountId = outdatedAccountOf(mark, accounts, cashEnteredOn);
     const isPaidByEntryDay =
       enteredOn !== undefined && payment.date < enteredOn;
     return [
       {
         ...payment,
         accountId,
-        isBalanceOutdated: isBalanceBeforeMark(mark, enteredOn),
         isPaid:
           isMarkedPaid(mark) ||
           (isPaidByEntryDay &&
             !standsAsNotPaid(mark, accountId, cashEnteredOn)),
         isPaidByEntryDay,
+        ...(outdatedAccountId !== undefined ? { outdatedAccountId } : {}),
       },
     ];
   });

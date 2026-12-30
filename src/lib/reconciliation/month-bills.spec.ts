@@ -21,7 +21,6 @@ function payment(
   return {
     ...makeBillPayment({ billId: name, date, id: `${name}_${date}`, name }),
     accountId: "a",
-    isBalanceOutdated: false,
     isPaid: false,
     isPaidByEntryDay: false,
     ...overrides,
@@ -65,7 +64,6 @@ describe("the Bills by account (#1352)", () => {
     payment("phone", "2027-01-19", { amount: 60.2, isPaid: true }),
     payment("gas", "2027-01-02", {
       amount: 45,
-      isBalanceOutdated: false,
       isPaid: true,
       isPaidByEntryDay: true,
     }),
@@ -79,18 +77,22 @@ describe("the Bills by account (#1352)", () => {
     });
   });
 
-  it("adds one marked since the balance was entered, and holds it (#1384)", () => {
+  it("adds up what made a balance out of date, on its own account (#1384)", () => {
     const outdated = listed([
       payment("rent", "2027-01-01", {
         amount: 1800,
-        isBalanceOutdated: true,
         isPaid: true,
         isPaidByEntryDay: true,
+        outdatedAccountId: "b",
       }),
-      payment("phone", "2027-01-05", { amount: 60, isPaid: true }),
+      payment("phone", "2027-01-05", {
+        accountId: "b",
+        amount: 60,
+        isPaid: true,
+      }),
     ]);
     expect(markedPaidByAccount(outdated)).toEqual({
-      a: { amount: 1860, isBalanceOutdated: true },
+      b: { amount: 1800, isBalanceOutdated: true },
     });
     expect(heldByAccount(outdated)).toEqual({ a: 1800 });
   });

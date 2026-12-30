@@ -2,28 +2,51 @@ import { describe, expect, it } from "vitest";
 
 import type { BillPaidMark } from "@/lib/firebase/schema/reconciliations";
 import {
-  isBalanceBeforeMark,
+  outdatedAccountOf,
   paidBoxMark,
 } from "@/lib/reconciliation/bill-paid-marks";
 
-const paidOnTheTenth: BillPaidMark = { paidOn: "2026-12-10" };
+const paidOnTheTenth: BillPaidMark = {
+  accountId: "checking",
+  paidOn: "2026-12-10",
+};
 
-describe("isBalanceBeforeMark (#1384)", () => {
-  it.each<[string, BillPaidMark | undefined, string | undefined, boolean]>([
-    ["a balance from the day before", paidOnTheTenth, "2026-12-09", true],
-    ["a balance from the same day", paidOnTheTenth, "2026-12-10", false],
-    ["a balance from a later day", paidOnTheTenth, "2026-12-11", false],
-    ["no known entry day", paidOnTheTenth, undefined, true],
-    ["a mark from before the day was kept", true, "2026-12-01", false],
-    ["no mark", undefined, "2026-12-01", false],
+describe("outdatedAccountOf (#1384)", () => {
+  const accounts = [{ id: "checking" }, { id: "thrift" }];
+
+  it.each<[string, Record<string, string>, string | undefined]>([
+    ["from the day before", { checking: "2026-12-09" }, "checking"],
+    ["from the same day", { checking: "2026-12-10" }, undefined],
+    ["from a later day", { checking: "2026-12-11" }, undefined],
+    ["with no known day", {}, "checking"],
     [
-      "a payment marked not paid",
-      { accountId: "checking", enteredOn: "2026-12-10" },
-      "2026-12-01",
-      false,
+      "older than another account's",
+      { checking: "2026-12-01", thrift: "2026-12-10" },
+      "checking",
     ],
-  ])("%s", (_name, mark, enteredOn, expected) => {
-    expect(isBalanceBeforeMark(mark, enteredOn)).toBe(expected);
+    [
+      "newer than another account's",
+      { checking: "2026-12-10", thrift: "2026-12-01" },
+      undefined,
+    ],
+  ])("goes by the balance marked against: %s", (_name, days, expected) => {
+    expect(outdatedAccountOf(paidOnTheTenth, accounts, days)).toBe(expected);
+  });
+
+  it("is none once that account is gone", () => {
+    expect(
+      outdatedAccountOf(paidOnTheTenth, [{ id: "thrift" }], {}),
+    ).toBeUndefined();
+  });
+
+  it.each<[string, BillPaidMark | undefined]>([
+    ["marked before the day was kept", true],
+    ["with no mark", undefined],
+    ["marked not paid", { accountId: "checking", enteredOn: "2026-12-10" }],
+  ])("is none for a payment %s", (_name, mark) => {
+    expect(
+      outdatedAccountOf(mark, accounts, { checking: "2026-12-01" }),
+    ).toBeUndefined();
   });
 });
 

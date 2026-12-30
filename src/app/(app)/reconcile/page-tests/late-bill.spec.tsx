@@ -294,4 +294,17 @@ describe("Rent marked Paid after the balance was entered (#1384)", () => {
     expect(await isPaid()).toBe(false);
     expect([unallocated(), outdated()]).toEqual(["$0.00", null]);
   });
+
+  it("is held when a payment its date counts as paid is unchecked and checked again", async () => {
+    db.record = {
+      accountBalances: { a1: 5000 },
+      accountBalancesEnteredOn: { a1: "2026-12-03" },
+    };
+    openOn(10);
+    expect(await isPaid()).toBe(true);
+    await togglePaid();
+    await togglePaid();
+    expect(await isPaid()).toBe(true);
+    expect([unallocated(), outdated() !== null]).toEqual(["$0.00", true]);
+  });
 });

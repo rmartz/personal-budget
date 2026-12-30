@@ -1,4 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { BillPaidMark } from "@/lib/firebase/schema/reconciliations";
 
 /** Whether the user marked a payment paid, whenever that was. */
@@ -7,21 +8,28 @@ export function isMarkedPaid(mark: BillPaidMark | undefined): boolean {
 }
 
 /**
- * Whether the balance a paid payment left is from before the user marked it
- * paid (#1384), so it may still have the money in it: until it is entered on
- * that day or later. `enteredOn` is the entry day of the account that pays it
- * now. A payment marked before the day was kept (`true`) never waits.
+ * The account whose balance may still have a paid payment's money in it
+ * (#1384): the one the payment was marked paid against, until its balance is
+ * entered on that day or later. It stays that account when another one pays
+ * the Bill by now, or entering that one's balance would free the money while
+ * this one still shows it. An account that is gone holds nothing, as its
+ * balance is no longer in the cash, and neither does a payment marked before
+ * the day was kept (`true`).
  */
-export function isBalanceBeforeMark(
+export function outdatedAccountOf(
   mark: BillPaidMark | undefined,
-  enteredOn: CalendarDay | undefined,
-): boolean {
-  return (
-    mark !== undefined &&
-    mark !== true &&
-    "paidOn" in mark &&
-    (enteredOn === undefined || enteredOn < mark.paidOn)
-  );
+  accounts: readonly Pick<ReconciliationAccount, "id">[],
+  cashEnteredOn: Record<string, CalendarDay | undefined>,
+): string | undefined {
+  if (mark === undefined || mark === true || !("paidOn" in mark)) {
+    return undefined;
+  }
+  const { accountId, paidOn } = mark;
+  const enteredOn = cashEnteredOn[accountId];
+  const isOutdated =
+    accounts.some(({ id }) => id === accountId) &&
+    (enteredOn === undefined || enteredOn < paidOn);
+  return isOutdated ? accountId : undefined;
 }
 
 /**
@@ -57,9 +65,10 @@ export interface PaidBoxChange {
 
 /**
  * The mark that checking or unchecking a payment's Paid box leaves, `undefined`
- * for none. Paid keeps the day, so an older balance is known to be from before
- * it (#1384); with today's balance, a payment its date counts as paid needs no
- * mark. Not paid is tied to the balance the payment is still in, so it lapses
+ * for none. Paid keeps the account and the day, so an older balance is known to
+ * be from before it (#1384); with today's balance, a payment its date counts as
+ * paid needs no mark. One marked not paid and then paid is held for an older
+ * balance too, as that balance was said to have the money. Not paid is tied to the balance the payment is still in, so it lapses
  * once that balance is entered on a later day (`standsAsNotPaid`).
  */
 export function paidBoxMark({
@@ -71,7 +80,9 @@ export function paidBoxMark({
 }: PaidBoxChange): BillPaidMark | undefined {
   if (isPaid) {
     const isBalanceCurrent = enteredOn !== undefined && enteredOn >= today;
-    return isPaidByEntryDay && isBalanceCurrent ? undefined : { paidOn: today };
+    return isPaidByEntryDay && isBalanceCurrent
+      ? undefined
+      : { accountId, paidOn: today };
   }
   return isPaidByEntryDay && enteredOn !== undefined
     ? { accountId, enteredOn }

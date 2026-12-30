@@ -22,7 +22,6 @@ const paidEstimate: PlacedBillPayment = {
     name: "Electric",
   }),
   accountId: "checking",
-  isBalanceOutdated: false,
   isPaid: true,
   isPaidByEntryDay: false,
 };

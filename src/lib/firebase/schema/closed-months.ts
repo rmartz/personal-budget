@@ -191,7 +191,7 @@ export interface ClosedMonthExpenseRow extends ClosedMonthRow {
   /** The amount was the expected one, which the user never entered or edited. */
   estimated: boolean;
   /**
-   * It was `paid`, but its account's balance was from before that (#1384), so
+   * It was `paid`, but the balance it left was from before that (#1384), so
    * Everyday still held its cash. Absent otherwise.
    */
   held?: true;
@@ -212,9 +212,9 @@ export interface ClosedMonth {
   closedAt: Date;
   /**
    * Since #1291, every Bill payment dated in the month, each held in
-   * Everyday unless it is `paid` and not `held`. A month that holds another month's Bills
-   * (#1342) can say so in an optional field of its own: absent means this
-   * month's.
+   * Everyday unless it is `paid` and not `held`. A month that holds another
+   * month's Bills (#1342) can say so in an optional field of its own: absent
+   * means this month's.
    */
   expenses: ClosedMonthExpenseRow[];
   holdings: ClosedMonthHoldingRow[];

@@ -40,7 +40,6 @@ const outcome = {
 const rentPayment = {
   ...makeBillPayment({ date: "2026-11-15" }),
   accountId: "a1",
-  isBalanceOutdated: false,
   isPaid: false,
   isPaidByEntryDay: false,
 };

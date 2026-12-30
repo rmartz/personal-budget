@@ -64,7 +64,6 @@ beforeEach(() => {
           {
             ...electric,
             accountId: "a1",
-            isBalanceOutdated: false,
             isPaid: false,
             isPaidByEntryDay: false,
           },
@@ -157,7 +156,14 @@ describe("ReconcilePage — Bill payments", () => {
     await waitFor(() => {
       expect(patchReconciliation).toHaveBeenCalledExactlyOnceWith(
         storedMonth.month,
-        { paidBillPayments: { [electric.id]: { paidOn: todayCalendarDay() } } },
+        {
+          paidBillPayments: {
+            [electric.id]: {
+              accountId: "a1",
+              paidOn: todayCalendarDay(),
+            },
+          },
+        },
         { keepalive: false },
       );
     });

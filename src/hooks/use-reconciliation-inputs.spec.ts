@@ -53,7 +53,7 @@ describe("useReconciliationInputs — setBillPaid (#1352)", () => {
       "marks one held by its date as paid today",
       false,
       true,
-      { paidOn: "2026-12-10" },
+      { accountId: "checking", paidOn: "2026-12-10" },
     ],
     [
       "ties one marked not paid to the balance it is still in",
