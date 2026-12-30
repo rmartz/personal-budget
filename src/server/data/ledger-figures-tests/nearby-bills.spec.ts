@@ -46,6 +46,7 @@ async function cashOf(plan: Partial<Plan> = {}) {
   return {
     cashGap: result.cashGap,
     everyday: result.tierTargets.shortTerm,
+    invested: result.nearbyBills?.invested,
     ledgerCash: result.ledgerCash,
     stillToCome: result.nearbyBills?.stillToCome,
     trade: result.recommendedInvestment,
@@ -134,7 +135,7 @@ describe("getMonthLedgerFigures — a Ledger that hasn't collected yet (#1360)",
   });
 
   it.each([Posture.Aggressive, Posture.Balanced, Posture.Conservative])(
-    "says what is still to come and sells nothing, %s",
+    "sells nothing and says what is invested, %s",
     async (posture) => {
       // $700 in the accounts, $500 of it the Ledger's, and $2,000 invested.
       store(
@@ -151,7 +152,8 @@ describe("getMonthLedgerFigures — a Ledger that hasn't collected yet (#1360)",
         cashGap: 0,
         everyday: 700,
         ledgerCash: 0,
-        stillToCome: 1300,
+        invested: 1300,
+        stillToCome: 0,
         trade: 0,
         unallocated: 0,
       });
@@ -288,9 +290,14 @@ describe("getMonthLedgerFigures — a month opened before it starts (#1360)", ()
   });
 
   describe.each([
-    ["no cash cap", 500, undefined],
-    ["the rest invested over a cash cap", 2500, 500],
-  ])("a Ledger short of cash, %s", (_, deposited, cashCap) => {
+    ["no cash cap", 500, undefined, { stillToCome: 1300 }],
+    [
+      "the rest invested over a cash cap",
+      2500,
+      500,
+      { invested: 1300, stillToCome: 0 },
+    ],
+  ])("a Ledger short of cash, %s", (_, deposited, cashCap, rest) => {
     it.each(
       // A lead with no cap to invest over is Conservative's to sell anyway.
       [Posture.Aggressive, Posture.Balanced, Posture.Conservative].filter(
@@ -314,7 +321,7 @@ describe("getMonthLedgerFigures — a month opened before it starts (#1360)", ()
           cashGap: 0,
           everyday: 700,
           ledgerCash: 0,
-          stillToCome: 1300,
+          ...rest,
           trade: 0,
           unallocated: 0,
         });

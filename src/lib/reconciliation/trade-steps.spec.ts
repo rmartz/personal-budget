@@ -84,7 +84,7 @@ describe("tradeSteps", () => {
     ).toMatchObject({
       amount: 500,
       beyondFreeCash: -300,
-      limit: { amount: 500, by: "scheduledDeposits" },
+      limit: { amount: 500, by: "setAside" },
     });
   });
 
@@ -100,7 +100,7 @@ describe("tradeSteps", () => {
       ),
     ).toMatchObject({
       amount: 500,
-      limit: { amount: 500, by: "scheduledDeposits" },
+      limit: { amount: 500, by: "setAside" },
     });
   });
 

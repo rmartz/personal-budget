@@ -102,7 +102,7 @@ export async function planOf({
   const bounds = monthBounds(month);
   if (!bounds) throw new Error(`Not a month: ${month}`);
   const inMonth = await getMonthLedgerFigures("uid-1", bounds, today);
-  const at = new Date(`${enteredAt}T12:00:00.000Z`);
+  const noonOn = (day: string) => new Date(`${day}T12:00:00.000Z`);
   const accountBalances = {
     ...entered,
     ...(otherEveryday !== undefined && { bills: otherEveryday }),
@@ -152,7 +152,11 @@ export async function planOf({
     chosenPrimaryAccountId: "checking",
     billPayments: inMonth.billPayments,
     nearbyBillPayments: inMonth.nearbyBillPayments,
-    cashEnteredAt: { bills: at, checking: at, mm: at },
+    cashEnteredAt: {
+      bills: noonOn(enteredAt),
+      checking: noonOn(enteredAt),
+      mm: noonOn(mmEnteredAt),
+    },
     cashEnteredOn,
     holdingBalances: { index: holdings },
     holdings: [{ id: "index", targetPercent: 100 }],

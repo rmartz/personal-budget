@@ -147,8 +147,9 @@ export const SaveFailed: Story = {
 };
 
 /**
- * Two Bills due before the next reconcile (#1360): the Ledgers and the cash left
- * cover all of Water but only part of Rent.
+ * Bills due before the next reconcile (#1360): the Ledgers and the cash left
+ * cover all of Water but only part of Rent, and the second Cleaning has part of
+ * its money invested.
  */
 export const JustOutsideTheMonth: Story = {
   args: {
@@ -161,7 +162,22 @@ export const JustOutsideTheMonth: Story = {
         name: "Rent",
       }),
       sampleBill({ amount: 45, dates: ["2027-01-04"], name: "Water" }),
+      sampleBill({
+        amount: 40,
+        dates: ["2027-01-02", "2027-01-05"],
+        ledgerName: "Household",
+        name: "Cleaning",
+      }),
     ],
-    nearbyHeld: { "Rent_2027-01-01": 700, "Water_2027-01-04": 45 },
+    nearbyHeld: {
+      "Cleaning_2027-01-02": { amount: 40, id: "Cleaning_2027-01-02" },
+      "Cleaning_2027-01-05": {
+        amount: 10,
+        id: "Cleaning_2027-01-05",
+        invested: 25,
+      },
+      "Rent_2027-01-01": { amount: 700, id: "Rent_2027-01-01" },
+      "Water_2027-01-04": { amount: 45, id: "Water_2027-01-04" },
+    },
   },
 };

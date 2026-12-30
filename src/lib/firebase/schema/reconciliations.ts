@@ -124,7 +124,8 @@ export interface Reconciliation {
    * The user's corrections to which Bill payments count as paid (#1352), by
    * transaction id. A payment with none, or whose correction has lapsed, goes
    * by the day its account's balance was entered (`countedBills`). One whose
-   * payment was deleted or moved to another month does nothing.
+   * payment was deleted, or moved to a day the month neither has nor holds,
+   * does nothing.
    */
   paidBillPayments?: Record<string, BillPaidMark | undefined>;
   /** When an input was last written; absent on a record that predates it. */

@@ -12,7 +12,21 @@ export const RECONCILE_BILLS_VIEW_COPY = {
   paidAriaLabel: ({ day, name }: { day: string; name: string }) =>
     `Paid: ${name} on ${day}`,
   paidLabel: "Paid",
-  /** Under a nearby Bill its Ledger and the cash left don't cover yet. */
-  partlyHeld: ({ held, missing }: { held: string; missing: string }) =>
-    `Everyday holds ${held}. ${missing} is still to come.`,
+  /** Under a nearby Bill its Ledger's cash and the cash left don't cover. */
+  partlyHeld: {
+    invested: ({ held, invested }: { held: string; invested: string }) =>
+      `Everyday holds ${held}. ${invested} is invested in its Ledger.`,
+    investedAndToCome: ({
+      held,
+      invested,
+      toCome,
+    }: {
+      held: string;
+      invested: string;
+      toCome: string;
+    }) =>
+      `Everyday holds ${held}. ${invested} is invested in its Ledger and ${toCome} is still to come.`,
+    toCome: ({ held, toCome }: { held: string; toCome: string }) =>
+      `Everyday holds ${held}. ${toCome} is still to come.`,
+  },
 } as const;

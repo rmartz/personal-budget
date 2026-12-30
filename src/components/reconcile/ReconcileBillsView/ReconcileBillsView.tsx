@@ -10,13 +10,14 @@ import {
   paidBillKey,
 } from "@/lib/reconciliation/input-fields";
 import type { MonthBill } from "@/lib/reconciliation/month-bills";
+import type { NearbyHold } from "@/lib/reconciliation/reconciliation-types";
 
 export interface ReconcileBillsViewProps {
   bills: MonthBill[];
   /** The Bills due just outside the month, listed apart (#1360). */
   nearbyBills?: MonthBill[];
   /** What the plan holds for each of their payments, by payment id. */
-  nearbyHeld?: Record<string, number>;
+  nearbyHeld?: Record<string, NearbyHold>;
   /** What each edited input shows until its payment has it, by payment id. */
   editedAmounts?: Record<string, number | undefined>;
   /** How each input of the month is saving, by field key: the Paid marks. */

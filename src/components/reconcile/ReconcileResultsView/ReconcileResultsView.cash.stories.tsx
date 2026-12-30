@@ -174,13 +174,17 @@ export const ScheduledInACashGap: Story = {
   },
 };
 
-/** All the cash left goes to a Bill due on the 1st, and $400 is to come. */
+/**
+ * All the cash left goes to a Bill due on the 1st. Its Ledger has $250 more of it
+ * invested, and $400 is to come.
+ */
 export const NearbyBillStillToCome: Story = {
   args: {
     ...Buy.args,
     result: makeReconciliationResult({
       nearbyBills: {
-        held: [{ amount: 11180, id: "rent_2027-01-01" }],
+        held: [{ amount: 11180, id: "rent_2027-01-01", invested: 250 }],
+        invested: 250,
         stillToCome: 400,
       },
       ledgerCash: 0,

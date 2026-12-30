@@ -52,11 +52,17 @@ own Bills (`nearbyBillPayments`, #1360):
   that money. One the paying account's own balance is already without counts as paid.
 
 Each is on the account that pays it, listed apart from the month's own, with the same Paid box. One
-charged to a credit card is never held. None of them changes which account is inferred as Primary.
+charged to a credit card is never held. None of them changes which account is inferred as Primary:
+`countedBills` settles it, with no Everyday account too.
 
 - What the Bill's Ledger holds moves to Everyday with it, so no total changes (`nearbyClaims`).
 - What the Ledger hasn't collected yet comes from the cash no Ledger holds, after any trade and
-  down to $0 (`holdNearbyBills`). The rest is "still to come".
+  down to $0 (`holdNearbyBills`). Of the rest, what the Ledger has invested over its cash cap is
+  shown as invested, and this month sells nothing for it. Only what is left is "still to come"
+  (`nearbyBillsResult`).
+- A payment that counts as paid takes its Ledger's cash first, since that money has already left.
+- A month short of cash takes the gap from the Ledgers' cash first, what they hold for these
+  payments included, so Savings is never drawn on for a Bill of the next month (`leaveInLedgers`).
 - It can lower or remove a buy. **It never causes a sale or a shortfall.** So the Ledgers' figures
   leave these payments out, whether or not they have posted (`getMonthLedgerFigures`): counted
   there, one its Ledger can't cover would sell investments the day it posted.
@@ -72,11 +78,14 @@ charged to a credit card is never held. None of them changes which account is in
   its due day, and it has no Paid box to correct that. If the user had marked it not paid against
   the paying account's balance, entering another account's again can drop that mark too.
 - With one of the balances' entry days unknown, no Bill due before the month is held.
-- A Ledger over its cash cap may have a Bill's money invested. This month sells nothing for it: the
-  cash comes from what is unallocated or a smaller buy, and the rest shows as still to come. The
-  next month counts the Bill as its own and recommends the Ledger's sale then, even if this month's
-  smaller buy already kept the cash. The part of a scheduled deposit over the cap stays scheduled
-  beside the Bill, so what is unallocated can be understated.
+- **The next month can overstate what is unallocated** (#1368). When this month's buy is made
+  smaller to keep the cash for a Bill, the holdings end the month behind what the Ledgers count as
+  invested. Balanced and Conservative ignore that the next month, and recommend the Ledger's whole
+  sale for the Bill. For example, $4,500 deposited with a $500 cap, a $2,000 Bill due on the 1st
+  and $5,000 in the accounts: this month buys $3,000 instead of $4,000, and the next recommends
+  selling $1,500 where $500 is enough, showing $1,500 as unallocated where only $500 is.
+- The part of a scheduled deposit over the cap stays scheduled beside the Bill, so what is
+  unallocated can be understated.
 
 ## Deposits scheduled for Ledgers
 

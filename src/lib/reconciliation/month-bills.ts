@@ -4,7 +4,10 @@ import {
   heldPayments,
   type PlacedBillPayment,
 } from "@/lib/reconciliation/counted-bills";
-import type { NearbyBills } from "@/lib/reconciliation/reconciliation-types";
+import type {
+  NearbyBills,
+  NearbyHold,
+} from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
 /**
@@ -29,13 +32,13 @@ export function markedPaidByAccount(
 export function heldByAccount(
   bills: readonly MonthBill[],
   nearbyBills: readonly MonthBill[] = [],
-  held: Record<string, number> = {},
+  held: Record<string, NearbyHold> = {},
 ): Record<string, number> {
   return sumByAccount([
     ...heldPayments({ payments: paymentsOf(bills) }),
     ...heldPayments({ payments: paymentsOf(nearbyBills) }).map((payment) => ({
       ...payment,
-      amount: held[payment.id] ?? payment.amount,
+      amount: held[payment.id]?.amount ?? payment.amount,
     })),
   ]);
 }
@@ -43,9 +46,9 @@ export function heldByAccount(
 /** What the plan holds for each nearby payment, by its id (#1360). */
 export function nearbyHeldById(
   nearbyBills: NearbyBills | undefined,
-): Record<string, number> {
+): Record<string, NearbyHold> {
   return Object.fromEntries(
-    (nearbyBills?.held ?? []).map(({ amount, id }) => [id, amount]),
+    (nearbyBills?.held ?? []).map((hold) => [hold.id, hold]),
   );
 }
 

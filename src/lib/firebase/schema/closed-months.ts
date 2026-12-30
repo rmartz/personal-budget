@@ -80,7 +80,14 @@ const resultSchema = z.object({
   // Absent when there were none, and on months closed before #1360.
   nearbyBills: z
     .object({
-      held: listOf(z.object({ amount: z.number(), id: z.string() })),
+      held: listOf(
+        z.object({
+          amount: z.number(),
+          id: z.string(),
+          invested: z.number().optional(),
+        }),
+      ),
+      invested: z.number().optional(),
       stillToCome: z.number(),
     })
     .optional(),

@@ -83,8 +83,9 @@ describe("closedMonthToFirebase", () => {
         result: {
           ...makeReconciliationResult(),
           nearbyBills: {
-            held: [{ amount: 700, id: "rent_2026-12-01" }],
-            stillToCome: 1200,
+            held: [{ amount: 700, id: "rent_2026-12-01", invested: 500 }],
+            invested: 500,
+            stillToCome: 700,
           },
           trade: makeTradeBreakdown({ nearbyBills: 1200 }),
         },

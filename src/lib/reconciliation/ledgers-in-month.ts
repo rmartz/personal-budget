@@ -12,6 +12,12 @@ export type LedgerCashFigures = Pick<
   "cashBalance" | "ledgerId"
 >;
 
+/** What a Ledger has invested, by its id. */
+export type LedgerInvestedFigures = Pick<
+  LedgerMonthFigures,
+  "investmentBalance" | "ledgerId"
+>;
+
 /** The Ledgers' figures, and what is still scheduled for them (#1359). */
 export interface LedgerCounts {
   ledgers: LedgerMonthFigures[];

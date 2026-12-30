@@ -17,6 +17,7 @@ import { formatCalendarDayNoYear } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
 import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import type { MonthBill } from "@/lib/reconciliation/month-bills";
+import type { NearbyHold } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +28,27 @@ export interface ReconcileBillRowProps {
   ) => Omit<ReconcileBillAmountProps, "day" | "payment">;
   bill: MonthBill;
   /** What the plan holds for each payment, by its id, where it may be less. */
-  held?: Record<string, number>;
+  held?: Record<string, NearbyHold>;
   onPaidChange: (payment: PlacedBillPayment, isPaid: boolean) => void;
+}
+
+/** What is held of a payment, and where the rest of its money is. */
+function partlyHeldText(
+  { amount: heldAmount, invested = 0 }: NearbyHold,
+  amount: number,
+): string {
+  const held = formatCurrency(heldAmount);
+  const toCome = toCents(amount - heldAmount - invested);
+  if (invested === 0) {
+    return COPY.partlyHeld.toCome({ held, toCome: formatCurrency(toCome) });
+  }
+  return toCome > 0
+    ? COPY.partlyHeld.investedAndToCome({
+        held,
+        invested: formatCurrency(invested),
+        toCome: formatCurrency(toCome),
+      })
+    : COPY.partlyHeld.invested({ held, invested: formatCurrency(invested) });
 }
 
 /**
@@ -69,13 +89,8 @@ export function ReconcileBillRow({
     return (
       !isPaid &&
       own !== undefined &&
-      own < amount && (
-        <p className="text-xs">
-          {COPY.partlyHeld({
-            held: formatCurrency(own),
-            missing: formatCurrency(toCents(amount - own)),
-          })}
-        </p>
+      own.amount < amount && (
+        <p className="text-xs">{partlyHeldText(own, amount)}</p>
       )
     );
   };

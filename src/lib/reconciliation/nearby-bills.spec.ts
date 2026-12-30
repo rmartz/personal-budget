@@ -4,6 +4,8 @@ import type { PlacedNearbyPayment } from "@/lib/reconciliation/counted-bills";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import {
   holdNearbyBills,
+  leaveInLedgers,
+  nearbyBillsResult,
   nearbyClaims,
   type NearbyClaimsInput,
 } from "@/lib/reconciliation/nearby-bills";
@@ -65,6 +67,18 @@ describe("nearbyClaims", () => {
     ).toMatchObject({ fromLedgers: 1000, missing: 0 });
   });
 
+  it("gives a paid one its Ledger's cash before one due earlier", () => {
+    const { claims, missing } = claimsOf([
+      makeNearby("rent", 1000),
+      makeNearby("water", 500, { date: "2027-02-02", isPaid: true }),
+    ]);
+    expect(claims.map((c) => [c.payment.id, c.fromLedger, c.missing])).toEqual([
+      ["water", 50000, 0],
+      ["rent", 50000, 50000],
+    ]);
+    expect(missing).toBe(500);
+  });
+
   it("counts a scheduled deposit only for its own Ledger's Bills", () => {
     const nearby = [
       makeNearby("rent", 1400),
@@ -88,30 +102,87 @@ describe("nearbyClaims", () => {
   });
 });
 
+describe("leaveInLedgers", () => {
+  it("leaves the latest payments' cash, but never a paid one's", () => {
+    const { claims, fromLedgers, missing } = leaveInLedgers(
+      claimsOf([
+        makeNearby("rent", 600),
+        makeNearby("tax", 100, { isPaid: true }),
+        makeNearby("water", 300),
+      ]),
+      400,
+    );
+    expect(claims.map((c) => [c.payment.id, c.fromLedger])).toEqual([
+      ["tax", 10000],
+      ["rent", 50000],
+      ["water", 0],
+    ]);
+    expect([fromLedgers, missing]).toEqual([600, 400]);
+  });
+});
+
 describe("holdNearbyBills", () => {
-  const claims = claimsOf([
+  const nearby = claimsOf([
     makeNearby("rent", 1200),
     makeNearby("tax", 50, { isPaid: true }),
     makeNearby("water", 300),
   ]);
 
   it("shares the cash left by date, down to nothing", () => {
-    expect(holdNearbyBills(claims, 350)).toMatchObject({
-      held: [
-        { amount: 1200, id: "rent" },
-        { amount: 150, id: "water" },
-      ],
-      stillToCome: 150,
-    });
+    expect(holdNearbyBills(nearby, 350)).toMatchObject([
+      { amount: 1200, id: "rent" },
+      { amount: 100, id: "water" },
+    ]);
   });
 
   it("holds only the Ledgers' part when cash is short", () => {
-    expect(holdNearbyBills(claims, -100)).toMatchObject({
-      held: [
-        { amount: 1000, id: "rent" },
-        { amount: 0, id: "water" },
-      ],
-      stillToCome: 500,
+    expect(holdNearbyBills(nearby, -100)).toMatchObject([
+      { amount: 950, id: "rent" },
+      { amount: 0, id: "water" },
+    ]);
+  });
+});
+
+describe("nearbyBillsResult", () => {
+  const resultWith = (
+    investmentBalance: number,
+    holdingsWorth: number,
+    overrides: Partial<NearbyClaimsInput> = {},
+  ) => {
+    const nearby = claimsOf([makeNearby("rent", 1800)], overrides);
+    return nearbyBillsResult({
+      held: holdNearbyBills(nearby, 0),
+      holdingsWorth,
+      ledgers: [{ investmentBalance, ledgerId: "home" }],
+      nearby,
     });
+  };
+
+  it.each([
+    ["its Ledger has it invested", 5000, 5000, 800, 0],
+    ["its Ledger has some invested", 300, 5000, 300, 500],
+    ["the holdings are worth less", 5000, 200, 200, 600],
+  ])("splits the rest when %s", (_, balance, worth, invested, stillToCome) => {
+    expect(resultWith(balance, worth)).toEqual({
+      held: [{ amount: 1000, id: "rent", invested }],
+      invested,
+      stillToCome,
+    });
+  });
+
+  it("names nothing invested when its Ledger has none", () => {
+    expect(resultWith(0, 5000)).toEqual({
+      held: [{ amount: 1000, id: "rent" }],
+      stillToCome: 800,
+    });
+  });
+
+  it("leaves what a scheduled deposit will bring still to come", () => {
+    expect(
+      resultWith(5000, 5000, {
+        scheduledCash: { home: 600 },
+        scheduledCashTotal: 600,
+      }),
+    ).toMatchObject({ invested: 200, stillToCome: 600 });
   });
 });

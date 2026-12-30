@@ -68,7 +68,8 @@ export interface TradeBreakdown {
   /** The rule that decided the trade. */
   rule: TradeRule;
   /**
-   * What is scheduled for the Ledgers (#1359), only when it lowered the buy
+   * What is scheduled for the Ledgers (#1359), only when that or the nearby
+   * Bills lowered the buy
    * (`rule` is then "cashShortfall").
    */
   scheduledDeposits?: number;

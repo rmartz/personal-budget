@@ -81,7 +81,7 @@ export interface ReconciliationInputs {
   /**
    * The user's corrections to which Bill payments count as paid (#1352), by
    * transaction id. One with none, or one that has lapsed, goes by
-   * `cashEnteredOn`. One that is no payment of the month does nothing. Absent
+   * `cashEnteredOn`. One for a payment the month neither has nor holds does nothing. Absent
    * counts as none.
    */
   paidBillPayments?: Record<string, BillPaidMark | undefined>;
@@ -139,16 +139,24 @@ export interface ScheduledDeposits {
 
 /** The Bill payments due just outside the month, and the cash there is. */
 export interface NearbyBills {
+  /** What Everyday holds for each payment that doesn't count as paid. */
+  held: NearbyHold[];
   /**
-   * What Everyday holds for each payment that doesn't count as paid, by
-   * transaction id: less than its amount while some is still to come.
+   * What their Ledgers have invested of the rest, which this month doesn't
+   * sell. Absent when none is.
    */
-  held: { amount: number; id: string }[];
-  /**
-   * What neither the Ledgers' cash nor the cash left covers yet. A Ledger over
-   * its cash cap may have it invested, which this month doesn't sell.
-   */
+  invested?: number;
+  /** What nothing covers yet: not cash, nor what the Ledgers have invested. */
   stillToCome: number;
+}
+
+/** What Everyday holds for a nearby payment: its whole amount, or less. */
+export interface NearbyHold {
+  amount: number;
+  /** The payment's transaction id. */
+  id: string;
+  /** What its Ledger has invested of the rest. Absent when none is. */
+  invested?: number;
 }
 
 export interface ReconciliationResult {

@@ -236,7 +236,6 @@ describe("ReconcileBillsView — Paid (#1352)", () => {
 
 describe("ReconcileBillsView — Bills just outside the month (#1360)", () => {
   const nextRent = { ...rent, date: "2027-02-01", id: "rent_2027-02-01" };
-  const partly = COPY.partlyHeld({ held: "$700.00", missing: "$1,200.00" });
 
   it("lists them apart from the month's own", () => {
     renderView({ nearbyBills: [billOf(nextRent)] });
@@ -255,26 +254,60 @@ describe("ReconcileBillsView — Bills just outside the month (#1360)", () => {
     expect(itemsIn(COPY.nearbyHeading)).toHaveLength(1);
   });
 
-  it("says what is still to come for one held in part", () => {
+  /** What the row says under Rent, $1,900, with `hold` held for it. */
+  function rentNote(hold: { amount: number; invested?: number }) {
     renderView({
       nearbyBills: [billOf(nextRent)],
-      nearbyHeld: { [nextRent.id]: 700 },
+      nearbyHeld: { [nextRent.id]: { id: nextRent.id, ...hold } },
     });
-    expect(screen.getByText(partly)).toBeDefined();
+    return screen.getByText(/^Everyday holds \$/).textContent;
+  }
+
+  it("says what is still to come for one held in part", () => {
+    expect(rentNote({ amount: 700 })).toBe(
+      COPY.partlyHeld.toCome({ held: "$700.00", toCome: "$1,200.00" }),
+    );
+  });
+
+  it("says when the rest is invested", () => {
+    expect(rentNote({ amount: 700, invested: 1200 })).toBe(
+      COPY.partlyHeld.invested({ held: "$700.00", invested: "$1,200.00" }),
+    );
+  });
+
+  it("says both when only some of the rest is invested", () => {
+    expect(rentNote({ amount: 700, invested: 500 })).toBe(
+      COPY.partlyHeld.investedAndToCome({
+        held: "$700.00",
+        invested: "$500.00",
+        toCome: "$700.00",
+      }),
+    );
+  });
+
+  it("says it under the one payment of several held in part", () => {
+    const later = { ...nextRent, date: "2027-02-05", id: "rent_2027-02-05" };
+    renderView({
+      nearbyBills: [{ ...billOf(nextRent), payments: [nextRent, later] }],
+      nearbyHeld: {
+        [later.id]: { amount: 700, id: later.id },
+        [nextRent.id]: { amount: 1900, id: nextRent.id },
+      },
+    });
+    const notes = screen.getAllByText(/^Everyday holds \$/);
+    expect(notes.map((note) => note.closest("li")?.textContent)).toEqual([
+      expect.stringContaining("Feb 5"),
+    ]);
   });
 
   it.each([
     ["held in full", nextRent, 1900],
     ["paid", { ...nextRent, isPaid: true }, 700],
-  ])("says nothing more for one %s", (_, payment, held) => {
+  ])("says nothing more for one %s", (_, payment, amount) => {
     renderView({
       nearbyBills: [billOf(payment)],
-      nearbyHeld: { [payment.id]: held },
+      nearbyHeld: { [payment.id]: { amount, id: payment.id } },
     });
-    expect(
-      screen.queryByText(
-        COPY.partlyHeld({ held: "$700.00", missing: "$1,200.00" }),
-      ),
-    ).toBeNull();
+    expect(screen.queryByText(/^Everyday holds \$/)).toBeNull();
   });
 });

@@ -107,13 +107,16 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   ledgerTradesStep: "Total ledger trades",
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
   marginBreakdown: "How the margin adds up",
+  /** Below the card's figures, when a Ledger has a nearby Bill's money invested. */
+  nearbyInvested: ({ amount }: { amount: string }) =>
+    `${amount} for Bills just outside the month is invested in their Ledgers.`,
   /** Below the card's figures, when they can't cover the Bills just outside. */
   nearbyStillToCome: ({ amount }: { amount: string }) =>
     `${amount} for Bills just outside the month is still to come.`,
   neededSaleStep: "Needed sale",
   neededSaleStepHint:
     "The sale the steps above call for, before the Holdings' worth.",
-  noCashAfterDeposits:
+  noCashAfterSetAside:
     "The cash left is all scheduled for Ledgers or held for Bills.",
   noFreeCash: "No cash is free for a buy this month.",
   noHoldingsToSell: "There are no holdings to sell.",

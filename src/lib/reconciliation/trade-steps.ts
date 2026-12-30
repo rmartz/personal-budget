@@ -21,7 +21,7 @@ export type TradeLimit =
   | { amount: number; by: "cashShortfall" }
   | { amount: number; by: "freeCash" }
   | { amount: number; by: "holdings"; shortfall?: number }
-  | { amount: number; by: "scheduledDeposits" };
+  | { amount: number; by: "setAside" };
 
 /**
  * How a month's trade adds up, each step signed so a buy is positive and a
@@ -135,7 +135,7 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
         : freeCash < 0
           ? { amount: dollars(-freeCash), by: "cashShortfall" }
           : setAside > 0
-            ? { amount: dollars(affordable), by: "scheduledDeposits" }
+            ? { amount: dollars(affordable), by: "setAside" }
             : { amount: dollars(freeCash), by: "freeCash" };
   return {
     alreadyInvested: (afterLedgers - ledgers) / 100,

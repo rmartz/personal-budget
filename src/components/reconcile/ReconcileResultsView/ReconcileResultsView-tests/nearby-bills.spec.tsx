@@ -8,14 +8,18 @@ import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
 
-/** The Cash card's text with `stillToCome` left for the nearby Bills. */
-function cashCardText(stillToCome: number) {
+/** The Cash card's text with these amounts left for the nearby Bills. */
+function cashCardText(stillToCome: number, invested?: number) {
   render(
     <ReconcileResultsView
       holdings={[]}
       posture={Posture.Balanced}
       result={makeReconciliationResult({
-        nearbyBills: { held: [], stillToCome },
+        nearbyBills: {
+          held: [],
+          ...(invested !== undefined && { invested }),
+          stillToCome,
+        },
       })}
     />,
   );
@@ -27,6 +31,12 @@ describe("ReconcileResultsView — Bills just outside the month (#1360)", () => 
     expect(cashCardText(400)).toContain(
       COPY.nearbyStillToCome({ amount: "$400.00" }),
     );
+  });
+
+  it("says what their Ledgers have invested", () => {
+    const text = cashCardText(0, 400);
+    expect(text).toContain(COPY.nearbyInvested({ amount: "$400.00" }));
+    expect(text).not.toContain(COPY.nearbyStillToCome({ amount: "$0.00" }));
   });
 
   it("says nothing once they are covered", () => {

@@ -1,5 +1,8 @@
 import type { PlacedNearbyPayment } from "@/lib/reconciliation/counted-bills";
-import type { LedgerCashFigures } from "@/lib/reconciliation/ledgers-in-month";
+import type {
+  LedgerCashFigures,
+  LedgerInvestedFigures,
+} from "@/lib/reconciliation/ledgers-in-month";
 import type { NearbyBills } from "@/lib/reconciliation/reconciliation-types";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
@@ -10,6 +13,8 @@ interface NearbyClaim {
   /** What its Ledger doesn't hold yet. */
   missing: number;
   payment: PlacedNearbyPayment;
+  /** The part of `missing` that deposits scheduled for its Ledger will bring. */
+  scheduled: number;
 }
 
 export interface NearbyClaims {
@@ -27,7 +32,10 @@ export interface NearbyClaims {
 
 export interface NearbyClaimsInput {
   ledgers: readonly LedgerCashFigures[];
-  /** By date: an earlier payment takes its Ledger's cash first. */
+  /**
+   * By date: an earlier payment takes its Ledger's cash first, after the paid
+   * ones, whose money has already left.
+   */
   nearby: readonly PlacedNearbyPayment[];
   /** What scheduled deposits add to each Ledger's cash (`LedgerCounts`). */
   scheduledCash?: Record<string, number>;
@@ -60,8 +68,7 @@ export function nearbyClaims({
     ]),
   );
   let scheduledLeft = Math.max(0, dollarsToWholeCents(scheduledCashTotal));
-  let fromScheduled = 0;
-  const claims = nearby.map((payment): NearbyClaim => {
+  const claimOf = (payment: PlacedNearbyPayment): NearbyClaim => {
     const { ledgerId } = payment;
     const amount = dollarsToWholeCents(payment.amount);
     const held = cashLeft.get(ledgerId) ?? 0;
@@ -72,42 +79,120 @@ export function nearbyClaims({
     const scheduled = Math.min(missing, arriving, scheduledLeft);
     toArrive.set(ledgerId, arriving - scheduled);
     scheduledLeft -= scheduled;
-    fromScheduled += scheduled;
-    return { fromLedger, missing, payment };
-  });
+    return { fromLedger, missing, payment, scheduled };
+  };
+  const paid = nearby.filter(({ isPaid }) => isPaid).map(claimOf);
+  const unpaid = nearby.filter(({ isPaid }) => !isPaid).map(claimOf);
+  return totalsOf([...paid, ...unpaid]);
+}
+
+function totalsOf(claims: NearbyClaim[]): NearbyClaims {
+  const sum = (centsOf: (claim: NearbyClaim) => number) =>
+    claims.reduce((total, claim) => total + centsOf(claim), 0) / 100;
   return {
     claims,
-    fromLedgers: claims.reduce((sum, c) => sum + c.fromLedger, 0) / 100,
-    fromScheduled: fromScheduled / 100,
-    missing:
-      claims
-        .filter(({ payment }) => !payment.isPaid)
-        .reduce((sum, c) => sum + c.missing, 0) / 100,
+    fromLedgers: sum(({ fromLedger }) => fromLedger),
+    fromScheduled: sum(({ scheduled }) => scheduled),
+    missing: sum(({ missing, payment }) => (payment.isPaid ? 0 : missing)),
   };
+}
+
+/**
+ * `nearby` with `amount` of the Ledgers' cash left where it is, the latest
+ * payments' first. A month short of cash takes the gap from the Ledgers' cash
+ * before Reserves, so a Bill it needn't pay yet can't draw on them.
+ */
+export function leaveInLedgers(
+  nearby: NearbyClaims,
+  amount: number,
+): NearbyClaims {
+  let left = Math.max(0, dollarsToWholeCents(amount));
+  return totalsOf(
+    nearby.claims
+      .toReversed()
+      .map((claim) => {
+        const kept = claim.payment.isPaid
+          ? 0
+          : Math.min(left, claim.fromLedger);
+        left -= kept;
+        return {
+          ...claim,
+          fromLedger: claim.fromLedger - kept,
+          missing: claim.missing + kept,
+        };
+      })
+      .toReversed(),
+  );
 }
 
 /**
  * What Everyday holds for each nearby payment not paid: its Ledger's part, then
  * as much of the rest as `spare`, the cash no Ledger holds, covers. Nothing is
- * sold for what is still to come.
+ * sold for the rest.
  */
 export function holdNearbyBills(
   { claims }: Pick<NearbyClaims, "claims">,
   spare: number,
-): NearbyBills & { payments: PlacedNearbyPayment[] } {
+): PlacedNearbyPayment[] {
   let left = Math.max(0, dollarsToWholeCents(spare));
-  let stillToCome = 0;
-  const payments = claims
+  return claims
     .filter(({ payment }) => !payment.isPaid)
     .map(({ fromLedger, missing, payment }) => {
       const fromSpare = Math.min(missing, left);
       left -= fromSpare;
-      stillToCome += missing - fromSpare;
       return { ...payment, amount: (fromLedger + fromSpare) / 100 };
     });
+}
+
+/**
+ * What was held for each nearby payment (`holdNearbyBills`), and where the rest
+ * of its money is: invested in its Ledger, as far as `holdingsWorth` goes, or
+ * still to come. What a scheduled deposit will bring is still to come.
+ */
+export function nearbyBillsResult({
+  held,
+  holdingsWorth,
+  ledgers,
+  nearby: { claims },
+}: {
+  held: readonly PlacedNearbyPayment[];
+  /** What the holdings are worth after the month's trade. */
+  holdingsWorth: number;
+  ledgers: readonly LedgerInvestedFigures[];
+  nearby: Pick<NearbyClaims, "claims">;
+}): NearbyBills {
+  const investedLeft = new Map(
+    ledgers.map(({ investmentBalance, ledgerId }) => [
+      ledgerId,
+      Math.max(0, dollarsToWholeCents(investmentBalance)),
+    ]),
+  );
+  let worthLeft = Math.max(0, dollarsToWholeCents(holdingsWorth));
+  let investedTotal = 0;
+  let stillToCome = 0;
+  const rows = held.map(({ amount, id, ledgerId }) => {
+    const claim = claims.find(({ payment }) => payment.id === id);
+    const needed = claim === undefined ? 0 : claim.fromLedger + claim.missing;
+    const uncovered = needed - dollarsToWholeCents(amount);
+    const own = investedLeft.get(ledgerId) ?? 0;
+    const invested = Math.min(
+      Math.max(0, uncovered - (claim?.scheduled ?? 0)),
+      own,
+      worthLeft,
+    );
+    investedLeft.set(ledgerId, own - invested);
+    worthLeft -= invested;
+    investedTotal += invested;
+    stillToCome += uncovered - invested;
+    return {
+      amount,
+      id,
+      ...(invested > 0 && { invested: invested / 100 }),
+    };
+  });
   return {
-    held: payments.map(({ amount, id }) => ({ amount, id })),
-    payments,
+    held: rows,
+    ...(investedTotal > 0 && { invested: investedTotal / 100 }),
     stillToCome: stillToCome / 100,
   };
 }

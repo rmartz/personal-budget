@@ -31,6 +31,7 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
   const headingId = useId();
   const breakdown = cashBreakdown(result);
   const { remainder, scheduled } = breakdown;
+  const nearbyInvested = result.nearbyBills?.invested ?? 0;
   const nearbyToCome = result.nearbyBills?.stillToCome ?? 0;
   const isGap = remainder.kind === "gap";
   const scheduledRow = scheduled !== undefined && (
@@ -97,6 +98,11 @@ export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
       {scheduled !== undefined && scheduled.stillToCome > 0 && (
         <p className="px-4 pb-3 text-muted-foreground">
           {COPY.stillToCome({ amount: formatCurrency(scheduled.stillToCome) })}
+        </p>
+      )}
+      {nearbyInvested > 0 && (
+        <p className="px-4 pb-3 text-muted-foreground">
+          {COPY.nearbyInvested({ amount: formatCurrency(nearbyInvested) })}
         </p>
       )}
       {nearbyToCome > 0 && (
