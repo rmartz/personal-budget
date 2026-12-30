@@ -250,7 +250,7 @@ describe("BudgetDialog — what an edit does to the money (#1376)", () => {
 
   it("says a lower cap gives back what is above it", () => {
     renderDialog({ budget: weekly });
-    fill(COPY.capLabel, "50");
+    fill(optionalLabelText(COPY.capLabel), "50");
     expect(screen.getByText(COPY.capLowered)).toBeDefined();
   });
 
@@ -263,7 +263,7 @@ describe("BudgetDialog — what an edit does to the money (#1376)", () => {
 
   it("says nothing on a new Budget", () => {
     renderDialog({});
-    fill(COPY.capLabel, "50");
+    fill(optionalLabelText(COPY.capLabel), "50");
     expect(screen.queryByText(COPY.capLowered)).toBeNull();
   });
 });
