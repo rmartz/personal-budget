@@ -68,8 +68,9 @@ export interface PaidBoxChange {
  * for none. Paid keeps the account and the day, so an older balance is known to
  * be from before it (#1384); with today's balance, a payment its date counts as
  * paid needs no mark. One marked not paid and then paid is held for an older
- * balance too, as that balance was said to have the money. Not paid is tied to the balance the payment is still in, so it lapses
- * once that balance is entered on a later day (`standsAsNotPaid`).
+ * balance too, as that balance was said to have the money. Not paid is tied to
+ * the balance the payment is still in, so it lapses once that balance is
+ * entered on a later day (`standsAsNotPaid`).
  */
 export function paidBoxMark({
   accountId,

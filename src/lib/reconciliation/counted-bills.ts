@@ -70,10 +70,11 @@ export type CountedBillsInputs = Pick<
  * says so. A payment marked paid stays paid, but its cash is held until the
  * balance it was marked against is entered on that day or later (#1384). One
  * marked not paid is held until that account's balance is entered on a later
- * day (`standsAsNotPaid`). One dated on the entry day is held, since holding too much is safer than showing
- * cash that isn't spare. The month's Ledger figures already count them all as
- * paid (`isInMonthFigures`), so Long-term never holds the same money. The day
- * the month is viewed never changes the result.
+ * day (`standsAsNotPaid`). One dated on the entry day is held, since holding
+ * too much is safer than showing cash that isn't spare. The month's Ledger
+ * figures already count them all as paid (`isInMonthFigures`), so Long-term
+ * never holds the same money. The day the month is viewed never changes the
+ * result.
  *
  * With no Primary chosen, which account is Primary depends on the targets,
  * and so on what is held. It is settled as `calculateAccountTargets` does:
