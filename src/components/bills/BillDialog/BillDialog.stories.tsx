@@ -21,6 +21,17 @@ type Story = StoryObj<typeof meta>;
 
 export const New: Story = {};
 
+/** The tab for a Bill that costs the same every time. */
+export const NewSameEveryTime: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await body.findByRole("tab", { name: BILL_DIALOG_COPY.fixedLabel }),
+    );
+    await expect(body.getByText(BILL_DIALOG_COPY.fixedHint)).toBeDefined();
+  },
+};
+
 /**
  * A $600 Bill due every 6 months: "Already set aside" defaults to what it
  * would hold on its steady schedule, capped at the free money.
@@ -35,7 +46,7 @@ export const NewEverySixMonths: Story = {
       "Car Insurance",
     );
     await userEvent.type(
-      body.getByLabelText(BILL_DIALOG_COPY.amountLabel),
+      body.getByLabelText(BILL_DIALOG_COPY.estimatedAmountLabel),
       "600",
     );
     await userEvent.selectOptions(

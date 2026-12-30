@@ -106,7 +106,10 @@ so a skipped one stays skipped. On a new schedule (other due days from today on,
 moved anchor) it deletes every payment that hasn't posted, edited ones too, which its Edit
 dialog says first (a skipped one is written again if the new schedule has its day), and moves
 `nextDueOn` to the new schedule's first due day from today. Either
-way it then calls the same endpoint. Deleting a Bill deletes its payments dated after today.
+way it then calls the same endpoint. The Edit dialog shows the next due day from today, not the
+anchor (`nextDueOf`), and saves the stored cadence untouched unless a schedule field changes. A
+Bill due on the 31st stays on it when its next payment falls in a shorter month
+(`withDayOfMonth`). Deleting a Bill deletes its payments dated after today.
 Editing one payment's amount on a varying Bill (`paymentEditIn`, in `updateTransaction`) makes
 it the Bill's amount from today on, unless a later payment already holds an actual (no estimate
 mark, posted or not), and the Bill's unedited payments after it follow, in the same write; a
@@ -124,4 +127,6 @@ schedule's due days before the edit; the old schedule's payments on or before th
 funded as written, at their old amount (`dueDaysBeforeChange`). A due day both schedules share
 on the edit day keeps the old payment, so it is funded at the old amount and passed over for the
 new schedule. Each payment's `goalId` names its Bill, so the replay counts it as the Bill's
-spending.
+spending. A payment its funding doesn't cover is owed: the Ledger's free money goes down by it once
+(`availableLedgerMoney`), later deposits repay it, and the Bill's set-aside amount stops at $0
+(`billRowFacts`).

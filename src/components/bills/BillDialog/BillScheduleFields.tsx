@@ -14,6 +14,8 @@ import { isCalendarDay } from "@/lib/dates";
 export interface BillScheduleFieldsProps {
   idPrefix: string;
   repeat: BillRepeat;
+  /** An edit asks for the next due day, a new Bill for the first. */
+  isEdit: boolean;
   firstDue: string;
   secondDay: string;
   firstDueError: string | undefined;
@@ -25,11 +27,13 @@ export interface BillScheduleFieldsProps {
 
 /**
  * A Bill's schedule (#1291, design section 3): how often it repeats, the
- * day it is first due, and, twice a month, its second day of the month.
+ * day it is first due (next due, on an edit), and, twice a month, its second
+ * day of the month.
  */
 export function BillScheduleFields({
   idPrefix,
   repeat,
+  isEdit,
   firstDue,
   secondDay,
   firstDueError,
@@ -60,8 +64,9 @@ export function BillScheduleFields({
       </div>
       <GoalFormField
         id={`${idPrefix}-first-due`}
-        label={COPY.firstDueLabel}
+        label={isEdit ? COPY.nextDueLabel : COPY.firstDueLabel}
         type="date"
+        placeholder={COPY.dueDatePlaceholder}
         value={firstDue}
         error={firstDueError}
         onValueChange={onFirstDueChange}

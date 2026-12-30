@@ -3,19 +3,26 @@ import type { BillRepeat } from "@/lib/bills/bill-repeat";
 export const BILL_DIALOG_COPY = {
   amountInvalid: "Enter an amount above zero.",
   amountLabel: "Amount",
+  amountTabsLabel: "How much each payment is",
   cancelButton: "Cancel",
   createButton: "Create bill",
+  dueDatePlaceholder: "Select due date",
   editTitle: "Edit Bill",
+  estimatedAmountHint:
+    "Each payment uses this until you enter the actual amount, which becomes the new estimate.",
+  estimatedAmountLabel: "Estimated amount",
   firstDueBeforeToday: "The first payment can't be due before today.",
   firstDueInvalid: "Enter a date.",
   firstDueLabel: "First due",
-  fixedHint: "Its payments are never marked as estimates.",
+  fixedHint: "Every payment is this amount.",
   fixedLabel: "Same every time",
   nameLabel: "Name",
   namePlaceholder: "e.g. Car Insurance",
   newDescription:
     "Each payment is written to the Ledger ahead of its due day. The Ledger sets money aside for it every month.",
   newTitle: "New Bill",
+  nextDueBeforeToday: "The next payment can't be due before today.",
+  nextDueLabel: "Next due",
   repeatLabel: "Repeats",
   repeatOptions: {
     halfYear: "Every 6 months",
@@ -40,4 +47,5 @@ export const BILL_DIALOG_COPY = {
     `Only ${amount} of the Ledger's money is free.`,
   setAsideLabel: "Already set aside",
   submitError: "The Bill couldn't be saved. Try again.",
+  variesLabel: "Varies",
 } as const;

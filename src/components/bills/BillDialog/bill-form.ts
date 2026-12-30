@@ -12,6 +12,7 @@ import {
   fundingHint,
 } from "@/lib/bills/bill-funding";
 import type { BillInput } from "@/lib/bills/bill-input";
+import { nextDueOf, withDayOfMonth } from "@/lib/bills/bill-next-due";
 import {
   type BillRepeat,
   cadenceOf,
@@ -34,56 +35,112 @@ import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import type { Cadence } from "@/lib/schedule";
 
+/** An edited Bill's schedule as its fields showed it when the form opened. */
+interface LoadedSchedule extends Pick<
+  BillForm,
+  "firstDue" | "repeat" | "secondDay"
+> {
+  /** The stored cadence, which an untouched schedule saves unchanged. */
+  cadence: Cadence;
+  /** The day of the month `firstDue` stands for (`nextDueOf`). */
+  dayOfMonth: number;
+}
+
 /** What the dialog's fields hold. */
 export interface BillForm {
   name: string;
   amount: string;
   isFixed: boolean;
   repeat: BillRepeat;
+  /** A new Bill's first due day; an edited one's next, from today on. */
   firstDue: string;
   secondDay: string;
   setAside: string;
   paidFrom: ExpensePaidFrom;
+  /** Undefined on a new Bill; never changed by the fields. */
+  loaded?: LoadedSchedule;
 }
 
 export type BillFormErrors = Partial<
   Record<"amount" | "firstDue" | "name" | "secondDay" | "setAside", string>
 >;
 
-/** The form for a new Bill, or for editing `bill`. */
-export function billFormOf(bill: BillInput | undefined): BillForm {
+/** An edited Bill's schedule as its fields first show it on `today`. */
+function loadedSchedule(cadence: Cadence, today: CalendarDay): LoadedSchedule {
+  const { dayOfMonth, nextDueOn, otherDay } = nextDueOf(cadence, today);
+  return {
+    cadence,
+    dayOfMonth,
+    firstDue: nextDueOn,
+    repeat: repeatOf(cadence) ?? "month",
+    secondDay: otherDay === undefined ? "" : String(otherDay),
+  };
+}
+
+/** The form for a new Bill, or for editing `bill` on `today`. */
+export function billFormOf(
+  bill: BillInput | undefined,
+  today: CalendarDay,
+): BillForm {
+  const loaded =
+    bill === undefined ? undefined : loadedSchedule(bill.cadence, today);
   return {
     amount: bill === undefined ? "" : String(bill.periodAmount),
-    firstDue: bill?.cadence.anchorOn ?? "",
+    firstDue: loaded?.firstDue ?? "",
     isFixed: bill?.isFixed ?? false,
+    loaded,
     name: bill?.name ?? "",
     paidFrom: paidFromOf(bill ?? {}),
-    repeat:
-      (bill === undefined ? undefined : repeatOf(bill.cadence)) ?? "month",
-    secondDay:
-      bill?.cadence.unit === "twiceMonthly"
-        ? String(bill.cadence.secondDay)
-        : "",
+    repeat: loaded?.repeat ?? "month",
+    secondDay: loaded?.secondDay ?? "",
     setAside: "",
   };
 }
 
-/** The day the second payment of a twice-a-month Bill falls on, as typed. */
+/** The second day of the month a twice-a-month Bill falls due on, as typed. */
 function secondDayOf(form: BillForm): number {
   return form.secondDay.trim() === ""
     ? defaultSecondDay(form.firstDue)
     : Number(form.secondDay);
 }
 
-/** The form's cadence, once its first due day is a day. */
-export function formCadence(form: BillForm): Cadence | undefined {
-  if (!isCalendarDay(form.firstDue)) return undefined;
+/**
+ * The day of the month the form's due day stands for: the date's own, unless
+ * it is still the one an edit opened with, which a shorter month may have
+ * moved from the 31st, say, to the 28th.
+ */
+function dueDayOfMonth({ firstDue, loaded }: BillForm): number {
+  return firstDue === loaded?.firstDue
+    ? loaded.dayOfMonth
+    : calendarDayOfMonth(firstDue);
+}
+
+/** Whether a twice-a-month form's second day is a day, and not its first. */
+function hasValidSecondDay(form: BillForm): boolean {
   const secondDay = secondDayOf(form);
-  return form.repeat === "twiceMonthly" &&
-    (!isDayOfMonth(secondDay) ||
-      secondDay === calendarDayOfMonth(form.firstDue))
+  return isDayOfMonth(secondDay) && secondDay !== dueDayOfMonth(form);
+}
+
+/**
+ * The form's cadence, once its due day is a day. An edit that leaves the
+ * schedule alone keeps the stored one, so saving never moves its anchor.
+ */
+export function formCadence(form: BillForm): Cadence | undefined {
+  const { firstDue, loaded, repeat, secondDay } = form;
+  if (
+    firstDue === loaded?.firstDue &&
+    repeat === loaded.repeat &&
+    secondDay === loaded.secondDay
+  ) {
+    return loaded.cadence;
+  }
+  if (!isCalendarDay(firstDue)) return undefined;
+  return repeat === "twiceMonthly" && !hasValidSecondDay(form)
     ? undefined
-    : cadenceOf(form.repeat, form.firstDue, secondDay);
+    : withDayOfMonth(
+        cadenceOf(repeat, firstDue, secondDayOf(form)),
+        dueDayOfMonth(form),
+      );
 }
 
 /** The form's amount, once it is one above zero. */
@@ -93,9 +150,9 @@ export function formAmount(form: BillForm): number | undefined {
 }
 
 /**
- * The form's errors. `today` bounds a new Bill's first due day; an edit
- * keeps a first due day in the past. `freeMoney` bounds "Already set aside"
- * on a new Bill, once the Ledger's free money is known.
+ * The form's errors. `today` bounds the due day, unless an edit leaves it as
+ * it opened, the day before if midnight has passed since. `freeMoney` bounds
+ * "Already set aside" on a new Bill, once the Ledger's free money is known.
  */
 export function billFormErrors(
   form: BillForm,
@@ -105,7 +162,6 @@ export function billFormErrors(
   formatAmount: (amount: number) => string,
 ): BillFormErrors {
   const setAside = amountFromText(form.setAside) ?? 0;
-  const secondDay = secondDayOf(form);
   const cadence = formCadence(form);
   const amount = formAmount(form);
   const cap =
@@ -117,25 +173,32 @@ export function billFormErrors(
       ? { name: FORM_ERRORS_COPY.requiredField({ field: COPY.nameLabel }) }
       : {}),
     ...(form.amount.trim() === ""
-      ? { amount: FORM_ERRORS_COPY.requiredField({ field: COPY.amountLabel }) }
+      ? {
+          amount: FORM_ERRORS_COPY.requiredField({
+            field: form.isFixed ? COPY.amountLabel : COPY.estimatedAmountLabel,
+          }),
+        }
       : formAmount(form) === undefined
         ? { amount: COPY.amountInvalid }
         : {}),
     ...(form.firstDue === ""
       ? {
           firstDue: FORM_ERRORS_COPY.requiredField({
-            field: COPY.firstDueLabel,
+            field: isEdit ? COPY.nextDueLabel : COPY.firstDueLabel,
           }),
         }
       : !isCalendarDay(form.firstDue)
         ? { firstDue: COPY.firstDueInvalid }
-        : !isEdit && form.firstDue < today
-          ? { firstDue: COPY.firstDueBeforeToday }
+        : form.firstDue < today && form.firstDue !== form.loaded?.firstDue
+          ? {
+              firstDue: isEdit
+                ? COPY.nextDueBeforeToday
+                : COPY.firstDueBeforeToday,
+            }
           : {}),
     ...(form.repeat === "twiceMonthly" &&
     isCalendarDay(form.firstDue) &&
-    (!isDayOfMonth(secondDay) ||
-      secondDay === calendarDayOfMonth(form.firstDue))
+    !hasValidSecondDay(form)
       ? { secondDay: COPY.secondDayInvalid }
       : {}),
     ...(!isEdit &&

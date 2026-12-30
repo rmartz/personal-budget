@@ -1,5 +1,6 @@
 "use client";
 
+import { BillAmountTabs } from "@/components/bills/BillDialog/BillAmountTabs";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 
@@ -7,21 +8,26 @@ export interface BillNameAmountFieldsProps {
   idPrefix: string;
   name: string;
   amount: string;
+  /** The amount is the same every time, so it isn't an estimate. */
+  isFixed: boolean;
   nameError: string | undefined;
   amountError: string | undefined;
   onNameChange: (name: string) => void;
   onAmountChange: (amount: string) => void;
+  onIsFixedChange: (isFixed: boolean) => void;
 }
 
-/** The Bill dialog's name and amount. */
+/** The Bill dialog's name, and its amount and whether that varies. */
 export function BillNameAmountFields({
   idPrefix,
   name,
   amount,
+  isFixed,
   nameError,
   amountError,
   onNameChange,
   onAmountChange,
+  onIsFixedChange,
 }: BillNameAmountFieldsProps) {
   return (
     <>
@@ -33,13 +39,13 @@ export function BillNameAmountFields({
         error={nameError}
         onValueChange={onNameChange}
       />
-      <GoalFormField
-        id={`${idPrefix}-amount`}
-        label={COPY.amountLabel}
-        currency
-        value={amount}
+      <BillAmountTabs
+        idPrefix={idPrefix}
+        amount={amount}
         error={amountError}
-        onValueChange={onAmountChange}
+        isFixed={isFixed}
+        onAmountChange={onAmountChange}
+        onIsFixedChange={onIsFixedChange}
       />
     </>
   );

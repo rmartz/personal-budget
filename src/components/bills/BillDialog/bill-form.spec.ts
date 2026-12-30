@@ -8,15 +8,24 @@ import {
   replannedEdited,
 } from "@/components/bills/BillDialog/bill-form";
 import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog/BillDialog.copy";
+import type { BillInput } from "@/lib/bills/bill-input";
+import type { Cadence } from "@/lib/schedule";
 
 const TODAY = "2026-12-28";
 
 const rent: BillForm = {
-  ...billFormOf(undefined),
+  ...billFormOf(undefined, TODAY),
   amount: "1800",
   firstDue: "2027-01-01",
   name: "Rent",
 };
+
+const billOf = (cadence: Cadence): BillInput => ({
+  cadence,
+  isFixed: true,
+  name: "Rent",
+  periodAmount: 1800,
+});
 
 const errorsOf = (form: BillForm, isEdit = false) =>
   billFormErrors(form, isEdit, TODAY, undefined, String);
@@ -35,6 +44,45 @@ describe("formCadence (#1291)", () => {
   });
 });
 
+describe("editing a Bill's schedule (#1340)", () => {
+  // Due on the 31st, so its payment after February 10th is on the 28th.
+  const monthEnd: Cadence = { anchorOn: "2026-08-31", every: 1, unit: "month" };
+  const february = "2027-02-10";
+
+  it("opens on the next due day, not the first ever", () => {
+    expect(billFormOf(billOf(monthEnd), february).firstDue).toBe("2027-02-28");
+  });
+
+  it.each<Cadence>([
+    monthEnd,
+    { anchorOn: "2026-12-04", every: 2, unit: "week" },
+    { anchorOn: "2026-12-01", every: 1, secondDay: 15, unit: "twiceMonthly" },
+    { anchorOn: "2026-08-31", every: 1, secondDay: 28, unit: "twiceMonthly" },
+  ])("keeps the stored schedule when it is left alone: $unit", (cadence) => {
+    const form = billFormOf(billOf(cadence), february);
+    expect(formCadence({ ...form, amount: "1900" })).toEqual(cadence);
+    expect(billFormErrors(form, true, february, undefined, String)).toEqual({});
+  });
+
+  it("keeps the 31st when only how often it repeats changes", () => {
+    const form = billFormOf(billOf(monthEnd), february);
+    expect(formCadence({ ...form, repeat: "quarter" })).toEqual({
+      anchorOn: "2026-08-31",
+      every: 3,
+      unit: "month",
+    });
+  });
+
+  it("follows a new date", () => {
+    const form = billFormOf(billOf(monthEnd), february);
+    expect(formCadence({ ...form, firstDue: "2027-02-20" })).toEqual({
+      anchorOn: "2027-02-20",
+      every: 1,
+      unit: "month",
+    });
+  });
+});
+
 describe("billFormErrors (#1291)", () => {
   it("refuses a new Bill first due before today", () => {
     expect(errorsOf({ ...rent, firstDue: "2026-12-01" }).firstDue).toBe(
@@ -42,10 +90,18 @@ describe("billFormErrors (#1291)", () => {
     );
   });
 
-  it("lets an edit keep a first due day in the past", () => {
-    expect(
-      errorsOf({ ...rent, firstDue: "2026-12-01" }, true),
-    ).not.toHaveProperty("firstDue");
+  it("refuses an edit whose next due day is before today", () => {
+    expect(errorsOf({ ...rent, firstDue: "2026-12-01" }, true).firstDue).toBe(
+      BILL_DIALOG_COPY.nextDueBeforeToday,
+    );
+  });
+
+  it("lets an edit opened before midnight keep yesterday's due day", () => {
+    const opened = billFormOf(
+      billOf({ anchorOn: "2026-12-27", every: 1, unit: "month" }),
+      "2026-12-27",
+    );
+    expect(errorsOf(opened, true)).toEqual({});
   });
 });
 

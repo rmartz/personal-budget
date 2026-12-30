@@ -33,6 +33,10 @@ function renderDialog(props: Partial<Parameters<typeof BillDialog>[0]> = {}) {
   return { onSubmit };
 }
 
+function openTab(name: string) {
+  fireEvent.click(screen.getByRole("tab", { name }));
+}
+
 function fill(label: string, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
@@ -40,7 +44,7 @@ function fill(label: string, value: string) {
 /** A $600 Bill due every 6 months, first due in March. */
 function fillInsurance() {
   fill(BILL_DIALOG_COPY.nameLabel, "Car Insurance");
-  fill(BILL_DIALOG_COPY.amountLabel, "600");
+  fill(BILL_DIALOG_COPY.estimatedAmountLabel, "600");
   fill(BILL_DIALOG_COPY.repeatLabel, "halfYear");
   fill(BILL_DIALOG_COPY.firstDueLabel, "2027-03-03");
 }
@@ -117,7 +121,7 @@ describe("BillDialog (#1291)", () => {
 
   it.each([
     BILL_DIALOG_COPY.nameLabel,
-    BILL_DIALOG_COPY.amountLabel,
+    BILL_DIALOG_COPY.estimatedAmountLabel,
     BILL_DIALOG_COPY.firstDueLabel,
   ])("requires %s", (field) => {
     renderDialog({ freeMoney: 0 });
@@ -141,6 +145,37 @@ describe("BillDialog (#1291)", () => {
     expect(
       screen.getByText(BILL_DIALOG_COPY.firstDueBeforeToday),
     ).toBeDefined();
+  });
+
+  it("keeps the amount when the tab changes, and saves the tab's kind", async () => {
+    const { onSubmit } = renderDialog({ freeMoney: 0 });
+    fillInsurance();
+    openTab(BILL_DIALOG_COPY.fixedLabel);
+    expect(
+      screen.getByLabelText<HTMLInputElement>(BILL_DIALOG_COPY.amountLabel)
+        .value,
+    ).toBe("600.00");
+    expect(onSubmit).not.toHaveBeenCalled();
+    submit();
+    await vi.waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ isFixed: true, periodAmount: 600 }),
+      );
+    });
+  });
+
+  it("says a varying Bill's amount is an estimate", () => {
+    renderDialog({ freeMoney: 0 });
+    openTab(BILL_DIALOG_COPY.fixedLabel);
+    openTab(BILL_DIALOG_COPY.variesLabel);
+    expect(
+      screen.getByText(BILL_DIALOG_COPY.estimatedAmountHint),
+    ).toBeDefined();
+  });
+
+  it("leaves a new Bill's due date to be selected", () => {
+    renderDialog({ freeMoney: 0 });
+    expect(screen.getByText(BILL_DIALOG_COPY.dueDatePlaceholder)).toBeDefined();
   });
 
   it("asks for the second day of a twice-a-month Bill", () => {
@@ -174,6 +209,31 @@ describe("BillDialog (#1291)", () => {
     });
   });
 
+  it("shows an edited Bill's next due day and saves its schedule unchanged", async () => {
+    const cadence = {
+      anchorOn: "2026-08-31",
+      every: 1,
+      unit: "month",
+    } as const;
+    vi.setSystemTime(new Date("2027-02-10T12:00:00"));
+    const { onSubmit } = renderDialog({
+      bill: { cadence, isFixed: true, name: "Rent", periodAmount: 1800 },
+      projectedFrom: () => 0,
+    });
+    expect(
+      screen.getByLabelText<HTMLInputElement>(BILL_DIALOG_COPY.nextDueLabel)
+        .value,
+    ).toBe("2027-02-28");
+    fireEvent.click(
+      screen.getByRole("button", { name: BILL_DIALOG_COPY.saveButton }),
+    );
+    await vi.waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ cadence }),
+      );
+    });
+  });
+
   describe("a new schedule over edited payments", () => {
     const rent = {
       cadence: { anchorOn: "2026-12-01", every: 1, unit: "month" as const },
@@ -188,7 +248,7 @@ describe("BillDialog (#1291)", () => {
         editedUpcomingCount: 1,
         projectedFrom: () => 0,
       });
-      fill(BILL_DIALOG_COPY.firstDueLabel, "2026-12-03");
+      fill(BILL_DIALOG_COPY.nextDueLabel, "2027-02-03");
       expect(
         screen.getByText(BILL_DIALOG_COPY.replansPayments({ edited: 1 })),
       ).toBeDefined();
@@ -200,7 +260,7 @@ describe("BillDialog (#1291)", () => {
         editedUpcomingCount: 0,
         projectedFrom: () => 0,
       });
-      fill(BILL_DIALOG_COPY.firstDueLabel, "2026-12-03");
+      fill(BILL_DIALOG_COPY.nextDueLabel, "2027-02-03");
       expect(
         screen.getByText(BILL_DIALOG_COPY.replansPayments({ edited: 0 })),
       ).toBeDefined();
@@ -212,7 +272,7 @@ describe("BillDialog (#1291)", () => {
         editedUpcomingCount: 1,
         projectedFrom: () => 0,
       });
-      fill(BILL_DIALOG_COPY.amountLabel, "1850");
+      fill(BILL_DIALOG_COPY.estimatedAmountLabel, "1850");
       expect(
         screen.queryByText(BILL_DIALOG_COPY.replansPayments({ edited: 1 })),
       ).toBeNull();
