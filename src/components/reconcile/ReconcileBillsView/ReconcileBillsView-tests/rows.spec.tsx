@@ -29,12 +29,14 @@ const electric: PlacedBillPayment = {
     name: "Electric",
   }),
   accountId: "checking",
+  isBalanceOutdated: false,
   isPaid: false,
   isPaidByEntryDay: false,
 };
 const rent: PlacedBillPayment = {
   ...makeBillPayment({ amount: 1900, date: "2027-01-01", isFixed: true }),
   accountId: "checking",
+  isBalanceOutdated: false,
   isPaid: false,
   isPaidByEntryDay: false,
 };

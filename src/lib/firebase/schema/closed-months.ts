@@ -125,6 +125,7 @@ const expenseRowSchema = z.object({
   // value reads as none, so it can't hide the month.
   billId: z.string().optional().catch(undefined),
   dueOn: calendarDaySchema.optional().catch(undefined),
+  held: z.literal(true).optional().catch(undefined),
   ledgerId: z.string().optional().catch(undefined),
   paid: z.literal(true).optional().catch(undefined),
 });
@@ -189,11 +190,16 @@ export interface ClosedMonthExpenseRow extends ClosedMonthRow {
   dueOn?: CalendarDay;
   /** The amount was the expected one, which the user never entered or edited. */
   estimated: boolean;
+  /**
+   * It was `paid`, but its account's balance was from before that (#1384), so
+   * Everyday still held its cash. Absent otherwise.
+   */
+  held?: true;
   /** The Ledger that paid it. */
   ledgerId?: string;
   /**
-   * It counted as paid (#1352), so Everyday held no cash for it.
-   * Absent when it was held, and on months closed before it.
+   * It counted as paid (#1352), so Everyday held no cash for it unless it is
+   * also `held`. Absent when it wasn't paid, and on months closed before it.
    */
   paid?: true;
 }
@@ -206,7 +212,7 @@ export interface ClosedMonth {
   closedAt: Date;
   /**
    * Since #1291, every Bill payment dated in the month, each held in
-   * Everyday unless it is `paid`. A month that holds another month's Bills
+   * Everyday unless it is `paid` and not `held`. A month that holds another month's Bills
    * (#1342) can say so in an optional field of its own: absent means this
    * month's.
    */

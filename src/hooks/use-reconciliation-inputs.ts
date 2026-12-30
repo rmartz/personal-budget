@@ -14,12 +14,13 @@ import { SAVE_FAILURE_TOAST_COPY } from "@/components/reconcile/save-failure-toa
 import { useSaveFailureToasts } from "@/hooks/use-save-failure-toasts";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
 import { useWarnBeforeLeaving } from "@/hooks/use-warn-before-leaving";
-import { formatIsoMonthLong } from "@/lib/dates";
+import { formatIsoMonthLong, todayCalendarDay } from "@/lib/dates";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import {
   balanceEntryTimes,
   enteredWithEdits,
 } from "@/lib/reconciliation/balance-entry-times";
+import { paidBoxMark } from "@/lib/reconciliation/bill-paid-marks";
 import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import {
   draftDays,
@@ -176,10 +177,7 @@ export function useReconciliationInputs(uid: string, month: string) {
     },
     /**
      * Checks or unchecks a Bill payment's Paid box (#1352), and saves it at
-     * once. Setting it to what the entry day says takes the correction away.
-     * Not paid is tied to the balance the payment is still in, so it lapses
-     * once that account's balance is entered on a later day
-     * (`countedBills`).
+     * once (`paidBoxMark`).
      */
     setBillPaid: (
       {
@@ -189,14 +187,14 @@ export function useReconciliationInputs(uid: string, month: string) {
       }: Pick<PlacedBillPayment, "accountId" | "id" | "isPaidByEntryDay">,
       isPaid: boolean,
     ) => {
-      const enteredOn = enteredAt.cashDays[accountId];
-      const notPaid =
-        enteredOn === undefined ? undefined : { accountId, enteredOn };
-      store.edit(
-        month,
-        paidBillKey(id),
-        isPaid === isPaidByEntryDay ? undefined : isPaid || notPaid,
-      );
+      const mark = paidBoxMark({
+        accountId,
+        enteredOn: enteredAt.cashDays[accountId],
+        isPaid,
+        isPaidByEntryDay,
+        today: todayCalendarDay(),
+      });
+      store.edit(month, paidBillKey(id), mark);
       store.flush(month);
     },
     /** Saves only the balance that changed, so the other is left as stored. */

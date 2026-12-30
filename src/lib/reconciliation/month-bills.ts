@@ -6,18 +6,37 @@ import {
 } from "@/lib/reconciliation/counted-bills";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
+/** The paid Bills an account's balance must be entered after. */
+export interface MarkedPaidBills {
+  amount: number;
+  /** The balance is from before one was marked paid (#1384). */
+  isBalanceOutdated: boolean;
+}
+
 /**
- * What each account paid of the Bills that only the user's mark counts as paid
- * (#1352), by account id: its balance may have been entered before them. An
- * account with none isn't listed.
+ * What each account paid of the Bills that its entry day doesn't show are out
+ * of its balance, by account id: those only the user's mark counts as paid
+ * (#1352), and those marked since it was entered (#1384). An account with none
+ * isn't listed.
  */
 export function markedPaidByAccount(
   bills: readonly MonthBill[],
-): Record<string, number> {
-  return sumByAccount(
-    paymentsOf(bills).filter(
-      ({ isPaid, isPaidByEntryDay }) => isPaid && !isPaidByEntryDay,
-    ),
+): Record<string, MarkedPaidBills> {
+  const marked = paymentsOf(bills).filter(
+    ({ isBalanceOutdated, isPaid, isPaidByEntryDay }) =>
+      isPaid && (isBalanceOutdated || !isPaidByEntryDay),
+  );
+  return Object.fromEntries(
+    Object.entries(sumByAccount(marked)).map(([id, amount]) => [
+      id,
+      {
+        amount,
+        isBalanceOutdated: marked.some(
+          ({ accountId, isBalanceOutdated }) =>
+            accountId === id && isBalanceOutdated,
+        ),
+      },
+    ]),
   );
 }
 

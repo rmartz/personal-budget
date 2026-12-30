@@ -71,7 +71,13 @@ describe("countedBills — what is held", () => {
     expect(
       counted({ accountBalances: {}, billPayments: [rent] }).payments,
     ).toEqual([
-      { ...rent, accountId: "early", isPaid: false, isPaidByEntryDay: false },
+      {
+        ...rent,
+        accountId: "early",
+        isBalanceOutdated: false,
+        isPaid: false,
+        isPaidByEntryDay: false,
+      },
     ]);
   });
 });
@@ -156,6 +162,24 @@ describe("countedBills — marked paid (#1352)", () => {
       ).map(({ id }) => id),
     ).toEqual(["water"]);
   });
+
+  it.each([
+    ["Early's older balance", "early", ["rent"]],
+    ["Late's balance from that day", "late", []],
+  ])(
+    "goes by the account that pays it now: %s (#1384)",
+    (_name, pays, held) => {
+      expect(
+        heldPayments(
+          counted({
+            billPayments: [payment("rent", "2027-01-20", 1800, pays)],
+            cashEnteredOn: { early: "2027-01-01", late: "2027-01-10" },
+            paidBillPayments: { rent: { paidOn: "2027-01-10" } },
+          }),
+        ).map(({ id }) => id),
+      ).toEqual(held);
+    },
+  );
 
   it("still lists a paid payment, in its place", () => {
     expect(

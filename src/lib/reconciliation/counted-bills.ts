@@ -1,15 +1,18 @@
-import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { BillPaidMark } from "@/lib/firebase/schema/reconciliations";
 import {
   highestTarget,
   tierAnchor,
   tierBillAccountId,
   tierSlots,
 } from "@/lib/reconciliation/account-slots";
+import {
+  isBalanceBeforeMark,
+  isMarkedPaid,
+  standsAsNotPaid,
+} from "@/lib/reconciliation/bill-paid-marks";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import { cardExpenses } from "@/lib/reconciliation/card-expenses";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
@@ -22,8 +25,13 @@ import {
 export interface PlacedBillPayment extends LedgerBillPayment {
   accountId: string;
   /**
-   * It counts as paid (#1352): the balance entered is already without it, so
-   * no cash is held for it. The user's correction, else `isPaidByEntryDay`.
+   * It is paid, but its account's balance is from before the user said so
+   * (#1384) and may still have the money in it, so its cash stays held.
+   */
+  isBalanceOutdated: boolean;
+  /**
+   * It counts as paid (#1352): the user's correction, else
+   * `isPaidByEntryDay`. No cash is held for it unless `isBalanceOutdated`.
    */
   isPaid: boolean;
   /**
@@ -58,7 +66,8 @@ export type CountedBillsInputs = Pick<
  * the Everyday account its Bill names, or else on the Primary account. Everyday
  * holds each in full (`heldPayments`) until it counts as paid (#1352): when it
  * is dated before the day its account's balance was entered, or when the user
- * says so. A payment marked paid stays paid. One marked not paid is held until
+ * says so. A payment marked paid stays paid, but its cash is held until its
+ * account's balance is from that day or later (#1384). One marked not paid is held until
  * that account's balance is entered on a later day (`standsAsNotPaid`). One
  * dated on the entry day is held, since holding too much is safer than showing
  * cash that isn't spare. The month's Ledger figures already count them all as
@@ -83,32 +92,16 @@ export function countedBills(inputs: CountedBillsInputs): CountedBills {
   };
 }
 
-/** The payments Everyday still holds cash for: those that don't count as paid. */
+/**
+ * The payments Everyday still holds cash for: those that don't count as paid,
+ * and those paid since their account's balance was entered (#1384).
+ */
 export function heldPayments({
   payments,
 }: Pick<CountedBills, "payments">): PlacedBillPayment[] {
-  return payments.filter(({ isPaid }) => !isPaid);
-}
-
-/**
- * Whether a payment is still marked not paid: until the balance the mark was
- * made against is entered on a later day. If the Bill's payer or Primary has
- * changed since, the balance of the account that now pays it must be later
- * too, or a balance the user never looked at again could count the payment as
- * paid. Until then it is held, the safe side. A deleted account's day never
- * moves on, so its payment is held until the user checks its box. (#1335 would
- * keep a posted payment on the account that paid it.)
- */
-function standsAsNotPaid(
-  mark: BillPaidMark | undefined,
-  accountId: string,
-  cashEnteredOn: Record<string, CalendarDay | undefined>,
-): boolean {
-  if (mark === undefined || mark === true) return false;
-  return [accountId, mark.accountId].some((id) => {
-    const enteredOn = cashEnteredOn[id];
-    return enteredOn === undefined || enteredOn <= mark.enteredOn;
-  });
+  return payments.filter(
+    ({ isBalanceOutdated, isPaid }) => !isPaid || isBalanceOutdated,
+  );
 }
 
 /** Each payment on its account, the unassigned ones on `primaryId`. */
@@ -143,8 +136,9 @@ function placedOn(
       {
         ...payment,
         accountId,
+        isBalanceOutdated: isBalanceBeforeMark(mark, enteredOn),
         isPaid:
-          mark === true ||
+          isMarkedPaid(mark) ||
           (isPaidByEntryDay &&
             !standsAsNotPaid(mark, accountId, cashEnteredOn)),
         isPaidByEntryDay,

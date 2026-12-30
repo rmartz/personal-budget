@@ -64,6 +64,7 @@ const bills = {
         {
           ...rent,
           accountId: "checking",
+          isBalanceOutdated: false,
           isPaid: false,
           isPaidByEntryDay: false,
         },

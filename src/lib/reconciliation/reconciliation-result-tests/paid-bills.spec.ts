@@ -76,6 +76,36 @@ describe("calculateReconciliation — Bills marked paid (#1352)", () => {
     ).toEqual({ cashGap: 0, unallocatedCash: 0 });
   });
 
+  it.each([
+    ["holds it for a balance from before", 5000, "2026-12-01"],
+    [
+      "frees nothing once the balance is entered without it",
+      3200,
+      "2026-12-10",
+    ],
+  ])("marked paid on the 10th: %s (#1384)", (_name, checking, enteredOn) => {
+    expect(
+      spare(
+        monthOf({
+          accountBalances: { checking },
+          cashEnteredOn: { checking: enteredOn },
+          paidBillPayments: { rent: { paidOn: "2026-12-10" } },
+        }),
+      ),
+    ).toEqual({ cashGap: 0, unallocatedCash: 0 });
+  });
+
+  it("frees the cash when the older balance is confirmed that day (#1384)", () => {
+    expect(
+      spare(
+        monthOf({
+          cashEnteredOn: { checking: "2026-12-10" },
+          paidBillPayments: { rent: { paidOn: "2026-12-10" } },
+        }),
+      ),
+    ).toEqual({ cashGap: 0, unallocatedCash: 1800 });
+  });
+
   it("is short by a paid Bill whose entry day isn't known", () => {
     expect(monthOf({ accountBalances: { checking: 3200 } }).cashGap).toBe(1800);
   });

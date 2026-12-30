@@ -13,6 +13,7 @@ const CLOSED_AT = new Date("2026-12-01T12:00:00.000Z");
 const rent = {
   ...makeBillPayment({ amount: 1900, isFixed: true }),
   accountId: "a1",
+  isBalanceOutdated: false,
   isPaid: false,
   isPaidByEntryDay: false,
 };
@@ -26,6 +27,7 @@ const electric = {
     name: "Electric",
   }),
   accountId: "a1",
+  isBalanceOutdated: false,
   isPaid: false,
   isPaidByEntryDay: false,
 };
@@ -82,6 +84,18 @@ describe("buildClosedMonth", () => {
         name: "Electric",
       },
     ]);
+  });
+
+  it.each([
+    ["paid", { isPaid: true }, { paid: true }],
+    [
+      "paid but still held (#1384)",
+      { isBalanceOutdated: true, isPaid: true },
+      { held: true, paid: true },
+    ],
+  ])("keeps that a payment was %s", (_name, state, kept) => {
+    const source = makeSource({ bills: { payments: [{ ...rent, ...state }] } });
+    expect(buildClosedMonth(source, CLOSED_AT).expenses).toMatchObject([kept]);
   });
 
   it("keeps each account's balance with its name", () => {

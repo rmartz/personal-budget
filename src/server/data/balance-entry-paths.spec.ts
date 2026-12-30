@@ -22,4 +22,13 @@ describe("paidMarkPaths (#1352)", () => {
       "paidBillPayments/water_2026-12-01": notPaid,
     });
   });
+
+  it("bounds the day of a paid mark sent by a clock ahead (#1384)", () => {
+    expect(
+      paidMarkPaths(
+        { paidBillPayments: { rent: { paidOn: "2027-03-01" } } },
+        new Date("2026-12-06T06:00:00.000Z"),
+      ),
+    ).toEqual({ "paidBillPayments/rent": { paidOn: "2026-12-06" } });
+  });
 });

@@ -47,4 +47,14 @@ describe("ReconcileClosedBills", () => {
     expect(within(late!).queryByText(COPY.paidMarker)).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
+
+  it("says when a paid payment was still held (#1384)", () => {
+    render(
+      <ReconcileClosedBills
+        heading="Bills"
+        rows={[{ ...phone("2027-01-05"), held: true, paid: true }]}
+      />,
+    );
+    expect(screen.getByText(COPY.paidHeldHint)).toBeDefined();
+  });
 });

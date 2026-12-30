@@ -12,6 +12,7 @@ describe("ReconcileView — Bills", () => {
     const payment = {
       ...makeBillPayment(),
       accountId: "a1",
+      isBalanceOutdated: false,
       isPaid: false,
       isPaidByEntryDay: false,
     };

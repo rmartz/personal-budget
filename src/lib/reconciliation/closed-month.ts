@@ -35,8 +35,8 @@ export interface ClosedMonthSource {
 /**
  * The month as fixed history: each row it listed, with its name and the value
  * it counted at, and its outcome. Every Bill payment dated in the month is
- * kept as it was, with whether it counted as paid (#1352), so later changes to
- * a payment or its Bill don't reach it.
+ * kept as it was, with whether it counted as paid (#1352) and was held even so
+ * (#1384), so later changes to a payment or its Bill don't reach it.
  */
 export function buildClosedMonth(
   {
@@ -89,6 +89,7 @@ function paymentRow({
   date,
   estimated,
   id,
+  isBalanceOutdated,
   isPaid,
   ledgerId,
   name,
@@ -102,5 +103,6 @@ function paymentRow({
     ledgerId,
     name,
     ...(isPaid ? { paid: true as const } : {}),
+    ...(isPaid && isBalanceOutdated ? { held: true as const } : {}),
   };
 }
