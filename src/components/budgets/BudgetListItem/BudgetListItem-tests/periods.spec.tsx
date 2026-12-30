@@ -121,6 +121,19 @@ describe("BudgetListItemView — a Budget that repeats faster (#1307)", () => {
     expect(screen.getByText(COPY.collectingLabel("$217.41"))).toBeDefined();
   });
 
+  it("shows what it keeps for later periods, apart from what is left", () => {
+    renderRow(makeWeekly());
+    const kept = screen.getByText(COPY.keptLabel({ amount: "$318.59" }));
+    expect(kept.closest("td")).not.toBe(
+      screen.getByText(COPY.leftThisWeek({ amount: "$64.00" })).closest("td"),
+    );
+  });
+
+  it("says nothing of later periods when it keeps nothing for them", () => {
+    renderRow(makeWeekly({ fundedAmount: 581.41 }));
+    expect(screen.queryByText(/kept for later periods/)).toBeNull();
+  });
+
   it("shows a full bar when next month needs nothing more", () => {
     renderRow(makeWeekly({ period: { ...ahead, nextMonthTarget: 0 } }));
     expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe(

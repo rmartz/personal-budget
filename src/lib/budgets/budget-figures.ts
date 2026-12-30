@@ -34,6 +34,12 @@ export interface BudgetFigures {
    */
   collectingAmount: number;
   /**
+   * What it holds for its later periods, if it repeats faster than monthly
+   * (#1307): neither left to spend now nor collected for next month. The
+   * three add up to all it holds. 0 for a monthly budget.
+   */
+  keptAmount: number;
+  /**
    * What it spent beyond what was available, 0 if none: next month starts
    * at what it collects this month less this, or for one that repeats faster
    * than monthly the next period does (#1307). Neutral, never a warning.
@@ -113,13 +119,16 @@ function collectingCentsAfter(
  * next month still starts with all it collects.
  */
 function periodBudgetFigures(
-  budget: Pick<FundedBudget, "collected">,
+  budget: Pick<FundedBudget, "collected" | "fundedAmount">,
   period: BudgetPeriodFigures,
   spentAmount: number,
   month: string,
 ): BudgetFigures {
   const collectingCents = collectingCentsAfter(budget, month);
   const targetCents = dollarsToWholeCents(period.nextMonthTarget);
+  const heldCents =
+    dollarsToWholeCents(budget.fundedAmount) - dollarsToWholeCents(spentAmount);
+  const leftCents = Math.max(0, dollarsToWholeCents(period.availableAmount));
   return {
     availableAmount: period.availableAmount,
     carriedOverAmount: period.carriedOverAmount,
@@ -127,6 +136,7 @@ function periodBudgetFigures(
     // Next month may need nothing more, once moving its days freed enough.
     fundedPercent:
       targetCents > 0 ? wholePercent(collectingCents, targetCents) : 100,
+    keptAmount: Math.max(0, heldCents - collectingCents - leftCents) / 100,
     nextMonthAmount: collectingCents / 100,
     spentAheadAmount: Math.max(0, -period.availableAmount),
     spentAheadPercent: 0,
@@ -187,6 +197,7 @@ export function computeBudgetFigures(
     availableAmount: availableCents / 100,
     carriedOverAmount: carriedOverCents / 100,
     collectingAmount: collectingCents / 100,
+    keptAmount: 0,
     spentAheadAmount: spentAheadCents / 100,
     nextMonthAmount: (collectingCents - spentAheadCents) / 100,
     fundedPercent,

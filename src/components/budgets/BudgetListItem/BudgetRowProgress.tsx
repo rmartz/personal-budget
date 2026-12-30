@@ -88,6 +88,13 @@ export function BudgetRowProgress({
           {COPY.collectingLabel(collecting)}
         </span>
       )}
+      {/* Beside next month's money, not what is left, so it never reads as
+          money to spend (#1307). */}
+      {figures.keptAmount > 0 && (
+        <span className={noteClassName}>
+          {COPY.keptLabel({ amount: formatCurrency(figures.keptAmount) })}
+        </span>
+      )}
     </div>
   );
 }

@@ -112,6 +112,8 @@ by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
   money left over never does either. It is S in a usual month, plus a catch-up when it is behind.
 - **It keeps a buffer** for months with more periods (5 weeks, or 3 fortnights): what it must
   still hold after the month's last period. The buffer is never shown as money to spend.
+  The row shows it with the month's later periods as "kept for later periods" (`keptAmount`):
+  that, what is left and what is set aside for next month add up to what the Budget holds.
 - **What the current period has left** (`periodFigures`) is what it holds, plus what the month
   has still to collect, less the month's later periods and the buffer, and never more than it
   holds. That is the period's amount, plus what earlier periods left, less its spending. Spending
