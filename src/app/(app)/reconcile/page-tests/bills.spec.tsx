@@ -8,6 +8,7 @@ import {
   storedState,
 } from "@/app/(app)/reconcile/page-tests/fixtures";
 import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView";
 import { RECONCILE_FIELD_SAVE_VIEW_COPY as FIELD_COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
 import { RECONCILE_SAVE_STATUS_VIEW_COPY as STATUS_COPY } from "@/components/reconcile/ReconcileSaveStatusView.copy";
@@ -58,7 +59,14 @@ beforeEach(() => {
         isBillDeleted: false,
         ledgerName: electric.ledgerName,
         name: electric.name,
-        payments: [{ ...electric, accountId: "a1", isPaid: false }],
+        payments: [
+          {
+            ...electric,
+            accountId: "a1",
+            isPaid: false,
+            isPaidByEntryDay: false,
+          },
+        ],
       },
     ],
   });
@@ -152,5 +160,23 @@ describe("ReconcilePage — Bill payments", () => {
       );
     });
     expect(updatePaymentAmount).not.toHaveBeenCalled();
+  });
+
+  it("enters an unchanged balance again as today's (#1352)", async () => {
+    renderPage();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: RECONCILE_BALANCE_INPUTS_COPY.stillCorrectAriaLabel({
+          name: "Checking",
+        }),
+      }),
+    );
+    await waitFor(() => {
+      expect(patchReconciliation).toHaveBeenCalledExactlyOnceWith(
+        storedMonth.month,
+        { accountBalances: storedMonth.accountBalances },
+        { keepalive: false },
+      );
+    });
   });
 });

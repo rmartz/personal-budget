@@ -11,11 +11,17 @@ import {
 
 import { LEAVE_WARNING_COPY } from "@/components/reconcile/leave-warning.copy";
 import { SAVE_FAILURE_TOAST_COPY } from "@/components/reconcile/save-failure-toast.copy";
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useSaveFailureToasts } from "@/hooks/use-save-failure-toasts";
 import { useStoredReconciliation } from "@/hooks/use-stored-reconciliation";
 import { useWarnBeforeLeaving } from "@/hooks/use-warn-before-leaving";
 import { formatIsoMonthLong } from "@/lib/dates";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import {
+  balanceEntryTimes,
+  enteredWithEdits,
+} from "@/lib/reconciliation/balance-entry-times";
+import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import {
   draftValues,
   fieldSaves,
@@ -28,13 +34,10 @@ import {
   amountKey,
   type CardBalanceField,
   cardBalanceKey,
+  editedIds,
   paidBillKey,
   shownInputs,
 } from "@/lib/reconciliation/input-fields";
-import {
-  balanceEntryTimes,
-  enteredWithEdits,
-} from "@/lib/reconciliation/recorded-trade-cash";
 import { patchReconciliation } from "@/services/reconciliations";
 
 const CARD_FIELDS: CardBalanceField[] = ["statementBalance", "totalBalance"];
@@ -53,6 +56,8 @@ function monthFailed(month: string): string {
  */
 export function useReconciliationInputs(uid: string, month: string) {
   const stored = useStoredReconciliation(uid, month);
+  // The browser's today, read afresh at midnight.
+  const today = usePostedThroughDay();
   const queryClient = useQueryClient();
   const [store] = useState(
     () =>
@@ -104,32 +109,34 @@ export function useReconciliationInputs(uid: string, month: string) {
     };
   }, [store]);
 
+  const edits = useMemo(() => draftValues(snapshot, month), [month, snapshot]);
   const shown = useMemo(
-    () => shownInputs(storedInputs, draftValues(snapshot, month)),
-    [month, snapshot, storedInputs],
+    () => shownInputs(storedInputs, edits),
+    [edits, storedInputs],
   );
 
   const enteredAt = useMemo(() => {
     const times = balanceEntryTimes(storedInputs);
+    const editedCash = editedIds(edits, "accountBalances");
     return {
-      cash: enteredWithEdits(
-        times.cash,
-        storedInputs?.accountBalances ?? {},
-        shown.accountBalances,
-      ),
+      cash: enteredWithEdits(times.cash, editedCash),
+      cashDays: {
+        ...times.cashDays,
+        ...Object.fromEntries(editedCash.map((id) => [id, today])),
+      },
       holdings: enteredWithEdits(
         times.holdings,
-        storedInputs?.holdingBalances ?? {},
-        shown.holdingBalances,
+        editedIds(edits, "holdingBalances"),
       ),
     };
-  }, [shown.accountBalances, shown.holdingBalances, storedInputs]);
+  }, [edits, storedInputs, today]);
 
   return {
     /**
      * When each cash and holding balance was last saved, an unsaved edit
      * counting as entered now: a trade recorded after it isn't in that
-     * balance yet (#1210).
+     * balance yet (#1210), and a Bill dated before its day has been paid from
+     * it (#1352).
      */
     enteredAt,
     /** The month as it closed; absent while it is open. */
@@ -161,9 +168,31 @@ export function useReconciliationInputs(uid: string, month: string) {
     setAmount: (group: AmountGroup, id: string, amount: number | undefined) => {
       store.edit(month, amountKey(group, id), amount);
     },
-    /** Marks a Bill payment paid or not (#1352), and saves it at once. */
-    setBillPaid: (transactionId: string, isPaid: boolean) => {
-      store.edit(month, paidBillKey(transactionId), isPaid ? true : undefined);
+    /** Enters a cash balance again as it is, as today's (#1352), at once. */
+    reenterAccountBalance: (accountId: string) => {
+      store.edit(
+        month,
+        amountKey("accountBalances", accountId),
+        shown.accountBalances[accountId],
+      );
+      store.flush(month);
+    },
+    /**
+     * Checks or unchecks a Bill payment's Paid box (#1352), and saves it at
+     * once. Setting it to what the entry day says takes the correction away.
+     */
+    setBillPaid: (
+      {
+        id,
+        isPaidByEntryDay,
+      }: Pick<PlacedBillPayment, "id" | "isPaidByEntryDay">,
+      isPaid: boolean,
+    ) => {
+      store.edit(
+        month,
+        paidBillKey(id),
+        isPaid === isPaidByEntryDay ? undefined : isPaid,
+      );
       store.flush(month);
     },
     /** Saves only the balance that changed, so the other is left as stored. */

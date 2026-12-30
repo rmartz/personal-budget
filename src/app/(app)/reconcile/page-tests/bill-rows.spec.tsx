@@ -129,7 +129,6 @@ function Bills() {
     <>
       <ReconcileBillsView
         bills={bills}
-        month={MONTH}
         editedAmounts={edits.amounts}
         onAmountChange={edits.setAmount}
         onLeave={edits.leave}

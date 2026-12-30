@@ -64,7 +64,19 @@ describe("calculateReconciliation — Bills marked paid (#1352)", () => {
     ).toEqual({ cashGap: 0, unallocatedCash: 0 });
   });
 
-  it("is short by a paid Bill nobody marked", () => {
+  it("leaves $0 of $3,200 unallocated when it is entered after the Bill", () => {
+    expect(
+      spare(
+        monthOf({
+          accountBalances: { checking: 3200 },
+          billPayments: [{ ...rent, date: "2026-12-05" }],
+          cashEnteredOn: { checking: "2026-12-10" },
+        }),
+      ),
+    ).toEqual({ cashGap: 0, unallocatedCash: 0 });
+  });
+
+  it("is short by a paid Bill whose entry day isn't known", () => {
     expect(monthOf({ accountBalances: { checking: 3200 } }).cashGap).toBe(1800);
   });
 

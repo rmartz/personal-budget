@@ -51,7 +51,7 @@ function sumTier(
 /**
  * Runs a month's reconciliation from the entered balances and the Bills'
  * payments. Every Bill payment of the month (`countedBills`, #1291) counts in
- * Everyday's target until the user marks it paid (#1352), and the ledgers'
+ * Everyday's target until it counts as paid (#1352), and the ledgers'
  * figures count it as paid either way, so the two never keep the same dollar.
  * A held one still at its Bill's estimate is listed in `estimatedExpenseIds`.
  *
@@ -278,7 +278,7 @@ export function calculateReconciliation(
         accounts,
         chosenPrimaryAccountId: inputs.chosenPrimaryAccountId,
         expenses,
-        // Worked out from every payment of the month, so marking one paid
+        // Worked out from every payment of the month, so what is paid
         // never moves it (#1352).
         ...(bills.primaryAccountId !== undefined && {
           inferredPrimaryAccountId: bills.primaryAccountId,

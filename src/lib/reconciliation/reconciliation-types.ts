@@ -1,3 +1,4 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
   InvestmentAccount,
@@ -51,8 +52,8 @@ export interface ReconciliationInputs {
   chosenPrimaryAccountId?: string;
   /**
    * The Bills' payments of the month, card-charged ones left out. Everyday
-   * holds each until it is in `paidBillPayments`, and `ledgers` count them all
-   * as paid (#1291).
+   * holds each until it counts as paid (`countedBills`), and `ledgers` count
+   * them all as paid (#1291).
    */
   billPayments: LedgerBillPayment[];
   /**
@@ -66,11 +67,11 @@ export interface ReconciliationInputs {
   holdings: ReconciliationHolding[];
   ledgers: ReconciliationLedgerFigures[];
   /**
-   * The Bill payments the user marked paid (#1352), by transaction id: they
-   * have left the balances entered. One that is no payment of the month does
-   * nothing. Absent counts as none.
+   * The user's corrections to which Bill payments count as paid (#1352), by
+   * transaction id. One with none goes by `cashEnteredOn`. One that is no
+   * payment of the month does nothing. Absent counts as none.
    */
-  paidBillPayments?: Record<string, true | undefined>;
+  paidBillPayments?: Record<string, boolean | undefined>;
   posture: Posture;
   /**
    * When each cash account's balance was last written, by account id
@@ -79,6 +80,12 @@ export interface ReconciliationInputs {
    * every trade being in them.
    */
   cashEnteredAt?: Record<string, Date>;
+  /**
+   * The calendar day each cash account's balance was entered, by account id
+   * (#1352): a Bill payment dated before it has left that balance. Absent
+   * counts as none having left.
+   */
+  cashEnteredOn?: Record<string, CalendarDay>;
   /**
    * When each holding's balance was last written, by holding id (#1210): an
    * entered balance counts the holding's trades recorded since
@@ -197,7 +204,7 @@ export interface ReconciliationOutcome {
   completeness: DataCompletenessResult;
   /**
    * The held Bill payments still at their Bill's estimate, by transaction id:
-   * none the user marked paid (#1352). In a month closed before #1291, the ids of the varying expenses that
+   * none that counts as paid (#1352). In a month closed before #1291, the ids of the varying expenses that
    * counted at their expected amount.
    */
   estimatedExpenseIds: string[];

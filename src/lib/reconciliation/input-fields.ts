@@ -35,10 +35,10 @@ export function paidBillKey(transactionId: string): InputFieldKey {
 }
 
 /**
- * An amount, or `true` for a checked box; `undefined` is a blank (cleared)
- * input or an unchecked box.
+ * An amount, or whether a Bill payment is paid; `undefined` is a blank
+ * (cleared) input or a payment with no correction.
  */
-export type InputValue = number | true | undefined;
+export type InputValue = boolean | number | undefined;
 
 /** A value per input. */
 export type InputValues = Record<InputFieldKey, InputValue>;
@@ -47,7 +47,7 @@ export type InputValues = Record<InputFieldKey, InputValue>;
 export function toPatch(values: InputValues): ReconciliationPatch {
   const patch: ReconciliationPatch = {};
   for (const [key, value] of Object.entries(values)) {
-    const stored = value === true ? null : (value ?? null);
+    const stored = typeof value === "number" ? value : null;
     const [group, id, field] = key.split("/");
     if (group === "cardBalances" && id && field) {
       patch.cardBalances = {
@@ -62,7 +62,7 @@ export function toPatch(values: InputValues): ReconciliationPatch {
     } else if (group === "paidBillPayments" && id) {
       patch.paidBillPayments = {
         ...patch.paidBillPayments,
-        [id]: value === true ? true : null,
+        [id]: typeof value === "boolean" ? value : null,
       };
     }
   }
@@ -76,8 +76,8 @@ export interface ShownInputs {
   alreadyInvested: number | undefined;
   cardBalances: Record<string, CardBalances | undefined>;
   holdingBalances: Record<string, number | undefined>;
-  /** The Bill payments marked paid, by transaction id (#1352). */
-  paidBillPayments: Record<string, true | undefined>;
+  /** Corrections to which Bill payments are paid, by transaction id (#1352). */
+  paidBillPayments: Record<string, boolean | undefined>;
 }
 
 /**
@@ -97,7 +97,7 @@ export function shownInputs(
   };
   for (const [key, value] of Object.entries(edits)) {
     const [group, id, field] = key.split("/");
-    const amount = value === true ? undefined : value;
+    const amount = typeof value === "number" ? value : undefined;
     if (group === "cardBalances" && id && field) {
       shown.cardBalances[id] = { ...shown.cardBalances[id], [field]: amount };
     } else if (
@@ -106,8 +106,17 @@ export function shownInputs(
     ) {
       shown[group][id] = amount;
     } else if (group === "paidBillPayments" && id) {
-      shown.paidBillPayments[id] = value === true ? true : undefined;
+      shown.paidBillPayments[id] =
+        typeof value === "boolean" ? value : undefined;
     }
   }
   return shown;
+}
+
+/** The ids in `group` with an edit in `edits`, one that changes nothing too. */
+export function editedIds(edits: InputValues, group: AmountGroup): string[] {
+  return Object.keys(edits).flatMap((key) => {
+    const [editedGroup, id] = key.split("/");
+    return editedGroup === group && id ? [id] : [];
+  });
 }

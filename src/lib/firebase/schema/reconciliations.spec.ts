@@ -100,9 +100,21 @@ describe("firebaseToReconciliation — Bills marked paid (#1352)", () => {
   it("reads the marks by transaction id", () => {
     expect(
       firebaseToReconciliation("2026-11", {
-        paidBillPayments: { "rent_2026-11-01": true },
+        paidBillPayments: {
+          "phone_2026-11-01": false,
+          "rent_2026-11-01": true,
+        },
       }).paidBillPayments,
-    ).toEqual({ "rent_2026-11-01": true });
+    ).toEqual({ "phone_2026-11-01": false, "rent_2026-11-01": true });
+  });
+
+  it("keeps the month when an entry day can't be read", () => {
+    expect(
+      firebaseToReconciliation("2026-11", {
+        accountBalances: { a1: 5 },
+        accountBalancesEnteredOn: { a1: "soon", a2: "2026-11-09" },
+      }).accountBalancesEnteredOn,
+    ).toEqual({ a1: undefined, a2: "2026-11-09" });
   });
 
   it("reads a month from before them as having none", () => {

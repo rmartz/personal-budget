@@ -18,7 +18,10 @@ const meta: Meta<typeof ReconcileBalanceInputsView> = {
         tier: ReconciliationAccountTier.Reserve,
       },
     ],
+    enteredOn: { "1": "2026-12-10", "2": "2026-12-01" },
     onAccountBalanceChange: () => undefined,
+    onAccountBalanceReenter: () => undefined,
+    today: "2026-12-10",
   },
   component: ReconcileBalanceInputsView,
   title: "Reconcile/ReconcileBalanceInputsView",
@@ -35,10 +38,10 @@ export const Entered: Story = {
   args: { accountBalances: { "1": 4200, "2": 18500 } },
 };
 
-/** Bills marked paid must already be out of the balance (#1352). */
+/** Bills only a mark counts as paid must be out of the balance (#1352). */
 export const PaidBills: Story = {
   args: {
     accountBalances: { "1": 3200, "2": 18500 },
-    paidBills: { "1": 1800 },
+    markedPaidBills: { "1": 1800 },
   },
 };

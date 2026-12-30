@@ -18,7 +18,7 @@ import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entr
 /** What a month was worked out from as it closes, and the outcome. */
 export interface ClosedMonthSource {
   accounts: ReconciliationAccount[];
-  /** The month's Bill payments, held or marked paid (`countedBills`). */
+  /** The month's Bill payments, held or paid (`countedBills`). */
   bills: Pick<CountedBills, "payments">;
   cards: CreditCard[];
   entries: ReconciliationEntryValues;
@@ -35,7 +35,7 @@ export interface ClosedMonthSource {
 /**
  * The month as fixed history: each row it listed, with its name and the value
  * it counted at, and its outcome. Every Bill payment dated in the month is
- * kept as it was, with whether it was marked paid (#1352), so later changes to
+ * kept as it was, with whether it counted as paid (#1352), so later changes to
  * a payment or its Bill don't reach it.
  */
 export function buildClosedMonth(

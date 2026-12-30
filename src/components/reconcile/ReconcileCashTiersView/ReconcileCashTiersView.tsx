@@ -3,17 +3,15 @@
 import { ChevronRight } from "lucide-react";
 import { useId, useState } from "react";
 
-import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_CASH_TIERS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.copy";
 import { compareAccountsCreated } from "@/lib/accounts/account-order";
-import type {
-  ReconciliationAccount,
+import {
+  type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
 import { formatCurrency } from "@/lib/formatters";
 import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
-import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import { cn } from "@/lib/utils";
 
 export interface CashTier {
@@ -33,11 +31,10 @@ export interface ReconcileCashTiersViewProps {
    * before it was stored, whose tiers don't expand.
    */
   accountTargets?: AccountTarget[];
-  /**
-   * Each card's statement on the account that pays it, listed under that
-   * account (#1211). Absent for a closed month.
-   */
-  cardPayments?: CardPayment[];
+  /** What Everyday holds for each account's Bills. Absent once closed. */
+  billTotals?: Record<string, number>;
+  /** The card statements each account pays. Absent for a closed month. */
+  cardTotals?: Record<string, number>;
   /** The id of a note that describes the list, such as the gap note. */
   describedBy?: string;
   primaryAccountId?: string;
@@ -61,7 +58,8 @@ export function ReconcileCashTiersView({
   accountBalances,
   accounts,
   accountTargets,
-  cardPayments = [],
+  billTotals = {},
+  cardTotals = {},
   describedBy,
   primaryAccountId,
   primaryInferred = true,
@@ -74,6 +72,16 @@ export function ReconcileCashTiersView({
   const nameOf = (id: string) =>
     accounts.find((a) => a.id === id)?.name ?? COPY.deletedAccount;
   const format = (amount: number) => formatCurrency(amount);
+  /** What an Everyday account's target counts, a line for each sum over $0. */
+  const holdsOf = ({ accountId, tier }: AccountTarget): string[] => {
+    if (tier !== ReconciliationAccountTier.ShortTerm) return [];
+    const cards = cardTotals[accountId] ?? 0;
+    const bills = billTotals[accountId] ?? 0;
+    return [
+      ...(cards > 0 ? [COPY.creditCards({ amount: format(cards) })] : []),
+      ...(bills > 0 ? [COPY.bills({ amount: format(bills) })] : []),
+    ];
+  };
   const toggle = (tier: ReconciliationAccountTier) => {
     setOpen((current) => {
       const next = new Set(current);
@@ -158,23 +166,14 @@ export function ReconcileCashTiersView({
                           </InfoTooltip>
                         </>
                       )}
-                      {cardPayments
-                        .filter(
-                          (p) =>
-                            p.accountId === target.accountId && p.amount > 0,
-                        )
-                        .map((payment) => (
-                          <span
-                            key={payment.cardId}
-                            className="block text-xs text-muted-foreground"
-                          >
-                            {CARD_PAYMENT_COPY.statementPayment({
-                              amount: format(payment.amount),
-                              card: payment.name,
-                              dueDay: payment.dueDay,
-                            })}
-                          </span>
-                        ))}
+                      {holdsOf(target).map((line) => (
+                        <span
+                          key={line}
+                          className="block text-xs text-muted-foreground"
+                        >
+                          {line}
+                        </span>
+                      ))}
                     </td>
                     <td className={AMOUNT_CELL}>
                       {balance === undefined ? COPY.noBalance : format(balance)}

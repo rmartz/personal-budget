@@ -20,10 +20,15 @@ import {
 export interface PlacedBillPayment extends LedgerBillPayment {
   accountId: string;
   /**
-   * The user marked it paid (#1352): the balance entered is already without
-   * it, so no cash is held for it.
+   * It counts as paid (#1352): the balance entered is already without it, so
+   * no cash is held for it. The user's correction, else `isPaidByEntryDay`.
    */
   isPaid: boolean;
+  /**
+   * It is dated before the day its account's balance was entered, so that
+   * balance is taken to be without it.
+   */
+  isPaidByEntryDay: boolean;
 }
 
 export interface CountedBills {
@@ -40,6 +45,7 @@ export type CountedBillsInputs = Pick<
   | "billPayments"
   | "cardBalances"
   | "cards"
+  | "cashEnteredOn"
   | "chosenPrimaryAccountId"
   | "paidBillPayments"
 >;
@@ -48,18 +54,21 @@ export type CountedBillsInputs = Pick<
  * The month's Bill payments (#1291, design section 4), so Everyday's target,
  * the page and the closed month all agree: every payment dated in the month,
  * on the Everyday account its Bill names, or else on the Primary account.
- * Everyday holds each in full (`heldPayments`) until the user marks it paid
- * (#1352). The month's Ledger figures already count them all as paid
- * (`isInMonthFigures`), marked or not, so Long-term never holds the same
- * money, and neither the day a balance was entered nor today changes the
- * result.
+ * Everyday holds each in full (`heldPayments`) until it counts as paid (#1352):
+ * when it is dated before the day its account's balance was entered, or when
+ * the user says so. A correction either way outlasts a newer balance. One
+ * dated on the entry day is held, since holding too much is safer than showing
+ * cash that isn't spare. The month's Ledger figures already count them all as
+ * paid (`isInMonthFigures`), so Long-term never holds the same money. The day
+ * the month is viewed never changes the result.
  *
  * With no Primary chosen, which account is Primary depends on the targets,
  * and so on what is held. It is settled as `calculateAccountTargets` does:
  * the unassigned payments first sit on the account with the largest balance,
  * and then on the one that makes the highest target. Each payment names its
- * account, so the targets can't put it anywhere else. Payments marked paid
- * count here too, so marking one never moves Primary to another account.
+ * account, so the targets can't put it anywhere else. Paid payments
+ * count here too: what is paid never moves Primary to another account, and
+ * Primary can be settled before the entry day of the account it lands on.
  */
 export function countedBills(inputs: CountedBillsInputs): CountedBills {
   const primaryId = billPrimaryId(inputs);
@@ -71,7 +80,7 @@ export function countedBills(inputs: CountedBillsInputs): CountedBills {
   };
 }
 
-/** The payments Everyday still holds cash for: those not marked paid. */
+/** The payments Everyday still holds cash for: those that don't count as paid. */
 export function heldPayments({
   payments,
 }: Pick<CountedBills, "payments">): PlacedBillPayment[] {
@@ -84,6 +93,7 @@ function placedOn(
     accountBalances,
     accounts,
     billPayments,
+    cashEnteredOn = {},
     paidBillPayments = {},
   }: CountedBillsInputs,
   primaryId: string | undefined,
@@ -97,15 +107,21 @@ function placedOn(
         accountBalances,
         primaryId,
       ) ?? primaryId;
-    return accountId === undefined
-      ? []
-      : [
-          {
-            ...payment,
-            accountId,
-            isPaid: paidBillPayments[payment.id] === true,
-          },
-        ];
+    if (accountId === undefined) return [];
+    const enteredOn =
+      accountBalances[accountId] === undefined
+        ? undefined
+        : cashEnteredOn[accountId];
+    const isPaidByEntryDay =
+      enteredOn !== undefined && payment.date < enteredOn;
+    return [
+      {
+        ...payment,
+        accountId,
+        isPaid: paidBillPayments[payment.id] ?? isPaidByEntryDay,
+        isPaidByEntryDay,
+      },
+    ];
   });
 }
 

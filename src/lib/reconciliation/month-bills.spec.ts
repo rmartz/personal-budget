@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
-import { monthBills, paidByAccount } from "@/lib/reconciliation/month-bills";
+import {
+  heldByAccount,
+  markedPaidByAccount,
+  monthBills,
+} from "@/lib/reconciliation/month-bills";
 
 const accounts = [
   { id: "a", name: "Pursue Checking" },
@@ -18,6 +22,7 @@ function payment(
     ...makeBillPayment({ billId: name, date, id: `${name}_${date}`, name }),
     accountId: "a",
     isPaid: false,
+    isPaidByEntryDay: false,
     ...overrides,
   };
 }
@@ -48,21 +53,28 @@ describe("monthBills", () => {
   });
 });
 
-describe("paidByAccount", () => {
-  it("adds up what each account paid of the Bills marked paid", () => {
-    expect(
-      paidByAccount(
-        listed([
-          payment("rent", "2027-01-01", {
-            accountId: "b",
-            amount: 1800,
-            isPaid: true,
-          }),
-          payment("phone", "2027-01-05", { amount: 60.1, isPaid: true }),
-          payment("phone", "2027-01-19", { amount: 60.2, isPaid: true }),
-          payment("water", "2027-01-20", { amount: 30 }),
-        ]),
-      ),
-    ).toEqual({ a: 120.3, b: 1800 });
+describe("the Bills by account (#1352)", () => {
+  const month = listed([
+    payment("rent", "2027-01-01", {
+      accountId: "b",
+      amount: 1800,
+      isPaid: true,
+    }),
+    payment("phone", "2027-01-05", { amount: 60.1, isPaid: true }),
+    payment("phone", "2027-01-19", { amount: 60.2, isPaid: true }),
+    payment("gas", "2027-01-02", {
+      amount: 45,
+      isPaid: true,
+      isPaidByEntryDay: true,
+    }),
+    payment("water", "2027-01-20", { amount: 30 }),
+  ]);
+
+  it("adds up what only a mark counts as paid", () => {
+    expect(markedPaidByAccount(month)).toEqual({ a: 120.3, b: 1800 });
+  });
+
+  it("adds up what is held", () => {
+    expect(heldByAccount(month)).toEqual({ a: 30 });
   });
 });

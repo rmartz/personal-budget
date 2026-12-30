@@ -135,8 +135,17 @@ describe("deriveLiveMonth — the chosen Primary account (#1212)", () => {
   });
 });
 
-describe("deriveLiveMonth — Bills marked paid (#1352)", () => {
-  it("holds nothing for a Bill payment the month has marked paid", async () => {
+describe("deriveLiveMonth — paid Bills (#1352)", () => {
+  it.each([
+    [
+      "the month has marked paid",
+      { paidBillPayments: { "rent_2026-11-05": true } },
+    ],
+    [
+      "dated before its balance's entry day",
+      { accountBalancesEnteredOn: { checking: "2026-11-06" } },
+    ],
+  ])("holds nothing for a Bill payment %s", async (_name, inputs) => {
     useUser({
       budgetLedgerTransactions: {
         everyday: {
@@ -158,7 +167,7 @@ describe("deriveLiveMonth — Bills marked paid (#1352)", () => {
       reconciliations: {
         [NOVEMBER]: {
           accountBalances: { checking: 2500 },
-          paidBillPayments: { "rent_2026-11-05": true },
+          ...inputs,
         },
       },
     });

@@ -20,6 +20,7 @@ import {
 } from "@/components/reconcile/ReconcileSaveStatusView";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { Button } from "@/components/ui/button";
+import type { CalendarDay } from "@/lib/dates";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
@@ -32,15 +33,21 @@ import type { HoldingEstimate } from "@/lib/investment-trades/holding-estimate";
 import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
-import { paidByAccount } from "@/lib/reconciliation/month-bills";
+import {
+  heldByAccount,
+  markedPaidByAccount,
+  sumByAccount,
+} from "@/lib/reconciliation/month-bills";
 import type { PastMonthValues } from "@/lib/reconciliation/past-month-values";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 export interface ReconcileViewProps {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
+  /** The day each cash balance was entered, by account id (#1352). */
+  balanceDays: Record<string, CalendarDay>;
   /** The Bill payments the month counts, and their edits (#1291). */
-  bills: Omit<ReconcileBillsViewProps, "fieldSaves" | "month" | "onRetrySave">;
+  bills: Omit<ReconcileBillsViewProps, "fieldSaves" | "onRetrySave">;
   cardBalances: Record<string, CardBalances | undefined>;
   /** Each card's statement on the account paying it (`cardPayments`). */
   cardPayments: CardPayment[];
@@ -75,6 +82,8 @@ export interface ReconcileViewProps {
     accountId: string,
     balance: number | undefined,
   ) => void;
+  /** Enters an account's balance again as it is, as today's. */
+  onAccountBalanceReenter: (accountId: string) => void;
   onCardBalancesChange: (cardId: string, balances: CardBalances) => void;
   onHoldingBalanceChange: (
     holdingId: string,
@@ -94,11 +103,14 @@ export interface ReconcileViewProps {
   refreshFailed?: boolean;
   /** How the month's inputs are saving. */
   saveStatus: ReconcileSaveStatusViewProps;
+  /** The browser's today. */
+  today: CalendarDay;
 }
 
 export function ReconcileView({
   accountBalances,
   accounts,
+  balanceDays,
   bills,
   cardBalances,
   cardPayments,
@@ -117,6 +129,7 @@ export function ReconcileView({
   latestMonth,
   month,
   onAccountBalanceChange,
+  onAccountBalanceReenter,
   onCardBalancesChange,
   onHoldingBalanceChange,
   onInputsBlur,
@@ -128,6 +141,7 @@ export function ReconcileView({
   posture,
   refreshFailed = false,
   saveStatus,
+  today,
 }: ReconcileViewProps) {
   const inputsHeadingId = useId();
   const missingCount =
@@ -224,7 +238,10 @@ export function ReconcileView({
                 accountBalances={accountBalances}
                 accounts={accounts}
                 fieldSaves={fieldSaves}
-                paidBills={paidByAccount(bills.bills)}
+                enteredOn={balanceDays}
+                markedPaidBills={markedPaidByAccount(bills.bills)}
+                onAccountBalanceReenter={onAccountBalanceReenter}
+                today={today}
                 onRetrySave={onRetrySave}
                 onAccountBalanceChange={onAccountBalanceChange}
               />
@@ -232,7 +249,6 @@ export function ReconcileView({
                 <ReconcileBillsView
                   {...bills}
                   fieldSaves={fieldSaves}
-                  month={month}
                   onRetrySave={onRetrySave}
                 />
               )}
@@ -262,7 +278,8 @@ export function ReconcileView({
           <ReconcileOutcomeView
             accountBalances={accountBalances}
             accounts={accounts}
-            cardPayments={cardPayments}
+            billTotals={heldByAccount(bills.bills)}
+            cardTotals={sumByAccount(cardPayments)}
             cards={cards}
             hasNoLedgers={hasNoLedgers}
             hasUnreadableHolding={hasUnreadableHolding}

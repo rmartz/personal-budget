@@ -13,18 +13,18 @@ interface SampleBill {
   isFixed?: boolean;
   ledgerName?: string;
   name: string;
-  /** Its payments dated by this day are marked paid. */
-  paidThrough?: string;
+  /** Its payments dated before this day count as paid. */
+  balanceEnteredOn?: string;
 }
 
 function sampleBill({
   accountName,
   amount,
+  balanceEnteredOn = "",
   dates,
   isFixed = false,
   ledgerName = "Home",
   name,
-  paidThrough = "",
 }: SampleBill): MonthBill {
   return {
     ...(accountName !== undefined ? { accountName } : {}),
@@ -46,7 +46,8 @@ function sampleBill({
           name,
         }),
         accountId: "pursue",
-        isPaid: date <= paidThrough,
+        isPaid: date < balanceEnteredOn,
+        isPaidByEntryDay: date < balanceEnteredOn,
       };
     }),
   };
@@ -81,7 +82,6 @@ const meta: Meta<typeof ReconcileBillsView> = {
         name: "Electric Bill",
       }),
     ],
-    month: "2026-12",
     onAmountChange: fn(),
     onLeave: fn(),
     onPaidChange: fn(),
@@ -113,7 +113,7 @@ export const SomePaid: Story = {
         dates: ["2026-12-01"],
         isFixed: true,
         name: "Rent",
-        paidThrough: "2026-12-15",
+        balanceEnteredOn: "2026-12-16",
       }),
       sampleBill({
         amount: 60,
@@ -121,14 +121,14 @@ export const SomePaid: Story = {
         isFixed: true,
         ledgerName: "Household",
         name: "Phone",
-        paidThrough: "2026-12-15",
+        balanceEnteredOn: "2026-12-16",
       }),
       sampleBill({
         amount: 40,
         dates: ["2026-12-09", "2026-12-16"],
         ledgerName: "Household",
         name: "Cleaning",
-        paidThrough: "2026-12-15",
+        balanceEnteredOn: "2026-12-16",
       }),
       sampleBill({
         amount: 120,

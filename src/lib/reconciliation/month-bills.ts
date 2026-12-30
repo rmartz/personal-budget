@@ -1,22 +1,43 @@
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type {
-  CountedBills,
-  PlacedBillPayment,
+import {
+  type CountedBills,
+  heldPayments,
+  type PlacedBillPayment,
 } from "@/lib/reconciliation/counted-bills";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
 /**
- * What each account has already paid of the month's Bills: its payments
- * marked paid (#1352), by account id. An account with none isn't listed.
+ * What each account paid of the Bills that only the user's mark counts as paid
+ * (#1352), by account id: its balance may have been entered before them. An
+ * account with none isn't listed.
  */
-export function paidByAccount(
+export function markedPaidByAccount(
   bills: readonly MonthBill[],
 ): Record<string, number> {
-  const paid = bills
-    .flatMap(({ payments }) => payments)
-    .filter(({ isPaid }) => isPaid);
+  return sumByAccount(
+    paymentsOf(bills).filter(
+      ({ isPaid, isPaidByEntryDay }) => isPaid && !isPaidByEntryDay,
+    ),
+  );
+}
+
+/** What Everyday holds for each account's Bills, by account id. */
+export function heldByAccount(
+  bills: readonly MonthBill[],
+): Record<string, number> {
+  return sumByAccount(heldPayments({ payments: paymentsOf(bills) }));
+}
+
+function paymentsOf(bills: readonly MonthBill[]): PlacedBillPayment[] {
+  return bills.flatMap(({ payments }) => payments);
+}
+
+/** Amounts added up by the account they are on, in whole cents. */
+export function sumByAccount(
+  amounts: readonly { accountId: string; amount: number }[],
+): Record<string, number> {
   return Object.fromEntries(
-    [...Map.groupBy(paid, ({ accountId }) => accountId)].map(
+    [...Map.groupBy(amounts, ({ accountId }) => accountId)].map(
       ([accountId, own]) => [
         accountId,
         toCents(own.reduce((sum, { amount }) => sum + amount, 0)),

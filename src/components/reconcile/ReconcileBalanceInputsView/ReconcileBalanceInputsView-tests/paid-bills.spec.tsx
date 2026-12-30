@@ -19,13 +19,13 @@ const accounts = [
 
 const HINT = COPY.paidBillsHint({ amount: "$1,800.00" });
 
-describe("ReconcileBalanceInputsView — Bills marked paid (#1352)", () => {
+describe("ReconcileBalanceInputsView — Bills only a mark counts as paid (#1352)", () => {
   it("says which balance the paid Bills must be out of", () => {
     render(
       <ReconcileBalanceInputsView
         {...baseProps}
         accounts={accounts}
-        paidBills={{ thrift: 1800 }}
+        markedPaidBills={{ thrift: 1800 }}
       />,
     );
     expect(screen.getByText(HINT).closest("li")?.textContent).toContain(

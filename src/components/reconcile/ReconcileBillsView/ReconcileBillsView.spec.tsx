@@ -30,11 +30,13 @@ const electric: PlacedBillPayment = {
   }),
   accountId: "checking",
   isPaid: false,
+  isPaidByEntryDay: false,
 };
 const rent: PlacedBillPayment = {
   ...makeBillPayment({ amount: 1900, date: "2027-01-01", isFixed: true }),
   accountId: "checking",
   isPaid: false,
+  isPaidByEntryDay: false,
 };
 
 /** One Bill with these payments. */
@@ -51,12 +53,7 @@ function renderView(props: Partial<ReconcileBillsViewProps> = {}) {
     onRetry: vi.fn(),
   };
   render(
-    <ReconcileBillsView
-      bills={[billOf(electric)]}
-      month="2027-01"
-      {...handlers}
-      {...props}
-    />,
+    <ReconcileBillsView bills={[billOf(electric)]} {...handlers} {...props} />,
   );
   return handlers;
 }
@@ -102,11 +99,9 @@ describe("ReconcileBillsView", () => {
     ).toEqual(["Jan 20", "Jan 27"]);
   });
 
-  it("says Everyday holds the month's Bills in full", () => {
+  it("says which Bills Everyday holds", () => {
     renderView();
-    expect(
-      screen.getByText(COPY.heldInFull({ month: "January" })),
-    ).toBeDefined();
+    expect(screen.getByText(COPY.holdsUntilPaid)).toBeDefined();
   });
 
   it("shows a varying Bill's amount in an input", () => {
@@ -221,11 +216,6 @@ describe("ReconcileBillsView — Paid (#1352)", () => {
     });
     fireEvent.change(electricInput(), { target: { value: "131.5" } });
     expect(onAmountChange).toHaveBeenCalledOnce();
-  });
-
-  it("says what Paid means without a tooltip", () => {
-    renderView();
-    expect(screen.getByText(COPY.paidMeaning)).toBeDefined();
   });
 
   it("offers to save a failed mark again, on a fixed Bill too", () => {

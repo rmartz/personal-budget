@@ -70,7 +70,9 @@ describe("countedBills — what is held", () => {
     const rent = payment("rent", "2027-01-01", 1800);
     expect(
       counted({ accountBalances: {}, billPayments: [rent] }).payments,
-    ).toEqual([{ ...rent, accountId: "early", isPaid: false }]);
+    ).toEqual([
+      { ...rent, accountId: "early", isPaid: false, isPaidByEntryDay: false },
+    ]);
   });
 });
 
@@ -185,5 +187,63 @@ describe("countedBills — marked paid (#1352)", () => {
         paidBillPayments: { rent: true },
       }).primaryAccountId,
     ).toBe("late");
+  });
+});
+
+describe("countedBills — the entry day (#1352)", () => {
+  const water = payment("water", "2027-01-10", 30);
+  const paidOn = (overrides: Partial<CountedBillsInputs>) =>
+    counted({ billPayments: [water], ...overrides }).payments[0]?.isPaid;
+
+  it.each([
+    ["the day before its date", "2027-01-09", false],
+    ["on its date", "2027-01-10", false],
+    ["the day after its date", "2027-01-11", true],
+    ["before the month started", "2026-12-29", false],
+  ])("counts a balance entered %s", (_name, early, isPaid) => {
+    expect(paidOn({ cashEnteredOn: { early } })).toBe(isPaid);
+  });
+
+  it("holds a payment whose account's entry day isn't known", () => {
+    expect(paidOn({ cashEnteredOn: { late: "2027-01-31" } })).toBe(false);
+  });
+
+  it("holds a payment of an account with no balance entered", () => {
+    expect(
+      paidOn({
+        accountBalances: { late: 100 },
+        cashEnteredOn: { early: "2027-01-31" },
+      }),
+    ).toBe(false);
+  });
+
+  it("lets a mark hold what the entry day counts as paid", () => {
+    expect(
+      paidOn({
+        cashEnteredOn: { early: "2027-01-31" },
+        paidBillPayments: { water: false },
+      }),
+    ).toBe(false);
+  });
+
+  it("lets a mark pay what the entry day holds", () => {
+    expect(
+      paidOn({
+        cashEnteredOn: { early: "2027-01-01" },
+        paidBillPayments: { water: true },
+      }),
+    ).toBe(true);
+  });
+
+  it("goes by the entry day of the account the inferred Primary is", () => {
+    // Late's float makes it Primary, though Early has the larger balance.
+    expect(
+      counted({
+        accounts: [account("early"), account("late", ShortTerm, 900)],
+        billPayments: [water],
+        cashEnteredOn: { early: "2027-01-31", late: "2027-01-05" },
+        chosenPrimaryAccountId: undefined,
+      }).payments,
+    ).toMatchObject([{ accountId: "late", isPaid: false }]);
   });
 });

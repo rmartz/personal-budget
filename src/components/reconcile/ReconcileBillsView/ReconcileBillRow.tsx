@@ -24,7 +24,8 @@ export interface ReconcileBillRowProps {
  * A Bill and what it pays in the month: its name and amount, then its details,
  * when it is due once, else a heading with a line for each due date. The
  * details run under the amount on a phone, where the name's column is narrow.
- * Each payment has its own Paid checkbox (#1352).
+ * Each payment has its own Paid checkbox (#1352): beside its amount, or before
+ * the details on a phone, so it adds no line to the row.
  */
 export function ReconcileBillRow({
   amountProps,
@@ -41,9 +42,10 @@ export function ReconcileBillRow({
       {...amountProps(payment)}
     />
   );
-  const paidBoxOf = (payment: PlacedBillPayment) => (
+  const paidBoxOf = (payment: PlacedBillPayment, isCompact = false) => (
     <ReconcileBillPaid
       day={formatCalendarDayNoYear(payment.date)}
+      isCompact={isCompact}
       payment={payment}
       onPaidChange={(isPaid) => {
         onPaidChange(payment, isPaid);
@@ -51,15 +53,17 @@ export function ReconcileBillRow({
     />
   );
   return payments.length === 1 ? (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3">
-      <div className="min-w-0 sm:self-end">
+    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+      <div className="col-span-2 min-w-0 sm:col-span-1 sm:self-end">
         <ReconcileBillName bill={bill} />
       </div>
-      <div className="flex items-center gap-3 sm:row-span-2">
+      <div className="flex items-center gap-3 sm:col-start-3 sm:row-span-2 sm:row-start-1">
         {amountOf(first)}
       </div>
-      <div className="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1 sm:self-start">
+      <div className="sm:col-start-2 sm:row-span-2 sm:row-start-1">
         {paidBoxOf(first)}
+      </div>
+      <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-1 sm:self-start">
         <ReconcileBillDetail
           parts={[formatCalendarDayNoYear(first.date), ledgerName, accountName]}
         />
@@ -72,11 +76,11 @@ export function ReconcileBillRow({
       <ul aria-label={bill.name} className="mt-1 space-y-1">
         {payments.map((payment) => (
           <li key={payment.id} className="flex items-center gap-3">
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 sm:pl-4">
-              {paidBoxOf(payment)}
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:pl-4">
               <ReconcileBillDetail
                 parts={[formatCalendarDayNoYear(payment.date)]}
               />
+              {paidBoxOf(payment, true)}
             </div>
             {amountOf(payment)}
           </li>

@@ -41,6 +41,7 @@ const rentPayment = {
   ...makeBillPayment({ date: "2026-11-15" }),
   accountId: "a1",
   isPaid: false,
+  isPaidByEntryDay: false,
 };
 
 // The entries come from the stored month, as deriveLiveMonth reads them.

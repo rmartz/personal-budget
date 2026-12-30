@@ -113,9 +113,10 @@ describe("cardBalancesPatch", () => {
 
 describe("paidBillPayments (#1352)", () => {
   it.each([
-    ["marks a payment", true, true],
-    ["unmarks one with null", null, true],
-    ["refuses false, which is never stored", false, false],
+    ["marks a payment paid", true, true],
+    ["marks one not paid", false, true],
+    ["takes a mark away with null", null, true],
+    ["refuses anything else", 1, false],
   ])("%s", (_name, mark, valid) => {
     expect(
       reconciliationPatchSchema.safeParse({

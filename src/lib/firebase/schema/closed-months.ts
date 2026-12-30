@@ -192,7 +192,7 @@ export interface ClosedMonthExpenseRow extends ClosedMonthRow {
   /** The Ledger that paid it. */
   ledgerId?: string;
   /**
-   * The user had marked it paid (#1352), so Everyday held no cash for it.
+   * It counted as paid (#1352), so Everyday held no cash for it.
    * Absent when unmarked, and on months closed before it.
    */
   paid?: true;

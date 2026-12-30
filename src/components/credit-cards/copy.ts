@@ -44,20 +44,4 @@ export const CARD_PAYMENT_COPY = {
       ? `Paid from your Primary account (${account})`
       : `Paid from your Primary account (${account}) by the ${formatOrdinal(dueDay)} of each month`;
   },
-  /**
-   * A card's statement still owed, listed under the Everyday account that
-   * pays it on Reconcile.
-   */
-  statementPayment: ({
-    amount,
-    card,
-    dueDay,
-  }: {
-    amount: string;
-    card: string;
-    dueDay: number | undefined;
-  }) =>
-    dueDay === undefined
-      ? `Pays ${card} ${amount}`
-      : `Pays ${card} ${amount} by the ${formatOrdinal(dueDay)} of each month`,
 } as const;

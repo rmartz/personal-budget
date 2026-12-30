@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { parseIsoTimestamp } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
@@ -31,6 +32,10 @@ const cardBalancesSchema = z.object({
 
 const FirebaseReconciliationSchema = z.object({
   accountBalances: amountsSchema.optional(),
+  // A day that can't be read counts as none, so it never hides the month.
+  accountBalancesEnteredOn: z
+    .record(z.string(), calendarDaySchema.optional().catch(undefined))
+    .optional(),
   accountBalancesUpdatedAt: z.record(z.string(), z.iso.datetime()).optional(),
   alreadyInvestedThisMonth: z.number().optional(),
   cardBalances: z.record(z.string(), cardBalancesSchema).optional(),
@@ -38,7 +43,7 @@ const FirebaseReconciliationSchema = z.object({
   closed: z.unknown().optional(),
   holdingBalances: amountsSchema.optional(),
   holdingBalancesUpdatedAt: z.record(z.string(), z.iso.datetime()).optional(),
-  paidBillPayments: z.record(z.string(), z.literal(true)).optional(),
+  paidBillPayments: z.record(z.string(), z.boolean()).optional(),
   updatedAt: z.iso.datetime().optional(),
 });
 
@@ -59,6 +64,13 @@ export type CardBalances = z.infer<typeof cardBalancesSchema>;
 export interface Reconciliation {
   /** Entered cash-account balances, keyed by `ReconciliationAccount` id. */
   accountBalances: Record<string, number>;
+  /**
+   * The user's own calendar day each cash account's balance was last entered,
+   * keyed by account id (#1352). A Bill payment dated before it counts as paid
+   * from that balance. One with no day goes by its entry time
+   * (`balanceEntryTimes`).
+   */
+  accountBalancesEnteredOn?: Record<string, CalendarDay | undefined>;
   /**
    * When each cash account's balance was last written, keyed by account id
    * (#1210). A trade recorded after its settlement account's time isn't in
@@ -90,12 +102,12 @@ export interface Reconciliation {
   /** `YYYY-MM` */
   month: string;
   /**
-   * The Bill payments the user marked paid (#1352), by transaction id: the
-   * money has left the balances entered, so Everyday holds none for them.
-   * Absent when there are none. One whose payment was deleted or moved to
-   * another month does nothing.
+   * The user's corrections to which Bill payments count as paid (#1352), by
+   * transaction id: `true` for paid, `false` for not. A payment with none goes
+   * by the day its account's balance was entered (`countedBills`). One whose
+   * payment was deleted or moved to another month does nothing.
    */
-  paidBillPayments?: Record<string, true>;
+  paidBillPayments?: Record<string, boolean>;
   /** When an input was last written; absent on a record that predates it. */
   updatedAt?: Date;
 }
@@ -120,6 +132,9 @@ export function firebaseToReconciliation(
   const parsed = FirebaseReconciliationSchema.parse(data);
   return {
     accountBalances: parsed.accountBalances ?? {},
+    ...(parsed.accountBalancesEnteredOn !== undefined
+      ? { accountBalancesEnteredOn: parsed.accountBalancesEnteredOn }
+      : {}),
     ...(parsed.accountBalancesUpdatedAt !== undefined
       ? {
           accountBalancesUpdatedAt: parseEntryTimes(

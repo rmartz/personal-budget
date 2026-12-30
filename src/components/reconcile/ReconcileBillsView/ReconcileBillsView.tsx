@@ -2,8 +2,8 @@
 
 import { ReconcileBillRow } from "@/components/reconcile/ReconcileBillsView/ReconcileBillRow";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
-import { formatIsoMonthName } from "@/lib/dates";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
+import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import {
   type InputFieldKey,
@@ -17,16 +17,14 @@ export interface ReconcileBillsViewProps {
   editedAmounts?: Record<string, number | undefined>;
   /** How each input of the month is saving, by field key: the Paid marks. */
   fieldSaves?: Record<InputFieldKey, FieldSave>;
-  /** `YYYY-MM` */
-  month: string;
   onAmountChange: (
     payment: LedgerBillPayment,
     amount: number | undefined,
   ) => void;
   /** Focus left the payment's input. */
   onLeave: (paymentId: string) => void;
-  /** A payment was marked paid, or unmarked (#1352). */
-  onPaidChange: (payment: LedgerBillPayment, isPaid: boolean) => void;
+  /** A payment's Paid box was checked or unchecked (#1352). */
+  onPaidChange: (payment: PlacedBillPayment, isPaid: boolean) => void;
   /** Its amount's failed save is to be tried again. */
   onRetry: (paymentId: string) => void;
   /** Resends the month's failed edits, Paid marks among them. */
@@ -37,13 +35,12 @@ export interface ReconcileBillsViewProps {
 
 /**
  * The month's Bill payments, from its 1st through its last day, each Bill
- * once. One marked paid keeps its place, muted.
+ * once. A paid one keeps its place, muted.
  */
 export function ReconcileBillsView({
   bills,
   editedAmounts = {},
   fieldSaves = {},
-  month,
   onAmountChange,
   onLeave,
   onPaidChange,
@@ -55,10 +52,7 @@ export function ReconcileBillsView({
     <section className="space-y-3">
       <div>
         <h3 className="text-sm font-semibold">{COPY.heading}</h3>
-        <p className="text-xs text-muted-foreground">
-          {COPY.heldInFull({ month: formatIsoMonthName(month) })}
-        </p>
-        <p className="text-xs text-muted-foreground">{COPY.paidMeaning}</p>
+        <p className="text-xs text-muted-foreground">{COPY.holdsUntilPaid}</p>
       </div>
       <ul aria-label={COPY.heading} className="space-y-2">
         {bills.map((bill) => (

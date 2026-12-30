@@ -13,6 +13,7 @@ describe("ReconcileView — Bills", () => {
       ...makeBillPayment(),
       accountId: "a1",
       isPaid: false,
+      isPaidByEntryDay: false,
     };
     renderView({
       bills: {

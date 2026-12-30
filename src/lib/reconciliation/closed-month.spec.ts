@@ -14,6 +14,7 @@ const rent = {
   ...makeBillPayment({ amount: 1900, isFixed: true }),
   accountId: "a1",
   isPaid: false,
+  isPaidByEntryDay: false,
 };
 const electric = {
   ...makeBillPayment({
@@ -26,6 +27,7 @@ const electric = {
   }),
   accountId: "a1",
   isPaid: false,
+  isPaidByEntryDay: false,
 };
 
 function makeSource(

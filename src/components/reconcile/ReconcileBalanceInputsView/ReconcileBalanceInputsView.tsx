@@ -7,9 +7,11 @@ import {
   AMOUNT_ASIDE_CLASS,
   AMOUNT_WIDTH_CLASS,
 } from "@/components/reconcile/amount-row-columns";
+import { ReconcileBalanceEntryView } from "@/components/reconcile/ReconcileBalanceInputsView/ReconcileBalanceEntryView";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView/ReconcileBalanceInputsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { Label } from "@/components/ui/label";
+import type { CalendarDay } from "@/lib/dates";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import { formatCurrency } from "@/lib/formatters";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
@@ -24,27 +26,38 @@ export interface ReconcileBalanceInputsViewProps {
   accountBalances: Record<string, number | undefined>;
   /** How each field's latest edit is saving, by field key. */
   fieldSaves?: Record<InputFieldKey, FieldSave>;
-  /** What each account has paid of the Bills marked paid (`paidByAccount`). */
-  paidBills?: Record<string, number>;
+  /** The day each balance was entered, by account id, where it is known. */
+  enteredOn?: Record<string, CalendarDay>;
+  /**
+   * What each account paid of the Bills only a mark counts as paid
+   * (`markedPaidByAccount`).
+   */
+  markedPaidBills?: Record<string, number>;
+  /** Enters an account's balance again as it is, as today's (#1352). */
+  onAccountBalanceReenter: (accountId: string) => void;
   /** Resends the month's failed edits, from a field's failed mark. */
   onRetrySave?: () => void;
   onAccountBalanceChange: (
     accountId: string,
     balance: number | undefined,
   ) => void;
+  today: CalendarDay;
 }
 
 /**
- * Each account's balance field. The line about its paid Bills runs under the
- * field on a phone, where the name's column is narrow.
+ * Each account's balance field, with the day it was entered. The lines about
+ * it run under the field on a phone, where the name's column is narrow.
  */
 export function ReconcileBalanceInputsView({
   accounts,
   accountBalances,
   fieldSaves = {},
-  paidBills = {},
+  enteredOn = {},
+  markedPaidBills = {},
+  onAccountBalanceReenter,
   onRetrySave,
   onAccountBalanceChange,
+  today,
 }: ReconcileBalanceInputsViewProps) {
   const instanceId = useId();
 
@@ -61,15 +74,15 @@ export function ReconcileBalanceInputsView({
         {accounts.map((account) => {
           const inputId = `${instanceId}-account-balance-${account.id}`;
           const currentValue = accountBalances[account.id];
-          const paid = paidBills[account.id];
+          const markedPaid = markedPaidBills[account.id];
+          const hasBalance = currentValue !== undefined;
+          const hasNote = hasBalance || markedPaid !== undefined;
           return (
             <li
               key={account.id}
               className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3"
             >
-              <div
-                className={cn("min-w-0", paid !== undefined && "sm:self-end")}
-              >
+              <div className={cn("min-w-0", hasNote && "sm:self-end")}>
                 <Label htmlFor={inputId} className="text-sm break-words">
                   {account.name}
                 </Label>
@@ -77,7 +90,7 @@ export function ReconcileBalanceInputsView({
               <div
                 className={cn(
                   "flex items-center gap-3",
-                  paid !== undefined && "sm:row-span-2",
+                  hasNote && "sm:row-span-2",
                 )}
               >
                 <CurrencyInput
@@ -85,11 +98,13 @@ export function ReconcileBalanceInputsView({
                   aria-label={RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel(
                     { name: account.name },
                   )}
-                  aria-describedby={
-                    paid === undefined
-                      ? `${inputId}-save`
-                      : `${inputId}-paid ${inputId}-save`
-                  }
+                  aria-describedby={[
+                    hasBalance && `${inputId}-entered`,
+                    markedPaid !== undefined && `${inputId}-paid`,
+                    `${inputId}-save`,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
                   className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
                   amount={currentValue}
                   onAmountChange={(amount) => {
@@ -104,15 +119,27 @@ export function ReconcileBalanceInputsView({
                   save={fieldSaves[amountKey("accountBalances", account.id)]}
                 />
               </div>
-              {paid !== undefined && (
-                <p
-                  id={`${inputId}-paid`}
-                  className="col-span-2 text-xs text-muted-foreground sm:col-span-1 sm:self-start"
-                >
-                  {RECONCILE_BALANCE_INPUTS_COPY.paidBillsHint({
-                    amount: formatCurrency(paid),
-                  })}
-                </p>
+              {hasNote && (
+                <div className="col-span-2 text-xs text-muted-foreground sm:col-span-1 sm:self-start">
+                  {hasBalance && (
+                    <ReconcileBalanceEntryView
+                      enteredOn={enteredOn[account.id]}
+                      id={`${inputId}-entered`}
+                      name={account.name}
+                      onReenter={() => {
+                        onAccountBalanceReenter(account.id);
+                      }}
+                      today={today}
+                    />
+                  )}
+                  {markedPaid !== undefined && (
+                    <p id={`${inputId}-paid`}>
+                      {RECONCILE_BALANCE_INPUTS_COPY.paidBillsHint({
+                        amount: formatCurrency(markedPaid),
+                      })}
+                    </p>
+                  )}
+                </div>
               )}
             </li>
           );

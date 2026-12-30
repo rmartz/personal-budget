@@ -9,6 +9,7 @@ import { useBillAmountEdits } from "@/hooks/use-bill-amount-edits";
 import { useCloseEndedMonths } from "@/hooks/use-close-ended-months";
 import { useLedgers } from "@/hooks/use-ledgers";
 import { usePastMonthValues } from "@/hooks/use-past-month-values";
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useReconcileMonth } from "@/hooks/use-reconcile-month";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useReconciliationInputs } from "@/hooks/use-reconciliation-inputs";
@@ -45,6 +46,7 @@ export default function ReconcilePage() {
     entries,
     inputs.enteredAt,
   );
+  const today = usePostedThroughDay();
   const pastMonth = usePastMonthValues(uid, month);
   const hasEnded = hasIsoMonthEndedEverywhere(month, new Date());
   const hasClosed = inputs.closed !== undefined || inputs.closedUnreadable;
@@ -69,14 +71,13 @@ export default function ReconcilePage() {
       <ReconcileView
         accountBalances={shown.accountBalances}
         accounts={reconciliation.accounts}
+        balanceDays={inputs.enteredAt.cashDays}
         bills={{
           bills: reconciliation.bills,
           editedAmounts: billEdits.amounts,
           onAmountChange: billEdits.setAmount,
           onLeave: billEdits.leave,
-          onPaidChange: ({ id }, isPaid) => {
-            inputs.setBillPaid(id, isPaid);
-          },
+          onPaidChange: inputs.setBillPaid,
           onRetry: billEdits.retry,
           saves: billEdits.saves,
         }}
@@ -109,6 +110,7 @@ export default function ReconcilePage() {
         onAccountBalanceChange={(accountId, balance) => {
           inputs.setAmount("accountBalances", accountId, balance);
         }}
+        onAccountBalanceReenter={inputs.reenterAccountBalance}
         onCardBalancesChange={inputs.setCardBalances}
         onHoldingBalanceChange={(holdingId, balance) => {
           inputs.setAmount("holdingBalances", holdingId, balance);
@@ -136,6 +138,7 @@ export default function ReconcilePage() {
           ),
           updatedAt: inputs.updatedAt,
         }}
+        today={today}
       />
       {addingBillSince !== undefined && (
         <AddBillDialog

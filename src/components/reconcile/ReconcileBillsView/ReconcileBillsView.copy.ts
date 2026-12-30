@@ -4,10 +4,9 @@ export const RECONCILE_BILLS_VIEW_COPY = {
   estimatedHint: "The Bill's estimate until you enter this payment's amount.",
   estimatedMarker: "est.",
   heading: "Bills",
-  heldInFull: ({ month }: { month: string }) =>
-    `Everyday holds ${month}'s Bills in full until you mark them Paid.`,
+  holdsUntilPaid:
+    "Everyday holds Bills until they're Paid. One due before the day you entered its account's balance counts as Paid.",
   paidAriaLabel: ({ day, name }: { day: string; name: string }) =>
     `Paid: ${name} on ${day}`,
   paidLabel: "Paid",
-  paidMeaning: "Paid means the money has already left the balance you entered.",
 } as const;

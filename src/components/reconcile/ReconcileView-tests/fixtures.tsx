@@ -55,6 +55,7 @@ export function renderView(props: Partial<ReconcileViewProps> = {}) {
           tier: ReconciliationAccountTier.ShortTerm,
         },
       ]}
+      balanceDays={{}}
       cardBalances={{}}
       cardPayments={[]}
       cards={[]}
@@ -73,12 +74,14 @@ export function renderView(props: Partial<ReconcileViewProps> = {}) {
       latestMonth="2026-12"
       month="2026-05"
       onAccountBalanceChange={() => undefined}
+      onAccountBalanceReenter={() => undefined}
       onCardBalancesChange={() => undefined}
       onHoldingBalanceChange={() => undefined}
       onMonthChange={() => undefined}
       outcome={incomplete}
       posture={Posture.Balanced}
       saveStatus={{ status: "idle" }}
+      today="2026-05-20"
       {...props}
     />,
   );

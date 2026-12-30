@@ -9,7 +9,7 @@ export type ReconciliationEntryValues = Pick<
   | "cardBalances"
   | "holdingBalances"
 > &
-  // Required here, so no reader of a month can leave out what is paid (#1352).
+  // Required here, so no reader of a month can leave out the corrections (#1352).
   Required<Pick<ReconciliationInputs, "paidBillPayments">>;
 
 /** A month's stored inputs as the engine takes them; blank if none. */
