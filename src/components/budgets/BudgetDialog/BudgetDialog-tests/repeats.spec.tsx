@@ -129,6 +129,15 @@ describe("BudgetDialog — Repeats (#1307)", () => {
     expect(screen.getByRole("alert").textContent).toBe(COPY.secondDayInvalid);
   });
 
+  it("says two days can't both be February's last", () => {
+    renderDialog();
+    enter("twiceMonthly");
+    fill(COPY.firstDayLabel, "30");
+    fill(COPY.secondDayLabel, "31");
+    press(COPY.createButton);
+    expect(screen.getByRole("alert").textContent).toBe(COPY.daysFallTogether);
+  });
+
   it("doesn't save a second day that is the first again", () => {
     const onSubmit = renderDialog();
     enter("twiceMonthly");

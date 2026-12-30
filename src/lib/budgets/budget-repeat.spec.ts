@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  areDaysApart,
   assertBudgetRepeats,
   budgetRepeatOf,
   cadenceReaching,
@@ -79,6 +80,19 @@ describe("twiceMonthlyCadence", () => {
       secondDay: 15,
       unit: "twiceMonthly",
     });
+  });
+});
+
+describe("areDaysApart", () => {
+  it.each([
+    [1, 15, true],
+    [27, 31, true],
+    [31, 15, true],
+    [28, 29, false],
+    [30, 31, false],
+    [5, 5, false],
+  ])("says of the %i and %i: %s", (first, second, apart) => {
+    expect(areDaysApart(first, second)).toBe(apart);
   });
 });
 

@@ -6,6 +6,7 @@ import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/Bu
 import { amountFromText, textFromAmount } from "@/components/currency-input";
 import { isDayOfMonth } from "@/lib/bills/bill-repeat";
 import {
+  areDaysApart,
   type BudgetAmount,
   type BudgetRepeat,
   budgetRepeatOf,
@@ -129,7 +130,9 @@ export function formCadence(
     case "twiceMonthly": {
       const first = dayOfMonthFrom(form.firstDay);
       const second = dayOfMonthFrom(form.secondDay);
-      return first === undefined || second === undefined || first === second
+      return first === undefined ||
+        second === undefined ||
+        !areDaysApart(first, second)
         ? undefined
         : twiceMonthlyCadence(first, second, today);
     }
@@ -174,7 +177,9 @@ function startErrors(form: BudgetForm): BudgetFormErrors {
     ...(first === undefined ? { firstDay: COPY.dayOfMonthInvalid } : {}),
     ...(second === undefined || second === first
       ? { secondDay: COPY.secondDayInvalid }
-      : {}),
+      : first !== undefined && !areDaysApart(first, second)
+        ? { secondDay: COPY.daysFallTogether }
+        : {}),
   };
 }
 

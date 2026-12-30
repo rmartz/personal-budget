@@ -4,7 +4,7 @@ import {
   editLedgerRecordIn,
   type LedgerRecordEdit,
 } from "@/lib/budgets/budget-edit";
-import { weeksCadence } from "@/lib/budgets/budget-repeat";
+import { twiceMonthlyCadence, weeksCadence } from "@/lib/budgets/budget-repeat";
 import {
   type BudgetLedgerTransaction,
   budgetLedgerTransactionToFirebase,
@@ -114,6 +114,26 @@ describe("editLedgerRecordIn — how often a Budget repeats (#1307)", () => {
     );
   });
 
+  it("restores the schedule when it is changed and back on one day", () => {
+    const stored = makeWeekly({
+      cadence: weeksCadence(1, "2027-01-04", "2027-01-05"),
+    });
+    const changed = edited(stored, { monthlyAmount: 400 });
+    if (changed === undefined) throw new Error("Not saved");
+    expect(
+      edited(changed, { cadence: WEEKLY, periodAmount: 100 })?.cadence,
+    ).toEqual(stored.cadence);
+  });
+
+  it("refuses two days that are both February's last", () => {
+    expect(() =>
+      edited(monthly, {
+        cadence: twiceMonthlyCadence(28, 31, TODAY),
+        periodAmount: 100,
+      }),
+    ).toThrow(RangeError);
+  });
+
   it("saves a $0 cap", () => {
     expect(edited(makeWeekly(), { targetAmount: 0 })?.targetAmount).toBe(0);
   });
@@ -180,5 +200,45 @@ describe("editLedgerRecordIn — a new Budget's cadence (#1307)", () => {
     );
     expect(after?.priorSettings).toBeUndefined();
     expect(after?.openingAmount).toBe(551.8);
+  });
+
+  it("lowers a monthly amount that replaced a weekly one", () => {
+    const { cadence, periodAmount, ...rest } = created;
+    const after = edited(
+      {
+        ...rest,
+        monthlyAmount: 6000,
+        priorSettings: {
+          "2027-03-06": {
+            priority: rest.priority,
+            ...(cadence !== undefined ? { cadence } : {}),
+            ...(periodAmount !== undefined ? { periodAmount } : {}),
+          },
+        },
+      },
+      { monthlyAmount: 4000 },
+    );
+    expect(after?.monthlyAmount).toBe(4000);
+  });
+
+  it("keeps the weekly days when the lower monthly amount still asks for more", () => {
+    const { cadence, periodAmount, ...rest } = created;
+    const after = edited(
+      {
+        ...rest,
+        monthlyAmount: 6000,
+        priorSettings: {
+          "2027-03-06": {
+            priority: rest.priority,
+            ...(cadence !== undefined ? { cadence } : {}),
+            ...(periodAmount !== undefined ? { periodAmount } : {}),
+          },
+        },
+      },
+      { monthlyAmount: 5500 },
+    );
+    expect(after?.priorSettings?.["2027-03-06"]).toMatchObject({
+      periodAmount: 1000,
+    });
   });
 });

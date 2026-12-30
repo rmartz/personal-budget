@@ -9,6 +9,7 @@ import {
   calendarDayFromNumber,
   calendarDayInIsoMonth,
   calendarDayNumber,
+  calendarDayOfMonth,
 } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
@@ -56,10 +57,24 @@ export function budgetRepeatOf(
   }
 }
 
+// February's days, but in a leap year.
+const SHORTEST_MONTH_DAYS = 28;
+
+/**
+ * Whether two days of the month are never the same day: the 28th to the 31st
+ * all fall on February's last day, which would leave one period, not two.
+ */
+export function areDaysApart(firstDay: number, secondDay: number): boolean {
+  return (
+    firstDay !== secondDay &&
+    Math.min(firstDay, secondDay) < SHORTEST_MONTH_DAYS
+  );
+}
+
 /**
  * Throws when saving would give a Budget a cadence it can't have: a slower
- * one than its choices, or a monthly one, which it stores as a monthly
- * amount. Every save goes through it (`rewriteLedgerGoals`,
+ * one than its choices, a monthly one, which it stores as a monthly amount,
+ * or two days of the month that can fall together (`areDaysApart`). Every save goes through it (`rewriteLedgerGoals`,
  * `createSavingsGoal`). A cadence already stored is left alone, so its
  * Budget still reads and takes its other edits. Bills have their own.
  */
@@ -74,6 +89,14 @@ export function assertBudgetRepeats(
     throw new RangeError(
       "A Budget repeats weekly, every 2 weeks, twice a month or monthly",
     );
+  if (
+    after.cadence?.unit === "twiceMonthly" &&
+    !areDaysApart(
+      calendarDayOfMonth(after.cadence.anchorOn),
+      after.cadence.secondDay,
+    )
+  )
+    throw new RangeError("A Budget's two days must differ in every month");
 }
 
 /**

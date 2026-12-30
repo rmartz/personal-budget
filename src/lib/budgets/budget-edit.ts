@@ -60,17 +60,22 @@ function withEdit(
   return edited;
 }
 
-/** `edit`, keeping `record`'s own cadence if it asks for the same schedule. */
+/**
+ * `edit`, keeping `record`'s own cadence if it asks for the same schedule, or
+ * the one it had before today's changes, so changing it and back the same
+ * day restarts nothing.
+ */
 function keepingSchedule(
   record: BudgetLedgerSavingsGoal,
   edit: LedgerRecordEdit,
   today: CalendarDay,
 ): LedgerRecordEdit {
-  return edit.cadence !== undefined &&
-    record.cadence !== undefined &&
-    sameSchedule(record.cadence, edit.cadence, today)
-    ? { ...edit, cadence: record.cadence }
-    : edit;
+  const { cadence } = edit;
+  if (cadence === undefined) return edit;
+  const kept = [record.cadence, record.priorSettings?.[today]?.cadence].find(
+    (own) => sameSchedule(own, cadence, today),
+  );
+  return kept === undefined ? edit : { ...edit, cadence: kept };
 }
 
 /** Whether `edit` changes how much a Budget may spend, or how often. */

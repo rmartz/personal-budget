@@ -8,8 +8,8 @@ import {
   periodFigures,
   periodHeadroomCents,
   type PeriodPlans,
-  startPeriodPlans,
 } from "@/lib/budgets/period-plan";
+import { startPeriodPlans } from "@/lib/budgets/period-plan-steps";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,

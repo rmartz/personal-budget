@@ -16,10 +16,10 @@ import type {
 import { sameCadence } from "@/lib/goal-settings";
 
 /** The settings a budget still new takes as if it had been created with them. */
-interface LoweredSettings {
-  monthlyAmount?: number;
-  targetAmount?: number;
-}
+type LoweredSettings = Pick<
+  SavingsGoalSettings,
+  "monthlyAmount" | "targetAmount"
+>;
 
 /** `value` lowered to `to`, when both are set. */
 function lowered(value: number, to: number | undefined): number {
@@ -59,7 +59,11 @@ export function withHistoryRewritten(
   budget: BudgetLedgerSavingsGoal,
   to: LoweredSettings,
 ): BudgetLedgerSavingsGoal {
-  const lower = <T extends LoweredSettings>(settings: T): T => ({
+  const lower = <
+    T extends LoweredSettings & Pick<SavingsGoalSettings, "cadence">,
+  >(
+    settings: T,
+  ): T => ({
     ...settings,
     // An earlier setting with no cap had no limit (#1082).
     ...(settings.targetAmount !== undefined || to.targetAmount !== undefined
@@ -70,8 +74,10 @@ export function withHistoryRewritten(
           ),
         }
       : {}),
-    // An earlier setting with no monthly amount collected without limit.
-    ...(settings.monthlyAmount !== undefined || to.monthlyAmount !== undefined
+    // An earlier setting with no monthly amount collected without limit,
+    // unless it repeated faster, by an amount of its own (#1307).
+    ...(settings.cadence === undefined &&
+    (settings.monthlyAmount !== undefined || to.monthlyAmount !== undefined)
       ? {
           monthlyAmount: lowered(
             settings.monthlyAmount ?? Infinity,
@@ -114,8 +120,8 @@ function amountOf({
 
 /**
  * `budget` as if it had been created with `edited`'s cadence or amount
- * (#1307), when either has a cadence and `edited` asks for no more to start
- * with than `budget` opened with. Undefined otherwise: a change that asks
+ * (#1307), when either has a cadence, or `budget` had one before, and
+ * `edited` asks for no more to start with than `budget` opened with. Undefined otherwise: a change that asks
  * for more applies from today, as a raised monthly amount does.
  */
 export function withRepeatRewritten(
@@ -125,8 +131,11 @@ export function withRepeatRewritten(
   const amount = amountOf(edited);
   const { createdAt, openingAmount } = budget;
   if (
-    (budget.cadence === undefined && edited.cadence === undefined) ||
-    (budget.periodAmount === edited.periodAmount &&
+    [budget, edited, ...Object.values(budget.priorSettings ?? {})].every(
+      (settings) => settings.cadence === undefined,
+    ) ||
+    (budget.monthlyAmount === edited.monthlyAmount &&
+      budget.periodAmount === edited.periodAmount &&
       sameCadence(budget.cadence, edited.cadence)) ||
     amount === undefined ||
     createdAt === undefined ||

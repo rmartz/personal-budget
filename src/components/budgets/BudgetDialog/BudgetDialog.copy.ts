@@ -26,6 +26,9 @@ export const BUDGET_DIALOG_COPY = {
   capLabel: "Carryover cap",
   createButton: "Create budget",
   dayOfMonthInvalid: "Enter a day of the month, 1 to 31.",
+  /** The 28th to the 31st are all February's last day. */
+  daysFallTogether:
+    "Make one of the days the 27th or earlier since February has 28 days.",
   editTitle: "Edit Budget",
   firstDayLabel: "First day of the month",
   nameLabel: "Name",

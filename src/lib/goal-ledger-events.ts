@@ -1,31 +1,24 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import {
-  calendarDayMonth,
-  firstCalendarDayOfMonth,
-  formatIsoTimestamp,
-  shiftIsoMonth,
-} from "@/lib/dates";
+import { formatIsoTimestamp } from "@/lib/dates";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
   isOneOffDeposit,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
+import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
-  type BudgetLedgerSavingsGoal,
-  isBill,
-  isBudget,
-} from "@/lib/firebase/schema/savings-goals";
+  addMonthStarts,
+  addPeriodStarts,
+} from "@/lib/goal-ledger-event-starts";
 import {
   goalArrivingWith,
   goalEarmarkedOn,
   goalHolding,
 } from "@/lib/goal-ledger-holders";
 import { isLeftBehindOn } from "@/lib/goal-reflow";
-import { goalSettingsOn, sameCadence } from "@/lib/goal-settings";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { groupLedgerDays } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
-import { dueDaysBetween } from "@/lib/schedule";
 
 export interface LedgerEventDay {
   date: CalendarDay;
@@ -305,63 +298,6 @@ export function ledgerEventDays(
   return [...days.values()].sort((a, b) =>
     a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
   );
-}
-
-/**
- * Adds the 1st of every month after the first event day's, through
- * `throughMonth` or the last event day's month, whichever is later.
- */
-function addMonthStarts(
-  days: ReadonlyMap<CalendarDay, LedgerEventDay>,
-  dayOf: (date: CalendarDay) => LedgerEventDay,
-  throughMonth: string | undefined,
-): void {
-  const dates = [...days.keys()].sort();
-  const first = dates[0];
-  const last = dates.at(-1);
-  if (first === undefined || last === undefined) return;
-  const lastMonth =
-    throughMonth === undefined || calendarDayMonth(last) > throughMonth
-      ? calendarDayMonth(last)
-      : throughMonth;
-  for (
-    let month = shiftIsoMonth(calendarDayMonth(first), 1);
-    month <= lastMonth;
-    month = shiftIsoMonth(month, 1)
-  )
-    dayOf(firstCalendarDayOfMonth(month));
-}
-
-/**
- * Adds the first day of every period of each budget with a cadence, never a
- * Bill, from the first event day through `throughDay` or the last event day,
- * whichever is later. Only the cadence in force on a day starts a period.
- */
-function addPeriodStarts(
-  goals: readonly BudgetLedgerSavingsGoal[],
-  days: ReadonlyMap<CalendarDay, LedgerEventDay>,
-  dayOf: (date: CalendarDay) => LedgerEventDay,
-  throughDay: CalendarDay | undefined,
-): void {
-  const dates = [...days.keys()].sort();
-  const first = dates[0];
-  const last = [...dates, throughDay ?? ""].sort().at(-1);
-  if (first === undefined || last === undefined) return;
-  for (const goal of goals) {
-    if (!isBudget(goal) || isBill(goal)) continue;
-    const from =
-      goal.createdAt !== undefined && goal.createdAt > first
-        ? goal.createdAt
-        : first;
-    for (const { cadence } of [
-      goal,
-      ...Object.values(goal.priorSettings ?? {}),
-    ])
-      if (cadence !== undefined)
-        for (const day of dueDaysBetween(cadence, from, last))
-          if (sameCadence(goalSettingsOn(goal, day).cadence, cadence))
-            dayOf(day);
-  }
 }
 
 /** `of` less the goals among `notYetCreated`, created later that day. */

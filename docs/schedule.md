@@ -104,7 +104,8 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
 
 A Budget repeats weekly, every 2 weeks, twice a month or monthly (#1307). A monthly one stores a
 `monthlyAmount` and no cadence, as before. A faster one stores a cadence and a `periodAmount`, and
-the replay keeps a plan for each month (`src/lib/budgets/period-plan.ts`):
+the replay keeps a plan for each month (`src/lib/budgets/period-plan.ts`, carried from day to day
+by `period-plan-steps.ts`):
 
 - **It collects the same whatever it spends.** Each month's collection is worked out on the 1st
   as if the last period had spent exactly its amount. So overspending never lowers it, and
@@ -127,11 +128,15 @@ the replay keeps a plan for each month (`src/lib/budgets/period-plan.ts`):
 - **Changing how it repeats** applies from that day and leaves earlier months alone
   (`priorSettings`). The current period starts again with its whole amount, and money the month
   doesn't need shows as carried over. Changing only the amount changes the current period by the
-  difference. A new Budget nothing was spent from is rewritten as if created that way, when that
+  difference. Moving it to other days (weeks from Sunday, not Monday) keeps what was spent since
+  the current period's new start, so spent money never shows as unspent. A new Budget nothing was spent from is rewritten as if created that way, when that
   asks for no more to start with (`withRepeatRewritten`).
 - **Its anchor is a start on or before the day it is saved** (`weeksCadence`,
   `twiceMonthlyCadence`), since no period falls before the anchor. Saving the same schedule again
-  keeps the stored anchor (`sameSchedule`), so an edit of the name restarts nothing.
+  keeps the stored anchor (`sameSchedule`), so an edit of the name restarts nothing, and neither
+  does changing it and back on one day.
+- **Two days of the month must differ in every month** (`areDaysApart`): the 28th to the 31st are
+  all February's last day, which would collect for two periods and start one.
 - **A slower cadence is refused** in the code every save goes through (`assertBudgetRepeats`, in
   `rewriteLedgerGoals` and `createSavingsGoal`). One already stored still reads and takes other
   edits, and the edit form asks for its amount again.
