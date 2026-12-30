@@ -118,6 +118,15 @@ describe("explainTrade — with recommendTrade's own figures", () => {
       ],
     ],
     [
+      "a whole sale while behind when cash needs all of it",
+      { freeCash: -500, ledgerTarget: -500, margin: -200 },
+      [
+        COPY.ledgersSell("$500.00"),
+        COPY.marginBehind("$200.00"),
+        rule.ledgersOnly.balanced(outcome.sell("$500.00")),
+      ],
+    ],
+    [
       "a buy cut to the cash left over",
       { freeCash: 300, ledgerTarget: 500, posture: Aggressive },
       [

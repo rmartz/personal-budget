@@ -62,7 +62,7 @@ export interface TradeRecommendationInput {
  *   already traded this month in the same direction (`ledgerTradeOf`):
  *   nobody is told to undo a trade they just made, or to repeat one.
  * - A sale the ledgers call for is smaller by what investments are behind, down
- *   to no sale: that money is already in cash (#1368).
+ *   to no sale, as far as that money is in cash (#1368).
  * - Postures differ only in the margin left once those trades are made.
  *   Conservative sells what investments are ahead and never buys when they
  *   are behind. Balanced holds either way. Aggressive holds when ahead and,
@@ -123,6 +123,7 @@ export function recommendTrade({
   const ahead = toCents(lead - leadScheduled);
   const { behind, ledgerTrade, saleAlreadyInCash } = lessAlreadyInCash({
     behind: Math.max(0, -after),
+    freeCash,
     ledgerTrade: askedTrade,
   });
   const { amount: chosen, rule: chosenRule } = postureTradeOf({

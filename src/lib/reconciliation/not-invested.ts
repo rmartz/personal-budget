@@ -13,12 +13,21 @@ export interface AlreadyInCash {
  * Takes what investments are behind off a sale the Ledgers call for, down to no
  * sale (#1368): that much of the Ledgers' money never reached the holdings or
  * was lost there, so selling for it would only leave more cash unallocated.
+ * Only cash that would be left over after the whole sale can be there already.
  */
 export function lessAlreadyInCash({
   behind,
+  freeCash,
   ledgerTrade,
-}: Pick<AlreadyInCash, "behind" | "ledgerTrade">): AlreadyInCash {
-  const saleAlreadyInCash = Math.min(behind, Math.max(0, -ledgerTrade));
+}: Pick<AlreadyInCash, "behind" | "ledgerTrade"> & {
+  /** Cash left over before the trade; negative when short. */
+  freeCash: number;
+}): AlreadyInCash {
+  const sale = Math.max(0, -ledgerTrade);
+  const saleAlreadyInCash = Math.max(
+    0,
+    toCents(Math.min(behind, sale, freeCash + sale)),
+  );
   return {
     behind: toCents(behind - saleAlreadyInCash),
     ledgerTrade: toCents(ledgerTrade + saleAlreadyInCash),

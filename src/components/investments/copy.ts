@@ -91,7 +91,7 @@ export const TRADE_EXPLANATION_COPY = {
   notAheadBeforeInvesting:
     "Counting this month's ledger buys and sells, but not what you've already invested, your investments aren't ahead.",
   notInvested: ({ amount }: { amount: string }) =>
-    `${amount} of your Ledger money isn't invested.`,
+    `${amount} of your cash is Ledger money not invested.`,
   outcome: {
     buy: (amount: string) => `buy ${amount}`,
     hold: "there is nothing to buy or sell",

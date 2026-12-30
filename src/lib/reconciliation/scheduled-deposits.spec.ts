@@ -36,6 +36,33 @@ describe("unallocatedAfterDeposits", () => {
   });
 });
 
+describe("unallocatedAfterDeposits — Ledger money not invested (#1368)", () => {
+  it("takes it off the cash outside Ledgers", () => {
+    expect(
+      unallocatedAfterDeposits({ notInvested: 800, outsideLedgers: 2000 }),
+    ).toEqual({ unallocatedCash: 1200 });
+  });
+
+  it("takes it off after the scheduled deposits", () => {
+    expect(
+      unallocatedAfterDeposits({
+        notInvested: 300,
+        outsideLedgers: 2000,
+        scheduledDeposits: 1500,
+      }).unallocatedCash,
+    ).toBe(200);
+  });
+
+  it("leaves 0, never −0, when it takes all the cash", () => {
+    expect(
+      unallocatedAfterDeposits({
+        notInvested: 0.2,
+        outsideLedgers: 120.35 - 120.15,
+      }).unallocatedCash,
+    ).toBe(0);
+  });
+});
+
 describe("scheduledAfterBuys", () => {
   const scheduled = {
     alreadyInvestedThisMonth: 0,

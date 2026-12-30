@@ -87,8 +87,8 @@ didn't make, or one cut because cash was short. Nothing recorded tells these apa
 shortfall is treated alike** ([#1368](https://github.com/rmartz/personal-budget/issues/1368),
 decided by the owner). That money belongs to the Ledgers, so it is never unallocated.
 
-- **A sale the Ledgers call for is smaller by the shortfall**, down to no sale: that much is
-  already in cash (`saleAlreadyInCash`).
+- **A sale the Ledgers call for is smaller by the shortfall**, down to no sale, as far
+  as that money is in cash (`saleAlreadyInCash`).
 - **What is still short after the trade is its own line** on the Cash card (`notInvested`), as far
   as the cash goes once the scheduled deposits have theirs. It never causes a sale, a transfer or a
   cash gap.

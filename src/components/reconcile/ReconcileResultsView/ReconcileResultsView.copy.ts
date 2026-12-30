@@ -9,7 +9,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   afterLedgerCash: "Left after Ledger cash",
   allocationsHeading: "Buy by holding",
   alreadyInCashHint:
-    "Your Holdings are already this far behind your Ledgers so less needs selling.",
+    "Your Holdings are behind your Ledgers so this much of the sale is already in cash.",
   alreadyInCashStep: "Already in cash",
   alreadyInvestedHint: "Your recorded buys this month, less sales.",
   alreadyInvestedStep: "Already invested this month",
@@ -121,7 +121,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     "Cash left after Bills, Reserves, Ledger cash and any trade.",
   notInvested: "Ledger money not invested",
   notInvestedHint:
-    "What your Holdings are below your Ledgers' invested money after a market drop or a buy not made.",
+    "Cash your Ledgers count as invested after a market drop or a buy not made.",
   noTrade: "No trade this month",
   noTradeAfterRecorded: "No further trades needed",
   noTradeAfterRecordedHint:

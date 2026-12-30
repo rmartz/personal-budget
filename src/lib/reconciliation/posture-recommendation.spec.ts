@@ -263,10 +263,10 @@ describe("recommendTrade — Ledger money not invested (#1368)", () => {
     ).toBeUndefined();
   });
 
-  it("never sells less than a cash shortfall needs", () => {
-    expect(trade({ freeCash: -450, ledgerTarget: -500, margin: -200 })).toBe(
-      -450,
-    );
+  it("sells what a cash shortfall needs of the Ledgers' sale", () => {
+    expect(
+      breakdown({ freeCash: -450, ledgerTarget: -500, margin: -200 }),
+    ).toMatchObject({ amount: -450, behind: 150, saleAlreadyInCash: 50 });
   });
 });
 
