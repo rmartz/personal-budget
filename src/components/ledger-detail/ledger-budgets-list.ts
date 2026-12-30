@@ -29,6 +29,11 @@ export interface LedgerBudgetsListInput {
   /** Every transaction of the ledger, scheduled ones too. */
   transactions: readonly BudgetLedgerTransaction[];
   postedThrough: CalendarDay;
+  /**
+   * Whether every transaction and record of the ledger was read: without
+   * them a Bill's target can't be known, so none is totaled (#1354).
+   */
+  isFundingKnown: boolean;
   unused: ReadonlySet<string>;
   onEdit: SavingsGoalListBudgets["onEdit"];
   bills: LedgerDetailBills | undefined;
@@ -39,6 +44,7 @@ export function ledgerBudgetsList({
   ledger,
   transactions,
   postedThrough,
+  isFundingKnown,
   unused,
   onEdit,
   bills,
@@ -52,7 +58,11 @@ export function ledgerBudgetsList({
     postedThrough,
   );
   return {
-    monthlyTargets: monthlyTargets(openBudgets, facts, month),
+    monthlyTargets: monthlyTargets(
+      openBudgets,
+      isFundingKnown ? facts : new Map(),
+      month,
+    ),
     items: openBudgets,
     spent: budgetSpentAmounts(posted),
     spentThisMonth: budgetSpentAmounts(posted, month),

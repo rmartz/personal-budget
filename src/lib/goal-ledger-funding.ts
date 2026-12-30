@@ -1,6 +1,7 @@
 import {
   budgetHeadroomCents,
   capsCarryOverOnly,
+  heldAtMonthStartCents,
   newCollectedCents,
   startBudgetMonth,
   trimCollected,
@@ -372,6 +373,13 @@ export function computeLedgerGoalFunding(
 
   return ledgerGoalFundingFrom(balances, unassigned, rate, {
     collected,
+    heldAtMonthStart: heldAtMonthStartCents(
+      collected,
+      goals,
+      balances,
+      openings.opened,
+      throughMonth,
+    ),
     opened: openings.opened,
   });
 }

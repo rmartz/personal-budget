@@ -4,7 +4,7 @@ import { MonthlyTargetLine } from "@/components/ledger-detail/MonthlyTargetLine"
 
 const meta: Meta<typeof MonthlyTargetLine> = {
   component: MonthlyTargetLine,
-  title: "Ledger Detail/MonthlyTargetLine",
+  title: "Ledgers/MonthlyTargetLine",
 };
 
 export default meta;

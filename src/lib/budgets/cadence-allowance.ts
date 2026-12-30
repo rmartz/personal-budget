@@ -125,6 +125,23 @@ function oldScheduleWritten(
   ).length;
 }
 
+/**
+ * What a Bill's hints and target project from in the month of `date`, in
+ * cents, given what it held when the month began: no more than its cap,
+ * since the rest goes back to the ledger, plus what the month's passed-over
+ * due days would have cost (`passedOverCents`).
+ */
+export function projectedFromCents(
+  bill: BudgetLedgerSavingsGoal,
+  heldAtMonthStart: number,
+  date: CalendarDay,
+): number {
+  return (
+    Math.min(heldAtMonthStart, cadenceCapCents(bill, date) ?? Infinity) +
+    passedOverCents(bill, date)
+  );
+}
+
 /** The record's cadence on `date`, or undefined on a monthly budget. */
 export function cadenceOn(
   goal: BudgetLedgerSavingsGoal,

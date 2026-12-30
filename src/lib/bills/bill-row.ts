@@ -5,10 +5,7 @@
  */
 import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
-import {
-  heldBeforeAllowanceCents,
-  passedOverCents,
-} from "@/lib/budgets/cadence-allowance";
+import { projectedFromCents } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type {
@@ -50,13 +47,13 @@ export interface BillRowFacts {
   heldAmount: number;
   /**
    * What it held when this month began, before this month's allowance
-   * (`heldBeforeAllowanceCents`), which an edit's hint projects from
+   * (`heldAtMonthStartCents`), which an edit's hint projects from
    * (`projectedFromAfterEdit`).
    */
   heldBeforeAmount: number;
   /**
-   * What its hint projects from, from this month on, as the replay does
-   * (`cadenceAllowance`): what it held when this month began, before this
+   * What its hint and monthly target project from, from this month on
+   * (`projectedFromCents`): what it held when this month began, before this
    * month's allowance (everything collected for earlier months, less what
    * it spent before this month), plus any due days this month passed over.
    * So an allowance not collected yet counts as coming, not as missing.
@@ -150,23 +147,7 @@ export function billRowFacts(
       .filter((collection) => collection.month === forMonth)
       .reduce((sum, c) => sum + dollarsToWholeCents(c.amount), 0);
   const nextMonth = shiftIsoMonth(month, 1);
-  const spentBeforeCents = dollarsToWholeCents(
-    budgetSpentAmounts(
-      posted.filter((tx) => calendarDayMonth(tx.date) < month),
-    )[bill.id] ?? 0,
-  );
-  // What the replay projects from (`cadenceAllowance`), worked out by the
-  // same helper, so the row and the dialog hint never drift from it.
-  const heldBeforeCents = heldBeforeAllowanceCents(
-    bill.id,
-    {
-      funded: new Map([[bill.id, dollarsToWholeCents(bill.fundedAmount)]]),
-      spent: new Map(),
-    },
-    spentBeforeCents,
-    collectedFor(month),
-    collectedFor(nextMonth),
-  );
+  const heldAtMonthStart = dollarsToWholeCents(bill.heldAtMonthStart ?? 0);
   const { writtenId, ...nextPayment } = nextPaymentOf(
     bill,
     transactions,
@@ -180,9 +161,9 @@ export function billRowFacts(
       postedThrough,
     ).length,
     heldAmount: Math.max(0, heldCents) / 100,
-    heldBeforeAmount: heldBeforeCents / 100,
+    heldBeforeAmount: heldAtMonthStart / 100,
     projectedFromAmount:
-      (heldBeforeCents + passedOverCents(bill, postedThrough)) / 100,
+      projectedFromCents(bill, heldAtMonthStart, postedThrough) / 100,
     nextPayment,
     overdraws:
       writtenId !== undefined &&

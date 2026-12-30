@@ -2,7 +2,12 @@ import {
   type CadenceAllowance,
   cadenceOn,
 } from "@/lib/budgets/cadence-allowance";
-import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
+import {
+  type CalendarDay,
+  calendarDayMonth,
+  firstCalendarDayOfMonth,
+  shiftIsoMonth,
+} from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
   isBudget,
@@ -22,6 +27,11 @@ export interface CollectedCents {
    * app shows what is for a later month apart from what it can spend now.
    */
   forMonth: Map<string, Map<string, number>>;
+  /**
+   * In cents by budget id: what it held when this month began, unspent, less
+   * what it had collected ahead for this month (`heldAtMonthStartCents`).
+   */
+  heldAtMonthStart: Map<string, number>;
   /** In cents by budget id: what it had spent when this month began. */
   spentAtMonthStart: Map<string, number>;
   /** The month the replay last reached. */
@@ -44,6 +54,7 @@ export function newCollectedCents(
   const collected: CollectedCents = {
     cadence: new Map(),
     forMonth: new Map(),
+    heldAtMonthStart: new Map(),
     spentAtMonthStart: new Map(),
   };
   for (const goal of goals) {
@@ -87,7 +98,7 @@ export function setCents(
 
 /**
  * Notes, when the replay reaches a new month on `date`, what each budget had
- * spent by then, so its spending this month can be told apart.
+ * spent and what it held by then, so this month's money can be told apart.
  */
 export function startBudgetMonth(
   collected: CollectedCents,
@@ -99,11 +110,53 @@ export function startBudgetMonth(
   if (collected.month === month) return;
   collected.month = month;
   for (const goal of goals)
-    if (isBudget(goal))
-      collected.spentAtMonthStart.set(
+    if (isBudget(goal)) {
+      const spent = balances.spent.get(goal.id) ?? 0;
+      collected.spentAtMonthStart.set(goal.id, spent);
+      collected.heldAtMonthStart.set(
         goal.id,
-        balances.spent.get(goal.id) ?? 0,
+        (balances.funded.get(goal.id) ?? 0) -
+          spent -
+          centsFor(collected.forMonth, goal.id, month),
       );
+    }
+}
+
+/**
+ * What each budget held when `throughMonth` began, before its allowance for
+ * it, in cents by budget id (#1354): everything collected for earlier months
+ * and not spent, and the opening of one created during the month. Read once
+ * the replay is done, it never depends on that month's deposits, even when a
+ * lowered amount gave some of them back (`heldBeforeAllowanceCents` can't
+ * tell). Empty without a `throughMonth`.
+ */
+export function heldAtMonthStartCents(
+  collected: CollectedCents,
+  goals: readonly BudgetLedgerSavingsGoal[],
+  balances: GoalBalances,
+  opened: ReadonlyMap<string, number>,
+  throughMonth: string | undefined,
+): Map<string, number> {
+  if (throughMonth === undefined) return new Map();
+  // A ledger with nothing dated this month hasn't reached it yet.
+  startBudgetMonth(
+    collected,
+    goals,
+    firstCalendarDayOfMonth(throughMonth),
+    balances,
+  );
+  return new Map(
+    goals.filter(isBudget).map((goal) => {
+      const isNew =
+        goal.createdAt !== undefined &&
+        calendarDayMonth(goal.createdAt) === throughMonth;
+      return [
+        goal.id,
+        (collected.heldAtMonthStart.get(goal.id) ?? 0) +
+          (isNew ? (opened.get(goal.id) ?? 0) : 0),
+      ];
+    }),
+  );
 }
 
 /**

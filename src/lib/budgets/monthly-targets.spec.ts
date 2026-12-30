@@ -5,9 +5,9 @@ import { monthlyTargets } from "@/lib/budgets/monthly-targets";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedgerSavingsGoal,
+  isGoalOpen,
   splitBudgets,
 } from "@/lib/firebase/schema/savings-goals";
-import { isGoalOpen } from "@/lib/firebase/schema/savings-goals";
 import { withGoalFunding } from "@/lib/funded-savings-goals";
 import {
   makeDeposit,
@@ -38,6 +38,17 @@ function makeRent(overrides: Partial<BudgetLedgerSavingsGoal> = {}) {
     ...overrides,
   });
 }
+
+/** Rent's settings before a change of its amount. */
+const PRIOR_RENT = {
+  cadence: {
+    anchorOn: "2026-12-20",
+    every: 1,
+    unit: "month" as const,
+  },
+  periodAmount: 1000,
+  priority: 1,
+};
 
 /** Car Insurance: $1,200 due every January 20. */
 function makeInsurance(openingAmount: number) {
@@ -122,18 +133,86 @@ describe("monthlyTargets (#1354)", () => {
       },
     );
 
-    it("matches what the ledger collects for each month", () => {
-      const insurance = makeInsurance(900);
-      const opening = makeDeposit("2026-11-30", 900);
-      const [funded] = withGoalFunding(
-        [insurance],
-        [opening, makeDeposit("2026-12-05", 5000)],
-        "2026-12-10",
-      );
-      expect(targetsOn("2026-12-10", [insurance], [opening]).bills).toEqual(
+    it("adds a weekly Bill's allowance, whatever arrives", () => {
+      const cleaning = makeRent({
+        cadence: { anchorOn: "2026-12-04", every: 1, unit: "week" },
+        createdAt: "2026-12-01",
+        id: "cleaning",
+        periodAmount: 100,
+      });
+      const before = targetsOn("2026-12-02", [cleaning]).bills;
+      expect(before?.[0]).toBeGreaterThanOrEqual(434.82);
+      expect(
+        targetsOn("2026-12-10", [cleaning], [makeDeposit("2026-12-05", 3000)])
+          .bills,
+      ).toEqual(before);
+    });
+  });
+
+  describe("agrees with what the ledger collects for", () => {
+    it.each([
+      ["a monthly Bill", makeRent()],
+      ["a yearly Bill partly set aside", makeInsurance(900)],
+      [
+        "a Bill raised during the month",
+        makeRent({
+          periodAmount: 1100,
+          priorSettings: { "2026-12-04": PRIOR_RENT },
+        }),
+      ],
+    ])("%s", (_, bill) => {
+      const transactions = [
+        makeDeposit("2026-11-30", 900),
+        makeDeposit("2026-12-05", 5000),
+      ];
+      const [funded] = withGoalFunding([bill], transactions, "2026-12-10");
+      expect(targetsOn("2026-12-10", [bill], transactions).bills).toEqual(
         funded?.collected?.map(({ amount }) => amount),
       );
     });
+  });
+
+  // Lowering an amount gives back what the Bill holds past its new cap.
+  describe("a Bill whose amount goes down during December", () => {
+    const november = [makeDeposit("2026-11-05", 1000), payRent("2026-11-20")];
+    const lowered = (day: string, periodAmount: number) =>
+      makeRent({
+        createdAt: "2026-11-01",
+        periodAmount,
+        priorSettings: { [day]: PRIOR_RENT },
+      });
+
+    it.each([0, 1000, 2000])(
+      "adds its new amount with $%d deposited",
+      (amount) => {
+        const deposits = amount > 0 ? [makeDeposit("2026-12-02", amount)] : [];
+        expect(
+          targetsOn(
+            "2026-12-10",
+            [lowered("2026-12-10", 500)],
+            [...november, ...deposits],
+          ).bills,
+        ).toEqual([500, 500]);
+      },
+    );
+
+    it.each([1000, 1200, 3000])(
+      "carries what its payment left into January with $%d deposited",
+      (amount) => {
+        const transactions = [
+          ...november,
+          makeDeposit("2026-12-02", amount),
+          makeExpense("2026-12-20", 900, {
+            billDueOn: "2026-12-20",
+            goalId: "rent",
+          }),
+        ];
+        expect(
+          targetsOn("2027-01-01", [lowered("2026-12-22", 900)], transactions)
+            .bills,
+        ).toEqual([800, 900]);
+      },
+    );
   });
 
   it.each([
