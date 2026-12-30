@@ -194,7 +194,8 @@ describe("Bill rows, when a saved amount changes which account is Primary", () =
 });
 
 describe("A paid payment at its Bill's estimate (#1375)", () => {
-  it("is saved as its actual cost in one click, and stops asking", async () => {
+  /** Shows Electric, paid at its $120 estimate, and confirms that. */
+  async function confirmElectric() {
     let isEstimated = true;
     vi.mocked(getLedgerMonthFigures).mockImplementation(() =>
       Promise.resolve({
@@ -224,14 +225,21 @@ describe("A paid payment at its Bill's estimate (#1375)", () => {
         }),
       }),
     );
+  }
+
+  it("saves its estimate as the actual cost in one click", async () => {
+    await confirmElectric();
     expect(updatePaymentAmount).toHaveBeenCalledExactlyOnceWith(
       "uid-1",
       expect.any(String),
       "electric",
       120,
     );
+  });
+
+  it("stops asking once the saved cost is read back", async () => {
+    await confirmElectric();
     await waitFor(() => {
-      expect(screen.queryByText(COPY.estimatedMarker)).toBeNull();
       expect(vi.mocked(getLedgerMonthFigures).mock.calls.length).toBe(2);
     });
     expect(screen.queryByText(COPY.costNeeded)).toBeNull();

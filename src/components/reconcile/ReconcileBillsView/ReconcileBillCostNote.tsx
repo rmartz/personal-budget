@@ -48,12 +48,22 @@ export function ReconcileBillCostNote({
       >
         <div className="flex flex-1 flex-wrap items-center justify-end gap-x-2">
           {/* Always here, so a screen reader hears the note when it shows. */}
-          <span
-            id={`${id}-cost`}
-            role="status"
-            className="text-amber-700 dark:text-amber-400"
-          >
-            {isShown && COPY.costNeeded}
+          <span role="status">
+            {isShown && (
+              <>
+                <span
+                  id={`${id}-cost`}
+                  aria-hidden
+                  className="text-amber-700 dark:text-amber-400"
+                >
+                  {COPY.costNeeded}
+                </span>
+                {/* Several can show at once, so what is heard names the Bill. */}
+                <span className="sr-only">
+                  {COPY.costNeededStatus({ day, name })}
+                </span>
+              </>
+            )}
           </span>
           {isShown && (
             <Button
@@ -65,7 +75,7 @@ export function ReconcileBillCostNote({
                 day,
                 name,
               })}
-              className="h-auto px-0"
+              className="px-0"
               onClick={() => {
                 // The button goes with the note, so focus stays on its line
                 // rather than falling back to the page.

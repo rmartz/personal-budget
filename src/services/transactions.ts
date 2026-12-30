@@ -233,12 +233,17 @@ export async function updateTransaction(
       ? { estimated: null }
       : {}),
   };
-  if (current.billDueOn === undefined || data.amount === current.amount) {
+  if (
+    current.billDueOn === undefined ||
+    (data.amount === current.amount && data.isActualAmount !== true)
+  ) {
     await update(transactionRef(uid, ledgerId, id), fields);
     return;
   }
   // A Bill's payment whose amount changes may change its Bill too, in the
-  // same write (`paymentEditIn`).
+  // same write (`paymentEditIn`). One confirmed at its amount changes only
+  // itself, but goes the same way: a plain update would abort another
+  // payment's transaction still being saved.
   const today = todayCalendarDay();
   const result = await runUserDataTransaction(uid, (stored) =>
     paymentEditIn(stored, current, fields, today),

@@ -74,7 +74,8 @@ describe("ReconcileBillsView — a paid Bill's actual cost (#1375)", () => {
   it.each([
     ["one that isn't paid", { isPaid: false }],
     ["one with its cost entered", { estimated: false }],
-    ["a fixed-cost Bill", { estimated: false, isFixed: true }],
+    // A Bill made fixed later keeps the mark on its posted payments.
+    ["a fixed-cost Bill", { isFixed: true }],
   ])("doesn't ask for %s", (_name, fields) => {
     render(viewOf([{ ...paidEstimate, ...fields }]));
     expect(note()).toBeNull();
@@ -87,7 +88,7 @@ describe("ReconcileBillsView — a paid Bill's actual cost (#1375)", () => {
     expect(note()).toBeNull();
   });
 
-  it("asks under each due date of a Bill due twice", () => {
+  it("asks only under the due date still at its estimate", () => {
     render(
       viewOf([
         { ...paidEstimate, estimated: false },
@@ -118,6 +119,13 @@ describe("ReconcileBillsView — a paid Bill's actual cost (#1375)", () => {
     fireEvent.click(confirmButton());
     rerender(viewOf([{ ...paidEstimate, estimated: false }]));
     expect(document.activeElement).toBe(line);
+  });
+
+  it("names the Bill when it is announced", () => {
+    render(viewOf([paidEstimate]));
+    expect(note()?.closest("[role=status]")?.textContent).toContain(
+      COPY.costNeededStatus({ day: "Jan 20", name: "Electric" }),
+    );
   });
 
   it("describes the amount's input", () => {

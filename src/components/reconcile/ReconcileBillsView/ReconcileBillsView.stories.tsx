@@ -139,7 +139,10 @@ export const SomePaid: Story = {
   },
 };
 
-/** Paid at their estimates, so each asks for what it cost (#1375). */
+/**
+ * A paid payment still at its estimate asks for what it cost (#1375). A fixed
+ * one, one with its cost entered and one not paid yet don't.
+ */
 export const PaidEstimates: Story = {
   args: {
     bills: [
