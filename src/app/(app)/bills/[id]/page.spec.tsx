@@ -102,7 +102,8 @@ function confirmSkip() {
 }
 
 function confirmDelete() {
-  click(COPY.deleteButton);
+  click(COPY.editButton);
+  click(BILL_DIALOG_COPY.deleteButton);
   click(BILL_DELETE_DIALOG_COPY.confirmButton);
 }
 
@@ -178,6 +179,7 @@ describe("BillDetailPage", () => {
           date: "2027-03-03",
           description: "Car Insurance",
           notes: "",
+          shownAmount: 600,
         },
         id: "insurance_2027-03-03",
       });

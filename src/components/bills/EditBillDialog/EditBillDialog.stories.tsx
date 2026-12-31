@@ -12,6 +12,7 @@ const meta: Meta<typeof EditBillDialog> = {
     bill,
     cards: [],
     facts,
+    onDelete: fn(),
     onOpenChange: fn(),
     onSubmit: fn(() => Promise.resolve()),
     open: true,

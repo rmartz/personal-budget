@@ -77,6 +77,7 @@ export default function BillsPage() {
           bill={editing.bill}
           cards={loadedCards}
           facts={editing.facts}
+          onDelete={() => void handleDelete(editing)}
           onOpenChange={(open) => {
             if (!open) setEditing(undefined);
           }}

@@ -29,7 +29,6 @@ function paymentRow(day: string): HTMLElement {
 
 function renderView(props: Partial<BillDetailViewProps> = {}) {
   const actions = {
-    onDelete: vi.fn(),
     onEdit: vi.fn(),
     onEditPayment: vi.fn(),
     onSkipPayment: vi.fn(),
@@ -95,12 +94,6 @@ describe("BillDetailView", () => {
     const { onEdit } = renderView();
     fireEvent.click(screen.getByRole("button", { name: COPY.editButton }));
     expect(onEdit).toHaveBeenCalledOnce();
-  });
-
-  it("deletes the Bill", () => {
-    const { onDelete } = renderView();
-    fireEvent.click(screen.getByRole("button", { name: COPY.deleteButton }));
-    expect(onDelete).toHaveBeenCalledOnce();
   });
 
   it("edits the payment whose button is chosen", () => {

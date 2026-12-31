@@ -26,7 +26,6 @@ export interface BillDetailViewProps {
   history: BillHistory | undefined;
   /** The Bill is still loading. */
   isLoading?: boolean;
-  onDelete: () => void;
   onEdit: () => void;
   /** Absent until the Bill's Ledger is read. */
   onEditPayment?: (payment: BillPaymentRecord) => void;
@@ -44,7 +43,6 @@ export function BillDetailView({
   hasLedgerError = false,
   history,
   isLoading = false,
-  onDelete,
   onEdit,
   onEditPayment,
   onSkipPayment,
@@ -76,14 +74,9 @@ export function BillDetailView({
                 entry={history}
               />
             </div>
-            <div className="flex shrink-0 gap-2">
-              <Button type="button" variant="outline" onClick={onEdit}>
-                {COPY.editButton}
-              </Button>
-              <Button type="button" variant="outline" onClick={onDelete}>
-                {COPY.deleteButton}
-              </Button>
-            </div>
+            <Button type="button" variant="outline" onClick={onEdit}>
+              {COPY.editButton}
+            </Button>
           </div>
           <BillPayments
             hasLedgerError={hasLedgerError}

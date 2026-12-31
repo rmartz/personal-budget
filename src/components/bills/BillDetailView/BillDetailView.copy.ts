@@ -1,7 +1,6 @@
 export const BILL_DETAIL_VIEW_COPY = {
   backLink: "Back to Bills",
   breadcrumbParent: "Bills",
-  deleteButton: "Delete",
   editButton: "Edit",
   editPaymentAriaLabel: ({ day }: { day: string }) => `Edit payment: ${day}`,
   estimatedHint: "The Bill's estimate until the payment is edited.",

@@ -9,7 +9,6 @@ const meta: Meta<typeof BillDetailView> = {
     accounts: [],
     cards: [],
     history: makeBillHistory(),
-    onDelete: fn(),
     onEdit: fn(),
     onEditPayment: fn(),
     onSkipPayment: fn(),

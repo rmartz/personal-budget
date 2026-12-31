@@ -4,7 +4,6 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { BillDeleteDialog } from "@/components/bills/BillDeleteDialog";
 import {
   BILL_DETAIL_VIEW_COPY as COPY,
   BillDetailView,
@@ -42,7 +41,6 @@ export default function BillDetailPage() {
     ledgerId,
   );
   const [isEditingBill, setIsEditingBill] = useState(false);
-  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // From the confirmed delete until the Bills page opens.
   const [isLeaving, setIsLeaving] = useState(false);
   // The user may open another page before a delete finishes.
@@ -63,7 +61,6 @@ export default function BillDetailPage() {
   if (authLoading || !user) return null;
 
   async function handleDelete(): Promise<void> {
-    setIsDeleteOpen(false);
     setIsLeaving(true);
     try {
       await deleteBill(ledgerId, id);
@@ -104,9 +101,6 @@ export default function BillDetailPage() {
         // missing before the Bills page opens.
         history={isLeaving ? undefined : history}
         isLoading={isLoading || isLeaving}
-        onDelete={() => {
-          setIsDeleteOpen(true);
-        }}
         onEdit={() => {
           setIsEditingBill(true);
         }}
@@ -119,16 +113,12 @@ export default function BillDetailPage() {
           bill={history.bill}
           cards={loadedCards}
           facts={history.facts}
+          onDelete={() => void handleDelete()}
           onOpenChange={setIsEditingBill}
           onSubmit={(input) => editBill(ledgerId, id, input)}
           open
         />
       )}
-      <BillDeleteDialog
-        open={isDeleteOpen}
-        onConfirm={() => void handleDelete()}
-        onOpenChange={setIsDeleteOpen}
-      />
       {history !== undefined && editingPayment !== undefined && (
         <EditLedgerTransactionDialog
           transaction={editingPayment}
