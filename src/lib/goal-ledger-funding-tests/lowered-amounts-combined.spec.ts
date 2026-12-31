@@ -205,8 +205,12 @@ describe("computeLedgerGoalFunding — a dearer repeat (#1376)", () => {
     first: weekly(100, 0),
   };
 
-  it("keeps what was left until a deposit arrives", () => {
-    expect(figuresOn("2027-01-14", dearer).left).toBe(100);
+  it("uses what it holds at once, first for the period it is in", () => {
+    // $482.16 less the first $400: $82.16 is left for the 15th.
+    expect(figuresOn("2027-01-05", dearer)).toMatchObject({
+      held: 482.16,
+      left: 400,
+    });
   });
 
   it("has the whole amount once a deposit covers the month", () => {

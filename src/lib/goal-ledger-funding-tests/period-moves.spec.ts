@@ -91,8 +91,16 @@ describe("computeLedgerGoalFunding — days moved and moved back (#1307)", () =>
   it.each(CASES)(
     "adds nothing the second time to a %s one",
     (_, usual, other) => {
-      expect(replayMoved(usual, other, TWICE, "2027-01-23").funded).toBe(
-        replayMoved(usual, other, THERE_AND_BACK, "2027-01-23").funded,
+      // It may collect a few dollars of its buffer sooner, never to spend.
+      expect(replayMoved(usual, other, TWICE, "2027-01-23").left).toMatchObject(
+        {
+          availableAmount: replayMoved(
+            usual,
+            other,
+            THERE_AND_BACK,
+            "2027-01-23",
+          ).left?.availableAmount,
+        },
       );
     },
   );

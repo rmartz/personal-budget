@@ -8,6 +8,7 @@ export {
   periodCountIn,
   periodsLeftInMonth,
   periodsStartingIn,
+  periodStartOn,
   type SchedulePeriod,
 } from "@/lib/schedule/cadence";
 export {

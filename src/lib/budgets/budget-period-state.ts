@@ -1,0 +1,51 @@
+/** What a Budget's periods (`period-money.ts`) share with the ledger's replay. */
+import {
+  type BudgetMonthCollections,
+  replaceCents,
+} from "@/lib/budgets/budget-months";
+import { currentPeriod, type PeriodMoney } from "@/lib/budgets/period-money";
+import type { Holding } from "@/lib/budgets/period-money-change";
+import { aheadCents } from "@/lib/budgets/period-money-fill";
+import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
+import type { GoalBalances } from "@/lib/goal-ledger-recipients";
+import type { Cadence } from "@/lib/schedule";
+
+/** Each Budget's periods, by its id; a Bill has none. */
+export type BudgetPeriods = Map<string, PeriodMoney>;
+
+/** What the periods read of the replay, and write back to it. */
+export interface PeriodState {
+  balances: GoalBalances;
+  forMonth: BudgetMonthCollections;
+  periods: BudgetPeriods;
+}
+
+// A monthly Budget stores no cadence: its period is the calendar month.
+export const MONTHLY: Cadence = {
+  anchorOn: "2000-01-01",
+  every: 1,
+  unit: "month",
+};
+
+export function holdingOf(
+  goalId: string,
+  { funded, spent }: GoalBalances,
+): Holding {
+  const spentCents = spent.get(goalId) ?? 0;
+  return { held: (funded.get(goalId) ?? 0) - spentCents, spent: spentCents };
+}
+
+/** Notes what next month was given, and this one, for a monthly Budget. */
+export function noteMonths(
+  goalId: string,
+  date: CalendarDay,
+  { forMonth, periods }: PeriodState,
+) {
+  const money = periods.get(goalId);
+  if (money === undefined) return;
+  const month = calendarDayMonth(date);
+  const next = shiftIsoMonth(month, 1);
+  replaceCents(forMonth, goalId, next, aheadCents(money, date));
+  if (money.cadence === MONTHLY)
+    replaceCents(forMonth, goalId, month, currentPeriod(money).filled);
+}

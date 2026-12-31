@@ -3,12 +3,12 @@ import {
   budgetPeriods,
   capsCarryOverOnly,
   changeBudgets,
-  countPastCap,
   newCollectedCents,
   startBudgetDay,
   trimCollected,
 } from "@/lib/budgets/budget-allowance";
 import { centsFor } from "@/lib/budgets/budget-months";
+import { keepPastCap } from "@/lib/budgets/budget-period-cap";
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
@@ -164,7 +164,7 @@ export function computeLedgerGoalFunding(
     const release = (funded.get(goalId) ?? 0) - (spent.get(goalId) ?? 0);
     if (release <= 0) return;
     funded.set(goalId, spent.get(goalId) ?? 0);
-    trimCollected(collected, goalId, day.date, release);
+    trimCollected(collected, goalId, day.date, release, balances);
     // A closing has no time either, so records created that day take none.
     fundGoals(day, release, {
       closingToday,
@@ -185,12 +185,14 @@ export function computeLedgerGoalFunding(
     // What a lower amount, or money past a cap, gives back (#1376).
     const { release, released } = dayReleases(funded);
     const releasePastCaps = (records: BudgetLedgerSavingsGoal[]) => {
+      for (const record of records)
+        keepPastCap(record, day.date, { balances, periods: collected.periods });
       for (const { excess, goal } of heldPastCaps(records, funded, (goal) =>
         capOn(goal, day.date),
       )) {
         // Past a carryover cap, only carried-over money leaves (#1156).
         if (!capsCarryOverOnly(goal, day.date))
-          trimCollected(collected, goal.id, day.date, excess);
+          trimCollected(collected, goal.id, day.date, excess, balances);
         release(goal.id, excess);
       }
     };
@@ -198,7 +200,6 @@ export function computeLedgerGoalFunding(
     // A record lowered today starts the day, and spends, as it stood before.
     for (const goal of loweredGoals(goals, day.date)) {
       const before = goalBeforeChange(goal, day.date);
-      countPastCap(collected, before, day.date, balances);
       releasePastCaps([before]);
       for (const { cents } of takeSpendingBeforeChange(day, goal.id))
         spend(day.date, goal.id, cents);
@@ -284,6 +285,6 @@ export function computeLedgerGoalFunding(
     collected,
     heldAtMonthStart: monthStart.finish(),
     opened: openings.opened,
-    periods: budgetPeriods(collected, balances, days, throughDay),
+    periods: budgetPeriods(collected, goals, balances, days, throughDay),
   });
 }

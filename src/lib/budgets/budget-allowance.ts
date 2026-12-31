@@ -3,17 +3,15 @@ import {
   centsFor,
   setCents,
 } from "@/lib/budgets/budget-months";
+import { periodHeadroomCents } from "@/lib/budgets/budget-period-cap";
+import { changePeriods } from "@/lib/budgets/budget-period-changes";
+import type { BudgetPeriods } from "@/lib/budgets/budget-period-state";
+import {
+  emptyClosedPeriods,
+  periodFigures,
+  startPeriods,
+} from "@/lib/budgets/budget-periods";
 import type { CadenceAllowance } from "@/lib/budgets/cadence-allowance";
-import { periodFigures } from "@/lib/budgets/period-figures";
-import type { ChangingState, PeriodPlans } from "@/lib/budgets/period-plan";
-import {
-  periodHeadroomCents,
-  withExcessCounted,
-} from "@/lib/budgets/period-plan-cap";
-import {
-  changePeriodPlans,
-  startPeriodPlans,
-} from "@/lib/budgets/period-plan-steps";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
@@ -44,8 +42,8 @@ export interface CollectedCents {
    * (`cadenceAllowance`).
    */
   cadence: Map<string, CadenceAllowance>;
-  /** The plan of each budget with a cadence that isn't a Bill (#1307). */
-  plans: PeriodPlans;
+  /** What is in each period of a Budget (#1307), never a Bill. */
+  periods: BudgetPeriods;
 }
 
 /**
@@ -59,7 +57,7 @@ export function newCollectedCents(
   const collected: CollectedCents = {
     cadence: new Map(),
     forMonth: new Map(),
-    plans: new Map(),
+    periods: new Map(),
     spentAtMonthStart: new Map(),
   };
   for (const goal of goals) {
@@ -85,7 +83,7 @@ export function newCollectedCents(
 /**
  * Readies the budgets for `date`, before anything that day settles: notes
  * what each had spent when a new month begins, so its spending this month
- * can be told apart, and brings each period plan up to that day (#1307).
+ * can be told apart, and begins its periods through that day (#1307).
  */
 export function startBudgetDay(
   collected: CollectedCents,
@@ -94,26 +92,7 @@ export function startBudgetDay(
   balances: GoalBalances,
 ) {
   startBudgetMonth(collected, goals, date, balances);
-  startPeriodPlans(collected.plans, date, {
-    balances,
-    forMonth: collected.forMonth,
-  });
-}
-
-/**
- * Counts what `goal` holds past its carryover cap on `date` towards what its
- * month has still to collect, if it has a period plan (`withExcessCounted`).
- */
-export function countPastCap(
-  { forMonth, plans }: CollectedCents,
-  goal: BudgetLedgerSavingsGoal,
-  date: CalendarDay,
-  balances: GoalBalances,
-) {
-  const plan = plans.get(goal.id);
-  if (plan === undefined) return;
-  const state = { balances, forMonth };
-  plans.set(goal.id, withExcessCounted(goal, plan, date, state));
+  startPeriods(date, { ...collected, balances });
 }
 
 /**
@@ -126,17 +105,9 @@ export function changeBudgets(
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
   balances: GoalBalances,
-  release: ChangingState["release"],
+  release: (goalId: string, cents: number) => void,
 ) {
-  changePeriodPlans(
-    collected.plans,
-    goals,
-    date,
-    (goalId) =>
-      (balances.spent.get(goalId) ?? 0) -
-      (collected.spentAtMonthStart.get(goalId) ?? 0),
-    { balances, forMonth: collected.forMonth, release },
-  );
+  changePeriods(goals, date, { ...collected, balances }, release);
 }
 
 function startBudgetMonth(
@@ -162,7 +133,8 @@ function startBudgetMonth(
  * without it or past it.
  */
 export function budgetPeriods(
-  { forMonth, plans }: CollectedCents,
+  collected: CollectedCents,
+  goals: readonly BudgetLedgerSavingsGoal[],
   balances: GoalBalances,
   days: readonly { date: CalendarDay }[],
   throughDay: CalendarDay | undefined,
@@ -170,7 +142,7 @@ export function budgetPeriods(
   const day = [throughDay ?? "", days.at(-1)?.date ?? ""].sort().at(-1);
   return day === undefined || day === ""
     ? {}
-    : periodFigures(plans, day, { balances, forMonth });
+    : periodFigures(goals, day, { ...collected, balances });
 }
 
 /**
@@ -204,27 +176,13 @@ export function budgetHeadroomCents(
   spentCents: number,
 ): number {
   if (!capsCarryOverOnly(goal, date)) return 0;
-  const plan = collected.plans.get(goal.id);
-  if (plan !== undefined)
-    return periodHeadroomCents(
-      goal.id,
-      plan,
-      date,
-      spentCents,
-      collected.forMonth,
-    );
-  const month = calendarDayMonth(date);
-  const nextMonth = centsFor(
+  const money = collected.periods.get(goal.id);
+  if (money !== undefined) return periodHeadroomCents(money, spentCents);
+  // A Bill's cap leaves out only what it collected for next month.
+  return centsFor(
     collected.forMonth,
     goal.id,
-    shiftIsoMonth(month, 1),
-  );
-  if (isBill(goal)) return nextMonth;
-  const spentThisMonth =
-    spentCents - (collected.spentAtMonthStart.get(goal.id) ?? 0);
-  return (
-    nextMonth +
-    Math.max(0, centsFor(collected.forMonth, goal.id, month) - spentThisMonth)
+    shiftIsoMonth(calendarDayMonth(date), 1),
   );
 }
 
@@ -240,7 +198,13 @@ export function trimCollected(
   goalId: string,
   date: CalendarDay,
   removedCents: number,
+  balances: GoalBalances,
 ) {
+  if (collected.periods.has(goalId)) {
+    const state = { ...collected, balances };
+    emptyClosedPeriods(goalId, date, removedCents, state);
+    return;
+  }
   const month = calendarDayMonth(date);
   let removing = removedCents;
   for (const forMonth of [shiftIsoMonth(month, 1), month]) {

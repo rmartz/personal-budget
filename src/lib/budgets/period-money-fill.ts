@@ -1,0 +1,160 @@
+/**
+ * What a Budget's periods (`period-money.ts`) still need, and putting money
+ * in them or taking it back. All amounts are whole cents.
+ */
+import {
+  type BegunPeriod,
+  currentPeriod,
+  type PeriodMoney,
+  sum,
+} from "@/lib/budgets/period-money";
+import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
+import {
+  type Cadence,
+  periodsStartingIn,
+  proratedSetAsideCents,
+} from "@/lib/schedule";
+
+const missing = (money: PeriodMoney, period: BegunPeriod) =>
+  Math.max(
+    0,
+    Math.min(money.amount, period.amountAtEnd ?? Infinity) - period.filled,
+  );
+
+/** The periods of `month` that begin after `date`. */
+const startsAfter = (
+  { cadence }: PeriodMoney,
+  date: CalendarDay,
+  month: string,
+) => periodsStartingIn(cadence, month).filter((start) => start > date);
+
+/** What is in periods past the end of `month`. */
+const pastMonth = ({ later }: PeriodMoney, month: string) =>
+  sum(
+    [...later]
+      .filter(([start]) => calendarDayMonth(start) > month)
+      .map(([, cents]) => cents),
+  );
+
+// The same on every call for an amount and a month, and asked for on every
+// deposit. Kept by cadence, so it goes when the replay's cadences do.
+const BUFFERS = new WeakMap<Cadence, Map<string, number>>();
+
+/** What `month` puts by for a later one with more periods (the buffer). */
+export function bufferCents(
+  { amount, cadence }: PeriodMoney,
+  month: string,
+): number {
+  const buffers = BUFFERS.get(cadence) ?? new Map<string, number>();
+  BUFFERS.set(cadence, buffers);
+  const key = `${month} ${String(amount)}`;
+  const kept = buffers.get(key);
+  if (kept !== undefined) return kept;
+  const next = shiftIsoMonth(month, 1);
+  const cents = proratedSetAsideCents(cadence, amount, next);
+  buffers.set(key, cents);
+  return cents;
+}
+
+/** What later periods still need through `month`, with its buffer. */
+function laterRoom(money: PeriodMoney, date: CalendarDay, month: string) {
+  let room = Math.max(0, bufferCents(money, month) - pastMonth(money, month));
+  for (
+    let each = calendarDayMonth(date);
+    each <= month;
+    each = shiftIsoMonth(each, 1)
+  )
+    for (const start of startsAfter(money, date, each))
+      room += Math.max(0, money.amount - (money.later.get(start) ?? 0));
+  return room;
+}
+
+/** What next month was already given: all past this month and its buffer. */
+export function aheadCents(money: PeriodMoney, date: CalendarDay): number {
+  const month = calendarDayMonth(date);
+  return Math.max(0, pastMonth(money, month) - bufferCents(money, month));
+}
+
+/** What this month's earlier periods still need, at most `limit`. */
+const earlierRoom = (money: PeriodMoney, limit: number) =>
+  Math.min(
+    limit,
+    sum(money.begun.slice(0, -1).map((period) => missing(money, period))),
+  );
+
+/**
+ * What the Budget may still collect for this month, and for the next.
+ * `earlierLimit` is the most that may go to periods that ended, which its
+ * carryover cap bounds.
+ */
+export function periodRooms(
+  money: PeriodMoney,
+  date: CalendarDay,
+  earlierLimit = Infinity,
+) {
+  const month = calendarDayMonth(date);
+  const later = laterRoom(money, date, month);
+  const through = laterRoom(money, date, shiftIsoMonth(month, 1));
+  return {
+    ahead: Math.max(0, through - later),
+    /** The part of `now` that isn't for the periods already begun. */
+    later,
+    now:
+      later +
+      earlierRoom(money, earlierLimit) +
+      missing(money, currentPeriod(money)),
+  };
+}
+
+/** Puts `cents` in later periods, each up to the amount, soonest first. */
+export function fillLater(
+  money: PeriodMoney,
+  date: CalendarDay,
+  cents: number,
+) {
+  let left = cents;
+  for (
+    let month = calendarDayMonth(date);
+    left > 0 && money.amount > 0;
+    month = shiftIsoMonth(month, 1)
+  )
+    for (const start of startsAfter(money, date, month)) {
+      const has = money.later.get(start) ?? 0;
+      const add = Math.min(left, Math.max(0, money.amount - has));
+      if (add > 0) money.later.set(start, has + add);
+      left -= add;
+    }
+}
+
+/** Puts `cents` in the periods, each up to its amount, soonest first. */
+export function fillPeriods(
+  money: PeriodMoney,
+  date: CalendarDay,
+  cents: number,
+  earlierLimit = Infinity,
+) {
+  const current = currentPeriod(money);
+  let left = cents;
+  let earlier = Math.min(cents, earlierRoom(money, earlierLimit));
+  for (const period of money.begun) {
+    const most = period === current ? left : earlier;
+    const add = Math.min(most, missing(money, period));
+    period.filled += add;
+    left -= add;
+    earlier -= add;
+  }
+  fillLater(money, date, left);
+}
+
+/** Takes `cents` back out of later periods, the last first. */
+export function takeFromLater(money: PeriodMoney, cents: number) {
+  let left = cents;
+  for (const start of [...money.later.keys()].sort().reverse()) {
+    const has = money.later.get(start) ?? 0;
+    const cut = Math.min(has, left);
+    if (has > cut) money.later.set(start, has - cut);
+    else money.later.delete(start);
+    left -= cut;
+  }
+  return cents - left;
+}
