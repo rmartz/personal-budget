@@ -17,15 +17,18 @@ const MONTH = "2026-12";
 // A server that stores a request's balance only when the test answers it, so
 // the last one answered is the one that stays.
 let stored: number | null | undefined;
+let requestCount: number;
 let requests: { answer: () => void; balance: number | null | undefined }[];
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   stored = undefined;
+  requestCount = 0;
   requests = [];
   vi.stubGlobal("fetch", (_url: string, init: { body: string }) => {
     const { accountBalances } = JSON.parse(init.body) as ReconciliationPatch;
     const balance = accountBalances?.["checking"];
+    requestCount += 1;
     return new Promise<Response>((resolve) => {
       requests.push({
         answer: () => {
@@ -87,6 +90,27 @@ describe("useReconciliationInputs — coming back while a save is under way (#13
     openPage().enter(200);
     await answerNewestFirst();
     expect(stored).toBe(200);
+  });
+
+  it("sends a balance once when left mid-save and then stored", async () => {
+    const page = openPage();
+    page.enter(100);
+    page.leave();
+    await answerNewestFirst();
+    expect(requestCount).toBe(1);
+  });
+
+  it("sends the balances waiting as the page closes", async () => {
+    const page = openPage();
+    page.enter(100);
+    page.leave();
+    openPage().enter(200);
+    expect(requestCount).toBe(1);
+    window.dispatchEvent(new Event("pagehide"));
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    window.dispatchEvent(new Event("pageshow"));
+    expect(requests.map(({ balance }) => balance)).toContain(200);
+    await answerNewestFirst();
   });
 
   it("stores the last balance typed before leaving mid-save", async () => {

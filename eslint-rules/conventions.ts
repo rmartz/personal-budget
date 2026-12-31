@@ -6,8 +6,10 @@ import { componentFolderAllowlist } from "./component-folder-allowlist.ts";
 import { localPlugin } from "./index.ts";
 import {
   accountReaderImportPaths,
+  clientRestrictedProperties,
   componentTestNoRestrictedSyntax,
   copyFileNoRestrictedSyntax,
+  fetchApiMessage,
   formattersModuleNoRestrictedSyntax,
   noRestrictedSyntax,
   restrictedImportPaths,
@@ -16,9 +18,6 @@ import {
   storyNoRestrictedSyntax,
   testNoRestrictedSyntax,
 } from "./restrictions.ts";
-
-const fetchApiMessage =
-  "Call the API through fetchApi (@/services/api-fetch), which counts the records the server couldn't read.";
 
 /**
  * The config blocks that enforce this repo's code conventions (the AGENTS.md files the root directive map lists), in
@@ -167,11 +166,7 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
         "error",
         { message: fetchApiMessage, name: "fetch" },
       ],
-      "no-restricted-properties": [
-        "error",
-        { message: fetchApiMessage, object: "window", property: "fetch" },
-        { message: fetchApiMessage, object: "globalThis", property: "fetch" },
-      ],
+      "no-restricted-properties": ["error", ...clientRestrictedProperties],
     },
   },
   {

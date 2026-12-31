@@ -236,3 +236,18 @@ export const componentTestNoRestrictedSyntax = [
       "Pass a swipe action's label from its copy (`SWIPE_REVEAL_COPY.editAction`, `.deleteAction`), not written out.",
   },
 ];
+
+export const fetchApiMessage =
+  "Call the API through fetchApi (@/services/api-fetch), which counts the records the server couldn't read.";
+
+/** Properties that client code never uses. */
+export const clientRestrictedProperties = [
+  { message: fetchApiMessage, object: "window", property: "fetch" },
+  { message: fetchApiMessage, object: "globalThis", property: "fetch" },
+  {
+    message:
+      "Safari before 17.4 has no Promise.withResolvers and Next.js doesn't add it: use new Promise.",
+    object: "Promise",
+    property: "withResolvers",
+  },
+];

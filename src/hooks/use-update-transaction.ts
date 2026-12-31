@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { invalidateLedgers } from "@/hooks/use-ledgers";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { saveInOrder, transactionSaveKey } from "@/lib/save-order";
 import { updateTransactionAndGoalPurchase } from "@/services/goal-purchase";
 
 type UpdateTransactionInput = Pick<
@@ -25,7 +26,10 @@ export function useUpdateTransaction(uid: string, ledgerId: string) {
         throw new Error("Cannot update transaction: missing uid or ledgerId");
       }
       // A goal purchase linked to this expense follows its amount and date.
-      await updateTransactionAndGoalPurchase(uid, ledgerId, id, data);
+      // An amount for it entered on Reconcile may still be saving (#1337).
+      await saveInOrder(transactionSaveKey(uid, ledgerId, id), () =>
+        updateTransactionAndGoalPurchase(uid, ledgerId, id, data),
+      );
     },
     // Settled, not success: when a linked goal purchase fails to follow, the
     // transaction itself has still changed.

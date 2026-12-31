@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ledgersQueryKey } from "@/hooks/use-ledgers";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
+import { saveInOrder, transactionSaveKey } from "@/lib/save-order";
 import * as goalPurchaseService from "@/services/goal-purchase";
 
 afterEach(() => {
@@ -50,6 +51,33 @@ describe("useUpdateTransaction", () => {
         "tx-xyz",
         sampleData,
       );
+    });
+  });
+
+  it("waits for a save of the same transaction from Reconcile (#1337)", async () => {
+    const spy = vi
+      .spyOn(goalPurchaseService, "updateTransactionAndGoalPurchase")
+      .mockResolvedValue(undefined);
+    let finishEarlier: () => void = () => undefined;
+    void saveInOrder(
+      transactionSaveKey("uid-123", "ledger-abc", "tx-xyz"),
+      () =>
+        new Promise<void>((resolve) => {
+          finishEarlier = resolve;
+        }),
+    );
+    const { result } = renderHook(
+      () => useUpdateTransaction("uid-123", "ledger-abc"),
+      { wrapper: makeWrapper() },
+    );
+    result.current.mutate({ id: "tx-xyz", data: sampleData });
+    await waitFor(() => {
+      expect(result.current.isPending).toBe(true);
+    });
+    expect(spy).not.toHaveBeenCalled();
+    finishEarlier();
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledOnce();
     });
   });
 

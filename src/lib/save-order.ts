@@ -6,10 +6,14 @@
  * on coming back (#1337).
  *
  * The order lasts as long as the tab's page load. As the page is closed or
- * reloaded nothing can wait, so a save that `outlivesPage` is sent at once and
- * may land before an earlier one, or after one made once the page has loaded
- * again. An earlier request that loses its connection may also still be
- * handled by the server after a later one.
+ * reloaded nothing can wait: every waiting save that `outlivesPage` is sent at
+ * once, so they may land in any order, or after a save made once the page has
+ * loaded again. Any other waiting save is lost, so its page asks before
+ * closing (`useWarnBeforeLeaving`). An earlier request that loses its
+ * connection or times out may also still be handled after a later one.
+ *
+ * TanStack Query's mutation `scope` orders saves too, but can't send the
+ * waiting ones as the page closes.
  */
 
 // The saves not finished yet, by what they save.
@@ -37,15 +41,28 @@ if (typeof window !== "undefined") {
 
 /**
  * Notes who is signed in. A save still waiting when that changes is never
- * sent, since the server would take it as the new user's.
+ * sent, since the server would take it as the new user's, and the new user's
+ * saves don't wait for the last one's.
  */
 export function setSaveOrderUser(uid: string | undefined): void {
+  if (uid !== signedInUid) unfinished.clear();
   signedInUid = uid;
+}
+
+/** The `saveInOrder` key for edits of one transaction, a Bill's payment too. */
+export function transactionSaveKey(
+  uid: string,
+  ledgerId: string,
+  id: string,
+): string {
+  return `transaction/${uid}/${ledgerId}/${id}`;
 }
 
 /**
  * Runs `save` once every earlier save with the same `key` has finished, stored
- * or not, and at once if there is none.
+ * or not, and at once if there is none. `outlivesPage` is for a request sent
+ * with `keepalive`, which doesn't wait as the page closes. Never nest two saves
+ * with one key: the inner would wait for the outer forever.
  */
 export async function saveInOrder<T>(
   key: string,
@@ -54,8 +71,11 @@ export async function saveInOrder<T>(
 ): Promise<T> {
   const saves = unfinished.get(key) ?? new Set<Promise<void>>();
   const earlier = [...saves];
-  const finished = Promise.withResolvers<undefined>();
-  saves.add(finished.promise);
+  let finish: () => void = () => undefined;
+  const finished = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  saves.add(finished);
   unfinished.set(key, saves);
   try {
     if (earlier.length > 0 && !(outlivesPage && isPageHiding)) {
@@ -69,18 +89,21 @@ export async function saveInOrder<T>(
     }
     return await save();
   } finally {
-    finished.resolve(undefined);
-    saves.delete(finished.promise);
-    if (saves.size === 0) unfinished.delete(key);
+    finish();
+    saves.delete(finished);
+    if (saves.size === 0 && unfinished.get(key) === saves) {
+      unfinished.delete(key);
+    }
   }
 }
 
 async function finishedOrPageHides(saves: Promise<void>[]): Promise<void> {
-  const hiding = Promise.withResolvers<undefined>();
-  const send = () => {
-    hiding.resolve(undefined);
-  };
-  sendNow.add(send);
-  await Promise.race([Promise.all(saves), hiding.promise]);
-  sendNow.delete(send);
+  await new Promise<void>((resolve) => {
+    const send = () => {
+      sendNow.delete(send);
+      resolve();
+    };
+    sendNow.add(send);
+    void Promise.all(saves).finally(send);
+  });
 }

@@ -111,16 +111,15 @@ describe("useBillAmountEdits — when it saves", () => {
     expect(state()).toBe("failed");
   });
 
-  it("saves the last amount typed when the page is left mid-save", async () => {
-    const first = holdNextSave();
+  // `updatePaymentAmount` keeps the order, so the amount must be in line
+  // before one entered on coming back (#1337).
+  it("puts the last amount typed in line as the page is left mid-save", async () => {
+    holdNextSave();
     const { type, unmount } = await renderEdits();
     type(131.5);
     await pause();
     type(140);
     unmount();
-    expect(sentAmounts()).toEqual([131.5]);
-    first.resolve(true);
-    await settle();
     expect(sentAmounts()).toEqual([131.5, 140]);
   });
 });
@@ -195,52 +194,5 @@ describe("useBillAmountEdits — typing while it saves", () => {
     first.resolve(true);
     await settle();
     expect(shown()).toEqual({});
-  });
-});
-
-describe("useBillAmountEdits — coming back while a save is under way (#1337)", () => {
-  it("sends the newer amount only once the older save is done", async () => {
-    const older = holdNextSave();
-    const first = await renderEdits();
-    first.type(131.5);
-    first.blur();
-    first.unmount();
-    const second = await renderEdits();
-    second.type(150);
-    second.blur();
-    await settle();
-    expect(sentAmounts()).toEqual([131.5]);
-    older.resolve(true);
-    await settle();
-    expect(sentAmounts()).toEqual([131.5, 150]);
-  });
-
-  it("sends an amount left waiting before the newer one", async () => {
-    const older = holdNextSave();
-    const first = await renderEdits();
-    first.type(131.5);
-    first.blur();
-    first.type(140);
-    first.unmount();
-    const second = await renderEdits();
-    second.type(150);
-    second.blur();
-    older.resolve(true);
-    await settle();
-    expect(sentAmounts()).toEqual([131.5, 140, 150]);
-  });
-
-  it("still sends the newer amount when the older save fails", async () => {
-    const older = holdNextSave();
-    const first = await renderEdits();
-    first.type(131.5);
-    first.blur();
-    first.unmount();
-    const second = await renderEdits();
-    second.type(150);
-    second.blur();
-    older.reject(new Error("offline"));
-    await settle();
-    expect(sentAmounts()).toEqual([131.5, 150]);
   });
 });

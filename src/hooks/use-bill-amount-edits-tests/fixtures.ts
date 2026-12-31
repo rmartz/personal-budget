@@ -21,10 +21,6 @@ export const electric = makeBillPayment({
 const water = makeBillPayment({ id: "water_2027-01-21" });
 export const { id } = electric;
 
-// Saves still under way when a test ends would hold up the next test's, since
-// their order outlives the page (`saveInOrder`).
-const heldSaves: PromiseWithResolvers<boolean>[] = [];
-
 /** Fake timers, saves that succeed, and figures that can be read. */
 export function setUpEdits() {
   beforeEach(() => {
@@ -38,10 +34,8 @@ export function setUpEdits() {
     });
   });
 
-  afterEach(async () => {
+  afterEach(() => {
     cleanup();
-    for (const saving of heldSaves.splice(0)) saving.resolve(true);
-    await settle();
     vi.resetAllMocks();
     vi.useRealTimers();
   });
@@ -57,7 +51,6 @@ export const sentAmounts = () =>
 /** The next save stays under way until it is resolved or rejected. */
 export function holdNextSave() {
   const saving = Promise.withResolvers<boolean>();
-  heldSaves.push(saving);
   vi.mocked(updatePaymentAmount).mockReturnValueOnce(saving.promise);
   return saving;
 }

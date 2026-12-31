@@ -114,4 +114,14 @@ describe("setSaveOrderUser", () => {
     await expect(later).rejects.toThrow("user changed");
     expect(save).not.toHaveBeenCalled();
   });
+
+  it("doesn't hold up a user's saves for the last one's", () => {
+    setSaveOrderUser("user-a");
+    const earlier = startSave("shared");
+    setSaveOrderUser("user-b");
+    const save = vi.fn(() => Promise.resolve());
+    void saveInOrder("shared", save);
+    expect(save).toHaveBeenCalledOnce();
+    earlier.resolve("stored");
+  });
 });

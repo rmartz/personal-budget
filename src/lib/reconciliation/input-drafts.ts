@@ -32,7 +32,11 @@ export type SaveStatus = "idle" | "saved" | "saving";
 export type SendPatch = (
   month: string,
   patch: ReconciliationPatch,
-  options: { keepalive: boolean },
+  options: {
+    keepalive: boolean;
+    /** When the edits were stored after all, if they were by its turn. */
+    storedAt?: () => Date | undefined;
+  },
 ) => Promise<Date>;
 
 export interface InputDraftSnapshot {

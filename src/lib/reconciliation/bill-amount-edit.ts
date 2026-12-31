@@ -9,8 +9,7 @@ export interface BillAmountEdit {
     amount: number;
     /** Tells one save from the next. */
     edit: number;
-    /** `gone`: nothing was saved, as the payment had been removed (#1338). */
-    state: "failed" | "gone" | "saved" | "saving";
+    state: "failed" | "saved" | "saving";
   };
   /** What was typed since; its amount is undefined while the input is blank. */
   typed?: { amount: number | undefined };

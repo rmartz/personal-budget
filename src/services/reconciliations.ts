@@ -31,6 +31,9 @@ type ReconciliationJson = Omit<
   updatedAt?: string;
 };
 
+/** How long a write may go unanswered before it fails, and can be retried. */
+const PATCH_TIMEOUT_MS = 30_000;
+
 function reconciliationUrl(month: string): string {
   return `/api/reconciliations/${encodeURIComponent(month)}`;
 }
@@ -123,12 +126,17 @@ export async function getReconciliationStatus(
  * returns the `updatedAt` stamped on it. With `keepalive`, the request
  * outlives the page, for a write flushed as it is closed. A write waits for
  * the month's earlier ones from any page, so the last made is the one stored
- * (`saveInOrder`). Throws `MonthClosedError` if the month is closed.
+ * (`saveInOrder`). `storedAt` is asked once its turn comes: if it says when
+ * the same inputs were already stored, nothing is sent. Throws
+ * `MonthClosedError` if the month is closed.
  */
 export async function patchReconciliation(
   month: string,
   patch: ReconciliationPatch,
-  { keepalive = false }: { keepalive?: boolean } = {},
+  {
+    keepalive = false,
+    storedAt,
+  }: { keepalive?: boolean; storedAt?: () => Date | undefined } = {},
 ): Promise<Date> {
   // A holding balance is also today's entry in its value history (#1080), and
   // a cash balance keeps the day it was entered (#1352), both dated by the
@@ -140,7 +148,7 @@ export async function patchReconciliation(
       : { ...patch, valuesDate: patch.valuesDate ?? todayCalendarDay() };
   return saveInOrder(
     `reconciliation/${month}`,
-    () => sendPatch(month, body, keepalive),
+    async () => storedAt?.() ?? (await sendPatch(month, body, keepalive)),
     { outlivesPage: keepalive },
   );
 }
@@ -155,6 +163,8 @@ async function sendPatch(
     headers: { "Content-Type": "application/json" },
     keepalive,
     method: "PATCH",
+    // Later writes wait for this one, so it can't go unanswered for ever.
+    signal: AbortSignal.timeout(PATCH_TIMEOUT_MS),
   });
   if (response.status === 409) {
     throw new MonthClosedError(month);
