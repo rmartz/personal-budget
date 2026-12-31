@@ -176,10 +176,10 @@ export type TransactionEdit = Pick<
 
 /**
  * Saves the edited fields, except an amount left as `shownAmount` says. A
- * transaction moved to another day also gets an
- * order key after the rest of that day; one that keeps its day keeps its key.
- * Throws when the transaction no longer exists, rather than writing a partial
- * record. Spending from a budget must stay on or after the budget's first day
+ * transaction moved to another day also gets an order key after the rest of
+ * that day; one that keeps its day keeps its key. Throws when the
+ * transaction no longer exists, rather than writing a partial record. Spending
+ * from a budget must stay on or after the budget's first day
  * (`assertCanSpendFromBudget`).
  */
 export async function updateTransaction(
@@ -238,9 +238,9 @@ export async function updateTransaction(
     // `null` removes the mark.
     ...(data.kind !== undefined ? { kind: data.kind } : {}),
     // A saved payment is no longer the Bill's estimate when the user typed
-    // a new amount or said it is the actual one, or confirmed it at its amount
-    // once it posted, but not at an amount they weren't shown; a future payment saved at its estimate (a note, say)
-    // keeps it (#1291).
+    // a new amount or said it is the actual one, or confirmed it at the amount
+    // shown once it posted; a future payment saved at its estimate (a note,
+    // say) keeps it (#1291).
     ...(current.estimated === true &&
     (data.isActualAmount === true ||
       data.amount !== current.amount ||
