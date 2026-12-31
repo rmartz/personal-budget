@@ -15,7 +15,7 @@ import {
   proratedSetAsideCents,
 } from "@/lib/schedule";
 
-const missing = (money: PeriodMoney, period: BegunPeriod) =>
+export const missing = (money: PeriodMoney, period: BegunPeriod) =>
   Math.max(
     0,
     Math.min(money.amount, period.amountAtEnd ?? Infinity) - period.filled,
@@ -98,7 +98,7 @@ export function notePaid(money: PeriodMoney, date: CalendarDay) {
 }
 
 /** What this month's earlier periods still need, at most `limit`. */
-const earlierRoom = (money: PeriodMoney, limit: number) =>
+export const earlierRoom = (money: PeriodMoney, limit = Infinity) =>
   Math.min(
     limit,
     sum(money.begun.slice(0, -1).map((period) => missing(money, period))),

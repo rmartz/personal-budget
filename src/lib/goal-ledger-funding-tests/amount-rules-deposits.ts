@@ -60,7 +60,7 @@ export const DEPOSIT_RULES: Record<string, Rule> = {
       (before, after) => !isSame(before.left, after.left),
     );
   },
-  "lowering keeps no more than the new amount needs, except of money spent ahead":
+  "lowering keeps just what the new amount needs, as far as the Budget has it, unless it had spent ahead":
     (history) => {
       const { base, changesOn, lower, now } = history;
       const { cadence } = now;
@@ -87,37 +87,40 @@ export const DEPOSIT_RULES: Record<string, Rule> = {
         base,
         withChanges(history, [changesOn, lowered(history)]),
         [0],
-        (before, after) =>
-          before.left >= 0 &&
-          isMore(
-            after.held - after.left,
-            later * lower + bufferOf(month) + Math.min(before.ahead, nextNeeds),
-          ),
+        (before, after) => {
+          if (before.left < 0) return false;
+          const needs =
+            later * lower + bufferOf(month) + Math.min(before.ahead, nextNeeds);
+          const kept = after.held - after.left;
+          // All it had for later, and what this period no longer has.
+          const most = before.held - after.left;
+          return isMore(kept, needs) || isMore(Math.min(needs, most), kept);
+        },
       );
     },
-  "a deposit after spending leaves what it does before, within its cap": (
-    history,
-  ) => {
-    const { base, changesOn, now } = history;
-    const next = addDays(changesOn, 1);
-    if (beginsOn(now, next)) return undefined;
-    for (const spent of [now.amount, now.amount * 2.5]) {
-      const swapped = (first: string, second: string): Scenario => ({
-        ...base,
-        deposits: [...base.deposits, [first, 1000]],
-        spending: [...base.spending, [second, spent]],
-      });
-      const broken = compare(
-        history,
-        swapped(changesOn, next),
-        swapped(next, changesOn),
-        [1],
-        (before, after) =>
-          !isSame(before.left, after.left) ||
-          isMore(after.carriedOver, now.cap ?? Infinity),
-      );
-      if (broken !== undefined) return broken;
-    }
-    return undefined;
-  },
+  "a deposit after spending leaves what it does before in the same period, within its cap":
+    (history) => {
+      const { base, changesOn, now } = history;
+      const next = addDays(changesOn, 1);
+      // A period that begins between the two would tell them apart.
+      if (beginsOn(now, next)) return undefined;
+      for (const spent of [now.amount, now.amount * 2.5]) {
+        const swapped = (first: string, second: string): Scenario => ({
+          ...base,
+          deposits: [...base.deposits, [first, 1000]],
+          spending: [...base.spending, [second, spent]],
+        });
+        const broken = compare(
+          history,
+          swapped(changesOn, next),
+          swapped(next, changesOn),
+          [1],
+          (before, after) =>
+            !isSame(before.left, after.left) ||
+            isMore(after.carriedOver, now.cap ?? Infinity),
+        );
+        if (broken !== undefined) return broken;
+      }
+      return undefined;
+    },
 };

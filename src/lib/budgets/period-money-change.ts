@@ -9,10 +9,13 @@ import {
   laterCents,
   ownBalanceCents,
   type PeriodMoney,
+  sum,
 } from "@/lib/budgets/period-money";
 import {
   aheadCents,
+  earlierRoom,
   fillLater,
+  missing,
   nextMonthNeedCents,
   paidBufferCents,
   periodRooms,
@@ -82,19 +85,21 @@ export function lowerAmount(
   return settle(money, date, freed, aheadBefore, held);
 }
 
-/** Ends the current period early: it only still needs what it spent. */
-function endCurrent(money: PeriodMoney, spent: number) {
+/**
+ * Ends the current period early: it only still needs what it spent, and
+ * `owed`, what earlier spending took of its money.
+ */
+function endCurrent(money: PeriodMoney, spent: number, owed = 0) {
   const current = currentPeriod(money);
-  const spentIn = Math.max(0, spent - money.spentBefore);
-  current.filled = Math.min(current.filled, spentIn);
-  current.amountAtEnd = Math.min(money.amount, spentIn);
+  const used = Math.max(0, spent - money.spentBefore) + owed;
+  current.filled = Math.min(current.filled, used);
+  current.amountAtEnd = Math.min(money.amount, used);
 }
 
 /**
  * Begins the period from `start`, which a move put before today, with `given`,
  * and returns what of that it doesn't need. What was spent since `start`
- * counts in it, and it only tops up what was left, so moving back and forth
- * adds nothing.
+ * counts in it, and `given` only tops up what was left before that.
  */
 function beginMoved(
   money: PeriodMoney,
@@ -106,14 +111,24 @@ function beginMoved(
   const [spentAtStart = spent] = [...money.spentByDay]
     .filter(([day]) => day >= start)
     .map(([, cents]) => cents);
-  const spentSince = spent - Math.max(money.spentBefore, spentAtStart);
-  endCurrent(money, spent - spentSince);
-  // What was left counts in it too, so a deposit only tops that up.
-  const filled = Math.min(money.amount, given + Math.max(0, left + spentSince));
+  const spentBefore = Math.max(money.spentBefore, spentAtStart);
+  const leftBefore = left + spent - spentBefore;
+  // What was spent ahead before the period now ending, past what a late
+  // deposit would still give those periods.
+  const ahead = ownBalanceCents(money, spentBefore) - leftBefore;
+  const owed = Math.max(0, ahead - earlierRoom(money));
+  const ending = currentPeriod(money);
+  const short = missing(money, ending);
+  endCurrent(money, spentBefore, owed);
+  const kept = Math.max(0, leftBefore);
+  // A later deposit brings it to what the same deposit before the move would
+  // have: what the period now ending was short of counts on top of `kept`.
+  const dropped = kept > 0 ? short - missing(money, ending) : 0;
+  const filled =
+    Math.max(kept, given) - Math.max(0, kept + dropped - money.amount);
   money.begun.push({ filled, start });
-  money.spentBefore = spent - spentSince;
-  const whole = given - spentSince + Math.min(0, left + spentSince);
-  return Math.min(given, left + given - Math.max(left, whole));
+  money.spentBefore = spentBefore;
+  return Math.min(given, kept);
 }
 
 /**
@@ -175,7 +190,7 @@ export function moveDays(
     const each = day > date ? cents.shift() : undefined;
     if (each !== undefined) money.later.set(day, each);
   }
-  spare += cents.reduce((total, each) => total + each, 0);
+  spare += sum(cents);
   // What this month doesn't need goes back, to its buffer first.
   const used = Math.max(0, taken + whole - unused - spare);
   money.bufferTaken = { cents: used, month };

@@ -1,8 +1,8 @@
 /**
  * The rules a change to a Budget keeps, whatever happened before it (#1376,
  * docs/schedule.md, "The rules a Budget's money follows"). Each returns what broke it, if
- * anything did. A rule's exceptions are in its text and its check: no history
- * is left out.
+ * anything did. A rule's exceptions are in its text or its check, which passes
+ * a history the rule says nothing about.
  */
 import { twiceMonthlyCadence, weeksCadence } from "@/lib/budgets/budget-repeat";
 import { shiftIsoMonth } from "@/lib/dates";
@@ -224,7 +224,7 @@ export const AMOUNT_RULES: Record<string, Rule> = {
       }
       return undefined;
     },
-  "changing how it repeats to a month that needs all it holds gives nothing back":
+  "changing a faster repeat to a month that needs all it holds gives nothing back":
     (history) => {
       const { base, changesOn, now } = history;
       const uncapped = { ...now, cap: undefined };

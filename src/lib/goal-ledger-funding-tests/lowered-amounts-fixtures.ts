@@ -25,7 +25,7 @@ type Dated = readonly [CalendarDay, number];
 /** A Budget whose settings change, beside others that wait for money. */
 export interface Scenario {
   /** Its settings from each day they changed on. */
-  changes?: readonly [CalendarDay, Amount][];
+  changes?: readonly (readonly [CalendarDay, Amount])[];
   /** What the Ledger takes in; just the opening by default. */
   deposits?: readonly Dated[];
   /** Ledger expenses that name no record. */
