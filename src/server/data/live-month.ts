@@ -8,15 +8,23 @@ import {
   estimateHoldingValues,
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
+import { balanceEntryTimes } from "@/lib/reconciliation/balance-entry-times";
+import {
+  type CountedBills,
+  countedBills,
+} from "@/lib/reconciliation/counted-bills";
 import type {
   LedgerMonthFigures,
   MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
+import {
+  countsOnEntryDay,
+  oldestEntryDay,
+} from "@/lib/reconciliation/ledgers-in-month";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
-import { balanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import {
   type ReconciliationEntryValues,
   storedEntries,
@@ -29,7 +37,7 @@ import {
   getReconciliationPosture,
   listInvestmentAccounts,
 } from "@/server/data/investments";
-import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
+import { getMonthLedgerFigures } from "@/server/data/ledger-figures";
 import {
   getReconciliationSetup,
   type ReconciliationSetup,
@@ -50,6 +58,8 @@ export interface DerivedMonth {
   ledgerFigures: LedgerMonthFigures[];
   outcome: ReconciliationOutcome;
   posture: Posture;
+  /** Ledger deposits `ledgerFigures` doesn't count yet (#1359). */
+  scheduledDeposits?: number;
   /**
    * The trade the month would recommend under each posture: to buy (+) or to
    * sell (−). Absent while the month has no recommendation, and once it has
@@ -60,6 +70,8 @@ export interface DerivedMonth {
 
 /** A month worked out live, with the setup it was worked out from. */
 export interface LiveMonth extends DerivedMonth {
+  /** The month's Bill payments, on the accounts that hold them (#1291). */
+  bills: CountedBills;
   /**
    * The values the outcome counted: the stored inputs, with what was already
    * traded taken from the month's recorded trades once it has one.
@@ -75,13 +87,14 @@ export interface LiveMonth extends DerivedMonth {
 
 /**
  * Works out a month (a validated `YYYY-MM` and its bounds) from the inputs
- * stored for it and today's setup: cash accounts, cards, expenses, holdings,
- * posture and the ledgers' figures for the month. What was added in a later
- * month with nothing entered for this one is left out (`setupForMonth`). It runs the same
- * `calculateReconciliation` that /reconcile runs in the browser over the same
- * inputs, so both show the same result, except that /reconcile gives none while a
- * holding can't be read (#926 covers this path). Nothing is stored: a change to an
- * input or to the setup shows at once.
+ * stored for it and today's setup: cash accounts, cards, holdings, posture and
+ * the ledgers' figures for the month, Bill payments included. What was added in
+ * a later month with nothing entered for this one is left out
+ * (`setupForMonth`). It runs the same `calculateReconciliation` that /reconcile
+ * runs in the browser over the same inputs, so both show the same result,
+ * except that /reconcile gives none while a holding can't be read (#926 covers
+ * this path). Nothing is stored: a change to an input or to the setup shows at
+ * once.
  *
  * It works the month out under every posture, not only the chosen one, so
  * the posture picker can show what each would recommend. Each runs the whole
@@ -90,9 +103,11 @@ export interface LiveMonth extends DerivedMonth {
  *
  * This is the month as it stands today, whether or not it has closed: read a
  * month through `deriveMonth`, which keeps a closed one as it closed. The
- * ledgers' figures count the transactions dated by `postedThrough`: the
- * browser's today for a read it asked for, the server's (UTC−12) when a month
- * closes (#1157).
+ * ledgers' figures count the month's Bill payments, held or paid (#1291), and
+ * the other transactions dated by `postedThrough`: the browser's today for a
+ * read it asked for, the server's (UTC−12) when a month closes (#1157). A
+ * deposit dated after the balances stays scheduled instead, until they are
+ * newer (`countsOnEntryDay`, #1359).
  */
 export async function deriveLiveMonth(
   uid: string,
@@ -103,7 +118,7 @@ export async function deriveLiveMonth(
   const [
     allHoldings,
     chosenPrimaryAccountId,
-    ledgerFigures,
+    ledgersInMonth,
     posture,
     todaysSetup,
     stored,
@@ -112,7 +127,7 @@ export async function deriveLiveMonth(
   ] = await Promise.all([
     listInvestmentAccounts(uid),
     getChosenPrimaryAccountId(uid),
-    listLedgerMonthFigures(uid, bounds, postedThrough),
+    getMonthLedgerFigures(uid, bounds, postedThrough),
     getReconciliationPosture(uid),
     getReconciliationSetup(uid),
     getReconciliation(uid, month),
@@ -142,16 +157,24 @@ export async function deriveLiveMonth(
       ),
     ).map(([id, { amount }]) => [id, amount]),
   );
+  // A deposit dated after the balances stays scheduled until they are newer
+  // (#1359).
+  const counts = countsOnEntryDay(
+    ledgersInMonth,
+    oldestEntryDay({ ...entries, accounts: setup.accounts }),
+  );
+  const shared = {
+    ...setup,
+    ...entries,
+    ...(chosenPrimaryAccountId !== undefined ? { chosenPrimaryAccountId } : {}),
+    billPayments: ledgersInMonth.billPayments,
+  };
   const outcomeUnder = (p: Posture) =>
     calculateReconciliation({
-      ...setup,
-      ...entries,
-      ...(chosenPrimaryAccountId !== undefined
-        ? { chosenPrimaryAccountId }
-        : {}),
+      ...shared,
       estimatedHoldingBalances: holdingEstimates,
       holdings,
-      ledgers: ledgerFigures,
+      ...counts,
       posture: p,
     });
   const outcomes: Record<Posture, ReconciliationOutcome> = {
@@ -159,18 +182,25 @@ export async function deriveLiveMonth(
     [Posture.Balanced]: outcomeUnder(Posture.Balanced),
     [Posture.Conservative]: outcomeUnder(Posture.Conservative),
   };
+  const { result } = outcomes[posture];
   const aggressive = outcomes[Posture.Aggressive].result;
   const balanced = outcomes[Posture.Balanced].result;
   const conservative = outcomes[Posture.Conservative].result;
   return {
+    bills: countedBills(shared),
     entries,
     hasCashAccounts: setup.accounts.length > 0,
     holdingEstimates,
     holdings,
     inputs: stored,
-    ledgerFigures,
+    ledgerFigures: counts.ledgers,
     outcome: outcomes[posture],
     posture,
+    // As Reconcile shows it, once there is a result.
+    scheduledDeposits:
+      result === undefined
+        ? counts.scheduledDeposits
+        : result.scheduledDeposits?.amount,
     setup,
     ...(aggressive && balanced && conservative
       ? {

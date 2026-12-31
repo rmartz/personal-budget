@@ -49,10 +49,10 @@ describe("Bar overspent segment", () => {
     expect(screen.getByTestId("bar-overspent").style.width).toBe("60%");
   });
 
-  it("fills the overspent segment in the destructive colour", () => {
+  it("fills the overspent segment in the amber of warning text", () => {
     render(<Bar value={40} overspent={60} />);
     expect(
-      screen.getByTestId("bar-overspent").classList.contains("bg-destructive"),
+      screen.getByTestId("bar-overspent").classList.contains("bg-amber-700"),
     ).toBe(true);
   });
 
@@ -86,6 +86,13 @@ describe("Bar owed segment", () => {
       screen
         .getByTestId("bar-owed")
         .classList.contains("bg-muted-foreground/60"),
+    ).toBe(true);
+  });
+
+  it("fills the owed segment in a lighter amber when toned amber", () => {
+    render(<Bar value={40} owed={30} owedTone="amber" />);
+    expect(
+      screen.getByTestId("bar-owed").classList.contains("bg-amber-400"),
     ).toBe(true);
   });
 

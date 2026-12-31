@@ -14,6 +14,7 @@ export {
   formatCalendarDayNoYear,
   isCalendarDay,
   isTodaySomewhere,
+  latestTodayCalendarDay,
   serverPostedThroughDay,
   todayCalendarDay,
 } from "@/lib/calendar-day";
@@ -23,6 +24,7 @@ export {
   calendarDayNumber,
   calendarDayOfMonth,
   daysInIsoMonth,
+  formatCalendarDayNear,
   lastCalendarDayOfIsoMonth,
 } from "@/lib/dates/days";
 export {

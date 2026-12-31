@@ -321,3 +321,39 @@ describe("calculateLedgerMonthFigures in the current month (#1157)", () => {
     expect(figures.cashBalance).toBe(140);
   });
 });
+
+describe("calculateLedgerMonthFigures before the month starts (#1291)", () => {
+  // January, opened on December 22.
+  const january = (scheduled: BudgetLedgerTransaction) =>
+    calculateLedgerMonthFigures(
+      makeInput({
+        bounds: monthBounds("2027-01")!,
+        postedThrough: "2026-12-22",
+        transactions: [
+          makeTransaction({ amount: 900, id: "tx-posted" }),
+          scheduled,
+        ],
+      }),
+    );
+
+  it.each([
+    ["an expense", BudgetLedgerTransactionType.Expense],
+    ["a deposit", BudgetLedgerTransactionType.Deposit],
+  ])("leaves out %s dated between today and its 1st", (_name, type) => {
+    const figures = january(
+      makeTransaction({ amount: 400, date: "2026-12-30", id: "tx-2", type }),
+    );
+    expect([
+      figures.cashBalance,
+      figures.investmentBalance,
+      figures.monthlyInvestmentTarget,
+    ]).toEqual([900, 0, 0]);
+  });
+
+  it("counts one dated today", () => {
+    expect(
+      january(makeTransaction({ amount: 50, date: "2026-12-22", id: "tx-2" }))
+        .cashBalance,
+    ).toBe(950);
+  });
+});

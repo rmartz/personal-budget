@@ -32,8 +32,7 @@ function makeMonthInputs({
       { ...savings, targetFloat: cashNeeded - ledgerCash - 1000 },
       moneyMarket,
     ],
-    expenseAmounts: {},
-    expenses: [],
+    billPayments: [],
     holdingBalances: { fund: 1000 + ahead },
     holdings: [{ id: "fund", targetPercent: 100 }],
     ledgers: [

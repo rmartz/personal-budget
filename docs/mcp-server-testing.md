@@ -18,8 +18,8 @@ to test behavior**, which it does by running the `pnpm` scripts below.
 Every MCP tool corresponds to a UI action (MCP ⊆ UI): the ledger tools map to the
 ledgers pages' list/create/edit/delete, and `get_reconciliation` returns what /reconcile
 reads for a month (`readReconciliationMonth`, behind `GET /api/reconciliations/YYYY-MM`),
-and `get_expense_history` the history a Bill's page (/bills/[id]) shows
-(`readExpenseHistory`, behind `GET /api/reconciliation-expenses/{id}/history`).
+and `list_bills` and `get_bill_history` what the Bills page and a Bill's page (/bills/[id])
+show (`src/server/data/bills.ts`, behind `GET /api/bills` and `GET /api/bills/{id}`).
 Validating a tool exercises the same shared server data layer (`src/server/data/*`) the
 UI calls.
 

@@ -128,12 +128,14 @@ export async function patchReconciliation(
   patch: ReconciliationPatch,
   { keepalive = false }: { keepalive?: boolean } = {},
 ): Promise<Date> {
-  // A holding balance is also today's entry in its value history (#1080),
-  // dated by the user's own calendar, not the server's.
+  // A holding balance is also today's entry in its value history (#1080), and
+  // a cash balance keeps the day it was entered (#1352), both dated by the
+  // user's own calendar, not the server's: today, unless an edit made
+  // earlier is only being sent now.
   const body: ReconciliationPatch =
-    patch.holdingBalances === undefined
+    patch.accountBalances === undefined && patch.holdingBalances === undefined
       ? patch
-      : { ...patch, valuesDate: todayCalendarDay() };
+      : { ...patch, valuesDate: patch.valuesDate ?? todayCalendarDay() };
   const response = await fetchApi(reconciliationUrl(month), {
     body: JSON.stringify(body),
     headers: { "Content-Type": "application/json" },

@@ -9,11 +9,12 @@ import type { UpdateAccountBody } from "@/lib/accounts/schema";
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { storedCollection } from "@/lib/firebase/schema/parse-collection";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { billReferenceClears } from "@/server/data/bill-reference-clears";
 
 /**
  * Changes to a cash account that reach past it: a tier change or a delete
  * also clears what names the account for a role it gives up, in the same
- * write, so no expense or card points at an account that can't fill it. A
+ * write, so no Bill or card points at an account that can't fill it. A
  * delete also clears the holdings that settle through it (#1186), which then
  * settle through the month's inferred trade account. Only an Everyday account
  * can be the chosen Primary (#1212), so a delete or a move out of Everyday
@@ -60,12 +61,14 @@ async function referenceClears(
   roles: readonly AccountRole[],
 ): Promise<Record<string, null>> {
   if (roles.length === 0) return {};
-  const [expenses, cards] = await Promise.all([
-    userRef(uid).child("reconciliationExpenses").get(),
+  const [bills, cards] = await Promise.all([
+    roles.includes("paying")
+      ? billReferenceClears(uid, "payingAccountId", accountId)
+      : {},
     userRef(uid).child("creditCards").get(),
   ]);
   return {
-    ...clearsIn("reconciliationExpenses", expenses.val(), accountId, roles),
+    ...bills,
     ...clearsIn("creditCards", cards.val(), accountId, roles),
   };
 }

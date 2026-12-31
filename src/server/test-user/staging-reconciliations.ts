@@ -28,10 +28,10 @@ export function buildReconciliations(now: Date) {
   return {
     [thisMonth]: {
       accountBalances: { "pursue-checking": 3200 },
+      accountBalancesEnteredOn: { "pursue-checking": `${thisMonth}-01` },
       cardBalances: {
         "pursue-rewards": { statementBalance: 410, totalBalance: 520 },
       },
-      expenseAmounts: { electric: 115 },
       updatedAt: `${thisMonth}-01T12:00:00.000Z`,
     },
     [lastMonth]: {
@@ -40,11 +40,15 @@ export function buildReconciliations(now: Date) {
         "pursue-checking": 3000,
         "thrift-checking": 200,
       },
+      accountBalancesEnteredOn: {
+        "alley-savings": `${lastMonth}-28`,
+        "pursue-checking": `${lastMonth}-28`,
+        "thrift-checking": `${lastMonth}-28`,
+      },
       cardBalances: {
         "pursue-rewards": { statementBalance: 400, totalBalance: 480 },
         "store-card": { statementBalance: 0, totalBalance: 0 },
       },
-      expenseAmounts: { "car-insurance": 650, electric: 130 },
       holdingBalances: { bonds: 4600, "us-stocks": 6900 },
       updatedAt: `${lastMonth}-28T12:00:00.000Z`,
     },

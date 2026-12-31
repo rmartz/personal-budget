@@ -1,17 +1,20 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
   InvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
+import type {
+  BillPaidMark,
+  CardBalances,
+} from "@/lib/firebase/schema/reconciliations";
 import type { AccountTarget } from "@/lib/reconciliation/account-target-types";
 import type { AccountTransfer } from "@/lib/reconciliation/account-transfers";
 import type { AllocationResult } from "@/lib/reconciliation/allocation-distribution";
+import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
-import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import type {
   RecordedHoldingTrade,
   RecordedTradeCash,
@@ -21,6 +24,7 @@ import type {
   TierCurrentBalances,
   TierTransfer,
 } from "@/lib/reconciliation/tier-transfers";
+import type { TradeBreakdown } from "@/lib/reconciliation/trade-breakdown";
 import type { AccountTrade } from "@/lib/reconciliation/trade-settlements";
 
 /** One ledger's figures for the month, balances as of the month's end. */
@@ -49,9 +53,12 @@ export interface ReconciliationInputs {
    * (`calculateAccountTargets`).
    */
   chosenPrimaryAccountId?: string;
-  /** Entered expense amounts. Not used for fixed expenses. */
-  expenseAmounts: Record<string, number | undefined>;
-  expenses: ReconciliationExpense[];
+  /**
+   * The Bills' payments of the month, card-charged ones left out. Everyday
+   * holds each until it counts as paid (`countedBills`), and `ledgers` count
+   * them all as paid (#1291).
+   */
+  billPayments: LedgerBillPayment[];
   /**
    * Estimated balances of the holdings (#1080), keyed by holding id: what a
    * holding with no balance entered counts at, if it has one. Absent where
@@ -62,6 +69,13 @@ export interface ReconciliationInputs {
   holdingBalances: Record<string, number | undefined>;
   holdings: ReconciliationHolding[];
   ledgers: ReconciliationLedgerFigures[];
+  /**
+   * The user's corrections to which Bill payments count as paid (#1352), by
+   * transaction id. One with none, or one that has lapsed, goes by
+   * `cashEnteredOn`. One that is no payment of the month does nothing. Absent
+   * counts as none.
+   */
+  paidBillPayments?: Record<string, BillPaidMark | undefined>;
   posture: Posture;
   /**
    * When each cash account's balance was last written, by account id
@@ -71,6 +85,12 @@ export interface ReconciliationInputs {
    */
   cashEnteredAt?: Record<string, Date>;
   /**
+   * The calendar day each cash account's balance was entered, by account id
+   * (#1352): a Bill payment dated before it has left that balance. Absent
+   * counts as none having left.
+   */
+  cashEnteredOn?: Record<string, CalendarDay>;
+  /**
    * When each holding's balance was last written, by holding id (#1210): an
    * entered balance counts the holding's trades recorded since
    * (`holdingsAfterRecorded`). Absent counts as every trade being in them.
@@ -79,10 +99,28 @@ export interface ReconciliationInputs {
   /** The month's recorded trades, as their cash moves. Absent counts as none. */
   recordedTradesThisMonth?: RecordedTradeCash[];
   /**
+   * What is still scheduled for the Ledgers through the month's end, which
+   * `ledgers` don't count yet (`ledgerCounts`, #1359). It lowers a buy
+   * and the unallocated cash. Absent counts as none.
+   */
+  scheduledDeposits?: number;
+  /**
+   * The part of `scheduledDeposits` that is to invest. A Conservative sale
+   * leaves that much of the lead.
+   */
+  scheduledToInvest?: number;
+  /**
    * What the month's recorded trades sold, in all (#1210). Absent counts as
    * the net sale in `alreadyInvestedThisMonth`, if any.
    */
   soldThisMonth?: number;
+}
+
+/** Deposits still scheduled for the Ledgers, against the cash there is. */
+export interface ScheduledDeposits {
+  amount: number;
+  /** The part of `amount` the accounts' cash doesn't cover, 0 when it covers all. */
+  notCovered: number;
 }
 
 export interface ReconciliationResult {
@@ -125,8 +163,10 @@ export interface ReconciliationResult {
    */
   investmentMargin: number;
   /**
-   * Ledger cash portions at the month's end, earmarked in long-term cash. An
-   * overspent ledger counts as zero.
+   * Ledger cash portions at the month's end, earmarked in long-term cash,
+   * each less its Bill payments of the month (since #1291), which Everyday
+   * holds or counts as paid. A ledger with less than those, or
+   * overspent, counts as zero.
    */
   ledgerCash: number;
   /**
@@ -138,8 +178,8 @@ export interface ReconciliationResult {
   /** The account every account transfer goes to or from. */
   primaryAccountId?: string;
   /**
-   * The primary account was worked out (the highest target) rather than
-   * chosen by the user. Always true until there is a setting to choose it.
+   * The primary account was worked out (`countedBills`) rather than chosen by
+   * the user.
    */
   primaryInferred?: boolean;
   /** Still to invest this month (+ buy) or to sell (−), after posture. */
@@ -155,6 +195,12 @@ export interface ReconciliationResult {
    * sale (−) added to it. Absent when none.
    */
   recordedSettlements?: AccountTrade[];
+  /**
+   * What is scheduled for the Ledgers through the month's end (#1359), taken
+   * off `unallocatedCash`, and the part of it (`notCovered`) the accounts'
+   * cash doesn't cover. Absent when nothing is, and from months closed before it.
+   */
+  scheduledDeposits?: ScheduledDeposits;
   /** Each tier's full target, before any cash gap lowers it. */
   tierTargets: TierTargets;
   /**
@@ -178,15 +224,20 @@ export interface ReconciliationResult {
    * trade settles through `tradeAccountId`.
    */
   tradeSettlements?: AccountTrade[];
-  /** Long-term cash beyond its floats and ledger cash; zero when there is a gap. */
+  /**
+   * Long-term cash beyond its floats, ledger cash, what is scheduled for the
+   * Ledgers (`scheduledDeposits`) and their money not invested
+   * (`trade.notInvested`, #1368); zero when there is a gap.
+   */
   unallocatedCash: number;
 }
 
 export interface ReconciliationOutcome {
   completeness: DataCompletenessResult;
   /**
-   * Variable expenses with no amount entered, counted at their expected amount
-   * (`typicalAmount`).
+   * The held Bill payments still at their Bill's estimate, by transaction id:
+   * none that counts as paid (#1352). In a month closed before #1291, the ids
+   * of the varying expenses that counted at their expected amount.
    */
   estimatedExpenseIds: string[];
   /**
@@ -202,7 +253,7 @@ export interface ReconciliationOutcome {
   /**
    * Present only when there is at least one cash account, holdings exist for
    * any ledger investment money, and every account, card and holding balance
-   * is entered. Expense amounts are never needed.
+   * is entered. Bill payments never hold it back.
    */
   result: ReconciliationResult | undefined;
 }

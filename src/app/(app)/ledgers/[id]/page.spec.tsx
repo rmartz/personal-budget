@@ -1,8 +1,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import LedgerDetailPage from "@/app/(app)/ledgers/[id]/page";
+import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
 import {
   LEDGER_DETAIL_COPY,
   LEDGER_GOALS_SUMMARY_COPY,
@@ -12,12 +19,21 @@ import {
 const ready = { isLoading: false, error: undefined };
 const reads = vi.hoisted(() => ({
   auth: {},
+  createBill: vi.fn(),
   goals: {},
   ledgers: {},
   transactions: {},
 }));
 
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: "ledger-1" }) }));
+vi.mock("next/navigation", () => ({
+  useParams: () => ({ id: "ledger-1" }),
+  usePathname: () => "/ledgers/ledger-1",
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("@/services/bills", () => ({
+  createBill: reads.createBill,
+  updateBill: vi.fn(),
+}));
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => reads.auth,
 }));
@@ -105,6 +121,50 @@ describe("LedgerDetailPage", () => {
     reads.ledgers = { ...reads.ledgers, error: new Error("500") };
     renderPage();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  describe("adding a Bill (#1346)", () => {
+    const click = (name: string) =>
+      fireEvent.click(screen.getByRole("button", { name }));
+    const enter = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+    // With nothing to list, the page shows its next steps instead.
+    const trip = {
+      closedPeriods: [],
+      fundedAmount: 0,
+      id: "trip",
+      ledgerId: "ledger-1",
+      name: "Trip",
+      priority: 1,
+      purchases: [],
+      targetAmount: 500,
+    };
+
+    function addBill() {
+      window.history.replaceState(null, "", "/ledgers/ledger-1");
+      reads.goals = { savingsGoals: [trip], ...ready };
+      renderPage();
+      click(LEDGER_GOALS_SUMMARY_COPY.addBillButton);
+      enter(BILL_DIALOG_COPY.nameLabel, "Rent");
+      enter(BILL_DIALOG_COPY.amountLabel, "600");
+      click(BILL_DIALOG_COPY.createButton);
+    }
+
+    it("opens the Bills tab once it is saved", async () => {
+      reads.createBill.mockResolvedValue(undefined);
+      addBill();
+      await waitFor(() => {
+        expect(window.location.search).toBe("?tab=bills");
+      });
+    });
+
+    it("stays on its tab when the save fails", async () => {
+      reads.createBill.mockRejectedValue(new Error("offline"));
+      addBill();
+      await screen.findByText(BILL_DIALOG_COPY.submitError);
+      expect(window.location.search).toBe("");
+    });
   });
 
   describe("a ledger ID that matches no ledger", () => {

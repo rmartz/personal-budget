@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import {
-  rent,
-  resultOf,
-} from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
+import { resultOf } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 
 describe("calculateReconciliation — cash", () => {
   it("sums entered balances per cash tier", () => {
@@ -34,16 +30,6 @@ describe("calculateReconciliation — cash", () => {
         to: ReconciliationAccountTier.Reserve,
       },
     ]);
-  });
-
-  it("ignores an amount entered before an expense was charged to a card", () => {
-    const chargedToCard: ReconciliationExpense = {
-      ...rent,
-      cardId: "rewards",
-    };
-    expect(resultOf({ expenses: [chargedToCard] })).toEqual(
-      resultOf({ expenseAmounts: {}, expenses: [] }),
-    );
   });
 
   it("reports long-term cash left after the ledgers' cash portions", () => {

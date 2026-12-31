@@ -76,6 +76,7 @@ export function GoalProgressBar({
         value={segments.funded}
         spent={segments.spent}
         owed={segments.owed}
+        owedTone="amber"
         overspent={segments.owedPastTarget}
         aria-valuetext={valueText}
         className="w-full"

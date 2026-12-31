@@ -4,7 +4,12 @@
  * day is numbered from 1970-01-01 as UTC midnight, which every reader agrees
  * on.
  */
-import type { CalendarDay } from "@/lib/calendar-day";
+import {
+  type CalendarDay,
+  calendarDayMonthIndex,
+  formatCalendarDay,
+  formatCalendarDayNoYear,
+} from "@/lib/calendar-day";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -62,4 +67,26 @@ export function calendarDayInIsoMonth(
 /** The last day of a `YYYY-MM` month. */
 export function lastCalendarDayOfIsoMonth(month: string): CalendarDay {
   return calendarDayInIsoMonth(month, 31);
+}
+
+// A day further off than this in another year could be taken for one this year.
+const MAX_MONTHS_WITHOUT_YEAR = 6;
+
+/**
+ * A calendar day for display beside `today`, with its year only when it could
+ * be mistaken for a day this year: on December 29, 2026, March 3, 2027 is
+ * "Mar 3" and December 3, 2027 is "Dec 3, 2027". Like the formatters it uses,
+ * it reads no timezone.
+ */
+export function formatCalendarDayNear(
+  day: CalendarDay,
+  today: CalendarDay,
+): string {
+  const isSameYear = dayParts(day)[0] === dayParts(today)[0];
+  const monthsApart = Math.abs(
+    calendarDayMonthIndex(day) - calendarDayMonthIndex(today),
+  );
+  return isSameYear || monthsApart <= MAX_MONTHS_WITHOUT_YEAR
+    ? formatCalendarDayNoYear(day)
+    : formatCalendarDay(day);
 }

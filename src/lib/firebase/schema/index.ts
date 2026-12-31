@@ -7,6 +7,5 @@ export * from "@/lib/firebase/schema/credit-cards";
 export * from "@/lib/firebase/schema/investments";
 export * from "@/lib/firebase/schema/parse-collection";
 export * from "@/lib/firebase/schema/reconciliation-accounts";
-export * from "@/lib/firebase/schema/reconciliation-expenses";
 export * from "@/lib/firebase/schema/reconciliations";
 export * from "@/lib/firebase/schema/savings-goals";

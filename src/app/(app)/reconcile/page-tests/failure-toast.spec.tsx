@@ -41,10 +41,6 @@ vi.mock("@/hooks/use-stored-reconciliation", () => ({
     mockUseStoredReconciliation(...args),
 }));
 
-vi.mock("@/services/reconciliation-expenses", () => ({
-  createReconciliationExpense: vi.fn(),
-}));
-
 vi.mock("@/services/reconciliations", () => ({
   getReconciliation: vi.fn(() => Promise.resolve(null)),
   getReconciliationStatus: vi.fn(() =>
@@ -54,7 +50,7 @@ vi.mock("@/services/reconciliations", () => ({
 }));
 
 const month = currentReconciliationMonth();
-const failedText = COPY.failed(formatIsoMonthLong(month));
+const failedText = COPY.monthFailed({ month: formatIsoMonthLong(month) });
 const savedAt = new Date("2026-12-12T09:00:00.000Z");
 const retryChecking = FIELD_COPY.retry("Checking");
 

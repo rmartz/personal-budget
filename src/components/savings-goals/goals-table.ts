@@ -1,12 +1,13 @@
 /**
  * The Budgets & Goals table's layout (#1262), as the transaction history's
- * (`ledger-transactions/narrow-table.ts`). The card is a size container, so
- * these follow the card's width, not the viewport's. Below `@3xl` (48rem) the
- * Priority, Progress and Target (or Amount) columns are hidden, and the
- * progress and target show under the name instead, so a phone shows every
- * row's name, funding, progress and target without scrolling sideways. The
- * wide table, with a budget's notes, needs about 750px, so a phone held
- * sideways stays narrow too.
+ * (`ledger-transactions/narrow-table.ts`), and the Bills table's (#1346),
+ * whose Next payment and Repeats take the Progress and Target columns. The
+ * card is a size container, so these follow the card's width, not the
+ * viewport's. Below `@3xl` (48rem) the Priority, Progress and Target (or
+ * Amount) columns are hidden, and the progress and target show under the name
+ * instead, so a phone shows every row's name, funding, progress and target
+ * without scrolling sideways. The wide table, with a budget's notes, needs
+ * about 750px, so a phone held sideways stays narrow too.
  *
  * Each row renders both layouts and CSS shows one. So the progress and the
  * target are rendered twice: once in their wide cells (`GOALS_WIDE_ONLY_CELL`)

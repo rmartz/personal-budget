@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
-import {
-  makeInputs,
-  rent,
-} from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
+import { makeInputs } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 
 describe("calculateReconciliation — credit cards", () => {
   const cards = [{ id: "rewards", name: "Rewards Card" }];
@@ -23,25 +20,6 @@ describe("calculateReconciliation — credit cards", () => {
       reserve: 2200,
       shortTerm: 3100,
     });
-  });
-
-  it("counts an expense charged to the card only in the card's balances", () => {
-    const outcome = calculateReconciliation(
-      makeInputs({
-        cardBalances: { rewards: { statementBalance: 500, totalBalance: 700 } },
-        cards,
-        expenses: [
-          rent,
-          {
-            cardId: "rewards",
-            id: "gym",
-            name: "Gym",
-            typicalAmount: 40,
-          },
-        ],
-      }),
-    );
-    expect(outcome.result?.tierTargets.shortTerm).toBe(3100);
   });
 
   it("counts a card balance toward the cash gap", () => {

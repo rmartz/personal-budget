@@ -6,12 +6,12 @@ import { EDIT_ACCOUNT_DIALOG_COPY } from "@/components/accounts/EditAccountDialo
 import { EditAccountDialogView } from "@/components/accounts/EditAccountDialog/EditAccountDialogView";
 import { parseTargetFloat } from "@/components/accounts/parse-target-float";
 import { accountReferences, rolesLeaving } from "@/lib/accounts/account-roles";
+import type { BillPaidFrom } from "@/lib/bills/bill-entry";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 export interface EditAccountInput {
@@ -23,10 +23,10 @@ export interface EditAccountInput {
 
 export interface EditAccountDialogProps {
   account: ReconciliationAccount | undefined;
+  /** What each Bill is paid from; undefined until the Bills load. */
+  bills: BillPaidFrom[] | undefined;
   /** Undefined until the cards load. */
   cards: CreditCard[] | undefined;
-  /** Undefined until the expenses load. */
-  expenses: ReconciliationExpense[] | undefined;
   onOpenChange: (open: boolean) => void;
   onSubmit: (id: string, data: EditAccountInput) => Promise<unknown>;
   open: boolean;
@@ -34,8 +34,8 @@ export interface EditAccountDialogProps {
 
 export function EditAccountDialog({
   account,
+  bills,
   cards,
-  expenses,
   onOpenChange,
   onSubmit,
   open,
@@ -130,9 +130,9 @@ export function EditAccountDialog({
           ? undefined
           : {
               references:
-                expenses === undefined || cards === undefined
+                bills === undefined || cards === undefined
                   ? undefined
-                  : accountReferences(account.id, leaving, expenses, cards),
+                  : accountReferences(account.id, leaving, bills, cards),
             }
       }
       nameError={nameError}

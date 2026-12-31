@@ -215,6 +215,10 @@ savings-goals/SavingsGoalListItem/
   `type="number"` input is ESLint-blocked. Give it `emptyIsZero` only when a blank amount is
   read as $0: it then shows a greyed-out 0.00 placeholder. A required amount, or one whose blank
   means "none" (no cash cap), stays blank, so the user can see it still needs a value.
+- A date field that starts empty shows what to choose: `DateInput`
+  (`src/components/date-input/`) with a `placeholder`, which `GoalFormField` uses for
+  `type="date"`. The native field ignores `placeholder`, and Safari fills an empty one with
+  today's date in grey.
 
 ## Storybook
 

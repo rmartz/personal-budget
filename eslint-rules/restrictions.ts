@@ -9,7 +9,7 @@
 // being made anywhere else, however `Intl.NumberFormat` or `toLocaleString` is
 // reached (a date's `toLocaleString` goes through `@/lib/dates` anyway).
 const currencyFormatMessage =
-  'Format an amount with `formatCurrency`, `formatSignedCurrency` or `formatAmountDigits` from "@/lib/formatters", which write a true minus sign, and add any other number format there. Format a date through "@/lib/dates".';
+  'Format an amount with `formatCurrency`, `formatSignedCurrency`, `formatAmountDigits` or `formatWholeCurrency` (an approximate cost or funds) from "@/lib/formatters", which write a true minus sign, and add any other number format there. Format a date through "@/lib/dates".';
 const currencyFormatSyntax = [
   {
     selector:

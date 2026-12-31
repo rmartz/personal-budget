@@ -23,7 +23,11 @@ beforeEach(() => {
       }),
   });
   vi.mocked(getAdminDatabase).mockReturnValue({
-    ref: () => ({ child, update }),
+    ref: (path: string) => ({
+      ...child(path.replace(/^users\/uid-1\/?/, "")),
+      child,
+      update,
+    }),
   } as never);
 });
 
@@ -32,9 +36,11 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const EXPENSES = {
-  gym: { name: "Gym", payingAccountId: "other", typicalAmount: 40 },
-  rent: { name: "Rent", payingAccountId: "acct", typicalAmount: 900 },
+const BILLS = {
+  home: {
+    gym: { bill: { payingAccountId: "other" }, name: "Gym" },
+    rent: { bill: { payingAccountId: "acct" }, name: "Rent" },
+  },
 };
 const CARDS = {
   rewards: {
@@ -49,7 +55,7 @@ function storeAccount(tier: string) {
   stored = {
     creditCards: CARDS,
     "reconciliationAccounts/acct": { name: "Checking", tier },
-    reconciliationExpenses: EXPENSES,
+    budgetLedgerSavingsGoals: BILLS,
   };
 }
 
@@ -107,7 +113,7 @@ describe("updateReconciliationAccount", () => {
       "reconciliationAccounts/acct/name": "Checking",
       "reconciliationAccounts/acct/targetFloat": 200,
       "reconciliationAccounts/acct/tier": ReconciliationAccountTier.Reserve,
-      "reconciliationExpenses/rent/payingAccountId": null,
+      "budgetLedgerSavingsGoals/home/rent/bill/payingAccountId": null,
     });
   });
 
@@ -152,16 +158,20 @@ describe("deleteReconciliationAccount", () => {
       "creditCards/rewards/reserveAccountId": null,
       "creditCards/travel/reserveAccountId": null,
       "reconciliationAccounts/acct": null,
-      "reconciliationExpenses/rent/payingAccountId": null,
+      "budgetLedgerSavingsGoals/home/rent/bill/payingAccountId": null,
     });
   });
 
   it("clears a reference on a record that is unreadable otherwise", async () => {
-    stored = { reconciliationExpenses: { odd: { payingAccountId: "acct" } } };
+    stored = {
+      budgetLedgerSavingsGoals: {
+        home: { odd: { bill: { payingAccountId: "acct" } } },
+      },
+    };
     await deleteReconciliationAccount("uid-1", "acct");
     expect(update).toHaveBeenCalledExactlyOnceWith({
       "reconciliationAccounts/acct": null,
-      "reconciliationExpenses/odd/payingAccountId": null,
+      "budgetLedgerSavingsGoals/home/odd/bill/payingAccountId": null,
     });
   });
 

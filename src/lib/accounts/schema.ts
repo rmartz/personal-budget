@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { calendarDaySchema } from "@/lib/calendar-day";
 import { isIsoMonth } from "@/lib/dates";
 import { recordKeySchema } from "@/lib/firebase/record-key";
 import { createdMonthSchema } from "@/lib/firebase/schema/created-month";
@@ -26,6 +27,8 @@ export const createAccountSchema = z
     startingBalance: z
       .object({
         amount: z.number(),
+        /** The user's own day, which decides the Bills it has paid (#1352). */
+        enteredOn: calendarDaySchema.optional(),
         month: z.string().refine(isIsoMonth, "month must be YYYY-MM"),
       })
       .strict()
