@@ -4,9 +4,10 @@
  *
  * A process uses a worktree when its working folder, or any file it has open,
  * is inside it or the folder git keeps for it, where a cache is moved to. That
- * finds a dev server, build or Storybook however it was started. One started from another folder is found by its open files: Next.js
- * holds its lock and trace in `.next`, or its compiler in `node_modules`.
- * Anything that can't be told counts as in use, so the cache is kept.
+ * finds a dev server, build or Storybook however it was started. One started
+ * from another folder is found by its open files: Next.js holds its lock and
+ * trace in `.next`, or its compiler in `node_modules`. Anything that can't be
+ * told counts as in use, so the cache is kept.
  */
 
 import { spawnSync } from "node:child_process";
