@@ -170,11 +170,14 @@ describe("BillsView", () => {
     expect(screen.queryByRole("button", { name: COPY.addButton })).toBeNull();
   });
 
-  it("is headed by the feature's full name, as its browser title is", () => {
+  it("is headed by the feature's full name", () => {
     renderView();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
       BILLS_NAME_COPY.full,
     );
+  });
+
+  it("starts its browser title with the feature's full name", () => {
     expect(COPY.pageTitle.startsWith(`${BILLS_NAME_COPY.full} |`)).toBe(true);
   });
 
