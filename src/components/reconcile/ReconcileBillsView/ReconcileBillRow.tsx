@@ -38,15 +38,18 @@ function partlyHeldText(
   amount: number,
 ): string {
   const held = formatCurrency(heldAmount);
-  const toCome = toCents(amount - heldAmount - invested);
+  const notCovered = toCents(amount - heldAmount - invested);
   if (invested === 0) {
-    return COPY.partlyHeld.toCome({ held, toCome: formatCurrency(toCome) });
+    return COPY.partlyHeld.notCovered({
+      held,
+      notCovered: formatCurrency(notCovered),
+    });
   }
-  return toCome > 0
-    ? COPY.partlyHeld.investedAndToCome({
+  return notCovered > 0
+    ? COPY.partlyHeld.investedAndNotCovered({
         held,
         invested: formatCurrency(invested),
-        toCome: formatCurrency(toCome),
+        notCovered: formatCurrency(notCovered),
       })
     : COPY.partlyHeld.invested({ held, invested: formatCurrency(invested) });
 }

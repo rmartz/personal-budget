@@ -72,7 +72,7 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
 
   it("takes them off the cash not yet in a Ledger", () => {
     renderResult({
-      scheduledDeposits: { amount: 1500, stillToCome: 0 },
+      scheduledDeposits: { amount: 1500, notCovered: 0 },
       unallocatedCash: 7680,
     });
     expect(cardRows()).toEqual([
@@ -84,7 +84,7 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
 
   it("adds the worked figures up to the cash not yet in a Ledger", () => {
     renderResult({
-      scheduledDeposits: { amount: 1500, stillToCome: 0 },
+      scheduledDeposits: { amount: 1500, notCovered: 0 },
       unallocatedCash: 7680,
     });
     openWorkedFigures();
@@ -94,14 +94,14 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
     ]);
   });
 
-  it("says what income still has to bring", () => {
+  it("says what the cash doesn't cover", () => {
     renderResult({
-      scheduledDeposits: { amount: 9780, stillToCome: 600 },
+      scheduledDeposits: { amount: 9780, notCovered: 600 },
       unallocatedCash: 0,
     });
     expect([
       cardRows().at(-1),
-      cashCard().textContent.includes(COPY.stillToCome({ amount: "$600.00" })),
+      cashCard().textContent.includes(COPY.notCovered({ amount: "$600.00" })),
     ]).toEqual([[COPY.unallocatedCash, "$0.00"], true]);
   });
 
@@ -111,7 +111,7 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
       cashBalances: { longTerm: 2000, reserve: 3000, shortTerm: 1500 },
       cashGap: 500,
       recommendedInvestment: 0,
-      scheduledDeposits: { amount: 300, stillToCome: 300 },
+      scheduledDeposits: { amount: 300, notCovered: 300 },
       tierTargets: { longTerm: 2000, reserve: 3200, shortTerm: 1800 },
       unallocatedCash: 0,
     });

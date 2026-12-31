@@ -181,8 +181,8 @@ export function holdNearbyBills(
 
 /**
  * What was held for each nearby payment (`holdNearbyBills`), and where the rest
- * of its money is: invested in its Ledger, as far as `holdingsWorth` goes, or
- * still to come. What a scheduled deposit will bring is still to come.
+ * of it stands: invested in its Ledger, as far as `holdingsWorth` goes, or not
+ * covered. What a scheduled deposit is to bring isn't covered yet.
  */
 export function nearbyBillsResult({
   held,
@@ -204,7 +204,7 @@ export function nearbyBillsResult({
   );
   let worthLeft = Math.max(0, dollarsToWholeCents(holdingsWorth));
   let investedTotal = 0;
-  let stillToCome = 0;
+  let notCovered = 0;
   const rows = held.map(({ amount, id, ledgerId }) => {
     const claim = claims.find(({ payment }) => payment.id === id);
     const needed = claim === undefined ? 0 : claim.fromLedger + claim.missing;
@@ -218,7 +218,7 @@ export function nearbyBillsResult({
     investedLeft.set(ledgerId, own - invested);
     worthLeft -= invested;
     investedTotal += invested;
-    stillToCome += uncovered - invested;
+    notCovered += uncovered - invested;
     return {
       amount: ((claim?.covered ?? 0) + dollarsToWholeCents(amount)) / 100,
       id,
@@ -228,6 +228,6 @@ export function nearbyBillsResult({
   return {
     held: rows,
     ...(investedTotal > 0 && { invested: investedTotal / 100 }),
-    stillToCome: stillToCome / 100,
+    notCovered: notCovered / 100,
   };
 }

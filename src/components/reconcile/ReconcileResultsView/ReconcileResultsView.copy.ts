@@ -6,7 +6,11 @@ import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-
 const { tierLabels } = ACCOUNTS_PAGE_COPY;
 
 export const RECONCILE_RESULTS_VIEW_COPY = {
+  afterLedgerCash: "Left after Ledger cash",
   allocationsHeading: "Buy by holding",
+  alreadyInCashHint:
+    "Your Holdings are behind your Ledgers so this much of the sale is already in cash.",
+  alreadyInCashStep: "Already in cash",
   alreadyInvestedHint: "Your recorded buys this month, less sales.",
   alreadyInvestedStep: "Already invested this month",
   alreadySoldHint: "Your recorded sales this month, less buys.",
@@ -110,8 +114,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   nearbyInvested: ({ amount }: { amount: string }) =>
     `${amount} for Bills just outside the month is invested in their Ledgers.`,
   /** Below the card's figures, when they can't cover the Bills just outside. */
-  nearbyStillToCome: ({ amount }: { amount: string }) =>
-    `${amount} for Bills just outside the month is still to come.`,
+  nearbyNotCovered: ({ amount }: { amount: string }) =>
+    `${amount} of the Bills just outside the month isn't covered.`,
   neededSaleStep: "Needed sale",
   neededSaleStepHint:
     "The sale the steps above call for, before the Holdings' worth.",
@@ -119,9 +123,15 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     "The cash left is all scheduled for Ledgers or held for Bills.",
   noFreeCash: "No cash is free for a buy this month.",
   noHoldingsToSell: "There are no holdings to sell.",
+  /** Below the card's figures, when the accounts can't cover every deposit. */
+  notCovered: ({ amount }: { amount: string }) =>
+    `${amount} of the scheduled deposits isn't covered by your cash.`,
   notInLedger: "Not yet in a Ledger",
   notInLedgerHint:
     "Cash left after Bills, Reserves, Ledger cash and any trade.",
+  notInvested: "Ledger money not invested",
+  notInvestedHint:
+    "Cash your Ledgers count as invested. A market drop or a buy not made can cause it.",
   noTrade: "No trade this month",
   noTradeAfterRecorded: "No further trades needed",
   noTradeAfterRecordedHint:
@@ -218,9 +228,6 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   setByUnallocatedCash: ({ amount }: { amount: string }) =>
     `Set by the ${amount} not scheduled for Ledgers or held for Bills.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
-  /** Below the card's figures, when the accounts can't cover every deposit. */
-  stillToCome: ({ amount }: { amount: string }) =>
-    `${amount} of the scheduled deposits is still to come from income.`,
   tierTargetsHeading: "Cash tiers",
   toInvest: "To invest",
   toInvestments: "To investments",

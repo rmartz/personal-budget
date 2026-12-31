@@ -47,7 +47,7 @@ describe("closedMonthToFirebase", () => {
   it("reads back the deposits scheduled when it closed (#1359)", () => {
     const result = {
       ...makeReconciliationResult(),
-      scheduledDeposits: { amount: 1500, stillToCome: 600 },
+      scheduledDeposits: { amount: 1500, notCovered: 600 },
       trade: makeTradeBreakdown({
         scheduledDeposits: 1500,
         scheduledToInvest: 300,
@@ -84,7 +84,7 @@ describe("closedMonthToFirebase", () => {
           nearbyBills: {
             held: [{ amount: 700, id: "rent_2026-12-01", invested: 500 }],
             invested: 500,
-            stillToCome: 700,
+            notCovered: 700,
           },
           trade: makeTradeBreakdown({ nearbyBills: 1200 }),
         },
@@ -92,6 +92,21 @@ describe("closedMonthToFirebase", () => {
     };
     const stored = throughRtdb(closedMonthToFirebase(withNearby));
     expect(firebaseToClosedMonth(stored)).toEqual(withNearby);
+  });
+
+  it("reads back the Ledger money not invested (#1368)", () => {
+    const result = {
+      ...makeReconciliationResult(),
+      trade: makeTradeBreakdown({ notInvested: 800, saleAlreadyInCash: 200 }),
+    };
+    const closed = makeClosedMonth();
+    const stored = throughRtdb(
+      closedMonthToFirebase({
+        ...closed,
+        outcome: { ...closed.outcome, result },
+      }),
+    );
+    expect(firebaseToClosedMonth(stored).outcome.result).toEqual(result);
   });
 
   it("reads back a month that closed without a result", () => {

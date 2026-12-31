@@ -121,18 +121,18 @@ export const ScheduledForLedgers: Story = {
   args: {
     ...Buy.args,
     result: makeReconciliationResult({
-      scheduledDeposits: { amount: 1500, stillToCome: 0 },
+      scheduledDeposits: { amount: 1500, notCovered: 0 },
       unallocatedCash: 7680,
     }),
   },
 };
 
-/** More is scheduled than the accounts hold, so $600 is still to come. */
+/** More is scheduled than the accounts hold, so $600 isn't covered. */
 export const ScheduledBeyondTheCash: Story = {
   args: {
     ...Buy.args,
     result: makeReconciliationResult({
-      scheduledDeposits: { amount: 9780, stillToCome: 600 },
+      scheduledDeposits: { amount: 9780, notCovered: 600 },
       unallocatedCash: 0,
     }),
   },
@@ -149,7 +149,7 @@ export const BuyLoweredByScheduledDeposits: Story = {
         { accountId: "holding-a", allocatedAmount: loweredBuy.amount },
       ],
       recommendedInvestment: loweredBuy.amount,
-      scheduledDeposits: { amount: 1500, stillToCome: 0 },
+      scheduledDeposits: { amount: 1500, notCovered: 0 },
       tierTargets: { longTerm: 3500, reserve: 3200, shortTerm: 1800 },
       trade: loweredBuy,
       unallocatedCash: 0,
@@ -166,7 +166,7 @@ export const ScheduledInACashGap: Story = {
       cashGap: 500,
       holdingAllocations: [],
       recommendedInvestment: 0,
-      scheduledDeposits: { amount: 300, stillToCome: 300 },
+      scheduledDeposits: { amount: 300, notCovered: 300 },
       tierTargets: { longTerm: 2000, reserve: 3200, shortTerm: 1800 },
       tierTransfers: [],
       unallocatedCash: 0,
@@ -178,14 +178,14 @@ export const ScheduledInACashGap: Story = {
  * All the cash left goes to a Bill due on the 1st. Its Ledger has $250 more of it
  * invested, and $400 is to come.
  */
-export const NearbyBillStillToCome: Story = {
+export const NearbyBillNotCovered: Story = {
   args: {
     ...Buy.args,
     result: makeReconciliationResult({
       nearbyBills: {
         held: [{ amount: 11180, id: "rent_2027-01-01", invested: 250 }],
         invested: 250,
-        stillToCome: 400,
+        notCovered: 400,
       },
       ledgerCash: 0,
       tierTargets: { longTerm: 0, reserve: 3200, shortTerm: 12980 },

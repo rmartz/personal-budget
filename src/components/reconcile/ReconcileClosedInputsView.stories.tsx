@@ -105,7 +105,7 @@ export const BillsJustOutside: Story = {
         result: makeReconciliationResult({
           nearbyBills: {
             held: [{ amount: 700, id: "rent_2027-02-01" }],
-            stillToCome: 1200,
+            notCovered: 1200,
           },
         }),
       },

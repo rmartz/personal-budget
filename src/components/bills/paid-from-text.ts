@@ -1,5 +1,9 @@
 import { BILL_PAID_FROM_COPY as COPY } from "@/components/bills/copy";
-import { availablePaidFrom, paidFromOf } from "@/lib/expenses/paid-from";
+import {
+  availablePaidFrom,
+  type ExpensePaidFrom,
+  paidFromOf,
+} from "@/lib/expenses/paid-from";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
@@ -13,11 +17,16 @@ export function paidFromText(
   accounts: ReconciliationAccount[] | undefined,
   cards: CreditCard[] | undefined,
 ): string {
-  const paidFrom = availablePaidFrom(
-    paidFromOf(bill.bill ?? {}),
-    accounts,
-    cards,
-  );
+  return paidFromChoiceText(paidFromOf(bill.bill ?? {}), accounts, cards);
+}
+
+/** `paidFromText` for a choice not saved yet. */
+export function paidFromChoiceText(
+  choice: ExpensePaidFrom,
+  accounts: ReconciliationAccount[] | undefined,
+  cards: CreditCard[] | undefined,
+): string {
+  const paidFrom = availablePaidFrom(choice, accounts, cards);
   switch (paidFrom.kind) {
     case "account": {
       const account = accounts?.find(({ id }) => id === paidFrom.accountId);

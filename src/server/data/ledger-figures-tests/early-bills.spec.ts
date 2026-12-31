@@ -49,7 +49,7 @@ async function januaryOf(plan: Partial<Plan> = {}) {
   };
 }
 
-const rentHeld = { held: [{ amount: 1500, id: rent.id }], stillToCome: 0 };
+const rentHeld = { held: [{ amount: 1500, id: rent.id }], notCovered: 0 };
 const days = ["2026-12-28", "2026-12-30", "2027-01-03"];
 
 beforeEach(() => {
@@ -131,7 +131,7 @@ describe("getMonthLedgerFigures — two Bills before the month (#1360)", () => {
             { amount: 1500, id: rent.id },
             { amount: 0, id: water.id },
           ],
-          stillToCome: 1000,
+          notCovered: 1000,
         },
         rentAccount: 1500,
         trade: 0,

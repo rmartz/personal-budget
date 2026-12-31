@@ -70,17 +70,17 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
     ]);
     expect(await cashOf({ today: "2026-12-01" })).toMatchObject({
       ledgerCash: 1000,
-      scheduled: { amount: 1500, stillToCome: 0 },
+      scheduled: { amount: 1500, notCovered: 0 },
       unallocated: 500,
     });
   });
 
-  it("stops at $0 and says what income still has to bring", async () => {
+  it("stops at $0 and says what the cash doesn't cover", async () => {
     store([held, makeDeposit(2600, "2026-12-20")]);
     expect(await cashOf({ today: "2026-12-01" })).toMatchObject({
       buy: 0,
       cashGap: 0,
-      scheduled: { amount: 2600, stillToCome: 600 },
+      scheduled: { amount: 2600, notCovered: 600 },
       unallocated: 0,
     });
   });
@@ -94,7 +94,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
     expect(await cashOf({ today: "2026-12-01" })).toMatchObject({
       buy: 500,
       cashGap: 0,
-      scheduled: { amount: 1500, stillToCome: 0 },
+      scheduled: { amount: 1500, notCovered: 0 },
       unallocated: 0,
     });
   });
@@ -107,7 +107,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
     ]);
     expect(await cashOf({ today: "2026-12-10" })).toMatchObject({
       cashGap: 0,
-      scheduled: { amount: 1800, stillToCome: 0 },
+      scheduled: { amount: 1800, notCovered: 0 },
       unallocated: 200,
     });
   });
@@ -121,7 +121,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
         buy: 0,
         cashGap: 0,
         ledgerCash: 1000,
-        scheduled: { amount: 1000, stillToCome: 600 },
+        scheduled: { amount: 1000, notCovered: 600 },
         unallocated: 0,
       });
     }
@@ -158,7 +158,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
         await cashOf({ enteredAt: "2026-12-29", month: "2027-01", today }),
       ).toMatchObject({
         ledgerCash: 1000,
-        scheduled: { amount: 1500, stillToCome: 0 },
+        scheduled: { amount: 1500, notCovered: 0 },
         unallocated: 500,
       });
     }
@@ -173,7 +173,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
           posture: Posture.Conservative,
           today,
         }),
-      ).toMatchObject({ buy: 0, scheduled: { amount: 1000, stillToCome: 0 } });
+      ).toMatchObject({ buy: 0, scheduled: { amount: 1000, notCovered: 0 } });
     }
   });
 
@@ -185,7 +185,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
     store([opening, makeDeposit(1000, "2026-12-20")]);
     expect(await cashOf(plan)).toEqual({
       ...before,
-      scheduled: { amount: 1000, stillToCome: 1000 },
+      scheduled: { amount: 1000, notCovered: 1000 },
     });
   });
 
@@ -267,7 +267,7 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
         buy: 0,
         cashGap: 0,
         ledgerCash: 1000,
-        scheduled: { amount: 500, stillToCome: 500 },
+        scheduled: { amount: 500, notCovered: 500 },
         unallocated: 0,
       });
     }

@@ -234,7 +234,7 @@ describe("deriveLiveMonth — a Bill due just after the month (#1360)", () => {
     expect(outcome.result).toMatchObject({
       nearbyBills: {
         held: [{ amount: 1800, id: "rent_2026-12-01" }],
-        stillToCome: 0,
+        notCovered: 0,
       },
       tierTargets: { shortTerm: 1800 },
     });
@@ -337,7 +337,7 @@ describe("deriveLiveMonth — deposits scheduled for Ledgers (#1359)", () => {
     expect(scheduledDeposits).toBe(600);
     expect(ledgerFigures.map((f) => f.cashBalance)).toEqual([1000]);
     expect(outcome.result).toMatchObject({
-      scheduledDeposits: { amount: 600, stillToCome: 0 },
+      scheduledDeposits: { amount: 600, notCovered: 0 },
       unallocatedCash: 400,
     });
   });

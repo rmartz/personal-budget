@@ -32,7 +32,7 @@ async function cashOf(plan: Partial<Plan> = {}) {
     everyday: result.tierTargets.shortTerm,
     invested: result.nearbyBills?.invested,
     ledgerCash: result.ledgerCash,
-    stillToCome: result.nearbyBills?.stillToCome,
+    notCovered: result.nearbyBills?.notCovered,
     trade: result.recommendedInvestment,
     unallocated: result.unallocatedCash,
   };
@@ -70,7 +70,7 @@ describe("getMonthLedgerFigures — a month opened before it starts (#1360)", ()
     expect(await cashOf(early)).toMatchObject({
       everyday: 0,
       ledgerCash: 1000,
-      stillToCome: undefined,
+      notCovered: undefined,
       unallocated: 4000,
     });
   });
@@ -96,12 +96,12 @@ describe("getMonthLedgerFigures — a month opened before it starts (#1360)", ()
   });
 
   describe.each([
-    ["no cash cap", 500, undefined, { stillToCome: 1300 }],
+    ["no cash cap", 500, undefined, { notCovered: 1300 }],
     [
       "the rest invested over a cash cap",
       2500,
       500,
-      { invested: 1300, stillToCome: 0 },
+      { invested: 1300, notCovered: 0 },
     ],
   ])("a Ledger short of cash, %s", (_, deposited, cashCap, rest) => {
     it.each(
@@ -179,6 +179,6 @@ describe("getMonthLedgerFigures — a month opened before it starts (#1360)", ()
         entered: { checking: 200, mm: 500 },
         holdings: 2000,
       }),
-    ).toMatchObject({ cashGap: 0, stillToCome: 1300, trade: 0 });
+    ).toMatchObject({ cashGap: 0, notCovered: 1300, trade: 0 });
   });
 });

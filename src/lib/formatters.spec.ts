@@ -51,12 +51,22 @@ describe("formatSignedCurrency", () => {
 });
 
 describe("formatWholeCurrency", () => {
-  it("rounds to the dollar", () => {
-    expect(formatWholeCurrency(434.82)).toBe("$435");
-  });
-
-  it("writes a negative amount with a true minus sign", () => {
-    expect(formatWholeCurrency(-12.4)).toBe("\u2212$12");
+  it.each([
+    ["cost", 108.34, "$109"],
+    ["cost", 0.01, "$1"],
+    ["cost", 100, "$100"],
+    // 1.1 * 100 is 110.00000000000001 as a float.
+    ["cost", 1.1 * 100, "$110"],
+    ["cost", 0, "$0"],
+    ["cost", -12.4, "\u2212$12"],
+    ["cost", -0.4, "$0"],
+    ["funds", 108.99, "$108"],
+    ["funds", 100, "$100"],
+    // Float error just short of $99.
+    ["funds", 98.99999999999999, "$99"],
+    ["funds", -12.4, "\u2212$13"],
+  ] as const)("rounds %s of %d to %s", (kind, amount, text) => {
+    expect(formatWholeCurrency(amount, kind)).toBe(text);
   });
 });
 

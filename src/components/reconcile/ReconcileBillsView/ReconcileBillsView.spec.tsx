@@ -271,9 +271,9 @@ describe("ReconcileBillsView — Bills just outside the month (#1360)", () => {
     return screen.getByText(/^Everyday holds \$/).textContent;
   }
 
-  it("says what is still to come for one held in part", () => {
+  it("says what isn't covered of one held in part", () => {
     expect(rentNote({ amount: 700 })).toBe(
-      COPY.partlyHeld.toCome({ held: "$700.00", toCome: "$1,200.00" }),
+      COPY.partlyHeld.notCovered({ held: "$700.00", notCovered: "$1,200.00" }),
     );
   });
 
@@ -285,10 +285,10 @@ describe("ReconcileBillsView — Bills just outside the month (#1360)", () => {
 
   it("says both when only some of the rest is invested", () => {
     expect(rentNote({ amount: 700, invested: 500 })).toBe(
-      COPY.partlyHeld.investedAndToCome({
+      COPY.partlyHeld.investedAndNotCovered({
         held: "$700.00",
         invested: "$500.00",
-        toCome: "$700.00",
+        notCovered: "$700.00",
       }),
     );
   });

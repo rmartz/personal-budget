@@ -48,7 +48,7 @@ async function cashOf(plan: Partial<Plan> = {}) {
     everyday: result.tierTargets.shortTerm,
     invested: result.nearbyBills?.invested,
     ledgerCash: result.ledgerCash,
-    stillToCome: result.nearbyBills?.stillToCome,
+    notCovered: result.nearbyBills?.notCovered,
     trade: result.recommendedInvestment,
     unallocated: result.unallocatedCash,
   };
@@ -66,7 +66,7 @@ describe("getMonthLedgerFigures — Bills due just after the month (#1360)", () 
       cashGap: 0,
       everyday: 2000,
       ledgerCash: 1000,
-      stillToCome: 0,
+      notCovered: 0,
       trade: 0,
       unallocated: 2000,
     });
@@ -129,7 +129,7 @@ describe("getMonthLedgerFigures — a Ledger that hasn't collected yet (#1360)",
     expect(await cashOf()).toMatchObject({
       everyday: 2000,
       ledgerCash: 0,
-      stillToCome: 0,
+      notCovered: 0,
       unallocated: 3000,
     });
   });
@@ -153,7 +153,7 @@ describe("getMonthLedgerFigures — a Ledger that hasn't collected yet (#1360)",
         everyday: 700,
         ledgerCash: 0,
         invested: 1300,
-        stillToCome: 0,
+        notCovered: 0,
         trade: 0,
         unallocated: 0,
       });
@@ -179,7 +179,7 @@ describe("getMonthLedgerFigures — a Ledger that hasn't collected yet (#1360)",
       makeBill(2000, "2027-01-01"),
     ]);
     const result = await planOf({ today: "2026-12-01" });
-    expect(result.scheduledDeposits).toEqual({ amount: 300, stillToCome: 0 });
+    expect(result.scheduledDeposits).toEqual({ amount: 300, notCovered: 0 });
     expect(result.unallocatedCash).toBe(2700);
   });
 
@@ -189,7 +189,7 @@ describe("getMonthLedgerFigures — a Ledger that hasn't collected yet (#1360)",
     store([makeDeposit(4500, "2026-12-01"), makeBill(2000, "2027-01-01")], 500);
     expect(await cashOf()).toMatchObject({
       everyday: 2000,
-      stillToCome: 0,
+      notCovered: 0,
       trade: 3000,
       unallocated: 0,
     });
@@ -244,7 +244,7 @@ describe("getMonthLedgerFigures — a month already short of cash (#1360)", () =
     store(own);
     const without = await cashOf(short);
     store([...own, makeBill(900, "2027-01-02", "car")]);
-    expect(await cashOf(short)).toEqual({ ...without, stillToCome: 900 });
+    expect(await cashOf(short)).toEqual({ ...without, notCovered: 900 });
     expect([without.trade, without.cashGap]).toEqual([-800, 500]);
   });
 });

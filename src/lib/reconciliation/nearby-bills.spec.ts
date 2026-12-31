@@ -163,28 +163,28 @@ describe("nearbyBillsResult", () => {
     ["its Ledger has it invested", 5000, 5000, 800, 0],
     ["its Ledger has some invested", 300, 5000, 300, 500],
     ["the holdings are worth less", 5000, 200, 200, 600],
-  ])("splits the rest when %s", (_, balance, worth, invested, stillToCome) => {
+  ])("splits the rest when %s", (_, balance, worth, invested, notCovered) => {
     expect(resultWith(balance, worth)).toEqual({
       held: [{ amount: 1000, id: "rent", invested }],
       invested,
-      stillToCome,
+      notCovered,
     });
   });
 
   it("names nothing invested when its Ledger has none", () => {
     expect(resultWith(0, 5000)).toEqual({
       held: [{ amount: 1000, id: "rent" }],
-      stillToCome: 800,
+      notCovered: 800,
     });
   });
 
-  it("leaves what a scheduled deposit will bring still to come", () => {
+  it("leaves what a scheduled deposit is to bring not covered", () => {
     expect(
       resultWith(5000, 5000, {
         scheduledCash: { home: 600 },
         scheduledCashTotal: 600,
       }),
-    ).toMatchObject({ invested: 200, stillToCome: 600 });
+    ).toMatchObject({ invested: 200, notCovered: 600 });
   });
 });
 
@@ -220,6 +220,6 @@ describe("nearbyClaims — what a Ledger covered on the due day (#1360)", () => 
         ledgers: [],
         nearby,
       }),
-    ).toEqual({ held: [{ amount: 800, id: "rent" }], stillToCome: 200 });
+    ).toEqual({ held: [{ amount: 800, id: "rent" }], notCovered: 200 });
   });
 });

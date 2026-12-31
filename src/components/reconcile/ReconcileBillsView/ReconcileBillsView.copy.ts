@@ -16,17 +16,17 @@ export const RECONCILE_BILLS_VIEW_COPY = {
   partlyHeld: {
     invested: ({ held, invested }: { held: string; invested: string }) =>
       `Everyday holds ${held}. ${invested} is invested in its Ledger.`,
-    investedAndToCome: ({
+    investedAndNotCovered: ({
       held,
       invested,
-      toCome,
+      notCovered,
     }: {
       held: string;
       invested: string;
-      toCome: string;
+      notCovered: string;
     }) =>
-      `Everyday holds ${held}. ${invested} is invested in its Ledger and ${toCome} is still to come.`,
-    toCome: ({ held, toCome }: { held: string; toCome: string }) =>
-      `Everyday holds ${held}. ${toCome} is still to come.`,
+      `Everyday holds ${held}. ${invested} is invested in its Ledger and ${notCovered} isn't covered.`,
+    notCovered: ({ held, notCovered }: { held: string; notCovered: string }) =>
+      `Everyday holds ${held}. ${notCovered} isn't covered.`,
   },
 } as const;

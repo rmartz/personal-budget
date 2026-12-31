@@ -50,7 +50,7 @@ describe("calculateReconciliation — a nearby Bill paid early (#1360)", () => {
     expect(result.nearbyBills).toEqual({
       held: [{ amount: 700, id: "rent", invested: 300 }],
       invested: 300,
-      stillToCome: 0,
+      notCovered: 0,
     });
   });
 });
@@ -77,7 +77,7 @@ describe("calculateReconciliation — a nearby Bill in a month short of cash (#1
     expect(savingsTarget(result)).toBe(500);
     expect(result.nearbyBills).toEqual({
       held: [{ amount: 1500, id: "rent" }],
-      stillToCome: 500,
+      notCovered: 500,
     });
   });
 
@@ -90,7 +90,7 @@ describe("calculateReconciliation — a nearby Bill in a month short of cash (#1
   it("holds it in full where the Ledgers' other cash covers the gap", () => {
     expect(
       short([makeNearby("rent", 1200, "2027-01-01")]).nearbyBills,
-    ).toMatchObject({ stillToCome: 0 });
+    ).toMatchObject({ notCovered: 0 });
   });
 });
 

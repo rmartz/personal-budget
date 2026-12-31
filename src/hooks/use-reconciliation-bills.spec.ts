@@ -146,7 +146,7 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     // $1,000 in the account, $120 of it for Electric, and Rent is $1,600.
     expect(result.current.outcome.result?.nearbyBills).toEqual({
       held: [{ amount: 880, id: rent.id }],
-      stillToCome: 720,
+      notCovered: 720,
     });
   });
 
@@ -240,7 +240,7 @@ describe("useReconciliation — deposits scheduled for Ledgers (#1359)", () => {
     );
     await waitFor(() => {
       expect(result.current.outcome.result).toMatchObject({
-        scheduledDeposits: { amount: 300, stillToCome: 0 },
+        scheduledDeposits: { amount: 300, notCovered: 0 },
         unallocatedCash: 700,
       });
     });

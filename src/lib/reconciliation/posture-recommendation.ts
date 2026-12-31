@@ -1,4 +1,8 @@
 import { Posture } from "@/lib/firebase/schema/investments";
+import {
+  lessAlreadyInCash,
+  notInvestedAfter,
+} from "@/lib/reconciliation/not-invested";
 import { affordableBuy } from "@/lib/reconciliation/scheduled-deposits";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import type {
@@ -63,11 +67,14 @@ export interface TradeRecommendationInput {
  * - Every posture makes the trades the ledgers call for, less what was
  *   already traded this month in the same direction (`ledgerTradeOf`):
  *   nobody is told to undo a trade they just made, or to repeat one.
+ * - A sale the ledgers call for is smaller by what investments are behind, down
+ *   to no sale, as far as that money is in cash (#1368).
  * - Postures differ only in the margin left once those trades are made.
  *   Conservative sells what investments are ahead and never buys when they
  *   are behind. Balanced holds either way. Aggressive holds when ahead and,
  *   when behind, buys the shortfall, up to the cash left over after the
- *   ledgers' own trades.
+ *   ledgers' own trades. What is still behind after the trade is
+ *   `notInvested`, which is never unallocated.
  * - Whatever the posture, a trade never leaves cash short of what
  *   reconciliation needs: when it would, it buys less or sells enough to cover
  *   the shortfall, up to what the holdings are worth.
@@ -105,11 +112,11 @@ export function recommendTrade({
   }
   // Float dust must not decide whether the ledgers call for a buy or a sale.
   const ledgerTarget = toCents(exactLedgerTarget);
-  const ledgerTrade = ledgerTradeOf(ledgerTarget, alreadyInvestedThisMonth);
+  const askedTrade = ledgerTradeOf(ledgerTarget, alreadyInvestedThisMonth);
   // Where investments stand against the ledgers once the ledgers' trades are
   // made: the margin, plus whatever was invested this month beyond them.
   const after = toCents(
-    margin + alreadyInvestedThisMonth + ledgerTrade - ledgerTarget,
+    margin + alreadyInvestedThisMonth + askedTrade - ledgerTarget,
   );
   // What was sold this month beyond a sale the ledgers call for has already
   // taken that much off the lead, so only what is left is sold (#1210). A buy
@@ -122,7 +129,11 @@ export function recommendTrade({
   const lead = Math.max(0, toCents(margin - soldBeyondLedgers));
   const leadScheduled = Math.min(lead, toCents(scheduledToInvest));
   const ahead = toCents(lead - leadScheduled);
-  const behind = Math.max(0, -after);
+  const { behind, ledgerTrade, saleAlreadyInCash } = lessAlreadyInCash({
+    behind: Math.max(0, -after),
+    freeCash,
+    ledgerTrade: askedTrade,
+  });
   const { amount: chosen, rule: chosenRule } = postureTradeOf({
     ahead,
     behind,
@@ -139,12 +150,22 @@ export function recommendTrade({
   const floor = invested > 0 ? -toCents(invested) : 0;
   const amount = Math.max(short ? affordable : chosen, floor);
   const rule: TradeRule = short ? "cashShortfall" : chosenRule;
+  const notInvested = notInvestedAfter({
+    alreadyInvestedThisMonth,
+    amount,
+    freeCash,
+    ledgerTarget,
+    margin,
+    nearbyBills,
+    scheduledDeposits,
+  });
   return {
     ...figures,
     ahead,
     amount,
     behind,
     ledgerTarget,
+    ...(notInvested > 0 && { notInvested }),
     rule,
     ...(loweredBySetAside &&
       nearbyBills > 0 && { nearbyBills: toCents(nearbyBills) }),
@@ -152,6 +173,7 @@ export function recommendTrade({
       scheduledDeposits > 0 && {
         scheduledDeposits: toCents(scheduledDeposits),
       }),
+    ...(saleAlreadyInCash > 0 && { saleAlreadyInCash }),
     ...(posture === Posture.Conservative &&
       leadScheduled > 0 && { scheduledToInvest: leadScheduled }),
   };
@@ -179,7 +201,7 @@ export interface PostureTradeInput {
   ahead: number;
   behind: number;
   freeCash: number;
-  /** The ledgers' trades: see `ledgerTradeOf`. */
+  /** The ledgers' trades, a sale less what is already in cash. */
   ledgerTrade: number;
   posture: Posture;
 }

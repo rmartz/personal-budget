@@ -93,7 +93,7 @@ describe("the Bills just outside the month, by account (#1360)", () => {
         { amount: 700, id: "rent_2027-02-01" },
         { amount: 45, id: "gas_2027-02-02" },
       ],
-      stillToCome: 1100,
+      notCovered: 1100,
     });
     expect(heldByAccount(own, nearby, held)).toEqual({ a: 730, b: 45 });
   });

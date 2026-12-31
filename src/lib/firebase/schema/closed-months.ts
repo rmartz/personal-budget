@@ -88,12 +88,12 @@ const resultSchema = z.object({
         }),
       ),
       invested: z.number().optional(),
-      stillToCome: z.number(),
+      notCovered: z.number(),
     })
     .optional(),
   // Absent when nothing was scheduled, and on months closed before #1359.
   scheduledDeposits: z
-    .object({ amount: z.number(), stillToCome: z.number() })
+    .object({ amount: z.number(), notCovered: z.number() })
     .optional(),
   tierTargets: tierAmountsSchema,
   tierTransfers: listOf(
@@ -110,8 +110,10 @@ const resultSchema = z.object({
       ledgerTarget: z.number().optional(),
       margin: z.number(),
       nearbyBills: z.number().optional(),
+      notInvested: z.number().optional(),
       posture: z.enum(Posture),
       rule: z.enum(TRADE_RULES),
+      saleAlreadyInCash: z.number().optional(),
       scheduledDeposits: z.number().optional(),
       scheduledToInvest: z.number().optional(),
     })

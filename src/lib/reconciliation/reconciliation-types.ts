@@ -138,8 +138,8 @@ export interface ReconciliationInputs {
 /** Deposits still scheduled for the Ledgers, against the cash there is. */
 export interface ScheduledDeposits {
   amount: number;
-  /** The part of `amount` still to come from income, 0 when none is. */
-  stillToCome: number;
+  /** The part of `amount` the accounts' cash doesn't cover, 0 when it covers all. */
+  notCovered: number;
 }
 
 /** The Bill payments due just outside the month, and the cash there is. */
@@ -152,7 +152,7 @@ export interface NearbyBills {
    */
   invested?: number;
   /** What nothing covers yet: not cash, nor what the Ledgers have invested. */
-  stillToCome: number;
+  notCovered: number;
 }
 
 /** What Everyday holds for a nearby payment: its whole amount, or less. */
@@ -244,7 +244,7 @@ export interface ReconciliationResult {
   /**
    * What is scheduled for the Ledgers through the month's end (#1359), less
    * what of it pays for a nearby Bill (#1360), taken off `unallocatedCash`, and
-   * the part of it (`stillToCome`) the accounts don't hold yet. Absent when
+   * the part of it (`notCovered`) the accounts' cash doesn't cover. Absent when
    * nothing is, and from months closed before it.
    */
   scheduledDeposits?: ScheduledDeposits;
@@ -272,8 +272,9 @@ export interface ReconciliationResult {
    */
   tradeSettlements?: AccountTrade[];
   /**
-   * Long-term cash beyond its floats, ledger cash and what is scheduled for the
-   * Ledgers (`scheduledDeposits`); zero when there is a gap.
+   * Long-term cash beyond its floats, ledger cash, what is scheduled for the
+   * Ledgers (`scheduledDeposits`) and their money not invested
+   * (`trade.notInvested`, #1368); zero when there is a gap.
    */
   unallocatedCash: number;
 }

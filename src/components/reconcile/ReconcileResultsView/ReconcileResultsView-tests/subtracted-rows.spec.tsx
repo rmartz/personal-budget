@@ -23,7 +23,10 @@ function row(label: string): [string, boolean] {
   ];
 }
 
-function renderSteps(alreadyInvested: number) {
+function renderSteps(
+  alreadyInvested: number,
+  overrides: Partial<TradeSteps> = {},
+) {
   const steps: TradeSteps = {
     alreadyInvested,
     amount: 400 + alreadyInvested,
@@ -35,6 +38,8 @@ function renderSteps(alreadyInvested: number) {
     plannedDropped: 0,
     posture: 0,
     postureUsed: Posture.Balanced,
+    saleAlreadyInCash: 0,
+    ...overrides,
   };
   render(
     <ReconcileTradeBreakdown
@@ -69,6 +74,7 @@ describe("ReconcileResultsView — subtracted rows", () => {
           ledgerCash: 120,
           remainder: { amount: 4105, kind: "unallocated" },
           trade: { amount: 175, kind: "buy" },
+          unallocated: 4105,
         }}
       />,
     );
@@ -85,6 +91,7 @@ describe("ReconcileResultsView — subtracted rows", () => {
           ledgerCash: 120,
           remainder: { amount: 4360, kind: "unallocated" },
           trade: { amount: 80, kind: "sell" },
+          unallocated: 4360,
         }}
       />,
     );
@@ -127,6 +134,11 @@ describe("ReconcileResultsView — subtracted rows", () => {
     it("shows a sale earlier in the month taking a sale down (#1080)", () => {
       renderSteps(75);
       expect(row(COPY.alreadySoldStep)).toEqual(["+$75.00", false]);
+    });
+
+    it("shows what is already in cash taking a sale down (#1368)", () => {
+      renderSteps(0, { amount: -300, ledgers: -500, saleAlreadyInCash: 200 });
+      expect(row(COPY.alreadyInCashStep)).toEqual(["+$200.00", false]);
     });
 
     it("keeps the ledgers' trades signed and unmarked", () => {
