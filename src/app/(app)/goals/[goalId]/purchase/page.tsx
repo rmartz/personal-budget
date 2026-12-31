@@ -47,6 +47,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
     ledgerGoals,
     fundedLedgerId,
     posted,
+    postedThrough,
     scheduled,
     isLedgerUnreadable,
     isLoading: goalLoading,
@@ -184,7 +185,7 @@ export default function GoalPurchasePage({ params }: GoalPurchasePageProps) {
         ledgerSpend={
           isLedgerUnreadable
             ? undefined
-            : { ledger: budgetLedger, posted, scheduled }
+            : { ledger: budgetLedger, posted, postedThrough, scheduled }
         }
         ledgerCashCap={budgetLedger.cashCap}
         ledgerHref={`/ledgers/${budgetLedger.id}`}

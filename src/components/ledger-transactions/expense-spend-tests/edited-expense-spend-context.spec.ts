@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { editedExpenseSpendContext } from "@/components/ledger-transactions/expense-spend";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   makeDeposit,
   makeExpense,
@@ -26,9 +27,9 @@ const posted = [
   makeDeposit("2026-12-10", 100),
 ];
 
-function contextWithout(excludeId: string) {
+function contextWithout(expense: BudgetLedgerTransaction) {
   return editedExpenseSpendContext({
-    excludeId,
+    expense,
     ledger: {},
     posted,
     postedThrough: "2026-12-23",
@@ -42,18 +43,25 @@ describe("editedExpenseSpendContext", () => {
     // Without the expense, Fuel carries only its $50 cap into December and
     // collects this month's $100. Its funding as replayed with the expense
     // would leave it $230.
-    expect(contextWithout("gas").budgetAvailable?.amounts).toEqual({
+    expect(contextWithout(gas).budgetAvailable?.amounts).toEqual({
       fuel: 150,
     });
   });
 
   it("leaves the posted expense being edited out of the ledger", () => {
     expect(
-      contextWithout("gas").ledgerSpend?.posted.map((tx) => tx.id),
+      contextWithout(gas).ledgerSpend?.posted.map((tx) => tx.id),
     ).not.toContain("gas");
   });
 
   it("leaves a scheduled expense being edited out of the ledger", () => {
-    expect(contextWithout("later").ledgerSpend?.scheduled).toEqual([]);
+    expect(contextWithout(later).ledgerSpend?.scheduled).toEqual([]);
+  });
+
+  it("keeps the expense apart, with the Budget it is spent from", () => {
+    expect(contextWithout(gas).ledgerSpend?.edited).toEqual({
+      budget: fuel,
+      expense: gas,
+    });
   });
 });

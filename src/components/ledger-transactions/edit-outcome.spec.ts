@@ -4,6 +4,7 @@ import {
   deleteBelowZeroFor,
   editOutcomeContextFor,
 } from "@/components/ledger-transactions/edit-outcome";
+import type { CalendarDay } from "@/lib/calendar-day";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { makeSpendTransaction } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
@@ -33,9 +34,40 @@ const input = {
   scheduled: [],
 };
 
+function makeMove(id: string, investedChange: number, date: CalendarDay) {
+  return {
+    ...makeSpendTransaction(BudgetLedgerTransactionType.Deposit, 0, date),
+    id,
+    investedChange,
+    kind: "investmentMove" as const,
+  };
+}
+
+// A $100 cap leaves $100 cash and $200 invested of the $300; $150 moves back
+// to cash, and all $250 of cash then goes into Investments.
+const back = makeMove("back", -150, "2026-12-05");
+const movedLedger = {
+  ...input,
+  ledger: { cashCap: 100 },
+  posted: [setAside, back, makeMove("in", 250, "2026-12-10")],
+};
+
 describe("deleteBelowZeroFor", () => {
   it("says how far below zero deleting a deposit takes cash", () => {
     expect(deleteBelowZeroFor(input)?.("set-aside")).toBe(220);
+  });
+
+  it("says how far below zero deleting a move back to cash takes cash", () => {
+    expect(deleteBelowZeroFor(movedLedger)?.("back")).toBe(150);
+  });
+
+  it("says nothing for deleting a move back that cash didn't need", () => {
+    const roomy = { ...movedLedger, posted: [setAside, back] };
+    expect(deleteBelowZeroFor(roomy)?.("back")).toBe(0);
+  });
+
+  it("says nothing for deleting a move into Investments", () => {
+    expect(deleteBelowZeroFor(movedLedger)?.("in")).toBe(0);
   });
 
   it("says nothing for deleting an expense", () => {

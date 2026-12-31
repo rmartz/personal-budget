@@ -1,6 +1,6 @@
 export const SPEND_OUTCOME_NOTE_COPY = {
   belowZero: ({ amount }: { amount: string }) =>
-    `This takes the Ledger's cash ${amount} below zero. Add a deposit to cover it.`,
+    `This will take the Ledger's cash ${amount} below zero. Deposit more to the Ledger to bring it back above $0.`,
   budgetOver: ({ amount, budget }: { amount: string; budget: string }) =>
     `${budget} will be ${amount} over. It comes out of next month's money, so plan to spend less then.`,
   budgetOverPeriod: ({

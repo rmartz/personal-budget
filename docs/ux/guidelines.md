@@ -95,7 +95,13 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 - **A Bill's next due date shows its year only when it could be taken for one this year,** on the Bills page, its Ledger's page, its own and the Bill dialog's Advanced line. A day in the same year, or within 6 months, goes without ("Mar 3"); one further off has it ("Dec 3, 2027"). `formatCalendarDayNear` in `@/lib/dates` decides (#1346). Reconcile leaves the year out, since its page names the month, and payments and transactions always show it.
 - **Colour:**
   - Red only for a negative Ledger balance.
-  - Amber for warnings: an over-target Goal, a spend or a deposit's edit or delete that would take a Ledger's cash below zero, a Bill's next payment that would take its Ledger's cash below zero, a paid Bill still at its estimate on Reconcile ("Enter the actual amount", #1375), or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
+  - Amber for warnings:
+    - an over-target Goal;
+    - a change that would take a Ledger's cash below zero, today or on a later day a scheduled transaction settles on: an expense added or edited on its Ledger's page, a new Goal purchase, a deposit's edit or delete, or a deleted move back to cash. An expense, or an edit to one, doesn't warn of a day after its own (or after today, when it is back-dated) that was already below zero before the change (`spendOutcome`);
+    - a move between cash and Investments of more than is available (`InvestmentMoveDialog`);
+    - a Bill's next payment that would take its Ledger's cash below zero;
+    - a paid Bill still at its estimate on Reconcile ("Enter the actual amount", #1375);
+    - Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
   - On a Goal's bar, light amber for the part spent ahead of its funding and the warning amber for what is also past its target. Funded spending stays pale blue, past the target too. The "spent ahead" label beside it stays neutral, and a Budget's bar shows spending ahead in grey (`Bar`'s `owedTone`).
   - Muted grey, never amber, for a spend that goes over a Budget or draws on a Ledger's Investments: a neutral note that gives the next step (`SpendOutcomeNote`). A Bill behind its pace stays neutral too.
   - No green yet. A positive signal is planned in [#1182](https://github.com/rmartz/personal-budget/issues/1182).

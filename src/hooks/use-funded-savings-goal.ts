@@ -32,11 +32,11 @@ interface FoundGoal {
  * the daily inflows to its goals and to its budgets, which project goal ETAs
  * together (`goalDepositRate`), each goal's funding history, the ledger's
  * latest move out (`earmarksFrozenThrough`), the ledger's transactions,
- * split into `posted`, dated by the browser's today, and `scheduled`, dated later
- * (#1157), and
- * `fundedLedgerId`, the ledger all of these come from. A deleted goal
- * reads as not found. `isLedgerUnreadable` says a goal or transaction in the
- * goal's current ledger couldn't be read, so its funding can't be moved.
+ * split into `posted`, dated by the browser's today, and `scheduled`, dated
+ * later (#1157), and `fundedLedgerId`, the ledger all of these come from.
+ * `postedThrough` is that today. A deleted goal reads as not found.
+ * `isLedgerUnreadable` says a goal or transaction in the goal's current
+ * ledger couldn't be read, so its funding can't be moved.
  *
  * A goal moved to another ledger is missing from the new ledger's goals,
  * or has no funding there, until that ledger's goals and transactions load.
@@ -111,6 +111,7 @@ export function useFundedSavingsGoal(uid: string, goalId: string) {
     ledgerGoals: shown?.ledgerGoals ?? ledger.savingsGoals,
     fundedLedgerId: shown?.ledgerId ?? ledgerId,
     posted: shown?.posted ?? ledger.posted,
+    postedThrough: ledger.postedThrough,
     scheduled: shown?.scheduled ?? ledger.scheduled,
     isLedgerUnreadable: ledger.hasUnreadable,
     // Until the ledger's goals and transactions arrive, the goal has no

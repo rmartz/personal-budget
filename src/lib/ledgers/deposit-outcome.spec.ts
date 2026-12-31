@@ -5,10 +5,8 @@ import {
   BudgetLedgerTransactionType,
   isPlainDeposit,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
-import {
-  depositChangeBelowZero,
-  type DepositLedger,
-} from "@/lib/ledgers/deposit-outcome";
+import type { CheckedLedger } from "@/lib/ledgers/cash-below-zero";
+import { depositChangeBelowZero } from "@/lib/ledgers/deposit-outcome";
 import { makeSpendTransaction } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
 const deposit = (amount: number, date: CalendarDay) =>
@@ -19,7 +17,7 @@ const expense = (amount: number, date: CalendarDay) =>
 const setAside = { ...deposit(300, "2026-12-01"), id: "set-aside" };
 
 // $300 in and $220 spent: $80 of cash today, the 28th.
-const ledger: DepositLedger = {
+const ledger: CheckedLedger = {
   ledger: {},
   postedThrough: "2026-12-28",
   posted: [setAside, expense(220, "2026-12-10")],
