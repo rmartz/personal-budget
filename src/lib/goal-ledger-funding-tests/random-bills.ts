@@ -34,6 +34,8 @@ export interface BillHistory {
   bill: BudgetLedgerSavingsGoal;
   /** A lower amount to change to. */
   lower: number;
+  /** Payments due by `today` but moved to a later day. */
+  moved: BudgetLedgerTransaction[];
   seed: number;
   today: CalendarDay;
   transactions: BudgetLedgerTransaction[];
@@ -87,8 +89,9 @@ export function stillToPay(
 
 /**
  * The history `seed` gives a Bill that first repeats in `repeats`: some
- * payments skipped or changed by hand, and up to two changes of its amount
- * or schedule. What it opens with is within every cap it can have.
+ * payments skipped, changed by hand or moved to a later day, and up to two
+ * changes of its amount or schedule. What it opens with is within every cap
+ * it can have.
  */
 export function randomBillHistory(
   repeats: BillRepeats,
@@ -112,13 +115,18 @@ export function randomBillHistory(
       : {}),
   });
   const today = addDays(CREATED, int(3, 130));
-  const transactions: BudgetLedgerTransaction[] = [
+  let transactions: BudgetLedgerTransaction[] = [
     makeDeposit(addDays(CREATED, -1), chance(0.5) ? 300 : 5300),
   ];
   const payThrough = (from: CalendarDay, to: CalendarDay) => {
     const due = bill.periodAmount ?? 0;
     for (const day of unpaid(bill, transactions, from, to))
-      if (!chance(0.1))
+      if (chance(0.1))
+        transactions.push({
+          ...payBill(day, due),
+          date: addDays(day, int(1, 8)),
+        });
+      else if (!chance(0.1))
         transactions.push(
           payBill(day, chance(0.2) ? due + int(-2, 4) * 5 : due),
         );
@@ -130,10 +138,16 @@ export function randomBillHistory(
     .sort();
   for (const day of changes) {
     payThrough(from, day);
+    const isRescheduled = chance(0.4);
     bill = editBill(bill, day, {
       periodAmount: amount(),
-      ...(chance(0.4) ? { cadence: cadenceFrom(repeats, random) } : {}),
+      ...(isRescheduled ? { cadence: cadenceFrom(repeats, random) } : {}),
     });
+    // A new schedule deletes the payments after it.
+    if (isRescheduled)
+      transactions = transactions.filter(
+        ({ billDueOn, date }) => billDueOn === undefined || date <= day,
+      );
     from = day;
   }
   payThrough(from, today);
@@ -146,6 +160,9 @@ export function randomBillHistory(
     lower: Math.max(
       10,
       Math.round((bill.periodAmount ?? 0) * random.pick([0.1, 0.5, 0.9])),
+    ),
+    moved: transactions.filter(
+      ({ billDueOn, date }) => billDueOn !== undefined && date > today,
     ),
     seed,
     today,

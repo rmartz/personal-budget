@@ -55,16 +55,16 @@ export interface BillRowFacts {
   /**
    * What its hint and monthly target project from, from this month on: what
    * it still has of what it held when this month began
-   * (`monthStartTracker`), plus any due days this month passed over. Below
-   * zero when it owed.
+   * (`monthStartTracker`), plus what the month costs less than its schedule
+   * says (`projectedFromCents`). Below zero when it owed.
    */
   projectedFromAmount: number;
   nextPayment: BillPayment;
   /**
-   * Its payments made this month or for this month's due days, which an
-   * edit's hint counts at their own amounts (`projectedFromAfterEdit`).
+   * Its payments made or due since last month began, which an edit's hint
+   * works out the month's cost from (`projectedFromAfterEdit`).
    */
-  paidThisMonth: PaidDueDay[];
+  recentPayments: PaidDueDay[];
   /**
    * Its next payment would take the Ledger's cash below zero on its due
    * day, counting every transaction written up to then (the amber rule,
@@ -142,7 +142,9 @@ export function billRowFacts(
   postedThrough: CalendarDay,
 ): BillRowFacts {
   const month = calendarDayMonth(postedThrough);
+  const lastMonth = shiftIsoMonth(month, -1);
   const posted = postedTransactions(transactions, postedThrough);
+  const payments = paidDueDays(posted).get(bill.id) ?? [];
   const spentCents = dollarsToWholeCents(
     budgetSpentAmounts(posted)[bill.id] ?? 0,
   );
@@ -166,16 +168,10 @@ export function billRowFacts(
     heldAmount: Math.max(0, heldCents) / 100,
     heldBeforeAmount: heldAtMonthStart / 100,
     projectedFromAmount:
-      projectedFromCents(
-        bill,
-        postedThrough,
-        paidDueDays(posted).get(bill.id) ?? [],
-        heldAtMonthStart,
-      ) / 100,
+      projectedFromCents(bill, postedThrough, payments, heldAtMonthStart) / 100,
     nextPayment,
-    paidThisMonth: (paidDueDays(posted).get(bill.id) ?? []).filter(
-      ({ date, dueOn }) =>
-        calendarDayMonth(date) === month || calendarDayMonth(dueOn) === month,
+    recentPayments: payments.filter(({ date, dueOn }) =>
+      [date, dueOn].some((day) => calendarDayMonth(day) >= lastMonth),
     ),
     overdraws:
       writtenId !== undefined &&

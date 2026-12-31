@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { type CalendarDay, shiftIsoMonth } from "@/lib/dates";
 import {
   billOn,
   editBill,
@@ -102,6 +103,73 @@ describe("a Bill lowered during a month (#1376)", () => {
   });
 });
 
+describe("a Bill lowered before a late payment (#1376)", () => {
+  // Due December 31 and moved to January 4.
+  it("keeps the money for a payment moved into this month", () => {
+    const bill = makeBill({
+      cadence: everyMonths("2026-12-31", 3),
+      createdAt: "2026-10-01",
+      periodAmount: 1200,
+    });
+    const lowered = editBill(bill, "2027-01-02", { periodAmount: 1190 });
+    const holdsOn = (day: CalendarDay) =>
+      billOn(day, lowered, [
+        makeDeposit("2026-10-02", 1200),
+        makeDeposit("2026-11-02", 1200),
+        makeDeposit("2026-12-02", 1200),
+        { ...payBill("2026-12-31", 1200), date: "2027-01-04" },
+      ]).holds;
+    // The $1,200 late, and the $400 collected for January.
+    expect([holdsOn("2027-01-02"), holdsOn("2027-01-04")]).toEqual([1600, 400]);
+  });
+
+  // Due January 10 and moved to January 20.
+  it("keeps the old amount of a payment moved within this month", () => {
+    const bill = makeBill({
+      cadence: everyMonths("2027-01-10"),
+      createdAt: "2027-01-01",
+      periodAmount: 400,
+    });
+    const { target } = billOn(
+      "2027-01-15",
+      editBill(bill, "2027-01-15", { periodAmount: 240 }),
+      [
+        makeDeposit("2027-01-02", 400),
+        { ...payBill("2027-01-10", 400), date: "2027-01-20" },
+      ],
+    );
+    expect(target).toEqual([400, 240]);
+  });
+});
+
+describe("a Bill lowered after its due day moved (#1376)", () => {
+  const deposits = Array.from({ length: 25 }, (_, month) =>
+    makeDeposit(`${shiftIsoMonth("2025-01", month)}-02`, 1000),
+  );
+  const paid = [payBill("2025-06-20", 1200), payBill("2026-06-20", 1200)];
+  const bill = makeBill({
+    cadence: everyMonths("2025-06-20", 12),
+    createdAt: "2025-01-01",
+    periodAmount: 1200,
+  });
+
+  it.each([
+    ["never moved", bill],
+    [
+      "moved five days",
+      editBill(bill, "2026-08-10", { cadence: everyMonths("2027-06-25", 12) }),
+    ],
+  ])("keeps 8 of 12 months at the new amount: %s", (_, before) => {
+    expect(
+      billOn(
+        "2027-01-12",
+        editBill(before, "2027-01-12", { periodAmount: 720 }),
+        [...deposits, ...paid],
+      ).holds,
+    ).toBe(480);
+  });
+});
+
 describe("what a lowered Bill collects next (#1358)", () => {
   it("collects nothing when the money it opened with covers it", () => {
     const bill = makeBill({
@@ -124,15 +192,15 @@ describe("what a lowered Bill collects next (#1358)", () => {
     });
   });
 
-  it("collects this month's payments at the new amount", () => {
+  it("collects this month and next at the new amount", () => {
     const bill = makeBill({
       cadence: twiceMonthly,
       createdAt: "2026-11-01",
       periodAmount: 700,
     });
     const { funded, holds } = billOn(
-      "2026-12-08",
-      editBill(bill, "2026-12-08", { periodAmount: 300 }),
+      "2026-12-04",
+      editBill(bill, "2026-12-04", { periodAmount: 300 }),
       [
         makeDeposit("2026-11-01", 2800),
         payBill("2026-11-05", 700),

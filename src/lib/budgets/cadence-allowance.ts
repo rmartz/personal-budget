@@ -5,18 +5,18 @@
  * module only feeds it what the replay holds. A Budget with a cadence follows
  * its periods instead (`period-money.ts`).
  */
-import { cadenceOn, monthNeed, type PaidDueDay } from "@/lib/budgets/bill-need";
 import {
-  type CalendarDay,
-  calendarDayMonth,
-  isoMonthsBetween,
-  shiftIsoMonth,
-} from "@/lib/dates";
+  cadenceOn,
+  monthNeed,
+  NO_PAYMENTS,
+  type PaidDueDay,
+} from "@/lib/budgets/bill-need";
+import type { CollectedCents } from "@/lib/budgets/budget-allowance";
+import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
   isBill,
 } from "@/lib/firebase/schema/savings-goals";
-import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import { capCents, periodCountIn, projectFunding } from "@/lib/schedule";
 
 /** What a Bill collects for one month and the next. */
@@ -45,6 +45,26 @@ export function cadenceCapCents(
   return inForce === undefined
     ? undefined
     : capCents(inForce.cadence, inForce.periodCents);
+}
+
+/**
+ * What a Bill may hold on `date` beyond its cap, in cents, for payments not
+ * made yet that its schedule doesn't cost (`monthNeed`). One made on `date`
+ * is, once the replay has spent it (`spentOn`): until then its money stays.
+ * 0 for any other record.
+ */
+export function beyondCapCents(
+  goal: BudgetLedgerSavingsGoal,
+  date: CalendarDay,
+  { paid, spentOn }: Pick<CollectedCents["bills"], "paid" | "spentOn">,
+): number {
+  const inForce = isBill(goal) ? cadenceOn(goal, date) : undefined;
+  if (inForce === undefined) return 0;
+  const payments = paid.get(goal.id) ?? NO_PAYMENTS;
+  const isDaySettled =
+    spentOn.get(goal.id) === date ||
+    !payments.some((payment) => payment.date === date);
+  return monthNeed(goal, inForce, payments, date, isDaySettled).beyondCapCents;
 }
 
 /**
@@ -98,52 +118,6 @@ export function cadenceAllowance(
   };
   memo.set(goal.id, { allowance, from });
   return allowance;
-}
-
-/**
- * How much of `heldBefore`, what a Bill held when the month of `date` began,
- * it keeps once lowered on `date` (#1376), in cents: at most what it would
- * have held if it had always had the settings in force, with every month's
- * allowance collected. What this month's payments cost beyond the new
- * schedule stays too, since money spent is never given back. What it opened
- * with counts as it was entered.
- */
-export function heldOnceLowered(
-  goal: BudgetLedgerSavingsGoal,
-  date: CalendarDay,
-  paid: readonly PaidDueDay[],
-  heldBefore: number,
-): number {
-  const inForce = cadenceOn(goal, date);
-  if (inForce === undefined || goal.createdAt === undefined) return heldBefore;
-  const { cadence, periodCents } = inForce;
-  const createdMonth = calendarDayMonth(goal.createdAt);
-  const opened = Math.min(
-    dollarsToWholeCents(goal.openingAmount ?? 0),
-    capCents(cadence, periodCents),
-  );
-  const months = isoMonthsBetween(createdMonth, calendarDayMonth(date));
-  const always =
-    months <= 0
-      ? opened
-      : (projectFunding(
-          cadence,
-          periodCents,
-          opened +
-            monthNeed(
-              { ...goal, priorSettings: undefined },
-              inForce,
-              [],
-              goal.createdAt,
-            ).passedOverCents,
-          createdMonth,
-          months,
-        ).at(-1)?.carriedCents ?? 0);
-  const need = monthNeed(goal, inForce, paid, date);
-  return Math.min(
-    heldBefore,
-    Math.max(0, always + need.passedOverCents - need.offScheduleCents),
-  );
 }
 
 /**

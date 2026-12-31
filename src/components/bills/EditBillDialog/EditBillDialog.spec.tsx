@@ -64,8 +64,27 @@ describe("EditBillDialog", () => {
     fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.amountLabel), {
       target: { value: String((bill.periodAmount ?? 0) + change) },
     });
-    expect(screen.queryByText(BILL_DIALOG_COPY.lowerAmountNote) !== null).toBe(
+    expect(screen.queryByText(BILL_DIALOG_COPY.needsLessNote) !== null).toBe(
       isShown,
     );
+  });
+
+  it("the note on money going back shows for another repeat", () => {
+    const { bill, facts } = makeBillEntry();
+    render(
+      <EditBillDialog
+        accounts={[]}
+        bill={bill}
+        cards={[]}
+        facts={facts}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn()}
+        open
+      />,
+    );
+    fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.repeatLabel), {
+      target: { value: "month" },
+    });
+    screen.getByText(BILL_DIALOG_COPY.needsLessNote);
   });
 });

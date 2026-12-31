@@ -186,17 +186,18 @@ describe("billRowFacts (#1291)", () => {
     ).toEqual({ amount: 100 });
   });
 
-  it("lists what it has paid this month, today included", () => {
-    const { paidThisMonth } = billRowFacts(
+  it("lists its payments since last month began, today included", () => {
+    const { recentPayments } = billRowFacts(
       makeFundedBill(),
       LEDGER,
       [
-        payment("2026-12-20", 100),
+        payment("2026-11-20", 100),
+        payment("2026-12-20", 50),
         payment("2027-01-05", 30),
         payment(TODAY, 7),
       ],
       TODAY,
     );
-    expect(paidThisMonth.map(({ cents }) => cents)).toEqual([3000, 700]);
+    expect(recentPayments.map(({ cents }) => cents)).toEqual([5000, 3000, 700]);
   });
 });

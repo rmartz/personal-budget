@@ -32,6 +32,6 @@ export const LowerAmount: Story = {
     const amount = await screen.findByLabelText(BILL_DIALOG_COPY.amountLabel);
     await userEvent.clear(amount);
     await userEvent.type(amount, "100");
-    await screen.findByText(BILL_DIALOG_COPY.lowerAmountNote);
+    await screen.findByText(BILL_DIALOG_COPY.needsLessNote);
   },
 };

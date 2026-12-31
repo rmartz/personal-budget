@@ -14,7 +14,7 @@ import {
 } from "@/lib/goal-ledger-funding-tests/fixtures";
 
 describe("monthlyTargets of a Bill changed during the month (#1354)", () => {
-  // Lowering an amount gives back what the Bill holds past its new cap.
+  // Lowering an amount gives back what the Bill no longer needs.
   describe("a Bill whose amount goes down during December", () => {
     const november = [makeDeposit("2026-11-05", 1000), payRent("2026-11-20")];
     const lowered = (day: string, periodAmount: number) =>

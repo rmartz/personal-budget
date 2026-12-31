@@ -154,6 +154,7 @@ export function computeLedgerGoalFunding(
 
   const spend = (date: CalendarDay, goalId: string, cents: number) => {
     spent.set(goalId, (spent.get(goalId) ?? 0) + cents);
+    collected.bills.spentOn.set(goalId, date);
     // A record deleted that day, as one a goal leaves moving away is, settles
     // what it owes at the day's end (step 6), one deleted earlier at once.
     const deletedAt = goals.find((goal) => goal.id === goalId)?.deletedAt;
@@ -181,7 +182,7 @@ export function computeLedgerGoalFunding(
   const monthStart = monthStartTracker(
     goals,
     balances,
-    collected.bills.held,
+    collected.bills,
     (goalId, month) => centsFor(collected.forMonth, goalId, month),
     throughMonth,
   );

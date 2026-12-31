@@ -248,7 +248,7 @@ export const WithBills: Story = {
                 estimated: false,
               },
               overdraws: false,
-              paidThisMonth: [],
+              recentPayments: [],
               projectedFromAmount: 60,
             },
           ],

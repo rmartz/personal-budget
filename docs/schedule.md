@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; the rules a Budget's money follows when its amount is lowered or raised or its days or repeat change, with examples; who shares the money a lower amount, a cap or a closed record gives back; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; the rules a Budget's money follows when its amount is lowered or raised or its days or repeat change, with examples; what a Bill keeps when its amount is lowered, and what its month costs once some of its payments are made; who shares the money a lower amount, a cap or a closed record gives back; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -78,11 +78,14 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
 Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
 
 - **What a Bill's month costs** (`monthNeed` in `bill-need.ts`, #1321): the payments made so far
-  that month at the amounts stored on them, plus its due days not paid yet at the amount in force.
-  So a new amount never changes what a payment already made cost. Two kinds of due day never
-  count, since no payment is written for them: one before the Bill was created, and one of a new
-  schedule before the day it took over. A payment the user skipped still counts, because the
-  replay can't tell it from one moved to a later date, and a month is never understated.
+  that month at the amounts stored on them, plus its due days not paid yet, each at the amount in
+  force on it. So a new amount never changes what a payment already made cost, or one that is late.
+  Two kinds of due day never count, since no payment is written for them: one before the Bill was
+  created, and one of a new schedule before the day it took over. A due day still unpaid at the
+  month's end counts in the next month too, but not after that. That keeps the money for a payment
+  moved into the next month, which the Bill may hold past its cap (`beyondCapCents`). A payment the
+  user skipped counts the same way, because the replay can't tell it from a moved one, and a month
+  is never understated.
 - **A Bill's allowance for each month** (`cadenceAllowance`) comes from what the record held when
   the month began, before any of its allowance, and what the month costs. Deposits never change
   it. Next month's, which deposits may collect ahead, is the second row of the same
@@ -252,7 +255,9 @@ in `lowerBill` (`bill-lowering.ts`):
 
 - **From before this month** (`heldOnceLowered`), the smaller of what it held and what it would
   have held by now at the new amount, with every month's allowance collected. That is projected
-  from the day it was created, with the amount it opened with as it was entered.
+  from the day it was created, with the amount it opened with as it was entered. A schedule whose
+  first due day is later than the Bill's own is read as if it had always run (`cadenceSince`), so
+  moving the due day before lowering keeps no more.
 - **What this month's payments cost beyond the new schedule** stays too: money already spent is
   never given back.
 - **This month's and next month's allowances** from there.
@@ -264,9 +269,9 @@ its old cap that would have left that day. A new schedule goes through the same 
 it can need less even at a higher amount. The day's payments count as made before the change, so a
 Bill lowered on the 1st begins that month with its old cap.
 
-After a payment at the old amount, a weekly Bill can hold a few dollars less than one always at the
-new amount, because the larger payment used part of its buffer. It still covers this month and
-next, and later months rebuild the buffer.
+After a payment at the old amount, a weekly or 2-weekly Bill can hold less than one always at the
+new amount, by up to about half a payment, because the larger payment used part of its buffer. It
+still covers this month and next, and later months rebuild the buffer.
 
 `goal-ledger-funding-tests/bill-rules.ts` states these rules as properties over seeded random
 histories, and `lowered-bills.spec.ts` has the examples.
@@ -350,10 +355,10 @@ payments it just wrote that the new schedule has no due day for. Two gaps remain
 mid-run can still get that run's payments, and a run racing an edit can leave payments at the
 old amount or miss a due day (#1320). Due days before a Bill was created, or while it was
 closed, are passed over, and so, in the month an edit gives a Bill a new schedule, are the new
-schedule's due days before the edit; the old schedule's payments on or before the edit day are
-funded as written, at their old amount (`dueDaysBeforeChange`). A due day both schedules share
-on the edit day keeps the old payment, so it is funded at the old amount and passed over for the
-new schedule. Each payment's `goalId` names its Bill, so the replay counts it as the Bill's
+schedule's due days before the edit. The payments already made that month are funded at the
+amounts stored on them, whichever schedule wrote them
+([What a Bill's month costs](#in-the-ledger-replay)). A due day both schedules share on the edit
+day keeps the old payment, so it counts once, at that payment's amount. Each payment's `goalId` names its Bill, so the replay counts it as the Bill's
 spending. A payment its funding doesn't cover is owed: the Ledger's free money goes down by it once
 (`availableLedgerMoney`), later deposits repay it, and the Bill's set-aside amount stops at $0
 (`billRowFacts`).

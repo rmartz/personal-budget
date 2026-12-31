@@ -1,3 +1,5 @@
+import type { CollectedCents } from "@/lib/budgets/budget-allowance";
+import { beyondCapCents } from "@/lib/budgets/cadence-allowance";
 import {
   type CalendarDay,
   calendarDayMonth,
@@ -26,10 +28,11 @@ import { goalBeforeChange, isLoweredOn } from "@/lib/goal-settings";
 export function monthStartTracker(
   goals: readonly BudgetLedgerSavingsGoal[],
   balances: GoalBalances,
-  held: Map<string, number>,
+  billMoney: CollectedCents["bills"],
   collectedFor: (goalId: string, month: string) => number,
   throughMonth: string | undefined,
 ) {
+  const { held } = billMoney;
   const bills = goals.filter(isBill);
   const spentBefore = new Map<string, number>();
   const hasOpened = new Set<string>();
@@ -68,7 +71,8 @@ export function monthStartTracker(
   ) => {
     for (const goal of bills) {
       const cap =
-        goalCapCents(settle(goal), date, spentOf(goal.id)) -
+        goalCapCents(settle(goal), date, spentOf(goal.id)) +
+        beyondCapCents(settle(goal), date, billMoney) -
         (spentBefore.get(goal.id) ?? 0);
       held.set(goal.id, Math.min(held.get(goal.id) ?? 0, cap));
     }

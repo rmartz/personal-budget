@@ -6,10 +6,8 @@
  * as the edit would store it, or it disagrees with the row after saving.
  */
 import type { BillRowFacts } from "@/lib/bills/bill-row";
-import {
-  heldOnceLowered,
-  projectedFromCents,
-} from "@/lib/budgets/cadence-allowance";
+import { heldOnceLowered } from "@/lib/budgets/bill-lowering";
+import { projectedFromCents } from "@/lib/budgets/cadence-allowance";
 import type { CalendarDay } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { isLoweredOn, withSettingsRecorded } from "@/lib/goal-settings";
@@ -36,15 +34,15 @@ export function projectedFromAfterEdit(
   bill: BudgetLedgerSavingsGoal,
   {
     heldBeforeAmount,
-    paidThisMonth,
-  }: Pick<BillRowFacts, "heldBeforeAmount" | "paidThisMonth">,
+    recentPayments,
+  }: Pick<BillRowFacts, "heldBeforeAmount" | "recentPayments">,
   edit: BillScheduleEdit,
   day: CalendarDay,
 ): number {
   const edited = withSettingsRecorded(bill, { ...bill, ...edit }, day);
   const before = dollarsToWholeCents(heldBeforeAmount);
   const held = isLoweredOn(edited, day)
-    ? heldOnceLowered(edited, day, paidThisMonth, before)
+    ? heldOnceLowered(edited, day, recentPayments, before)
     : before;
-  return projectedFromCents(edited, day, paidThisMonth, held) / 100;
+  return projectedFromCents(edited, day, recentPayments, held) / 100;
 }

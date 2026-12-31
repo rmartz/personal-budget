@@ -46,13 +46,13 @@ export const BILL_DIALOG_COPY = {
   fixedLabel: "Same every time",
   ledgerLabel: "Ledger",
   ledgerPlaceholder: "Choose a Ledger",
-  lowerAmountNote: "Money it no longer needs goes back to the Ledger.",
   monthEndKept: ({ day }: { day: number }) =>
     `Due on the ${formatOrdinal(day)} or the last day of a shorter month.`,
   monthEndMoved: ({ day, from }: { day: number; from: number }) =>
     `Due on the ${formatOrdinal(day)} from now on instead of the ${formatOrdinal(from)}.`,
   nameLabel: "Name",
   namePlaceholder: "e.g. Car Insurance",
+  needsLessNote: "What this Bill no longer needs goes back to the Ledger.",
   newDescription:
     "Each payment is written to the Ledger ahead of its due day. The Ledger sets money aside for it every month.",
   newTitle: "New Bill",

@@ -36,11 +36,13 @@ function rent() {
   return bill;
 }
 
-const PAID_DEC_1 = {
-  cents: 10_000,
-  date: "2026-12-01",
-  dueOn: "2026-12-01",
-};
+const paidOn = (day: string, cents = 10_000) => ({
+  cents,
+  date: day,
+  dueOn: day,
+});
+const PAID_NOV_1 = paidOn("2026-11-01");
+const PAID_DEC_1 = paidOn("2026-12-01");
 
 describe("projectedFromAfterEdit (#1291)", () => {
   // Moved on Dec 15 to the 20th: December pays Dec 1 and Dec 20.
@@ -48,7 +50,7 @@ describe("projectedFromAfterEdit (#1291)", () => {
     expect(
       projectedFromAfterEdit(
         rent(),
-        { heldBeforeAmount: 0, paidThisMonth: [PAID_DEC_1] },
+        { heldBeforeAmount: 0, recentPayments: [PAID_NOV_1, PAID_DEC_1] },
         { cadence: monthlyOn("2026-10-20"), periodAmount: 100 },
         "2026-12-15",
       ),
@@ -59,23 +61,27 @@ describe("projectedFromAfterEdit (#1291)", () => {
     expect(
       projectedFromAfterEdit(
         rent(),
-        { heldBeforeAmount: 40, paidThisMonth: [PAID_DEC_1] },
+        { heldBeforeAmount: 40, recentPayments: [PAID_NOV_1, PAID_DEC_1] },
         { cadence: monthlyOn("2026-10-01"), periodAmount: 100 },
         "2026-12-15",
       ),
     ).toBe(40);
   });
 
-  // At $50 a month it would have held nothing over from November. A $100
-  // payment made keeps the $100 that paid it, $50 more than the new amount.
+  // At $50 a month it would have held nothing over from November. The $100
+  // payment made cost $50 more than that, and $20 of it was held.
   it.each([
-    ["gives back what a lower amount leaves over", [], 0],
-    ["counts what it paid at the old amount", [PAID_DEC_1], 0],
-  ])("%s", (_, paidThisMonth, expected) => {
+    [
+      "gives back what a lower amount leaves over",
+      [PAID_NOV_1, paidOn("2026-12-01", 5000)],
+      0,
+    ],
+    ["counts what it paid at the old amount", [PAID_NOV_1, PAID_DEC_1], -30],
+  ])("%s", (_, recentPayments, expected) => {
     expect(
       projectedFromAfterEdit(
         rent(),
-        { heldBeforeAmount: 100, paidThisMonth },
+        { heldBeforeAmount: 20, recentPayments },
         { cadence: monthlyOn("2026-10-01"), periodAmount: 50 },
         "2026-12-15",
       ),

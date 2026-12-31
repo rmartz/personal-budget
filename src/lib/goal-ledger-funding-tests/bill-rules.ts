@@ -33,22 +33,28 @@ const atLeast = (actual: number, least: number, what: string) =>
 const lowered = ({ bill, lower, today }: BillHistory) =>
   editBill(bill, today, { periodAmount: lower });
 
+const dollars = (transactions: BillHistory["transactions"]) =>
+  transactions.reduce((sum, { amount }) => sum + amount, 0);
+
 /** The history with an ample deposit on its last day. */
 const funded = ({ today, transactions }: BillHistory) => [
   ...transactions,
   makeDeposit(today, AMPLE),
 ];
 
-/** `bill` holds the rest of this month's payments and all of next month's. */
+/**
+ * `bill` holds the rest of this month's payments, all of next month's and the
+ * ones moved to a later day.
+ */
 function coversBothMonths(
-  bill: BillHistory["bill"],
+  { bill, moved }: Pick<BillHistory, "bill" | "moved">,
   transactions: BillHistory["transactions"],
   today: BillHistory["today"],
 ) {
   const { nextMonth, thisMonth } = stillToPay(bill, transactions, today);
   return atLeast(
     billOn(today, bill, transactions).holds,
-    thisMonth + nextMonth,
+    thisMonth + nextMonth + dollars(moved),
     "holds",
   );
 }
@@ -68,7 +74,9 @@ export const BILL_RULES: Record<string, BillRule> = {
     return differs(holds + unassigned, cash, "total");
   },
 
-  "its target covers the month's payments": ({ bill, today, transactions }) => {
+  "its target covers the month's payments": (history) => {
+    const { bill, moved, today, transactions } = history;
+    // One moved past the month's end is the next month's to pay too.
     const { facts, target } = billOn(today, bill, transactions);
     const paid = transactions
       .filter(
@@ -79,13 +87,65 @@ export const BILL_RULES: Record<string, BillRule> = {
       .reduce((sum, { amount }) => sum + amount, 0);
     return atLeast(
       facts.heldBeforeAmount + target[0],
-      paid + stillToPay(bill, transactions, today).thisMonth,
+      paid + dollars(moved) + stillToPay(bill, transactions, today).thisMonth,
       "held and target",
     );
   },
 
   "an ample deposit covers this month and next": (history) =>
-    coversBothMonths(history.bill, funded(history), history.today),
+    coversBothMonths(history, funded(history), history.today),
+
+  "lowering keeps what is still to pay": (history) => {
+    const day = addDays(history.today, 1);
+    if (calendarDayMonth(day) !== calendarDayMonth(history.today))
+      return undefined;
+    const bill = editBill(history.bill, day, { periodAmount: history.lower });
+    return coversBothMonths({ ...history, bill }, funded(history), day);
+  },
+
+  "lowering keeps the money until a moved payment is made": (history) => {
+    const day = addDays(history.today, 1);
+    const paidOn = history.moved
+      .map(({ date }) => date)
+      .sort()
+      .at(-1);
+    if (
+      paidOn === undefined ||
+      paidOn <= day ||
+      calendarDayMonth(paidOn) !== calendarDayMonth(history.today)
+    )
+      return undefined;
+    const bill = editBill(history.bill, day, { periodAmount: history.lower });
+    return coversBothMonths(
+      { bill, moved: [] },
+      [...funded(history), ...history.moved],
+      paidOn,
+    );
+  },
+
+  "what it held and collected adds up to its funding": (history) => {
+    const bill = lowered(history);
+    const month = calendarDayMonth(history.today);
+    const { facts, funded: replayed } = billOn(
+      history.today,
+      bill,
+      history.transactions,
+    );
+    const paidBefore = history.transactions
+      .filter(
+        ({ billDueOn, date }) =>
+          billDueOn !== undefined && calendarDayMonth(date) < month,
+      )
+      .reduce((sum, { amount }) => sum + amount, 0);
+    const collected = (replayed.collected ?? [])
+      .filter((each) => each.month >= month)
+      .reduce((sum, { amount }) => sum + amount, 0);
+    return differs(
+      facts.heldBeforeAmount + collected,
+      replayed.fundedAmount - paidBefore,
+      "held and collected",
+    );
+  },
 
   "an ample deposit covers both months once lowered then raised": (history) => {
     const day = addDays(history.today, 1);
@@ -93,7 +153,7 @@ export const BILL_RULES: Record<string, BillRule> = {
       periodAmount: history.bill.periodAmount ?? 0,
     });
     return coversBothMonths(
-      raised,
+      { ...history, bill: raised },
       [...funded(history), makeDeposit(day, AMPLE)],
       day,
     );

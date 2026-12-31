@@ -78,6 +78,15 @@ const trip = makeGoal({
 });
 const goals = [phone, cleaner, water, eatingOut, fuel, older, trip];
 
+/** The records as they were on `day`, before any later change. */
+const goalsOn = (day: string) =>
+  goals.map((goal) => {
+    const later = Object.keys(goal.priorSettings ?? {}).find((on) => on > day);
+    return later === undefined
+      ? goal
+      : { ...goal, ...goal.priorSettings?.[later], priorSettings: undefined };
+  });
+
 const MONTHS = Array.from({ length: 10 }, (_, index) =>
   shiftIsoMonth("2026-12", index),
 );
@@ -88,9 +97,10 @@ const billPayments = (
 ): BudgetLedgerTransaction[] =>
   bill.cadence === undefined
     ? []
-    : dueDaysBetween(bill.cadence, "2027-01-01", "2027-09-20").map((day) =>
-        makeGoalPurchase(bill.id, day, amount),
-      );
+    : dueDaysBetween(bill.cadence, "2027-01-01", "2027-09-20").map((day) => ({
+        ...makeGoalPurchase(bill.id, day, amount),
+        billDueOn: day,
+      }));
 
 // Deposits that fall short in some months and run over in others, and
 // spending under, over and across the months' ends.
@@ -126,7 +136,7 @@ const transactions = [
 describe("computeLedgerGoalFunding — monthly Budgets and Bills (#1307)", () => {
   it.each(MONTHS)("replays to the same figures through %s", (month) => {
     const { history, periods, ...figures } = computeLedgerGoalFunding(
-      goals,
+      goalsOn(`${month}-25`),
       transactions.filter((tx) => tx.date <= `${month}-25`),
       undefined,
       month,

@@ -3,6 +3,7 @@
  * #1156, #1291): the two collection passes, now and ahead, in funding order,
  * and the months each collection is for.
  */
+import { NO_PAYMENTS } from "@/lib/budgets/bill-need";
 import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import { centsFor, setCents } from "@/lib/budgets/budget-months";
 import { budgetRooms, collectInPeriods } from "@/lib/budgets/budget-periods";
@@ -45,7 +46,7 @@ function collectionRooms(
     collected.cadence,
     goal,
     date,
-    collected.bills.paid.get(goal.id) ?? [],
+    collected.bills.paid.get(goal.id) ?? NO_PAYMENTS,
     collected.bills.held.get(goal.id) ?? 0,
   );
   if (allowance === undefined) return undefined;
@@ -84,7 +85,7 @@ export function budgetCollections(
         (goal.createdAt === undefined || goal.createdAt <= date),
     )
     .map((goal) => {
-      const paid = collected.bills.paid.get(goal.id) ?? [];
+      const paid = collected.bills.paid.get(goal.id) ?? NO_PAYMENTS;
       return {
         goal,
         priority: goalSettingsOn(goal, date).priority,

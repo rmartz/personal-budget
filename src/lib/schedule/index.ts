@@ -20,3 +20,4 @@ export {
 } from "@/lib/schedule/periods";
 export { type FundingMonth, projectFunding } from "@/lib/schedule/projection";
 export { sameSchedule } from "@/lib/schedule/same-schedule";
+export { cadenceSince } from "@/lib/schedule/since";

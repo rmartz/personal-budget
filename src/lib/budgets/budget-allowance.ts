@@ -12,7 +12,10 @@ import {
   periodFigures,
   startPeriods,
 } from "@/lib/budgets/budget-periods";
-import type { AllowanceMemo } from "@/lib/budgets/cadence-allowance";
+import {
+  type AllowanceMemo,
+  beyondCapCents,
+} from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
@@ -43,11 +46,13 @@ export interface CollectedCents {
   /**
    * By Bill id, what each held when this month began, in cents
    * (`monthStartTracker`), and its payments (`paidDueDays`): what its
-   * allowances are worked out from.
+   * allowances are worked out from. `spentOn` is the last day it spent:
+   * a day's payments are spent only after its deposits.
    */
   bills: {
     held: Map<string, number>;
     paid: ReadonlyMap<string, readonly PaidDueDay[]>;
+    spentOn: Map<string, CalendarDay>;
   };
   /** What is in each period of a Budget (#1307), never a Bill. */
   periods: BudgetPeriods;
@@ -63,7 +68,7 @@ export function newCollectedCents(
   paid: ReadonlyMap<string, readonly PaidDueDay[]>,
 ): CollectedCents {
   const collected: CollectedCents = {
-    bills: { held: new Map(), paid },
+    bills: { held: new Map(), paid, spentOn: new Map() },
     cadence: new Map(),
     forMonth: new Map(),
     periods: new Map(),
@@ -187,11 +192,15 @@ export function budgetHeadroomCents(
   if (!capsCarryOverOnly(goal, date)) return 0;
   const money = collected.periods.get(goal.id);
   if (money !== undefined) return periodHeadroomCents(money, spentCents);
-  // A Bill's cap leaves out only what it collected for next month.
-  return centsFor(
-    collected.forMonth,
-    goal.id,
-    shiftIsoMonth(calendarDayMonth(date), 1),
+  // A Bill's cap leaves out only what it collected for next month, and
+  // payments its schedule doesn't cost.
+  return (
+    beyondCapCents(goal, date, collected.bills) +
+    centsFor(
+      collected.forMonth,
+      goal.id,
+      shiftIsoMonth(calendarDayMonth(date), 1),
+    )
   );
 }
 

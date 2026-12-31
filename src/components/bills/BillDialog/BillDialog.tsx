@@ -6,6 +6,7 @@ import { monthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule
 import { BillAdvancedFields } from "@/components/bills/BillDialog/BillAdvancedFields";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
+import { BillDialogNotes } from "@/components/bills/BillDialog/BillDialogNotes";
 import {
   type BillLedgerChoice,
   BillLedgerField,
@@ -17,8 +18,6 @@ import {
 } from "@/components/bills/BillDialog/BillNextDueField";
 import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
 import { useBillForm } from "@/components/bills/BillDialog/use-bill-form";
-import { fundingText } from "@/components/bills/funding-text";
-import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import {
   Dialog,
   DialogContent,
@@ -85,7 +84,7 @@ export function BillDialog({
     handleOpenChange,
     handleSubmit,
     hint,
-    isLowered,
+    mayNeedLess,
     isSubmitting,
     replans,
     setAside,
@@ -208,28 +207,12 @@ export function BillDialog({
           />
           {/* After every field it depends on, so it never moves one being
               filled in. */}
-          <NoteSlot>
-            {hint !== undefined && (
-              <p role="status" className="text-xs text-muted-foreground">
-                {fundingText(hint)}
-              </p>
-            )}
-            {isLowered && (
-              <p role="status" className="text-xs text-muted-foreground">
-                {COPY.lowerAmountNote}
-              </p>
-            )}
-            {replans !== undefined && (
-              <p role="status" className="text-xs text-muted-foreground">
-                {COPY.replansPayments({ edited: replans })}
-              </p>
-            )}
-            {submitError !== undefined && (
-              <p role="alert" className="text-xs text-destructive">
-                {submitError}
-              </p>
-            )}
-          </NoteSlot>
+          <BillDialogNotes
+            hint={hint}
+            mayNeedLess={mayNeedLess}
+            replans={replans}
+            submitError={submitError}
+          />
           <BillDialogFooter
             isEdit={isEdit}
             isSubmitting={isSubmitting}

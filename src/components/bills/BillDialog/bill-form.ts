@@ -64,6 +64,17 @@ export function billFormOf(
   };
 }
 
+/**
+ * Whether an edited Bill may need less than it did at `savedAmount`: at a lower
+ * amount, or repeating another way, which can need less even at a higher one.
+ */
+export function mayNeedLess(form: BillForm, savedAmount: number): boolean {
+  return (
+    form.repeat !== form.loaded?.repeat ||
+    (formAmount(form) ?? Infinity) < savedAmount
+  );
+}
+
 /** The form's amount, once it is one above zero. */
 export function formAmount(form: BillForm): number | undefined {
   const amount = amountFromText(form.amount);
