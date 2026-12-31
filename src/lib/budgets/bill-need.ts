@@ -151,8 +151,6 @@ export function monthNeed(
     last === undefined
       ? []
       : writtenDueDays(goal, last.cadence, lastMonth).filter(isUnpaid);
-  // One moved to a later day keeps the amount it had: a new amount changes
-  // only the payments due after the day it is set.
   const costOn = (day: CalendarDay) => {
     // One made today and not settled yet costs what is stored on it.
     const today = payments.find(
@@ -160,8 +158,9 @@ export function monthNeed(
     );
     if (today !== undefined) return today.cents;
     if (day > date) return periodCents;
-    // A change on the day it was created isn't one: it always had the new
-    // amount.
+    // One moved to a later day keeps the amount it had: a new amount changes
+    // only the payments due after the day it is set. A change on the day the
+    // Bill was created isn't one: it always had the new amount.
     const then = day === goal.createdAt ? goal : goalBeforeChange(goal, day);
     return cadenceOn(then, day)?.periodCents ?? periodCents;
   };

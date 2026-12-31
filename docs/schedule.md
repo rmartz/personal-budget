@@ -274,6 +274,8 @@ its old cap that would have left that day. A new schedule goes through the same 
 it can need less even at a higher amount. The day's payments count as made before the change, so a
 Bill lowered on the 1st begins that month with its old cap.
 
+A Bill changed on the day it was created always had the new amount and schedule, as a Budget does.
+
 After a payment at the old amount, a weekly or 2-weekly Bill can hold less than one always at the
 new amount, by up to about half a payment at the old amount, because the larger payment used part of
 its buffer. It still covers this month and next, and later months rebuild the buffer.

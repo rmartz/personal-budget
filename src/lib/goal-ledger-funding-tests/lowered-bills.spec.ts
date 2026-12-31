@@ -123,6 +123,20 @@ describe("a Bill lowered before a late payment (#1376)", () => {
     expect([holdsOn("2027-01-02"), holdsOn("2027-01-04")]).toEqual([1600, 400]);
   });
 
+  // Due December 25, and paid on January 15 at $300, not $400.
+  it("gives back what a late payment costs less than its Bill", () => {
+    const bill = makeBill({
+      cadence: everyMonths("2026-12-25"),
+      createdAt: "2026-12-01",
+      periodAmount: 400,
+    });
+    const { holds } = billOn("2027-01-15", bill, [
+      makeDeposit("2026-12-02", 800),
+      { ...payBill("2026-12-25", 300), date: "2027-01-15" },
+    ]);
+    expect(holds).toBe(400);
+  });
+
   // Due January 10 and moved to January 20.
   it("keeps the old amount of a payment moved within this month", () => {
     const bill = makeBill({
