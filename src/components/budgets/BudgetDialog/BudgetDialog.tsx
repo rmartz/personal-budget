@@ -166,7 +166,20 @@ export function BudgetDialog({
             }
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
-              change({ amount: amountForRepeat(budget, repeat), repeat });
+              // The start goes back too, so one refused for another choice
+              // doesn't stay, or hold Advanced open with nothing wrong in it.
+              const { firstDay, secondDay, startOn, weekday } = budgetFormOf(
+                budget,
+                today,
+              );
+              change({
+                amount: amountForRepeat(budget, repeat),
+                firstDay,
+                repeat,
+                secondDay,
+                startOn,
+                weekday,
+              });
             }}
             onAmountChange={(amount) => {
               change({ amount });
