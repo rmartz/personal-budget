@@ -199,7 +199,12 @@ describe("updateTransaction on a Bill's payment (#1291)", () => {
 });
 
 describe("deleteTransaction on a Bill's payment (#1404)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("records the skip on its Bill in the same write", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T12:00:00") });
     vi.mocked(get).mockResolvedValue({
       exists: () => true,
       val: () => storedPayment,
@@ -217,9 +222,19 @@ describe("deleteTransaction on a Bill's payment (#1404)", () => {
     await deleteTransaction("uid", "ledger", "phone_2027-01-15");
     expect(written).toMatchObject({
       budgetLedgerSavingsGoals: {
-        ledger: { phone: { paymentChanges: { "2027-01-15": {} } } },
+        ledger: {
+          phone: {
+            paymentChanges: {
+              "2027-01-15": { "2026-12-28": { amount: 60, skipped: {} } },
+            },
+          },
+        },
       },
-      budgetLedgerTransactions: { ledger: {} },
     });
+    expect(written).not.toHaveProperty([
+      "budgetLedgerTransactions",
+      "ledger",
+      "phone_2027-01-15",
+    ]);
   });
 });

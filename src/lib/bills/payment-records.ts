@@ -23,7 +23,7 @@ import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
 type PaymentChanges = NonNullable<BudgetLedgerSavingsGoal["paymentChanges"]>;
 
 /** The Bill a payment names, as stored now; undefined when it is gone. */
-export function storedBillOf(
+function storedBillOf(
   data: StoredUserData,
   { goalId, ledgerId }: Pick<BudgetLedgerTransaction, "goalId" | "ledgerId">,
 ): BudgetLedgerSavingsGoal | undefined {
@@ -60,7 +60,7 @@ function hasOwnChange(
   { paymentChanges }: Pick<BudgetLedgerSavingsGoal, "paymentChanges">,
   dueOn: CalendarDay,
 ): boolean {
-  const last = lastPaymentChange(paymentChanges?.[dueOn], "9999-12-31");
+  const last = lastPaymentChange(paymentChanges?.[dueOn]);
   return last !== undefined && !("followsBill" in last);
 }
 
@@ -155,6 +155,39 @@ export function followWrites(
         ? [[changePath(bill, billDueOn, today), { followsBill: true }]]
         : [],
     ),
+  );
+}
+
+/**
+ * The writes that record each payment to come that an edit of `bill` leaves as
+ * it was, now that `edited` no longer says what it costs or when it is made:
+ * one before the payment whose edit gave the Bill its amount, or one the user
+ * changed before changes were recorded. Unrecorded, it would count at the new
+ * amount.
+ */
+export function keptWrites(
+  edited: BudgetLedgerSavingsGoal,
+  kept: readonly BudgetLedgerTransaction[],
+  today: CalendarDay,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    kept.flatMap((tx): [string, BillPaymentChange][] => {
+      const { amount, billDueOn, date } = tx;
+      if (
+        billDueOn === undefined ||
+        date <= today ||
+        !isPaymentOf(tx, edited.id)
+      )
+        return [];
+      const own = lastPaymentChange(edited.paymentChanges?.[billDueOn]);
+      const known =
+        own === undefined || "followsBill" in own
+          ? { amount: edited.periodAmount, date: billDueOn }
+          : own;
+      return known.amount === amount && known.date === date
+        ? []
+        : [[changePath(edited, billDueOn, today), { amount, date }]];
+    }),
   );
 }
 

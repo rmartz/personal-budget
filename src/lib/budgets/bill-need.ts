@@ -68,7 +68,7 @@ export interface MonthNeed {
 
 // Each Bill's last answer, good from one day to the day before another: a
 // replay asks for every Bill on every day, and the answer changes only with a
-// month, a payment or a change of settings. The replay never changes a Bill's
+// month, a payment, or a change of settings or of a payment. The replay never changes a Bill's
 // record or its list of payments, only makes new ones.
 const LAST_NEEDS = new WeakMap<
   BudgetLedgerSavingsGoal,
@@ -135,7 +135,8 @@ export function monthNeed(
         (each.date < date || (isDaySettled && each.date === date)),
     ),
   }));
-  // Moved to this month from one the schedule no longer looks at.
+  // Moved up to this month from a later one, or put off from one before last
+  // month: neither is among this month's or last month's due days.
   const moved = own
     .filter(
       (payment) =>

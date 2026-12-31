@@ -66,7 +66,7 @@ export interface BillRowFacts {
    * payments the user changed (#1404), in cents: the projection counts it.
    * Absent when they changed none.
    */
-  projectedChanges?: MonthChanges;
+  projectedChangesCents?: MonthChanges;
   nextPayment: BillPayment;
   /**
    * Its payments made or due since last month began, which an edit's hint

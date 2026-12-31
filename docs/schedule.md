@@ -81,7 +81,8 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
   that month at the amounts stored on them, plus its due days not paid yet, each at the amount in
   force on it. So a new amount never changes what a payment already made cost, or one that is late.
   Two kinds of due day never count, since no payment is written for them: one before the Bill was
-  created, and one of a new schedule before the day it took over. A due day still unpaid at the
+  created, and one of a new schedule before the day it took over. Nor does one the user skipped. A
+  due day still unpaid at the
   month's end counts in the next month too, but not after that. That keeps the money for a payment
   moved into the next month, which the Bill may hold past its cap (`beyondCapCents`). A payment the
   user changed counts as they left it ([below](#a-bill-payment-the-user-changed)).
@@ -101,14 +102,16 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
   Bill's month ended short (the next one then makes up what is missing) or its amount, or a
   payment's, changed. Neither line shows while a record of the Ledger can't be read.
 - **What a Bill held when the month began** (`monthStartTracker`) is followed by the replay month by
-  month, plus an opening or earmark taken since and less what a lower amount gave back. The Bill's
+  month, plus an opening or earmark taken since and less what a lower amount, or a lowered or skipped
+  payment, gave back. The Bill's
   allowance, its row, its Edit dialog and its target all start from it. Don't work it back from
   what the Bill holds now: that can't tell money given back from money never held (#1358).
 - **The funding order** (`fundingTier`) sorts each collection pass: Bills due in the month the
   pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
   A Bill that made a payment in the month counts as due, whatever its schedule is now.
 - **The cap**: a Bill's is `capCents`, plus what it has spent, what it has collected for next month
-  and what late payments still cost (`beyondCapCents`). The allowance is capped the same way. A
+  and what late payments, and those the user raised or moved, cost beyond the schedule
+  (`beyondCapCents`). The allowance is capped the same way. A
   Budget's is its own carryover cap, never `capCents`.
 - **Cost**: `periodsStartingIn` remembers each cadence's period starts per month, which the 36-month
   horizon asks for on every allowance and each Budget on every day. Five years of 3,300
@@ -296,8 +299,10 @@ histories, and `lowered-bills.spec.ts` has the examples.
 ### A Bill payment the user changed
 
 **What the user entered is never changed to fit a change made elsewhere**, and a change counts only
-from the day it is made. Raising next month's payment never takes back part of a deposit made this
-month. We only settle the difference when it is needed (the owner's rule, #1404).
+from the day it is made. Raising next month's payment never takes back part of a deposit made on an
+earlier day. We only settle the difference when it is needed (the owner's rule, #1404). Changes have
+no time of day, so one counts for the whole of its day: a deposit made earlier that same day is
+shared as if the change came first, as it is when a Bill or Budget is raised.
 
 A payment to come that is given another amount or day, or is skipped, is recorded on its Bill under
 its due day and the day of the change (`paymentChanges`,
@@ -308,7 +313,8 @@ before a change keep their figures:
   much past its cap. The amount stays its own when the Bill itself is lowered.
 - **At a lower amount, or skipped**, the Bill gives back that day what it no longer needs, at most
   what the change saves, and it is [shared](#sharing-money-a-record-gives-back). A skipped payment
-  counts in no month. When next month's payment still needs the money, the Bill keeps it.
+  counts in no month. When a later payment still needs the money, the Bill keeps it: skipping the
+  first one leaves what a Bill first due a month later would hold.
 - **Moved**, nothing moves. One moved to an earlier month is saved for in that month, not in its own.
   One moved later counts from its own month through the one it is moved to, however far.
 - **Back at the Bill's amount and day**, it follows the Bill again (`followsBill`). So does each
@@ -317,12 +323,14 @@ before a change keep their figures:
 
 `payment-records.ts` writes the record, in the same write as the payment's own edit or removal.
 `paymentChangeOn` reads it, and `monthNeed` gives what later months cost beyond the schedule
-(`changes`), which every `projectFunding` call takes. A skipped payment leaves no transaction, so
+(`changes`), which the projections of a Bill's row, hint and targets take. The Goal deposit rate
+(`cadenceDrawCents`) leaves them out: it asks what a Bill takes in a usual year. A skipped payment leaves no transaction, so
 Reconcile, the cash warnings and the lists of payments don't see it.
 
 A payment changed before this was recorded has no date, and works as it did then: one skipped counts
 in its own month and the next, and one at a higher amount of its own counts at the Bill's amount.
-Changing it again records it from that day.
+Changing it again, or its Bill on the same schedule, records it from that day (`keptWrites`). So does
+an edit to a varying Bill's payment for the earlier payments it leaves at the old amount.
 
 `goal-ledger-funding-tests/payment-rules.ts` states these rules over the same random histories, and
 `changed-payments.spec.ts` has the examples.
@@ -343,7 +351,7 @@ that:
 - Changes and closings are stored without a time, so records created that day take none of it, nor
   does a Goal closing that day of what comes back as the day starts.
 
-It covers a lower amount, target or carryover cap, unspent money past a carryover cap as a month
+It covers a lower amount, target or carryover cap, a lowered or skipped Bill payment, unspent money past a carryover cap as a month
 or period begins, everything unspent in a record that closes (its opening too), what a Goal
 arriving from another Ledger can't hold, and what one leaves behind.
 

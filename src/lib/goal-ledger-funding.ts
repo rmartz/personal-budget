@@ -51,7 +51,7 @@ import { goalBeforeChange } from "@/lib/goal-settings";
  * funding.
  *
  * Each day, in order:
- * 1. A budget or goal lowered that day (`isLoweredOn`) first settles as it
+ * 1. A record that may give money back that day (`mayGiveBackOn`) first settles as it
  *    stood before: money past its cap leaves, then it spends what it spent
  *    that day (`takeSpendingBeforeChange`), which steps 3 and 4 leave out.
  *    A budget that already spent carried-over money past its cap never gets

@@ -201,7 +201,13 @@ export function formFigures(
     ? (edited?.projectedFromAmount ?? 0)
     : (amountFromText(setAside) ?? 0);
   return {
-    hint: fundingHint(cadence, amount, held, month, edited?.projectedChanges),
+    hint: fundingHint(
+      cadence,
+      amount,
+      held,
+      month,
+      edited?.projectedChangesCents,
+    ),
     setAside,
   };
 }

@@ -10,7 +10,7 @@ import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
  */
 export function monthlyText(
   bill: FundedBudget,
-  { projectedChanges, projectedFromAmount }: HintProjection,
+  { projectedChangesCents, projectedFromAmount }: HintProjection,
   month: string,
 ): string | undefined {
   const hint =
@@ -21,7 +21,7 @@ export function monthlyText(
           bill.periodAmount,
           projectedFromAmount,
           month,
-          projectedChanges,
+          projectedChangesCents,
         );
   return hint === undefined ? undefined : fundingText(hint);
 }

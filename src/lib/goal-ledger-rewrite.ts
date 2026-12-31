@@ -82,6 +82,8 @@ function overStoredGoal(
   delete base["movedGoalId"];
   // Cleared when "Already saved" is set to $0 (#849).
   delete base["openingAmount"];
+  // Only a Bill has them (#1404).
+  delete base["paymentChanges"];
   delete base["periodAmount"];
   delete base["priorSettings"];
   // Absent on a budget whose cap was removed (#1082).

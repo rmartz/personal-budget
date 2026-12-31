@@ -114,8 +114,7 @@ export function duePaymentWrites(
       if (isDueDayPassedOver(goal, dueOn)) continue;
       if (storedIds.get(goal.ledgerId)?.has(id) === true) continue;
       // A skipped payment is never written, wherever `nextDueOn` is.
-      if (paymentChangeOn(goal, dueOn, "9999-12-31")?.isSkipped === true)
-        continue;
+      if (paymentChangeOn(goal, dueOn)?.isSkipped === true) continue;
       const stored: Omit<BudgetLedgerTransaction, "id" | "ledgerId"> = {
         amount: periodAmount,
         billDueOn: dueOn,

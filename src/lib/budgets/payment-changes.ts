@@ -19,10 +19,16 @@ export interface OwnPayment {
   isSkipped: boolean;
 }
 
-/** The last change of a payment's `history` made by the end of `day`. */
+// After every day a change can have.
+const LATEST_DAY: CalendarDay = "9999-12-31";
+
+/**
+ * The last change of a payment's `history` made by the end of `day`, or of all
+ * of it.
+ */
 export function lastPaymentChange(
   history: BillPaymentHistory | undefined,
-  day: CalendarDay,
+  day = LATEST_DAY,
 ): BillPaymentChange | undefined {
   const changedOn = Object.keys(history ?? {})
     .filter((each) => each <= day)
@@ -32,13 +38,13 @@ export function lastPaymentChange(
 }
 
 /**
- * The payment of `goal` due on `dueOn` as it stood on `day`, or undefined
- * while it follows the Bill.
+ * The payment of `goal` due on `dueOn` as it stood on `day`, or stands after
+ * every change; undefined while it follows the Bill.
  */
 export function paymentChangeOn(
   { paymentChanges }: WithPaymentChanges,
   dueOn: CalendarDay,
-  day: CalendarDay,
+  day = LATEST_DAY,
 ): OwnPayment | undefined {
   const change = lastPaymentChange(paymentChanges?.[dueOn], day);
   return change === undefined || "followsBill" in change

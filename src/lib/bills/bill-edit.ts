@@ -2,6 +2,7 @@ import { type BillInput, billPartOf } from "@/lib/bills/bill-input";
 import { isPaymentOf } from "@/lib/bills/payment-of";
 import {
   followWrites,
+  keptWrites,
   readsAsWritten,
   replanWrites,
 } from "@/lib/bills/payment-records";
@@ -76,7 +77,8 @@ function withBillEdit(
  * ones too, and its `nextDueOn` moves to the new schedule's first due day
  * from today, for the server to write them from (`writeDueBills`, the one
  * writer of payments). Either way the record of what the user changed says so
- * from today (`followWrites`, `replanWrites`).
+ * from today (`followWrites`, `replanWrites`), and what the payments left as
+ * they were cost (`keptWrites`).
  * Posted payments never change. `undefined` when the Bill is gone.
  */
 export function editBillIn(
@@ -147,7 +149,14 @@ export function editBillIn(
       ...paymentWrites,
       ...(rescheduled
         ? replanWrites(before, transactions, today)
-        : followWrites(before, followers, today)),
+        : {
+            ...followWrites(before, followers, today),
+            ...keptWrites(
+              withBillEdit(before, input, nextDueOn),
+              transactions.filter((tx) => !followers.includes(tx)),
+              today,
+            ),
+          }),
     },
   );
 }

@@ -58,7 +58,7 @@ export function heldPastCaps(
   });
 }
 
-/** The records lowered on `date`. */
+/** The records lowered on `date`, and the Bills with a payment that was. */
 export function loweredGoals(
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,

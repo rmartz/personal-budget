@@ -1,4 +1,5 @@
 import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
+import type { SavingsGoalBill } from "@/lib/firebase/schema/savings-goals/bill-types";
 import {
   type FirebaseBudgetLedgerSavingsGoal,
   FirebaseBudgetLedgerSavingsGoalSchema,
@@ -7,7 +8,6 @@ import {
 } from "@/lib/firebase/schema/savings-goals/firebase";
 import type {
   BudgetLedgerSavingsGoal,
-  SavingsGoalBill,
   SavingsGoalPurchase,
 } from "@/lib/firebase/schema/savings-goals/types";
 

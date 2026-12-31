@@ -179,6 +179,34 @@ describe("editing a Bill with changed payments (#1404)", () => {
     });
   });
 
+  // The Bill's amount becomes January 29's $30, and January 15's stays $60.
+  it("keeps the amount of a payment before the one a varying Bill follows", () => {
+    const data = makeSavedBillData();
+    const tx = firebaseToBudgetLedgerTransaction(
+      "phone_2027-01-29",
+      LEDGER,
+      payments(data)["phone_2027-01-29"],
+    );
+    const edited = paymentEditIn(
+      data,
+      tx,
+      { amount: 30, estimated: null },
+      TODAY,
+    );
+    expect(changes(edited ?? {})).toMatchObject({
+      "2027-01-15": { [TODAY]: { amount: 60, date: "2027-01-15" } },
+      "2027-01-29": { [TODAY]: { amount: 30, date: "2027-01-29" } },
+    });
+  });
+
+  it("records a payment changed before changes were recorded", () => {
+    const data = edit(makeSavedBillData(rent), { date: "2027-01-20" });
+    delete record(data)["paymentChanges"];
+    expect(changes(editBill(data, { ...rent, periodAmount: 30 }))).toEqual({
+      "2027-01-15": { [LATER]: { amount: 60, date: "2027-01-20" } },
+    });
+  });
+
   // $72 is the Bill's amount now, so the payment moves on with it.
   it("says a payment the Bill's amount caught up with follows it", () => {
     const edited = edit(makeSavedBillData(rent), { amount: 72 });

@@ -77,9 +77,9 @@ export interface ProjectionStart {
 
 /** `changes` as the row facts carry them: absent when there are none. */
 export function changesOf({ changes }: ProjectionStart): {
-  projectedChanges?: MonthChanges;
+  projectedChangesCents?: MonthChanges;
 } {
-  return changes.length === 0 ? {} : { projectedChanges: changes };
+  return changes.length === 0 ? {} : { projectedChangesCents: changes };
 }
 
 /** Where a Bill's projection for the month of `date` starts (`monthNeed`). */

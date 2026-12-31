@@ -24,7 +24,7 @@ export interface BillScheduleEdit {
 /** What a hint projects from: `BillRowFacts`' two projected figures. */
 export type HintProjection = Pick<
   BillRowFacts,
-  "projectedChanges" | "projectedFromAmount"
+  "projectedChangesCents" | "projectedFromAmount"
 >;
 
 /** What an edited Bill projects from, for a schedule and amount. */

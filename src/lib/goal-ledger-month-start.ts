@@ -16,10 +16,11 @@ import { goalBeforeChange, mayGiveBackOn } from "@/lib/goal-settings";
  * Follows, month by month as the replay runs, how much of what each Bill held
  * when the month began it still has (#1354), in `held`: everything collected
  * for earlier months and not spent before it, an opening taken or money
- * earmarked during it added, and what a lower amount gave back taken off. The
+ * earmarked during it added, and what a lower amount or payment gave back
+ * taken off. The
  * month's own payments and collections, and money collected ahead for it,
  * stay out, so its other deposits never change the figure. Earmarks
- * (`fundEarmarks`) and lower amounts (`settleBillChange`) write to `held` themselves.
+ * (`fundEarmarks`) and changes (`settleBillChange`) write to `held` themselves.
  * A Bill's allowances (`cadenceAllowance`) and its row's figures both start
  * from it. Working it back from what a Bill holds at the end can't tell a
  * deposit's money given back from money held before (#1358).
