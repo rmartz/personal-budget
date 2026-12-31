@@ -89,6 +89,7 @@ describe("EditLedgerTransactionDialog", () => {
       date: "2027-01-15",
       description: "Phone",
       notes: "",
+      shownAmount: 60,
     });
   });
 
