@@ -18,8 +18,12 @@ function renderDialog(props: Partial<Parameters<typeof BudgetDialog>[0]> = {}) {
   return onSubmit;
 }
 
-const fill = (label: string, value: string) =>
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+/** Changes a field and leaves it, as an amount shows its cents only then. */
+function fill(label: string, value: string) {
+  const field = screen.getByLabelText(label);
+  fireEvent.change(field, { target: { value } });
+  fireEvent.blur(field);
+}
 
 const press = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
@@ -75,12 +79,21 @@ describe("BudgetDialog — a new one longer than a month (#1392)", () => {
   it("keeps the monthly amount when its period changes", () => {
     renderDialog();
     enter("year");
-    fireEvent.blur(screen.getByLabelText(COPY.amountLabels.year));
     fill(COPY.repeatLabel, "threeMonths");
     expect(
       screen.getByLabelText<HTMLInputElement>(COPY.amountLabels.threeMonths)
         .value,
     ).toBe("250.00");
+  });
+  it("doesn't add up rounding as its period changes back and forth", () => {
+    const onSubmit = renderDialog();
+    enter("year");
+    fill(COPY.repeatLabel, "month");
+    fill(COPY.repeatLabel, "year");
+    press(COPY.createButton);
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ longerPeriod: { amount: 1000, months: 12 } }),
+    );
   });
 });
 
@@ -131,9 +144,16 @@ describe("BudgetDialog — editing one longer than a month (#1392)", () => {
   it("works out a newly typed amount, not the one saved", () => {
     renderDialog({ budget: yearly });
     fill(COPY.amountLabels.year, "1500");
-    fireEvent.blur(screen.getByLabelText(COPY.amountLabels.year));
     fill(COPY.repeatLabel, "threeMonths");
     expect(amountShown("threeMonths")).toBe("375.00");
+  });
+
+  it("brings the saved amount back after one typed for another choice", () => {
+    renderDialog({ budget: yearly });
+    fill(COPY.repeatLabel, "week");
+    fill(COPY.amountLabels.week, "20");
+    fill(COPY.repeatLabel, "year");
+    expect(amountShown("year")).toBe("1,000.00");
   });
 
   it("asks for the amount of a weekly Budget again by the year", () => {

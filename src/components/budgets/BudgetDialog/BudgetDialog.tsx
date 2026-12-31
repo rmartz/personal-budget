@@ -171,7 +171,10 @@ export function BudgetDialog({
             }
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
-              change({ amount: amountForRepeat(form.entered, repeat), repeat });
+              change({
+                amount: amountForRepeat(budget, form.entered, repeat),
+                repeat,
+              });
             }}
             onAmountChange={(amount) => {
               change({ amount, entered: { amount, repeat: form.repeat } });

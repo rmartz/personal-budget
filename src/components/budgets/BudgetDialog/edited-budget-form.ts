@@ -1,4 +1,7 @@
-/** What the Budget dialog's form opens with, new or for a budget edited. */
+/**
+ * What the Budget dialog's form opens with, new or for a budget edited, and
+ * its amount as "Repeats" changes.
+ */
 import {
   type BudgetForm,
   type EnteredAmount,
@@ -43,22 +46,20 @@ function monthsOf(repeat: BudgetRepeat): number | undefined {
 }
 
 /**
- * The amount the form shows for `repeat`, from the one last entered, typed or
- * the budget's own: that one, as it was, for the choice it was entered for.
- * Between a month and longer it is worked out, at the same monthly amount
- * (#1392). Otherwise blank, to be asked for again: an amount for a month would
- * be far too much for a week.
+ * `entered` for `repeat`: as it was for the choice it was entered for, and
+ * between a month and longer worked out at the same monthly amount (#1392).
+ * Otherwise undefined: an amount for a month would be far too much for a week.
  */
-export function amountForRepeat(
+function amountFor(
   entered: EnteredAmount,
   repeat: BudgetRepeat,
-): string {
+): string | undefined {
   if (entered.repeat === repeat) return entered.amount;
   const amount = amountFromText(entered.amount);
   const from = monthsOf(entered.repeat);
   const to = monthsOf(repeat);
   return amount === undefined || from === undefined || to === undefined
-    ? ""
+    ? undefined
     : textFromAmount(amountOverMonths({ amount, months: from }, to));
 }
 
@@ -75,6 +76,22 @@ function enteredAmountOf(budget: EditedBudget | undefined): EnteredAmount {
     ),
     repeat,
   };
+}
+
+/**
+ * The amount the form shows once `repeat` is chosen: from the one last
+ * entered, else from the budget's own, else blank to be asked for.
+ */
+export function amountForRepeat(
+  budget: EditedBudget | undefined,
+  entered: EnteredAmount,
+  repeat: BudgetRepeat,
+): string {
+  return (
+    amountFor(entered, repeat) ??
+    amountFor(enteredAmountOf(budget), repeat) ??
+    ""
+  );
 }
 
 /** The form for a new budget, or for editing `budget` on `today`. */
