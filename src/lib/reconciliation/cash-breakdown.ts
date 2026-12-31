@@ -32,19 +32,27 @@ export interface CashBreakdown {
   freeCash: number;
   ledgerCash: number;
   /**
-   * What is left: the cash no Ledger holds, all of it unallocated unless some
-   * is scheduled for them (`scheduled`), or the cash gap as a positive amount when
-   * the rows above need more than there is. Zero is unallocated.
+   * The Ledgers' money not invested (#1368), which comes out of the remainder.
+   * Absent when there is none.
+   */
+  notInvested?: number;
+  /**
+   * What is left: the cash the Ledgers don't hold as cash, all of it
+   * `unallocated` unless some is `scheduled` or `notInvested`, or the cash
+   * gap as a positive amount when the rows above need more than there is. Zero
+   * is unallocated.
    */
   remainder: { amount: number; kind: "gap" | "unallocated" };
   /**
-   * What is scheduled for the Ledgers (#1359) and what it leaves of the
-   * remainder: `unallocated`, never below zero, and the part of it the
-   * cash doesn't cover. Absent when nothing is scheduled.
+   * What is scheduled for the Ledgers (#1359), which comes out of the
+   * remainder, and the part of it the cash doesn't cover. Absent when
+   * nothing is scheduled.
    */
-  scheduled?: { amount: number; notCovered: number; unallocated: number };
+  scheduled?: { amount: number; notCovered: number };
   /** Absent when there is no trade. */
   trade?: { amount: number; kind: "buy" | "sell" };
+  /** What of the remainder is unallocated: never below zero, zero in a gap. */
+  unallocated: number;
 }
 
 /**
@@ -55,7 +63,8 @@ export interface CashBreakdown {
  * The long-term target is never below its minimum (floats plus ledger cash),
  * and the cash no Ledger holds is what it holds beyond that minimum, so the
  * floats are `tierTargets.longTerm − outsideLedgers − ledgerCash`. That cash is
- * `unallocatedCash` plus what of the scheduled deposits it covers (#1359). The
+ * `unallocatedCash` plus the Ledgers' money not invested (#1368) and what of
+ * the scheduled deposits it covers (#1359). The
  * remainder is then that cash when there is no gap and `cashGap` when there is
  * one.
  */
@@ -74,8 +83,10 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
   const ledgerCash = dollarsToWholeCents(result.ledgerCash);
   const scheduled = result.scheduledDeposits;
   const unallocated = dollarsToWholeCents(result.unallocatedCash);
+  const notInvested = dollarsToWholeCents(result.trade?.notInvested ?? 0);
   const outsideLedgers =
     unallocated +
+    notInvested +
     (scheduled === undefined
       ? 0
       : dollarsToWholeCents(scheduled.amount) -
@@ -104,18 +115,18 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
     }),
     freeCash: freeCash / 100,
     ledgerCash: ledgerCash / 100,
+    ...(notInvested > 0 && { notInvested: notInvested / 100 }),
     remainder: {
       amount: Math.abs(remainder) / 100,
       kind: remainder < 0 ? "gap" : "unallocated",
     },
-    ...(scheduled !== undefined && {
-      scheduled: { ...scheduled, unallocated: unallocated / 100 },
-    }),
+    ...(scheduled !== undefined && { scheduled }),
     ...(trade !== 0 && {
       trade: {
         amount: Math.abs(trade) / 100,
         kind: trade > 0 ? "buy" : "sell",
       },
     }),
+    unallocated: unallocated / 100,
   };
 }

@@ -49,8 +49,8 @@ export interface TradeBreakdown {
   amount: number;
   /**
    * How far investments are behind the ledgers' invested balances once the
-   * ledgers' own trades are made; zero when not behind. Absent on months
-   * closed before #709.
+   * ledgers' own trades are made; zero when not behind. Since #1368 it leaves
+   * out `saleAlreadyInCash`. Absent on months closed before #709.
    */
   behind?: number;
   /** Cash missing before any trade. */
@@ -64,9 +64,21 @@ export interface TradeBreakdown {
    * investment portions: ahead (+) or behind (−) before this month's trades.
    */
   margin: number;
+  /**
+   * What the Ledgers count as invested that the holdings still aren't worth
+   * after the trade, as far as the cash left goes (#1368): kept out of
+   * `unallocatedCash`. Absent when none, and on months closed before it.
+   */
+  notInvested?: number;
   posture: Posture;
   /** The rule that decided the trade. */
   rule: TradeRule;
+  /**
+   * How much of the sale the Ledgers call for was left out as already in cash,
+   * because investments were behind by at least as much (#1368). Absent
+   * when none, and on months closed before it, whose sale wasn't lowered.
+   */
+  saleAlreadyInCash?: number;
   /**
    * What is scheduled for the Ledgers (#1359), only when it lowered the buy
    * (`rule` is then "cashShortfall").

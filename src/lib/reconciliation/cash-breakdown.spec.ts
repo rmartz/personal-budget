@@ -284,6 +284,18 @@ describe("cashBreakdown", () => {
     );
   });
 
+  it("takes the Ledger money not invested out of the remainder (#1368)", () => {
+    // $200 of the holdings' $300 is gone, and the Ledgers buy $200 more.
+    const breakdown = cashBreakdown(
+      resultOf({ holdingBalances: { bonds: 50, stocks: 50 } }),
+    );
+    expect(breakdown).toMatchObject({
+      notInvested: 200,
+      remainder: { amount: 4100 },
+      unallocated: 3900,
+    });
+  });
+
   it("matches the result's own figures when they carry float dust", () => {
     // $110.47 in the accounts, $70.05 of targets and $0.30 of ledger cash:
     // $40.12 unallocated, each figure carrying float error.

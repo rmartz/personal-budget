@@ -44,6 +44,13 @@ function leadScheduledSentences({ scheduledToInvest }: TradeBreakdown) {
     : [COPY.leadScheduled({ amount: money(scheduledToInvest) })];
 }
 
+/** The Ledgers' money a posture that doesn't buy it back leaves in cash (#1368). */
+function notInvestedSentences({ notInvested }: TradeBreakdown) {
+  return notInvested === undefined
+    ? []
+    : [COPY.notInvested({ amount: money(notInvested) })];
+}
+
 /**
  * The figures the rule that decided the trade turns on, then the rule and what
  * it leads to.
@@ -81,6 +88,7 @@ function ruleSentences(trade: TradeBreakdown): string[] {
     case "ledgersOnly":
       return [
         ...leadScheduledSentences(trade),
+        ...notInvestedSentences(trade),
         COPY.rule.ledgersOnly[trade.posture](result),
       ];
     // Rules before #709, still explained for the months closed under them.
@@ -114,7 +122,11 @@ function ruleSentences(trade: TradeBreakdown): string[] {
 export function explainTradeRule(trade: TradeBreakdown): string[] {
   return trade.ledgerTarget === undefined
     ? [COPY.noLedgers]
-    : [...alreadyTradedSentences(trade), ...ruleSentences(trade)];
+    : [
+        ...alreadyTradedSentences(trade),
+        ...saleInCashSentences(trade),
+        ...ruleSentences(trade),
+      ];
 }
 
 function alreadyTradedSentences({
@@ -125,6 +137,13 @@ function alreadyTradedSentences({
   if (alreadyInvestedThisMonth < 0)
     return [COPY.alreadySold(money(-alreadyInvestedThisMonth))];
   return [];
+}
+
+/** Why the sale is smaller than the one the Ledgers call for (#1368). */
+function saleInCashSentences({ saleAlreadyInCash }: TradeBreakdown): string[] {
+  return saleAlreadyInCash === undefined
+    ? []
+    : [COPY.saleAlreadyInCash({ amount: money(saleAlreadyInCash) })];
 }
 
 /**
@@ -138,6 +157,7 @@ export function explainTrade(trade: TradeBreakdown): string[] {
     ledgersSentence(ledgerTarget),
     marginSentence(margin),
     ...alreadyTradedSentences(trade),
+    ...saleInCashSentences(trade),
     ...ruleSentences(trade),
   ];
 }
