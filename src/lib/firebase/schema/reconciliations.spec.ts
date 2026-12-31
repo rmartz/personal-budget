@@ -103,11 +103,13 @@ describe("firebaseToReconciliation — Bills marked paid (#1352)", () => {
         paidBillPayments: {
           "phone_2026-11-01": { accountId: "a1", enteredOn: "2026-11-06" },
           "rent_2026-11-01": true,
+          "water_2026-11-01": { accountId: "a1", paidOn: "2026-11-06" },
         },
       }).paidBillPayments,
     ).toEqual({
       "phone_2026-11-01": { accountId: "a1", enteredOn: "2026-11-06" },
       "rent_2026-11-01": true,
+      "water_2026-11-01": { accountId: "a1", paidOn: "2026-11-06" },
     });
   });
 

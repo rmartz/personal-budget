@@ -179,8 +179,8 @@ one it comes to (`longerPeriodInStep`), so the two can't disagree. Picking anoth
 in the form works the amount out again at the same monthly amount, which moves no money.
 
 Which of a Bill's payments Reconcile holds cash for is in
-[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills" and
-"Which Bills count as paid").
+[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills",
+"Which Bills count as paid" and "When a paid Bill's cash is freed").
 
 Each Bill's payments are written ahead, through the end of next month
 (`billHorizon`, the latest month Reconcile opens), by `writeDueBills`

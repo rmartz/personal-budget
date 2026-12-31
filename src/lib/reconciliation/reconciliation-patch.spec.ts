@@ -119,6 +119,12 @@ describe("paidBillPayments (#1352)", () => {
       { accountId: "checking", enteredOn: "2026-12-06" },
       true,
     ],
+    [
+      "marks one paid on a day (#1384)",
+      { accountId: "checking", paidOn: "2026-12-10" },
+      true,
+    ],
+    ["refuses a paid day without its account", { paidOn: "2026-12-10" }, false],
     ["refuses not paid without its balance", false, false],
     ["takes a mark away with null", null, true],
     ["refuses anything else", 1, false],

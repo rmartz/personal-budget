@@ -82,11 +82,12 @@ Good to know:
   Water Bills. A Ledger's page lists its Bills on their own tab
   (`/ledgers/[id]?tab=bills`). The app writes their payments on its first server
   read. On `/reconcile` Thrift Checking holds the month's Rent and Pursue
-  Checking the rest of its Bills, until each counts as Paid: dated before the day
-  that account's balance was entered (the sample enters Pursue Checking's on the
-  1st). Older closed months have only their old
-  monthly bills, so `/reconcile` shows them closed with no result. To see the
-  load error, on `/bills` make `window.fetch` reject URLs containing
+  Checking the rest of its Bills. Each is held unless it is dated before the
+  day that account's balance was entered (the sample enters Pursue Checking's on
+  the 1st), or it is checked as Paid and that balance was entered or confirmed
+  that day or later. Older closed months have only their old monthly bills, so
+  `/reconcile` shows them closed with no result. To see the load error, on
+  `/bills` make `window.fetch` reject URLs containing
   `/api/bills`, click a Bill and wait about 10 seconds for the retries.
 - **To make Reconcile's pick of Primary change with a Bill's amount,** leave
   Primary unchosen. On `/bills` add two monthly varying Bills to Home, paid from
@@ -106,6 +107,15 @@ Good to know:
   `/reconcile` open across it. To enter the same amount again, press its digits as
   separate keys: a browser tool that types the whole number at once changes
   nothing.
+- **To see a balance go out of date,** reset and, on any day after the 1st, enter
+  Thrift Checking 3,000, Alley Savings 20,000, 0 for the Store Card, Bonds 4,450
+  and US Stocks 7,200, so that unallocated cash shows. Leave Pursue Checking,
+  whose balance the sample entered on the 1st, and check Paid on every Bill it
+  holds. Unallocated cash stays as it was, and still does when you enter Pursue
+  Checking's balance less those Bills. **Still correct today** frees their cash
+  instead. Check every one: a new balance also counts each Bill dated before
+  today as Paid, so one left unchecked frees its cash too. To try a balance
+  entered the same day, add a Bill due today or later.
 - **To see Reconcile ask for a paid Bill's actual amount,** reset and press
   **Still correct today** beside Pursue Checking: Electric Bill, dated the 20th,
   then counts as Paid at its estimate once the 20th has passed. Before that, check
