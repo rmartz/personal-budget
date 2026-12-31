@@ -8,7 +8,6 @@ import { twiceMonthlyCadence, weeksCadence } from "@/lib/budgets/budget-repeat";
 import { shiftIsoMonth } from "@/lib/dates";
 import {
   compare,
-  type Figures,
   isMore,
   isSame,
   lowered,
@@ -23,21 +22,11 @@ import {
   addDays,
   beginsOn,
   type History,
+  isPutBack,
   withChanges,
 } from "@/lib/goal-ledger-funding-tests/random-histories";
 import { periodContaining } from "@/lib/schedule";
 import { proratedSetAsideCents } from "@/lib/schedule/funding";
-
-/** Breaks "lowering" if it adds to what is left, or takes more than the cut. */
-const lowersWrongly =
-  ({ lower, now }: History) =>
-  (before: Figures, after: Figures) =>
-    isMore(after.left, before.left) ||
-    isMore(before.left - (now.amount - lower), after.left) ||
-    // Money the old amount paid for never turns into spending ahead.
-    (before.left >= 0 && isMore(0, after.left)) ||
-    // Spending ahead stays as it was.
-    (before.left < 0 && !isSame(before.left, after.left));
 
 const putBack = (history: History, extra: Scenario["deposits"] = []) => {
   const { changesOn, now } = history;
@@ -60,6 +49,7 @@ const AFTER = [0, 1, 7, 14, 20, 28, 35, 62] as const;
 export const AMOUNT_RULES: Record<string, Rule> = {
   "a raise changes nothing until a deposit": (history) => {
     const { base, changesOn, now } = history;
+    if (isPutBack(history)) return undefined;
     const raised = { ...now, amount: now.amount + 40 };
     return compare(
       history,
@@ -68,41 +58,6 @@ export const AMOUNT_RULES: Record<string, Rule> = {
       AFTER,
       (before, after) =>
         !isSame(before.left, after.left) || !isSame(before.held, after.held),
-    );
-  },
-  "lowering never adds to what is left, takes at most the cut, and leaves spending ahead alone":
-    (history) => {
-      const { base, changesOn } = history;
-      const change = withChanges(history, [changesOn, lowered(history)]);
-      return compare(history, base, change, [0], lowersWrongly(history));
-    },
-  "the same when its cap is removed that day": (history) => {
-    const { changesOn, now } = history;
-    const uncapped = { ...now, cap: undefined };
-    return compare(
-      history,
-      withChanges(history, [changesOn, uncapped]),
-      withChanges(history, [changesOn, lowered(history, uncapped)]),
-      [0],
-      lowersWrongly(history),
-    );
-  },
-  "lowering and putting back adds nothing in the period it happens in": (
-    history,
-  ) => {
-    const { changed, without } = putBack(history);
-    // Later, a short Budget that kept its money for smaller periods may have
-    // more than one that already used it.
-    const days = [1, 2, 3, 4, 5, 6];
-    const next = days.findIndex((day) =>
-      beginsOn(history.now, addDays(history.changesOn, day)),
-    );
-    return compare(
-      history,
-      without,
-      changed,
-      next === -1 ? days : days.slice(0, Math.max(1, next)),
-      (before, after) => isMore(after.left, before.left),
     );
   },
   "lowering, putting back and funding in full matches never changing, except that a period that ended in between keeps the lower amount":

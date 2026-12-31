@@ -89,12 +89,51 @@ describe("computeLedgerGoalFunding — a lower carryover cap (#1398)", () => {
         ["2027-03-25", { amount: 10, cap: 0 }],
       ],
     };
-    // March gives back $15 at once. The $50 carried over leaves on April 1.
     expect(figuresOn("2027-03-25", lowered)).toMatchObject({
       carriedOver: 50,
-      left: 60,
+      left: 75,
     });
     expect(figuresOn("2027-04-01", lowered).carriedOver).toBe(0);
+  });
+
+  it("applies once a move to other days begins a week", () => {
+    const mondays = weeksCadence(1, CREATED, CREATED);
+    const thursdays = weeksCadence(1, "2027-01-14", "2027-01-15");
+    const moved: Scenario = {
+      changes: [
+        ["2027-01-12", { amount: 100, cadence: mondays, cap: 0 }],
+        ["2027-01-15", { amount: 100, cadence: thursdays, cap: 0 }],
+      ],
+      first: { amount: 100, cadence: mondays },
+    };
+    const unmoved = { ...moved, changes: moved.changes?.slice(0, 1) };
+    expect(figuresOn("2027-01-14", unmoved).carriedOver).toBe(100);
+    expect(figuresOn("2027-01-15", moved)).toMatchObject({
+      carriedOver: 0,
+      left: 100,
+    });
+  });
+
+  it("waits for the next period when how it repeats changes", () => {
+    const changed: Scenario = {
+      changes: [
+        [
+          "2027-03-10",
+          {
+            amount: 25,
+            cadence: weeksCadence(1, "2027-03-08", "2027-03-10"),
+            cap: 0,
+          },
+        ],
+      ],
+      first: { amount: 25 },
+    };
+    const { left } = figuresOn("2027-03-09", { ...changed, changes: [] });
+    expect(figuresOn("2027-03-14", changed).left).toBe(left);
+    expect(figuresOn("2027-03-15", changed)).toMatchObject({
+      carriedOver: 0,
+      left: 25,
+    });
   });
 
   it("lets a deposit bring back money spent before the cap was lowered", () => {

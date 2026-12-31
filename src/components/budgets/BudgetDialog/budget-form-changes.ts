@@ -10,8 +10,7 @@ import type { CalendarDay } from "@/lib/dates";
 /**
  * How the typed amount differs from `budget`'s, repeating the same way:
  * another repeat has its own note. A raise on a day the Budget was created or
- * already changed gets none, since that day's changes take effect together:
- * one that undoes a cut that day gives back what the cut took.
+ * already changed gets none, since that day's changes take effect together.
  */
 export function amountChange(
   budget: EditedBudget | undefined,

@@ -82,17 +82,13 @@ describe("editLedgerRecordIn (#1068)", () => {
   });
 
   it("lowers a new budget's cap only from today", () => {
-    expect(
-      fuelAfter({ monthlyAmount: 40, targetAmount: 40 }, [saved]).priorSettings,
-    ).toEqual({
-      [TODAY]: { monthlyAmount: 40, priority: 2, targetAmount: 300 },
+    expect(fuelAfter({ targetAmount: 40 }, [saved]).priorSettings).toEqual({
+      [TODAY]: { monthlyAmount: 60, priority: 2, targetAmount: 300 },
     });
   });
 
   it("lowers a new budget's opening to its lower amount", () => {
-    expect(
-      fuelAfter({ monthlyAmount: 40, targetAmount: 40 }, [saved]).openingAmount,
-    ).toBe(40);
+    expect(fuelAfter({ monthlyAmount: 40 }, [saved]).openingAmount).toBe(40);
   });
 
   it("leaves what the opening didn't take free", () => {

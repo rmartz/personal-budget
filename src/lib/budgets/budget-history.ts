@@ -38,7 +38,6 @@ export function settingsLowered(
 ): LoweredSettings {
   const { monthlyAmount, targetAmount } = edit;
   return {
-    // Setting a cap on a budget with none lowers it from no limit.
     ...(amountOf(budget) === undefined &&
     typeof targetAmount === "number" &&
     targetAmount >= 0 &&

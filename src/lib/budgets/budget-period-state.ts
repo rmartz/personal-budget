@@ -4,7 +4,10 @@ import {
   replaceCents,
 } from "@/lib/budgets/budget-months";
 import { currentPeriod, type PeriodMoney } from "@/lib/budgets/period-money";
-import { aheadCents } from "@/lib/budgets/period-money-fill";
+import {
+  aheadCents,
+  nextMonthNeedCents,
+} from "@/lib/budgets/period-money-fill";
 import type { Holding } from "@/lib/budgets/period-money-own";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { GoalBalances } from "@/lib/goal-ledger-recipients";
@@ -17,9 +20,7 @@ export type BudgetPeriods = Map<string, PeriodMoney>;
 export interface PeriodState {
   balances: GoalBalances;
   /**
-   * What each collected by month, for the figures. A lower amount brings the
-   * current month's total down for a monthly Budget; for a faster one it still
-   * counts what was given back.
+   * What each collected by month, for the figures.
    */
   forMonth: BudgetMonthCollections;
   periods: BudgetPeriods;
@@ -43,7 +44,7 @@ export function holdingOf(
 }
 
 /**
- * Notes what next month was given and, for a monthly Budget, this one: with
+ * Notes what next month was given, what is for months after it, and, for a monthly Budget, this one: with
  * what it spent earlier in the month, if it repeated another way until then.
  */
 export function noteMonths(
@@ -55,7 +56,12 @@ export function noteMonths(
   if (money === undefined) return;
   const month = calendarDayMonth(date);
   const next = shiftIsoMonth(month, 1);
-  replaceCents(forMonth, goalId, next, aheadCents(money, date));
+  const ahead = aheadCents(money, date);
+  // What next month doesn't need, after a lower amount, is for later ones.
+  const forNext =
+    ahead > 0 ? Math.min(ahead, nextMonthNeedCents(money, date)) : 0;
+  replaceCents(forMonth, goalId, next, forNext);
+  replaceCents(forMonth, goalId, shiftIsoMonth(month, 2), ahead - forNext);
   if (money.cadence !== MONTHLY) return;
   const spentBefore =
     money.spentBefore - (spentAtMonthStart.get(goalId) ?? money.spentBefore);

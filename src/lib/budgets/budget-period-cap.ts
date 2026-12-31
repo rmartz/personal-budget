@@ -10,11 +10,7 @@ import {
   type PeriodMoney,
 } from "@/lib/budgets/period-money";
 import { fillPeriods, periodRooms } from "@/lib/budgets/period-money-fill";
-import {
-  type CalendarDay,
-  calendarDayFromNumber,
-  calendarDayNumber,
-} from "@/lib/dates";
+import { type CalendarDay, dayBefore } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import type { GoalBalances } from "@/lib/goal-ledger-recipients";
 import { goalSettingsOn } from "@/lib/goal-settings";
@@ -47,11 +43,7 @@ export function updateCap(
   date: CalendarDay,
   begunOn?: CalendarDay,
 ) {
-  if (begunOn !== undefined)
-    money.cap = capSetOn(
-      goal,
-      calendarDayFromNumber(calendarDayNumber(begunOn) - 1),
-    );
+  if (begunOn !== undefined) money.cap = capSetOn(goal, dayBefore(begunOn));
   money.cap = Math.max(money.cap, capSetOn(goal, date));
 }
 
@@ -91,7 +83,10 @@ export function keepPastCap(
   if (money === undefined || money.cadence === MONTHLY) return;
   const { held, spent } = holdingOf(goalId, balances);
   // Its own leftover never pays for a raise: only money coming in does.
-  const paidFor = { ...money, amount: money.paidAmount };
+  const paidFor = {
+    ...money,
+    amount: Math.min(money.amount, money.paidAmount),
+  };
   const pastCap = () => held - periodHeadroomCents(money, spent) - money.cap;
   const canKeep = () => Math.min(pastCap(), periodRooms(paidFor, date, 0).now);
   // Filling a period that has spent ahead frees money carried over, which can

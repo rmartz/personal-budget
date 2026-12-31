@@ -315,7 +315,7 @@ describe("BudgetDialog — editing how it repeats (#1307)", () => {
 });
 
 describe("BudgetDialog — what an edit does to the money (#1376)", () => {
-  it("says a lower amount goes back to the Ledger", () => {
+  it("says a lower amount leaves what the Budget has", () => {
     renderDialog({ budget: weekly });
     fill(COPY.amountLabels.week, "60");
     expect(screen.getByText(COPY.amountChanged.lowered)).toBeDefined();

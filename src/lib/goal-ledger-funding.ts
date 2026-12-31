@@ -201,6 +201,14 @@ export function computeLedgerGoalFunding(
       }
     };
     startBudgetDay(collected, goals, day.date, balances);
+    // Money past a cap as a period begins leaves by the amount from before a
+    // change today, so putting the amount back changes nothing.
+    releasePastCaps(
+      goals.filter(
+        ({ id, priorSettings }) =>
+          priorSettings?.[day.date] !== undefined && collected.periods.has(id),
+      ),
+    );
     // A record lowered today starts the day, and spends, as it stood before.
     for (const goal of loweredGoals(goals, day.date)) {
       const before = goalBeforeChange(goal, day.date);
@@ -208,7 +216,7 @@ export function computeLedgerGoalFunding(
       for (const { cents } of takeSpendingBeforeChange(day, goal.id))
         spend(day.date, goal.id, cents);
     }
-    changeBudgets(collected, goals, day.date, balances, release);
+    changeBudgets(collected, goals, day.date, balances);
     monthStart.startDay(day.date);
     releasePastCaps(goals);
     // The goals created later than part `part` of the day take no share of it.

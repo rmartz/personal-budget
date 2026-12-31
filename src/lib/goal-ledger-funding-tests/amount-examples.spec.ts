@@ -68,22 +68,8 @@ describe("computeLedgerGoalFunding — the documented examples (#1376)", () => {
     const before = figuresOn("2027-01-13", { ...lowered, changes: [] });
     const after = figuresOn("2027-01-13", lowered);
     expect(before.left).toBe(120);
-    expect(after).toMatchObject({ carriedOver: 100, left: 100 });
-    // $20 of this week, $40 of each of two later ones, $32.84 of the buffer.
-    expect(before.held - after.held).toBeCloseTo(132.84, 2);
-  });
-
-  it("gives back no more than it holds", () => {
-    const lowered: Scenario = {
-      changes: [["2027-01-06", weekly(60)]],
-      first: weekly(100),
-      spending: [["2027-01-05", 480]],
-    };
-    expect(figuresOn("2027-01-06", lowered)).toMatchObject({
-      held: 0,
-      left: -380,
-      rent: 2.16,
-    });
+    expect(after).toEqual(before);
+    expect(figuresOn("2027-01-18", lowered).left).toBe(180);
   });
 
   it("counts spending since the new start in a week a move begins", () => {
@@ -145,7 +131,7 @@ describe("computeLedgerGoalFunding — the documented examples (#1376)", () => {
         spending: amount < 100 ? [[CREATED, 90]] : [],
       });
     expect(changedOn("2027-01-04", 60)).toMatchObject({ left: -30, rent: 0 });
-    expect(changedOn("2027-01-05", 60).left).toBe(0);
+    expect(changedOn("2027-01-05", 60).left).toBe(10);
     expect(changedOn("2027-01-04", 140).left).toBe(140);
     expect(changedOn("2027-01-05", 140).left).toBe(100);
   });

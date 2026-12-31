@@ -3,15 +3,24 @@
 import { BUDGET_LIST_ITEM_COPY as COPY } from "@/components/budgets/BudgetListItem/BudgetListItem.copy";
 import type { BudgetFigures } from "@/lib/budgets/budget-figures";
 import { budgetRepeatOf } from "@/lib/budgets/budget-repeat";
-import { dayAfter, formatCalendarDayNoYear } from "@/lib/dates";
+import {
+  dayAfter,
+  firstCalendarDayOfMonth,
+  formatCalendarDayNoYear,
+  shiftIsoMonth,
+} from "@/lib/dates";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { formatCurrency } from "@/lib/formatters";
 
 const NOTE = "text-xs text-muted-foreground @3xl:whitespace-nowrap";
 
 export interface BudgetRowAvailableProps {
-  budget: Pick<FundedBudget, "cadence" | "period" | "periodAmount">;
+  budget: Pick<
+    FundedBudget,
+    "cadence" | "period" | "periodAmount" | "targetAmount"
+  >;
   figures: BudgetFigures;
+  month: string;
 }
 
 /**
@@ -20,16 +29,20 @@ export interface BudgetRowAvailableProps {
  * it comes off, never as a warning.
  */
 export function BudgetRowAvailable({
-  budget: { cadence, period, periodAmount = 0 },
+  budget: { cadence, period, periodAmount = 0, targetAmount = Infinity },
   figures,
+  month,
 }: BudgetRowAvailableProps) {
   const isWeekly = budgetRepeatOf(cadence) === "week";
   const isAhead = period !== undefined && figures.spentAheadAmount > 0;
   const amount = formatCurrency(
     isAhead ? figures.spentAheadAmount : figures.availableAmount,
   );
-  const nextOn =
-    period === undefined ? "" : formatCalendarDayNoYear(dayAfter(period.end));
+  const nextOn = formatCalendarDayNoYear(
+    period === undefined
+      ? firstCalendarDayOfMonth(shiftIsoMonth(month, 1))
+      : dayAfter(period.end),
+  );
   return (
     <div className="flex flex-col items-end gap-1">
       <span className="@3xl:whitespace-nowrap">
@@ -61,6 +74,10 @@ export function BudgetRowAvailable({
             amount: formatCurrency(figures.carriedOverAmount),
           })}
         </span>
+      )}
+      {/* A cap that was lowered waits for the next period (#1398). */}
+      {figures.carriedOverAmount > targetAmount && (
+        <span className={NOTE}>{COPY.capAppliesOn({ day: nextOn })}</span>
       )}
     </div>
   );

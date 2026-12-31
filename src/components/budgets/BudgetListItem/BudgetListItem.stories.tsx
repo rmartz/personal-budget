@@ -111,6 +111,11 @@ const weekly: FundedBudget = {
 
 export const Weekly: Story = { args: { budget: weekly } };
 
+/** Its cap was lowered below what it carried over, so it waits (#1398). */
+export const WeeklyCapWaiting: Story = {
+  args: { budget: { ...weekly, targetAmount: 20 } },
+};
+
 /** Spending past the week comes off the next one, never a warning. */
 export const WeeklySpentAhead: Story = {
   args: {

@@ -100,17 +100,15 @@ export function startBudgetDay(
 
 /**
  * Applies the changes made to budgets on `date`, once the day has started
- * (`startBudgetDay`), and gives back what a lower amount no longer needs
- * (#1376): `release` takes it off the budget's funding.
+ * (`startBudgetDay`). None gives money back (#1376).
  */
 export function changeBudgets(
   collected: CollectedCents,
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
   balances: GoalBalances,
-  release: (goalId: string, cents: number) => void,
 ) {
-  changePeriods(goals, date, { ...collected, balances }, release);
+  changePeriods(goals, date, { ...collected, balances });
 }
 
 function startBudgetMonth(

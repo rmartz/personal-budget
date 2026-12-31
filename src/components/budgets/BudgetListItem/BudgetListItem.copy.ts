@@ -1,4 +1,6 @@
 export const BUDGET_LIST_ITEM_COPY = {
+  /** When it carried over more than its cap, which was lowered (#1398). */
+  capAppliesOn: ({ day }: { day: string }) => `Carryover cap applies on ${day}`,
   capLabel: (cap: string) => `Carryover cap ${cap}`,
   capValueText: (percent: number, cap: string) =>
     `${percent.toString()}% of its ${cap} carryover cap`,

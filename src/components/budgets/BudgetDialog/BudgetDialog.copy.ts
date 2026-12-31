@@ -18,7 +18,8 @@ const fiveWeekMonths = ({ amount }: { amount: string }) =>
 export const BUDGET_DIALOG_COPY = {
   /** What saving another amount does to the money (#1376). */
   amountChanged: {
-    lowered: "What this Budget no longer needs goes back to the Ledger.",
+    lowered:
+      "This Budget keeps what it has and adds less the next time it repeats.",
     raised:
       "What is left to spend goes up only with money that comes in today or later.",
   },
@@ -35,7 +36,7 @@ export const BUDGET_DIALOG_COPY = {
   capInvalid: "Enter zero or more, or leave it blank for no cap.",
   capLabel: "Carryover cap",
   capLowered:
-    "Applies the next time this Budget repeats. Carried-over money above this cap then goes back to the Ledger if this Budget doesn't need it.",
+    "Carried-over money above this cap that this Budget doesn't need goes back to the Ledger the next time it repeats.",
   createButton: "Create budget",
   dayOfMonthInvalid: "Enter a day of the month, 1 to 31.",
   /** The 28th to the 31st are all February's last day. */
@@ -60,8 +61,7 @@ export const BUDGET_DIALOG_COPY = {
     `Only ${available} is free, so it starts with that of its ${asked}.`,
   openingUnfunded: (asked: string) =>
     `Nothing is free, so it starts with none of its ${asked}.`,
-  repeatChanged:
-    "Applies from today and gives the Ledger what this Budget no longer needs.",
+  repeatChanged: "Applies from today and keeps what this Budget has left.",
   repeatLabel: "Repeats",
   repeatOptions: {
     month: "Monthly",

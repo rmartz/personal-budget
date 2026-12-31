@@ -129,7 +129,8 @@ what already covered earlier spending ahead.
   still hold after the month's last period. The buffer isn't shown as money to spend, unless a
   move uses it to begin a period early.
   The row shows what the Budget holds for later as "kept for later periods" (`keptAmount`): the
-  buffer and the month's later periods, less any spending ahead. That, what
+  buffer and the month's later periods, less any spending ahead. A lower amount can leave money for
+  months after the next (rule 3), which the row shows there too, for a monthly Budget as well. That, what
   is left and what is set aside for next month add up to what the Budget holds, unless it has
   spent past what it keeps too.
 - **What the current period has left** (`periodFigures`) is all the Budget holds, less what is in
@@ -147,13 +148,16 @@ what already covered earlier spending ahead.
   whose cap is set to $50 that day, keeps the $75. On April 1 it carries over $50, so with April's
   $25 it has at most $75. A cap set on a period's first day waits for the period after. A higher cap,
   or none, counts at once, so lowering a cap and putting it back within a period changes nothing.
+  Moving its days can begin a period, which applies a cap lowered before that day. While the cap
+  waits, the Budget's row says when it applies if more than it was carried over.
   `lowered-caps.spec.ts` pins it.
 - **A new one** asks for the current period, the month's later ones and the buffer
   (`budgetOpeningCost`), and its opening counts as its first month's collection.
 - **Changing how it repeats** applies from that day and leaves earlier months alone
   (`priorSettings`). The new periods take what the old ones held, the current one first, up to its
   whole amount, even if that leaves the month's later ones short until a deposit (the owner's choice,
-  #1376). What they don't need goes back to the Ledger.
+  #1376). What is left never goes down, even past the new amount, and the rest is kept for later
+  periods (`restartPeriods`). A lower carryover cap still waits for the next of the new periods.
 - **Moving it to other days** (weeks from Sunday, not Monday) keeps what it had left, spent ahead
   included. Each month's money stays in its month: a move can start a period early, but only with
   money this month already has, or the buffer kept for a month with a period more. If some of
@@ -183,10 +187,13 @@ them is stored:
 
 1. **A Budget's money comes only from deposits**, its opening and what other records give back.
 2. **Each period may use up to its amount,** from money the Budget holds.
-3. **Lowering gives back what the new amount doesn't need,** and never money already spent. It keeps
-   the current period, the month's later ones and the buffer, each at the new amount, what it had
-   already collected for next month, up to what next month needs at the new amount, and what earlier
-   periods left unspent, up to the carryover cap.
+3. **Lowering changes what is added, from the next period on,** and gives nothing back. The amount is
+   what each period adds. The current period keeps what it was given, and a deposit tops it up only
+   if it was given less than the new amount. As the next period begins, each later one is brought
+   down to the new amount, and what they held past it fills periods further on, soonest first
+   (`spreadLowered`), so those months collect less from deposits. What is unspent carries over, and
+   only the carryover cap gives any of it back. Lowering and putting it back within one period
+   changes nothing.
 4. **Raising moves nothing.** Later deposits fill the higher amount, and a deposit that pays part of
    it adds that much at once: $100 a week raised to $140 has $125 after a $25 deposit. Until deposits
    have paid for the raise, undoing it changes nothing, and the Budget's own leftover pays for none
@@ -194,25 +201,25 @@ them is stored:
    for in later ones too, so what is left over past the cap may fill those.
 5. **Spending ahead stays** until a period's own money or a deposit covers it.
 
-Six cases need a rule of their own. Each example is a $100 weekly Budget from Monday, January 4,
-which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pins them:
+Seven cases need a rule of their own. Each example is a $100 weekly Budget from Monday, January 4,
+which opens with $482.16. `amount-examples.spec.ts` and `lowered-amounts.spec.ts` in
+`goal-ledger-funding-tests/` pin them:
 
 - **A late deposit also covers this month's earlier periods, up to the carryover cap.** Raised to
   $140 on January 5, it has $300 left on January 19. A deposit on the 20th adds $40 for each of the
-  three weeks, so $420. With a $50 cap, already full, only the current week gets its $40. Lowered, it
-  fills those weeks only up to the lower amount.
+  three weeks, so $420. With a $50 cap, already full, only the current week gets its $40.
 - **Money past the cap first fills the Budget's own short periods** (`keepPastCap`), never a raise.
   With a $0 cap and no deposits, the $100 unspent on January 31 stays, since February holds only
   $82.16 for its first week. A monthly Budget's covers nothing of its own new month: all of it is
   shared.
 - **A period spends its own amount before money carried over.** With $100 carried over and $80 spent
-  this week, lowering to $60 leaves the $100: the week's own $100 paid for the $80, and the other
-  $20 goes back, with what later weeks no longer need.
-- **It never gives back more than it holds.** After spending $480 in the first week it holds $2.16.
-  Lowering to $60 frees more than that in later weeks, but gives back only the $2.16. The rest is
-  kept for periods further on, so the Budget can take months to catch up. A $400 monthly one that
-  holds $800, spends $900 and is lowered to $100 is $500 spent ahead, with $400 kept for the next four
-  months. Deposits go to other records until those months have used it.
+  this week, $120 is left. Lowering to $60 leaves the $120, and the next week has $180.
+- **A lower amount with a carryover cap gives back only what is past the cap.** Lowered to $60 on
+  January 12 with $200 left, it has $200 that week. The week of the 18th adds $60: $260 with no cap,
+  or $110 with a $50 cap, with the rest first filling its own short weeks.
+- **A monthly Budget keeps what it set aside.** A $400 one that holds February's $400 too and is
+  lowered to $100 in January keeps January's $400. In February it has $100, with $100 set aside for
+  March and $200 kept for April and May, so it collects nothing more until May.
 - **A period that a move begins counts what was spent since its first day.** $100 is spent on
   January 5, $90 on Tuesday the 12th and $30 on the 13th, so $20 is spent ahead. Moved on the 14th
   to weeks from Wednesday, the new week has $100 less the $30: $70.
@@ -227,31 +234,28 @@ More about changes:
 - **Money is spread over the next 12 months at most** (`fillLater`), and the last period holds the rest
   until its month is close. Otherwise a large sum kept at a few cents a month would fill thousands of
   periods. `kept-for-later.spec.ts` pins it.
-- **Spending past a lowered amount leaves $0.00,** not money spent ahead, as far as the old amount
-  paid for it. A deposit on the day it is lowered comes after the change, so it doesn't count as
-  paid by the old amount. What was already spent ahead stays spent ahead, and raising the amount
-  again doesn't clear it.
 - **Spending on the day of the change counts as made before it** (`takeSpendingBeforeChange`), for
-  a lower amount or target and for a new repeat, since changes are stored without a time. This
-  is deliberate: it keeps money already spent from being given back. On the first day of a month or
-  period, money past the carryover cap in force the day before (or a higher one set that day) leaves
-  before that. The cost is that overspending later that day, which the old amount covered, shows as $0.00
-  left and not as spent ahead. Spending recorded after a record was created or a Goal moved away
-  that day still counts as made after the change, since the freed money may already have gone
-  there. For the same reason, lowering a Goal's target by any amount on a day it is overspent holds
-  that day's deposit for it, as if the spending came first, until a later deposit is shared.
+  a Goal's lower target, a lower Bill and a Budget's new repeat, since changes are stored without a
+  time. This is deliberate: it keeps money already spent from being given back. Spending recorded
+  after a record was created or a Goal moved away that day still counts as made after the change,
+  since the freed money may already have gone there. For the same reason, lowering a Goal's target
+  by any amount on a day it is overspent holds that day's deposit for it, as if the spending came
+  first, until a later deposit is shared.
+- **On the first day of a month or period,** money past the carryover cap in force the day before (or
+  a higher one set that day) leaves before a change made that day counts.
 - **A change on the day a Budget is created** isn't a change: it always had the new settings. So a raise
-  counts at once, and with $90 spent, lowering $100 a week to $60 that day leaves $30 spent ahead and
-  gives nothing back. A day later it would leave $0.00.
-- **A new Budget nothing was spent from** is the exception to rule 3: lowering it rewrites it as if it
-  was created that way, when that asks for no more to start with, and the opening money it no longer
-  takes stays free (`editLedgerRecordIn`, `withRepeatRewritten`).
+  counts at once, and with $90 spent, lowering $100 a week to $60 that day leaves $30 spent ahead. A
+  day later it would leave $10.
+- **A new Budget nothing was spent from** is the exception to rule 3: lowering its amount rewrites it
+  as if it was created that way, when that asks for no more to start with, and the opening money it
+  no longer takes stays free (`editLedgerRecordIn`, `withRepeatRewritten`). Its carryover cap waits
+  like any other.
 - **Bills** don't follow this yet: a lower Bill gives back only what is past its cap (#1376,
   #1358).
 
-`goal-ledger-funding-tests/amount-rules.ts`, `amount-rules-caps.ts`, `amount-rules-deposits.ts` and
-`amount-rules-moves.ts` state most of these rules as properties, which `amount-rules.spec.ts` checks over seeded random
-histories. Named examples cover the rest, such as what fills a short period past the cap. Add a
+`goal-ledger-funding-tests/amount-rules.ts` and the `amount-rules-*.ts` files beside it state most of
+these rules as properties, which `amount-rules.spec.ts` checks over seeded random histories.
+Named examples cover the rest, such as what fills a short period past the cap. Add a
 property there for a new rule.
 
 ### Sharing money a record gives back
@@ -270,15 +274,16 @@ that:
 - Changes and closings are stored without a time, so records created that day take none of it, nor
   does a Goal closing that day of what comes back as the day starts.
 
-It covers a lower amount or target, unspent money past a carryover cap as a month or period begins, everything unspent in a record that closes (its opening too), what a Goal
-arriving from another Ledger can't hold, and what one leaves behind.
+It covers a Goal's lower target, unspent money past a carryover cap as a month or period begins,
+everything unspent in a record that closes (its opening too), what a Goal arriving from another
+Ledger can't hold, and what one leaves behind. A Budget's lower amount gives nothing back.
 
 These are deliberate and don't break the rule:
 
 - **Deposits held to match an overspent Goal** stay unassigned until it is repaid (#759).
 - **Unassigned money is never handed out later.** A new Goal takes none of it. A new Budget or
   Bill does take from it when created, and a Goal's "Already saved" is what the user says it holds.
-- **Deleting or lowering a brand-new, unused record** puts things back as if it never existed or
+- **Deleting a brand-new, unused record, or lowering its amount,** puts things back as if it never existed or
   was created that way.
 
 `goal-ledger-funding-tests/period-walk.spec.ts` compares the replay day by day with a plain

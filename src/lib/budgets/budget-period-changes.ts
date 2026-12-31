@@ -10,8 +10,12 @@ import {
   noteMonths,
   type PeriodState,
 } from "@/lib/budgets/budget-period-state";
-import { emptyPeriods, type PeriodMoney } from "@/lib/budgets/period-money";
-import { lowerAmount, restartPeriods } from "@/lib/budgets/period-money-change";
+import {
+  currentPeriod,
+  emptyPeriods,
+  type PeriodMoney,
+} from "@/lib/budgets/period-money";
+import { restartPeriods } from "@/lib/budgets/period-money-change";
 import { fillPeriods } from "@/lib/budgets/period-money-fill";
 import { moveDays } from "@/lib/budgets/period-money-move";
 import type { Holding } from "@/lib/budgets/period-money-own";
@@ -53,35 +57,40 @@ function firstPeriods(
   return money;
 }
 
-/** `money` with the settings of `date`, and what the change gives back. */
+/**
+ * `money` with the settings of `date`. The current period keeps what it was
+ * given, and nothing is given back.
+ */
 function changed(
+  goal: BudgetLedgerSavingsGoal,
   money: PeriodMoney,
   { amount, cadence }: Pick<PeriodMoney, "amount" | "cadence">,
   date: CalendarDay,
   holding: Holding,
-): { money: PeriodMoney; released: number } {
+): PeriodMoney {
   const { every, unit } = money.cadence;
   if (cadence.unit !== unit || cadence.every !== every)
     return restartPeriods(money, { amount, cadence }, date, holding);
-  if (!sameCadence(cadence, money.cadence))
+  if (!sameCadence(cadence, money.cadence)) {
+    const ended = currentPeriod(money);
     moveDays(money, cadence, date, holding);
-  if (amount < money.amount)
-    return { money, released: lowerAmount(money, amount, date, holding) };
-  // A raise moves nothing: later deposits fill the higher amount.
+    // A move can begin a period, from which a lower cap applies.
+    if (currentPeriod(money) !== ended) updateCap(goal, money, date, date);
+  }
+  // Later deposits fill each period to the new amount, higher or lower.
+  if (amount < money.amount) money.isLowered = true;
   money.amount = amount;
-  return { money, released: 0 };
+  return money;
 }
 
 /**
  * Applies what changed on `date` in each Budget's amount or how it repeats
  * (#1376), to periods already brought up to that day (`startPeriods`).
- * `release` takes what one no longer needs off its funding.
  */
 export function changePeriods(
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
   state: PeriodState,
-  release: (goalId: string, cents: number) => void,
 ) {
   for (const goal of goals) {
     if (!isBudget(goal) || isBill(goal)) continue;
@@ -99,9 +108,8 @@ export function changePeriods(
       state.periods.set(goal.id, firstPeriods(goal, settings, date, state));
     else {
       const holding = holdingOf(goal.id, state.balances);
-      const { money, released } = changed(before, settings, date, holding);
+      const money = changed(goal, before, settings, date, holding);
       state.periods.set(goal.id, money);
-      release(goal.id, released);
     }
     noteMonths(goal.id, date, state);
   }

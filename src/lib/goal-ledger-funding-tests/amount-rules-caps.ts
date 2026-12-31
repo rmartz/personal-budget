@@ -4,58 +4,23 @@
  */
 import {
   compare,
-  type Figures,
+  differs,
   isMore,
-  isSame,
   lowered,
   type Rule,
 } from "@/lib/goal-ledger-funding-tests/amount-rules-compare";
-import type { Amount } from "@/lib/goal-ledger-funding-tests/lowered-amounts-fixtures";
+import { eachMove } from "@/lib/goal-ledger-funding-tests/amount-rules-moves";
+import {
+  type Amount,
+  figuresOn,
+} from "@/lib/goal-ledger-funding-tests/lowered-amounts-fixtures";
 import {
   addDays,
+  busy,
+  daysToNext,
   type History,
   withChanges,
 } from "@/lib/goal-ledger-funding-tests/random-histories";
-import { periodContaining } from "@/lib/schedule";
-
-const differs = (before: Figures, after: Figures) =>
-  !isSame(before.left, after.left) ||
-  !isSame(before.held, after.held) ||
-  !isSame(before.ahead, after.ahead) ||
-  !isSame(before.carriedOver, after.carriedOver) ||
-  !isSame(before.rent, after.rent) ||
-  !isSame(before.trip, after.trip);
-
-/** How many days after the change the next period begins. */
-function daysToNext({ changesOn, now: { cadence } }: History): number {
-  let days = 1;
-  for (; days < 32; days += 1) {
-    const day = addDays(changesOn, days);
-    const start =
-      cadence === undefined
-        ? `${day.slice(0, 7)}-01`
-        : periodContaining(cadence, day)?.start;
-    if (start === day) break;
-  }
-  return days;
-}
-
-/** `history` with money in and out on the day of the change and the next. */
-function busy(history: History, each: number): History {
-  const { base, changesOn, now } = history;
-  const next = addDays(changesOn, 1);
-  return {
-    ...history,
-    base: {
-      ...base,
-      deposits: [...base.deposits, [each === 0 ? changesOn : next, 1000]],
-      spending: [
-        ...base.spending,
-        [each === 0 ? next : changesOn, now.amount * 1.2],
-      ],
-    },
-  };
-}
 
 /** The first rule broken by `history`, or by it with money in and out. */
 const forEach =
@@ -103,6 +68,27 @@ export const CAP_RULES: Record<string, Rule> = {
         withChanges(history, [changesOn, capped], [addDays(changesOn, 1), now]),
         [1, next, next + 20],
         differs,
+      );
+    }),
+  "a move that begins a period the day after its cap is lowered applies it":
+    forEach((history, capped) => {
+      const { base, changesOn } = history;
+      if (daysToNext(history) === 1) return undefined;
+      // A deposit can still bring back carried-over money spent before.
+      if (figuresOn(changesOn, base).left < 0) return undefined;
+      const day = addDays(changesOn, 1);
+      return eachMove({ ...history, changesOn: day }, (cadence) =>
+        compare(
+          history,
+          base,
+          withChanges(
+            history,
+            [changesOn, capped],
+            [day, { ...capped, cadence }],
+          ),
+          [1, 2],
+          (_, after) => isMore(after.carriedOver, capped.cap ?? 0),
+        ),
       );
     }),
   "lowering its amount after its cap does what it does alone, until the next period":

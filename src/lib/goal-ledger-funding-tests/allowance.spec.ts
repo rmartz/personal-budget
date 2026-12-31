@@ -203,7 +203,7 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
 
   it("keeps its collections when a lowered cap finds nothing carried over", () => {
     // $60 for January and $40 for February on the 5th; the cap comes down
-    // to $50 on the 10th, but it limits only what carries over (#1156).
+    // to $50 on the 10th. February carries over $40, so nothing leaves.
     const { collected } = computeLedgerGoalFunding(
       [
         {
@@ -215,7 +215,12 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
         },
         roof,
       ],
-      [makeDeposit("2026-01-05", 100)],
+      [
+        makeDeposit("2026-01-05", 100),
+        makeGoalPurchase("movies", "2026-01-20", 20),
+      ],
+      undefined,
+      "2026-02",
     );
     expect(collected).toEqual({
       movies: [
