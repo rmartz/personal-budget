@@ -142,6 +142,28 @@ describe("a Bill lowered before a late payment (#1376)", () => {
   });
 });
 
+describe("a Bill lowered the day it was created (#1376)", () => {
+  // It opens with $400, which pays the $400 due that day.
+  it("collects only for next month once that day's payment is made", () => {
+    const bill = makeBill({
+      cadence: everyMonths("2026-12-10"),
+      createdAt: "2026-12-10",
+      openingAmount: 400,
+      periodAmount: 400,
+    });
+    const { holds } = billOn(
+      "2026-12-12",
+      editBill(bill, "2026-12-10", { periodAmount: 240 }),
+      [
+        makeDeposit("2026-12-01", 3000),
+        payBill("2026-12-10", 400),
+        makeDeposit("2026-12-12", 3000),
+      ],
+    );
+    expect(holds).toBe(240);
+  });
+});
+
 describe("a Bill lowered after its due day moved (#1376)", () => {
   const deposits = Array.from({ length: 25 }, (_, month) =>
     makeDeposit(`${shiftIsoMonth("2025-01", month)}-02`, 1000),

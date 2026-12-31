@@ -112,8 +112,8 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
   pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
   A Bill that made a payment in the month counts as due, whatever its schedule is now.
 - **The cap**: a Bill's is `capCents`, plus what it has spent, what it has collected for next month
-  and what late payments still cost (`beyondCapCents`). The allowance is capped the same way. A Budget's is its own carryover cap, never
-  `capCents`.
+  and what late payments still cost (`beyondCapCents`). The allowance is capped the same way. A
+  Budget's is its own carryover cap, never `capCents`.
 - **Cost**: `periodsStartingIn` remembers each cadence's period starts per month, which the 36-month
   horizon asks for on every allowance and each Budget on every day. Five years of 3,300
   transactions with eight Budgets replay in about 0.35 s when they repeat faster than monthly, and
@@ -275,8 +275,8 @@ it can need less even at a higher amount. The day's payments count as made befor
 Bill lowered on the 1st begins that month with its old cap.
 
 After a payment at the old amount, a weekly or 2-weekly Bill can hold less than one always at the
-new amount, by up to about half a payment at the old amount, because the larger payment used part of its buffer. It
-still covers this month and next, and later months rebuild the buffer.
+new amount, by up to about half a payment at the old amount, because the larger payment used part of
+its buffer. It still covers this month and next, and later months rebuild the buffer.
 
 `goal-ledger-funding-tests/bill-rules.ts` states these rules as properties over seeded random
 histories, and `lowered-bills.spec.ts` has the examples.

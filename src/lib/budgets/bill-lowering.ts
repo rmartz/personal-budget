@@ -22,12 +22,16 @@ import type { GoalBalances } from "@/lib/goal-ledger-recipients";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import { cadenceSince, capCents, projectFunding } from "@/lib/schedule";
 
-/** The anchor of the first schedule a Bill had. */
+/**
+ * The anchor of the first schedule a Bill had. One changed the day it was
+ * created was never its schedule.
+ */
 function firstDueOn(
-  { priorSettings = {} }: BudgetLedgerSavingsGoal,
+  { createdAt, priorSettings = {} }: BudgetLedgerSavingsGoal,
   { cadence }: CadenceInForce,
 ): CalendarDay {
   const [first] = Object.keys(priorSettings)
+    .filter((day) => day !== createdAt)
     .sort()
     .flatMap((day) => priorSettings[day]?.cadence ?? []);
   return (first ?? cadence).anchorOn;

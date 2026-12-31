@@ -123,6 +123,30 @@ export const BILL_RULES: Record<string, BillRule> = {
     );
   },
 
+  "one corrected the day it was created is like one created that way": (
+    history,
+  ) => {
+    const { createdAt = history.today, priority } = history.bill;
+    const bill = lowered(history);
+    const corrected = {
+      ...bill,
+      priorSettings: {
+        ...bill.priorSettings,
+        [createdAt]: {
+          cadence: { anchorOn: createdAt, every: 1, unit: "month" as const },
+          periodAmount: 1000,
+          priority,
+        },
+      },
+    };
+    const transactions = funded(history);
+    return differs(
+      billOn(history.today, corrected, transactions).holds,
+      billOn(history.today, bill, transactions).holds,
+      "holds",
+    );
+  },
+
   "what it held and collected adds up to its funding": (history) => {
     const bill = lowered(history);
     const month = calendarDayMonth(history.today);

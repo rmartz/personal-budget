@@ -154,6 +154,11 @@ export function monthNeed(
   // One moved to a later day keeps the amount it had: a new amount changes
   // only the payments due after the day it is set.
   const costOn = (day: CalendarDay) => {
+    // One made today and not settled yet costs what is stored on it.
+    const today = payments.find(
+      (payment) => payment.dueOn === day && payment.date === date,
+    );
+    if (today !== undefined) return today.cents;
     if (day > date) return periodCents;
     // A change on the day it was created isn't one: it always had the new
     // amount.
