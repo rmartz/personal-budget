@@ -51,8 +51,9 @@ export interface NotInvestedInput {
 /**
  * What the Ledgers count as invested that the holdings still won't be worth
  * after the month's trade (#1368), as far as the cash goes once the Bills
- * due just outside the month and the scheduled deposits have theirs. It is the Ledgers' money, so it isn't unallocated, but
- * nothing is sold, moved or short for it.
+ * due just outside the month and the scheduled deposits have theirs. It is the
+ * Ledgers' money, so it isn't unallocated, but nothing is sold, moved or short
+ * for it.
  */
 export function notInvestedAfter({
   alreadyInvestedThisMonth,
