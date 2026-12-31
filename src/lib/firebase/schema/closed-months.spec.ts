@@ -63,6 +63,21 @@ describe("closedMonthToFirebase", () => {
     expect(firebaseToClosedMonth(stored).outcome.result).toEqual(result);
   });
 
+  it("reads back the Ledger money not invested (#1368)", () => {
+    const result = {
+      ...makeReconciliationResult(),
+      trade: makeTradeBreakdown({ notInvested: 800, saleAlreadyInCash: 200 }),
+    };
+    const closed = makeClosedMonth();
+    const stored = throughRtdb(
+      closedMonthToFirebase({
+        ...closed,
+        outcome: { ...closed.outcome, result },
+      }),
+    );
+    expect(firebaseToClosedMonth(stored).outcome.result).toEqual(result);
+  });
+
   it("reads back a month that closed without a result", () => {
     const closed = makeClosedMonth({
       outcome: {
