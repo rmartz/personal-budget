@@ -100,7 +100,7 @@ export async function clearOwnCache(
     );
   } else if (result.kind === "in-use") {
     console.log(
-      `Kept this worktree's build cache (.next): ${result.reason}. Run this command again to retry.`,
+      `Kept this worktree's build cache (.next): ${result.reason}. To clear it, run this command again when nothing is running there.`,
     );
   } else if (result.kind === "kept") {
     console.log(`Kept this worktree's build cache (.next): ${result.reason}.`);
