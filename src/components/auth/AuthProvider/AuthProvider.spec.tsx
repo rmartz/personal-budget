@@ -8,11 +8,13 @@ const {
   listeners,
   renewServerSessionIfDue,
   restoreClientSession,
+  setSaveOrderUser,
   setUnreadableRecordsUser,
 } = vi.hoisted(() => ({
   listeners: [] as ((user: { uid: string } | null) => void)[],
   renewServerSessionIfDue: vi.fn(),
   restoreClientSession: vi.fn(),
+  setSaveOrderUser: vi.fn(),
   setUnreadableRecordsUser: vi.fn(),
 }));
 
@@ -29,6 +31,7 @@ vi.mock("@/lib/firebase/client", () => ({ getClientAuth: () => ({}) }));
 vi.mock("@/lib/firebase/unreadable-records", () => ({
   setUnreadableRecordsUser,
 }));
+vi.mock("@/lib/save-order", () => ({ setSaveOrderUser }));
 vi.mock("@/services/auth-session", () => ({
   renewServerSessionIfDue,
   restoreClientSession,
@@ -78,6 +81,12 @@ describe("AuthProvider", () => {
     renderProvider();
     await report({ uid: "uid-7" });
     expect(setUnreadableRecordsUser).toHaveBeenCalledWith("uid-7");
+  });
+
+  it("tells the save order who signed in, so none is sent as another", async () => {
+    renderProvider();
+    await report({ uid: "uid-7" });
+    expect(setSaveOrderUser).toHaveBeenLastCalledWith("uid-7");
   });
 
   it("tells the store when there is no user", async () => {

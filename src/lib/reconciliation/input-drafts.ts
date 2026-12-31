@@ -32,7 +32,11 @@ export type SaveStatus = "idle" | "saved" | "saving";
 export type SendPatch = (
   month: string,
   patch: ReconciliationPatch,
-  options: { keepalive: boolean },
+  options: {
+    keepalive: boolean;
+    /** When the edits were stored after all, if they were by its turn. */
+    storedAt?: () => Date | undefined;
+  },
 ) => Promise<Date>;
 
 export interface InputDraftSnapshot {
@@ -45,8 +49,6 @@ export interface InputDraftSnapshot {
   justSaved: Record<string, Record<InputFieldKey, number>>;
   /** Months whose edits the server refused because the month has ended. */
   refusedMonths: ReadonlySet<string>;
-  /** Months with an edit stored since the page opened. */
-  savedMonths: ReadonlySet<string>;
 }
 
 /** A month's drafts with `map` applied to each. */
