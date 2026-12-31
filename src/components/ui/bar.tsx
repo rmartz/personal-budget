@@ -10,13 +10,17 @@ export interface BarProps {
    */
   marker?: number;
   /**
-   * A segment in a neutral grey, darker than the track, right after `value`:
-   * its width as a percentage of the bar, such as a goal's spending ahead of
-   * its funding.
+   * A segment right after `value`, in the colour `owedTone` gives: its width as
+   * a percentage of the bar, such as a goal's spending ahead of its funding.
    */
   owed?: number;
   /**
-   * A segment in the destructive colour, after `value` and `owed`: its width
+   * The colour of `owed`: a neutral grey darker than the track, or a lighter
+   * amber than `overspent`.
+   */
+  owedTone?: "amber" | "neutral";
+  /**
+   * A segment in the amber of warning text, after `value` and `owed`: its width
    * as a percentage of the bar, such as a goal's spending past its target.
    * The segments together fill at most the whole bar.
    */
@@ -39,6 +43,7 @@ export function Bar({
   className,
   marker,
   owed = 0,
+  owedTone = "neutral",
   overspent = 0,
   spent = 0,
   "aria-label": ariaLabel,
@@ -93,7 +98,10 @@ export function Bar({
           data-testid="bar-owed"
           aria-hidden="true"
           className={cn(
-            "h-full rounded-full bg-muted-foreground/60 transition-all min-w-1",
+            "h-full rounded-full transition-all min-w-1",
+            owedTone === "amber"
+              ? "bg-amber-400 dark:bg-amber-200"
+              : "bg-muted-foreground/60",
             clampedValue > 0 && "rounded-l-none border-l-2 border-background",
             overspentWidth > 0 && "rounded-r-none",
           )}
@@ -105,7 +113,7 @@ export function Bar({
           data-testid="bar-overspent"
           aria-hidden="true"
           className={cn(
-            "h-full rounded-full bg-destructive transition-all min-w-1",
+            "h-full rounded-full bg-amber-700 transition-all dark:bg-amber-400 min-w-1",
             clampedValue + owedWidth > 0 &&
               "rounded-l-none border-l-2 border-background",
           )}

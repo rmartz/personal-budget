@@ -14,6 +14,12 @@ function section(hasValue: boolean, hasError = false) {
   );
 }
 
+const summarized = (
+  <AdvancedSection hasError={false} summary="Due Feb 1">
+    <p>Inside</p>
+  </AdvancedSection>
+);
+
 function trigger() {
   return screen.getByRole("button", {
     name: ADVANCED_SECTION_COPY.title,
@@ -47,6 +53,47 @@ describe("AdvancedSection", () => {
     render(section(true));
     fireEvent.click(trigger());
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("stays open once the error is fixed", () => {
+    const { rerender } = render(section(false, true));
+    rerender(section(false));
+    expect(screen.getByText("Inside")).toBeDefined();
+  });
+
+  it("says its summary with its button while collapsed", () => {
+    render(summarized);
+    const described = trigger().getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(described)?.textContent).toBe("Due Feb 1");
+  });
+
+  it("says a note after its summary", () => {
+    render(
+      <AdvancedSection
+        hasError={false}
+        summary="Due Feb 1"
+        summaryNote="Wait to save."
+      >
+        <p>Inside</p>
+      </AdvancedSection>,
+    );
+    const described = trigger().getAttribute("aria-describedby") ?? "";
+    expect(document.getElementById(described)?.textContent).toBe(
+      "Due Feb 1Wait to save.",
+    );
+  });
+
+  it("leaves the summary out while open", () => {
+    render(summarized);
+    fireEvent.click(trigger());
+    expect(screen.queryByText("Due Feb 1")).toBeNull();
+  });
+
+  it("keeps its fields in the page, hidden, under a summary", () => {
+    render(summarized);
+    expect(screen.getByText("Inside").closest("[hidden]")).not.toBeNull();
+    fireEvent.click(trigger());
+    expect(screen.getByText("Inside").closest("[hidden]")).toBeNull();
   });
 
   it("opens and stays open on an error", () => {

@@ -34,6 +34,11 @@ export const OwedAndOverspent: Story = {
   args: { overspent: 33.3, owed: 40, value: 26.7 },
 };
 
+/** As on a Goal: light amber to the target, then the warning amber past it. */
+export const OwedAmberAndOverspent: Story = {
+  args: { overspent: 33.3, owed: 40, owedTone: "amber", value: 26.7 },
+};
+
 export const Spent: Story = {
   args: { spent: 15, value: 40 },
 };

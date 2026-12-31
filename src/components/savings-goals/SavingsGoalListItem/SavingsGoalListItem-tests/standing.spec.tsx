@@ -108,17 +108,24 @@ describe("SavingsGoalListItemView — standing", () => {
 });
 
 describe("SavingsGoalListItemView — over target and spent ahead", () => {
+  const overTargetAheadGoal = makeGoal({
+    fundedAmount: 400,
+    owedAmount: 1100,
+    purchases: [
+      { amount: 1500, date: "2026-03-09", id: "p1", transactionId: "t1" },
+    ],
+    targetAmount: 1000,
+  });
+
+  it("draws its spending ahead of funding in light amber", () => {
+    renderRow(overTargetAheadGoal);
+    expect(
+      progress().getByTestId("bar-owed").classList.contains("bg-amber-400"),
+    ).toBe(true);
+  });
+
   it("labels the goal overspent, in the warning colour", () => {
-    renderRow(
-      makeGoal({
-        fundedAmount: 400,
-        owedAmount: 1100,
-        purchases: [
-          { amount: 1500, date: "2026-03-09", id: "p1", transactionId: "t1" },
-        ],
-        targetAmount: 1000,
-      }),
-    );
+    renderRow(overTargetAheadGoal);
     expect(
       progress().getByText(SAVINGS_GOAL_LIST_ITEM_COPY.overspentLabel),
     ).toBeDefined();
