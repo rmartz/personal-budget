@@ -2,11 +2,7 @@
  * What editing a Bill changes about its single payments (#1404): which follow
  * the Bill again, and which keep an amount or day of their own.
  */
-import {
-  hasOwnChange,
-  isOnSchedule,
-  skipOf,
-} from "@/lib/bills/payment-records";
+import { hasOwnChange, skipOf } from "@/lib/bills/payment-records";
 import { lastPaymentChange } from "@/lib/budgets/payment-changes";
 import type { CalendarDay } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -44,10 +40,10 @@ export function changesOnEdit(
 
 /**
  * A payment that follows the edit follows the Bill again. One the edit leaves
- * as it was is recorded if `edited` no longer says what it costs or when it is
- * made: one before the payment whose edit gave the Bill its amount, or one the
- * user changed before changes were recorded. Otherwise it would count at the
- * new amount.
+ * as it was is recorded unless its record says so already: one before the
+ * payment whose edit gave the Bill its amount, or one the user changed before
+ * changes were recorded. Otherwise it would count at the new amount, or follow
+ * the Bill once its amount was the same.
  */
 function sameScheduleChanges(
   bill: BudgetLedgerSavingsGoal,
@@ -64,12 +60,7 @@ function sameScheduleChanges(
       continue;
     }
     const own = lastPaymentChange(edited.paymentChanges?.[billDueOn]);
-    const known =
-      own === undefined || "followsBill" in own
-        ? isOnSchedule(edited, billDueOn)
-          ? { amount: edited.periodAmount, date: billDueOn }
-          : undefined
-        : own;
+    const known = own === undefined || "followsBill" in own ? undefined : own;
     if (known?.amount !== amount || known.date !== date)
       changes.set(billDueOn, { amount, date });
   }

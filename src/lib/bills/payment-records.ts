@@ -42,7 +42,7 @@ function storedBillOf(
  * Whether the schedule of `bill` in force has a payment due on `dueOn`. One
  * made early, then put off after a new schedule began, may have no such day.
  */
-export function isOnSchedule(
+function isOnSchedule(
   bill: BudgetLedgerSavingsGoal,
   dueOn: CalendarDay,
 ): boolean {
@@ -54,7 +54,7 @@ export function isOnSchedule(
  * and dated then, at the Bill's amount, and, on a varying Bill, still
  * estimated.
  */
-export function readsAsWritten(
+function readsAsWritten(
   tx: BudgetLedgerTransaction,
   bill: BudgetLedgerSavingsGoal,
 ): boolean {
@@ -75,6 +75,22 @@ export function hasOwnChange(
   return last !== undefined && !("followsBill" in last);
 }
 
+/**
+ * Whether `tx` follows its Bill: it reads as the Bill writes it, and not only
+ * because the Bill came to the amount the user set. That one keeps its record,
+ * and its amount when the Bill changes again. One still marked as an estimate
+ * has a record of its own from the Bill's change, not the user's.
+ */
+export function followsItsBill(
+  tx: BudgetLedgerTransaction,
+  bill: BudgetLedgerSavingsGoal,
+): boolean {
+  return (
+    readsAsWritten(tx, bill) &&
+    (tx.estimated === true || !hasOwnChange(bill, tx.date))
+  );
+}
+
 const changePath = (
   { id, ledgerId }: Pick<BudgetLedgerSavingsGoal, "id" | "ledgerId">,
   dueOn: CalendarDay,
@@ -93,11 +109,20 @@ export function skipOf(
     skipped: {
       description: tx.description,
       ...(tx.estimated === true ? { estimated: true } : {}),
-      ...(readsAsWritten(tx, bill) ? {} : { isEdited: true }),
+      ...(followsItsBill(tx, bill) ? {} : { isEdited: true }),
       ...(tx.notes !== undefined ? { notes: tx.notes } : {}),
     },
   };
 }
+
+/** Whether an edit left what the payment costs and when alone, as a note does. */
+const isSamePayment = (
+  before: BudgetLedgerTransaction,
+  after: BudgetLedgerTransaction,
+) =>
+  before.amount === after.amount &&
+  before.date === after.date &&
+  before.estimated === after.estimated;
 
 /**
  * `data`, where payment `before` is already saved as edited, with the change
@@ -124,7 +149,11 @@ export function withEditRecorded(
   const change: BillPaymentChange = readsAsWritten(after, bill)
     ? { followsBill: true }
     : { amount: after.amount, date: after.date };
-  if ("followsBill" in change && !hasOwnChange(bill, dueOn)) return data;
+  if (
+    "followsBill" in change &&
+    (!hasOwnChange(bill, dueOn) || isSamePayment(before, after))
+  )
+    return data;
   return withPathWrites(data, { [changePath(bill, dueOn, today)]: change });
 }
 

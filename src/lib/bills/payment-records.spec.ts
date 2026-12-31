@@ -234,18 +234,58 @@ describe("editing a Bill with changed payments (#1404)", () => {
     });
   });
 
-  // $72 is the Bill's amount now, so the payment moves on with it.
-  it("says a payment the Bill's amount caught up with follows it", () => {
-    const edited = edit(makeSavedBillData(rent), { amount: 72 });
-    const caughtUp = editBill(edited, { ...rent, periodAmount: 72 });
-    const raised = editBill(
-      caughtUp,
-      { ...rent, periodAmount: 90 },
-      "2026-12-31",
-    );
-    expect(changes(raised)).toMatchObject({
-      "2027-01-15": { "2026-12-31": { followsBill: true } },
+  describe("whose amount the user set and the Bill came to match", () => {
+    const LOWERED_ON = "2026-12-31";
+    const raise = (data: StoredUserData) =>
+      editBill(data, { ...rent, periodAmount: 80 });
+    const lower = (data: StoredUserData) =>
+      editBill(data, { ...rent, periodAmount: 50 }, LOWERED_ON);
+    const matched = raise(edit(makeSavedBillData(rent), { amount: 80 }));
+
+    it("keeps the payment's amount when the Bill is lowered", () => {
+      expect(payments(lower(matched))[JAN_15]).toMatchObject({ amount: 80 });
     });
+
+    it("keeps the payment's record when the Bill is lowered", () => {
+      expect(changes(lower(matched))).toEqual({
+        "2027-01-15": { [TODAY]: { amount: 80, date: "2027-01-15" } },
+      });
+    });
+
+    it("keeps the amount after a note is added", () => {
+      const noted = edit(matched, { notes: "Autopay" }, LATER);
+      expect(payments(lower(noted))[JAN_15]).toMatchObject({ amount: 80 });
+    });
+
+    it("keeps an amount set before changes were recorded", () => {
+      const data = edit(makeSavedBillData(rent), { amount: 80 });
+      delete record(data)["paymentChanges"];
+      expect(payments(lower(raise(data)))[JAN_15]).toMatchObject({
+        amount: 80,
+      });
+    });
+
+    it("says a payment skipped then was edited", () => {
+      expect(changes(skip(matched, LOWERED_ON))).toMatchObject({
+        "2027-01-15": { [LOWERED_ON]: { skipped: { isEdited: true } } },
+      });
+    });
+  });
+
+  // January 15's $60 is the Bill's own, kept when January 29's edit gave the
+  // Bill $30, so it follows the Bill again once that is $60.
+  it("lets an estimate the user never set follow the Bill again", () => {
+    const data = makeSavedBillData();
+    const tx = firebaseToBudgetLedgerTransaction(
+      "phone_2027-01-29",
+      LEDGER,
+      payments(data)["phone_2027-01-29"],
+    );
+    const lowered =
+      paymentEditIn(data, tx, { amount: 30, estimated: null }, TODAY) ?? {};
+    const back = editBill(lowered, { ...phone, periodAmount: 60 });
+    const raised = editBill(back, { ...phone, periodAmount: 90 }, "2026-12-31");
+    expect(payments(raised)[JAN_15]).toMatchObject({ amount: 90 });
   });
 
   it("survives a save of the Bill's record", () => {

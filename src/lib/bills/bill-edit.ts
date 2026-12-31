@@ -1,7 +1,7 @@
 import { type BillInput, billPartOf } from "@/lib/bills/bill-input";
 import { changesOnEdit } from "@/lib/bills/edit-changes";
 import { isPaymentOf } from "@/lib/bills/payment-of";
-import { changeWrites, readsAsWritten } from "@/lib/bills/payment-records";
+import { changeWrites, followsItsBill } from "@/lib/bills/payment-records";
 import { paidDueDays } from "@/lib/budgets/bill-payments";
 import type { CalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
@@ -19,8 +19,7 @@ import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
 
 /**
  * Whether `tx` is a payment of `bill` that hasn't posted by `today` and
- * still reads as the Bill wrote it (`readsAsWritten`). Only these follow an
- * edit.
+ * still follows it (`followsItsBill`). Only these follow an edit.
  */
 export function isRewritable(
   tx: BudgetLedgerTransaction,
@@ -28,7 +27,7 @@ export function isRewritable(
   today: CalendarDay,
 ): boolean {
   return (
-    isPaymentOf(tx, bill.id) && tx.date > today && readsAsWritten(tx, bill)
+    isPaymentOf(tx, bill.id) && tx.date > today && followsItsBill(tx, bill)
   );
 }
 
