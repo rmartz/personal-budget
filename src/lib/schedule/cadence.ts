@@ -10,6 +10,7 @@ import {
   calendarDayMonth,
   calendarDayNumber,
   calendarDayOfMonth,
+  dayAfter,
   firstCalendarDayOfMonth,
   isCalendarDay,
   isoMonthsBetween,
@@ -181,6 +182,38 @@ export function periodCountIn(cadence: Cadence, month: string): number {
   if (PERIOD_COUNTS.size >= PERIOD_COUNTS_LIMIT) PERIOD_COUNTS.clear();
   PERIOD_COUNTS.set(key, count);
   return count;
+}
+
+/** One period of a cadence: its first and last day. */
+export interface SchedulePeriod {
+  end: CalendarDay;
+  start: CalendarDay;
+}
+
+/**
+ * The period of `cadence` that `day` is in, from the day it starts through
+ * the day before the next one, or undefined before the first period.
+ */
+export function periodContaining(
+  cadence: Cadence,
+  day: CalendarDay,
+): SchedulePeriod | undefined {
+  // Weeks are shorter than months, so `every` months back always reaches
+  // the start.
+  const from = firstCalendarDayOfMonth(
+    shiftIsoMonth(calendarDayMonth(day), -cadence.every),
+  );
+  const start = dueDaysBetween(cadence, from, day).at(-1);
+  if (start === undefined) return undefined;
+  const next = nextDueDay(cadence, dayAfter(day));
+  return { end: calendarDayFromNumber(calendarDayNumber(next) - 1), start };
+}
+
+/** How many periods of `cadence` start after `day` in its month. */
+export function periodsLeftInMonth(cadence: Cadence, day: CalendarDay): number {
+  return periodsStartingIn(cadence, calendarDayMonth(day)).filter(
+    (start) => start > day,
+  ).length;
 }
 
 /** The first day on or after `from` on which `cadence` falls due. */

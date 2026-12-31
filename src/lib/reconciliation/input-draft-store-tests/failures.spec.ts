@@ -81,7 +81,7 @@ describe("InputDraftStore — failures", () => {
     expect(send).toHaveBeenLastCalledWith(
       MONTH,
       { accountBalances: { checking: 1500 } },
-      { keepalive: true },
+      expect.objectContaining({ keepalive: true }),
     );
   });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { shiftIsoMonth } from "@/lib/dates";
 import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   firebaseToHoldingValue,
@@ -60,13 +61,16 @@ describe("the active profile's Household ledger (#1291)", () => {
       firebaseToBudgetLedgerTransaction(id, "household", stored),
   );
 
-  it("funds the Bill due this month, then the Budget, then the other Bill's share", () => {
+  it("funds the Bill due this month, then the Budget, then the other Bill's share and next month", () => {
     const month = transactions[0]?.date.slice(0, 7) ?? "";
     const { collected } = computeLedgerGoalFunding(goals, transactions);
     expect(collected).toEqual({
-      groceries: [{ amount: 434.82, month }],
-      phone: [{ amount: 130.45, month }],
-      water: [{ amount: 14.73, month }],
+      groceries: [{ amount: 533.96, month }],
+      phone: [
+        { amount: 130.45, month },
+        { amount: 10.59, month: shiftIsoMonth(month, 1) },
+      ],
+      water: [{ amount: 30, month }],
     });
   });
 });

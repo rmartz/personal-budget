@@ -71,6 +71,7 @@ describe("GoalPurchaseHistory — editing a purchase", () => {
         amount: 450,
         description: "Airfare",
         notes: "Seat 14A",
+        shownAmount: 400,
       });
     });
   });

@@ -96,6 +96,18 @@ describe("ReconcilePage — Bill payments", () => {
     expect(screen.getAllByText(FIELD_COPY.saved)).toHaveLength(2);
   });
 
+  it("never says a payment removed elsewhere was saved (#1338)", async () => {
+    vi.mocked(updatePaymentAmount).mockResolvedValueOnce(false);
+    renderPage();
+    fireEvent.change(electricInput(), { target: { value: "131.5" } });
+    fireEvent.blur(electricInput());
+    expect(screen.getAllByText(STATUS_COPY.saving).length).toBeGreaterThan(0);
+    await waitFor(() => {
+      expect(screen.queryAllByText(STATUS_COPY.saving)).toEqual([]);
+    });
+    expect(screen.queryAllByText(FIELD_COPY.saved)).toEqual([]);
+  });
+
   it("keeps what was typed when the save fails", async () => {
     vi.mocked(updatePaymentAmount).mockRejectedValueOnce(new Error("offline"));
     renderPage();

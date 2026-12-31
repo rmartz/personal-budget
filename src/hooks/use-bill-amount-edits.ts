@@ -32,9 +32,10 @@ type Edits = Readonly<Record<string, BillAmountEdit>>;
  * Each is saved to the payment in its Ledger once typing pauses, or at once
  * when focus leaves its input or the page or month is left, as an edit there
  * would be: a varying Bill's later payments then follow it. A payment has one
- * save under way at a time; an amount typed meanwhile is saved after it. A
- * blank or $0 amount is never saved, since a payment always has one, and
- * leaving the input puts back the amount it had.
+ * save under way at a time, one from an earlier visit counted
+ * (`updatePaymentAmount`); an amount typed meanwhile is saved after it. A blank or $0
+ * amount is never saved, since a payment always has one, and leaving the input
+ * puts back the amount it had.
  */
 export function useBillAmountEdits(uid: string, month: string) {
   const queryClient = useQueryClient();
@@ -73,11 +74,16 @@ export function useBillAmountEdits(uid: string, month: string) {
     );
   };
 
-  /** Saves the amount typed, unless one is being saved: it goes after it. */
-  const save = async (id: string): Promise<void> => {
+  /**
+   * Saves the amount typed. While one is being saved it goes after it, which
+   * is once that returns, or if the page or month `isLeft` in line behind it
+   * now: ahead of what the user enters on coming back.
+   */
+  const save = async (id: string, isLeft = false): Promise<void> => {
     stopTimer(id);
     const own = latest.current[id];
-    if (own === undefined || own.sent?.state === "saving") return;
+    if (own === undefined) return;
+    if (own.sent?.state === "saving" && !isLeft) return;
     const amount = amountToSave(own);
     if (amount === undefined) return;
     const { payment } = own;
@@ -88,23 +94,40 @@ export function useBillAmountEdits(uid: string, month: string) {
     saveCount.current += 1;
     const sent = { amount, edit: saveCount.current };
     change(id, { payment, sent: { ...sent, state: "saving" } });
-    let state: "failed" | "saved" = "saved";
+    let isSaved = false;
+    let state: "failed" | "saved" | undefined;
     try {
-      // A payment that has gone has nothing left to save the amount on: the
-      // figures read next leave it out.
-      await updatePaymentAmount(uid, payment.ledgerId, id, amount);
+      isSaved = await updatePaymentAmount(uid, payment.ledgerId, id, amount);
+      // A payment that has gone has nothing left to save the amount on, so it
+      // isn't kept (#1338): the figures read next leave the payment out.
+      state = isSaved ? "saved" : undefined;
     } catch {
       state = "failed";
     }
-    change(id, { payment, ...latest.current[id], sent: { ...sent, state } });
-    // One still being typed waits for its own pause.
-    if (!timers.current.has(id)) void save(id);
+    // Unless a later amount was sent as the month was left, whose save then
+    // says how the payment stands.
+    if (latest.current[id]?.sent?.edit === sent.edit) {
+      change(id, {
+        ...latest.current[id],
+        sent: state === undefined ? undefined : { ...sent, state },
+      });
+      // One still being typed waits for its own pause.
+      if (!timers.current.has(id)) void save(id);
+    }
     if (state === "failed") return;
-    markSaved(id, sent.edit);
+    if (isSaved) markSaved(id, sent.edit);
+    else clearMark(id);
     await invalidateBills(queryClient, uid);
     await ledgerFiguresRead(queryClient, uid);
     const now = latest.current[id];
     if (now?.sent?.edit === sent.edit) change(id, { ...now, sent: undefined });
+  };
+
+  // Also for a payment that went just after an earlier amount was saved.
+  const clearMark = (id: string) => {
+    setMarks((current) =>
+      Object.fromEntries(Object.entries(current).filter(([key]) => key !== id)),
+    );
   };
 
   const markSaved = (id: string, edit: number) => {
@@ -119,13 +142,13 @@ export function useBillAmountEdits(uid: string, month: string) {
   };
 
   /** Focus left the payment's input. */
-  const leave = (id: string) => {
+  const leave = (id: string, isLeft = false) => {
     const own = latest.current[id];
     if (own !== undefined && amountToSave(own) === undefined) {
       stopTimer(id);
       change(id, { ...own, typed: undefined });
     }
-    void save(id);
+    void save(id, isLeft);
   };
 
   const retry = (id: string) => {
@@ -137,7 +160,7 @@ export function useBillAmountEdits(uid: string, month: string) {
   };
 
   useSaveOnLeave(() => {
-    for (const id of Object.keys(latest.current)) leave(id);
+    for (const id of Object.keys(latest.current)) leave(id, true);
   }, month);
 
   const saves = useMemo(
@@ -195,7 +218,9 @@ export function useBillAmountEdits(uid: string, month: string) {
   return {
     /** What each edited input shows until the figures have its amount. */
     amounts,
-    leave,
+    leave: (id: string) => {
+      leave(id);
+    },
     retry,
     saves,
     setAmount,

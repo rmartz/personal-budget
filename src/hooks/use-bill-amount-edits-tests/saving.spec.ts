@@ -95,16 +95,31 @@ describe("useBillAmountEdits — when it saves", () => {
     expect(sentAmounts()).toEqual([131.5]);
   });
 
-  it("saves the last amount typed when the page is left mid-save", async () => {
+  it("shows how the last amount saved when a month is left mid-save", async () => {
     const first = holdNextSave();
+    const last = holdNextSave();
+    const { rerender, state, type } = await renderEdits();
+    type(131.5);
+    await pause();
+    type(140);
+    rerender({ month: "2027-02" });
+    first.resolve(true);
+    await settle();
+    expect(state()).toBe("saving");
+    last.reject(new Error("offline"));
+    await settle();
+    expect(state()).toBe("failed");
+  });
+
+  // `updatePaymentAmount` keeps the order, so the amount must be in line
+  // before one entered on coming back (#1337).
+  it("puts the last amount typed in line as the page is left mid-save", async () => {
+    holdNextSave();
     const { type, unmount } = await renderEdits();
     type(131.5);
     await pause();
     type(140);
     unmount();
-    expect(sentAmounts()).toEqual([131.5]);
-    first.resolve(true);
-    await settle();
     expect(sentAmounts()).toEqual([131.5, 140]);
   });
 });

@@ -25,9 +25,8 @@ export interface FundingMonth {
 /**
  * `months` months of funding from `fromMonth` (`YYYY-MM`), holding
  * `heldCents` at its start. Each month collects its allowance, capped so
- * that what it holds never exceeds `cap`, then spends its periods. The cap
- * is the derived one (`capCents`) unless the record has a larger cap of its
- * own, as a Budget may.
+ * that what it holds never exceeds the derived cap (`capCents`), then spends
+ * its periods.
  */
 export function projectFunding(
   cadence: Cadence,
@@ -35,9 +34,9 @@ export function projectFunding(
   heldCents: number,
   fromMonth: string,
   months: number,
-  cap: number = capCents(cadence, periodCents),
 ): FundingMonth[] {
   const rows: FundingMonth[] = [];
+  const cap = capCents(cadence, periodCents);
   let held = heldCents;
   for (let offset = 0; offset < months; offset += 1) {
     const month = shiftIsoMonth(fromMonth, offset);
