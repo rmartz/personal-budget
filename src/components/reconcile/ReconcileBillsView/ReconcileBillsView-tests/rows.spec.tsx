@@ -308,13 +308,19 @@ describe("ReconcileBillsView — Bills just outside the month (#1360)", () => {
     ]);
   });
 
-  it.each([
-    ["held in full", nextRent, 1900],
-    ["paid", { ...nextRent, isPaid: true }, 700],
-  ])("says nothing more for one %s", (_, payment, amount) => {
+  it("says what isn't covered of one paid but still held (#1384)", () => {
+    const paid = { ...nextRent, isPaid: true, outdatedAccountId: "a" };
     renderView({
-      nearbyBills: [billOf(payment)],
-      nearbyHeld: { [payment.id]: { amount, id: payment.id } },
+      nearbyBills: [billOf(paid)],
+      nearbyHeld: { [paid.id]: { amount: 700, id: paid.id } },
+    });
+    expect(screen.getByText(/^Everyday holds \$/)).toBeDefined();
+  });
+
+  it("says nothing more for one held in full", () => {
+    renderView({
+      nearbyBills: [billOf(nextRent)],
+      nearbyHeld: { [nextRent.id]: { amount: 1900, id: nextRent.id } },
     });
     expect(screen.queryByText(/^Everyday holds \$/)).toBeNull();
   });

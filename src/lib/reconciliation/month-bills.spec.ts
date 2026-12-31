@@ -127,4 +127,20 @@ describe("the Bills just outside the month, by account (#1360)", () => {
     });
     expect(heldByAccount(own, nearby, held)).toEqual({ a: 730, b: 45 });
   });
+
+  it("adds one marked paid to the account that still holds it (#1384)", () => {
+    const nearby = listed([
+      payment("rent", "2027-02-01", {
+        amount: 1800,
+        heldOnAccountId: "b",
+        isPaid: true,
+        outdatedAccountId: "b",
+      }),
+    ]);
+    const held = nearbyHeldById({
+      held: [{ amount: 700, id: "rent_2027-02-01" }],
+      notCovered: 1100,
+    });
+    expect(heldByAccount([], nearby, held)).toEqual({ b: 700 });
+  });
 });

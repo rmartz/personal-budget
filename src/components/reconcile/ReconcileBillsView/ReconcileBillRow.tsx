@@ -90,10 +90,9 @@ export function ReconcileBillRow({
       }}
     />
   );
-  const partlyHeldOf = ({ amount, id, isPaid }: PlacedBillPayment) => {
+  const partlyHeldOf = ({ amount, id }: PlacedBillPayment) => {
     const own = held[id];
     return (
-      !isPaid &&
       own !== undefined &&
       own.amount < amount && (
         <p className="text-xs">{partlyHeldText(own, amount)}</p>

@@ -132,16 +132,21 @@ function byDate(a: LedgerBillPayment, b: LedgerBillPayment): number {
 }
 
 /**
- * The payments Everyday still holds cash for: those that don't count as paid,
- * and those paid since their account's balance was entered (#1384).
+ * Whether Everyday still holds cash for a payment: it doesn't count as paid, or
+ * it was paid since its account's balance was entered (#1384).
  */
+export function isHeld({
+  isPaid,
+  outdatedAccountId,
+}: Pick<Placement, "isPaid" | "outdatedAccountId">): boolean {
+  return !isPaid || outdatedAccountId !== undefined;
+}
+
+/** The payments Everyday still holds cash for (`isHeld`). */
 export function heldPayments({
   payments,
 }: Pick<CountedBills, "payments">): PlacedBillPayment[] {
-  return payments.filter(
-    ({ isPaid, outdatedAccountId }) =>
-      !isPaid || outdatedAccountId !== undefined,
-  );
+  return payments.filter(isHeld);
 }
 
 /** Each payment on its account, the unassigned ones on `primaryId`. */

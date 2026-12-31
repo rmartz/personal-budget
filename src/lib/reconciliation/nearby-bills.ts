@@ -1,5 +1,6 @@
 import {
   billExpense,
+  isHeld,
   type PlacedNearbyPayment,
 } from "@/lib/reconciliation/counted-bills";
 import type {
@@ -28,16 +29,16 @@ interface NearbyClaim {
 
 export interface NearbyClaims {
   claims: NearbyClaim[];
-  /** What the Ledgers hold for the payments not paid, in dollars. */
+  /** What the Ledgers hold for the payments still held, in dollars. */
   fromLedgers: number;
   /**
    * The part of what is missing that deposits scheduled for the same Ledgers
    * will bring, in dollars. It is counted with the Bill, not as scheduled.
    */
   fromScheduled: number;
-  /** What the Ledgers don't hold yet for the payments not paid, in dollars. */
+  /** What the Ledgers don't hold yet for the payments still held, in dollars. */
   missing: number;
-  /** What the paid ones took from their Ledgers' cash, in dollars. */
+  /** What the ones no longer held took from their Ledgers' cash, in dollars. */
   paidFromLedgers: number;
 }
 
@@ -47,7 +48,8 @@ export interface NearbyClaimsInput {
   ledgers: readonly LedgerCashFigures[];
   /**
    * By date: an earlier payment takes its Ledger's cash first, after the paid
-   * ones, whose money has already left.
+   * ones, whose money has already left. That includes those paid but still held
+   * (`isHeld`), so entering the balance later changes no other payment's part.
    */
   nearby: readonly PlacedNearbyPayment[];
   /** What scheduled deposits add to each Ledger's cash (`LedgerCounts`). */
@@ -103,12 +105,12 @@ export function nearbyClaims({
   return totalsOf([...paid, ...unpaid]);
 }
 
-/** What Everyday holds in full for the early payments not paid. */
+/** What Everyday holds in full for the early payments it still holds. */
 export function coveredExpenses({
   claims,
 }: Pick<NearbyClaims, "claims">): TierExpense[] {
   return claims
-    .filter(({ covered, payment }) => covered > 0 && !payment.isPaid)
+    .filter(({ covered, payment }) => covered > 0 && isHeld(payment))
     .map(({ covered, payment }) => ({
       ...billExpense({ ...payment, amount: covered / 100 }),
       early: true,
@@ -121,12 +123,12 @@ function totalsOf(claims: NearbyClaim[]): NearbyClaims {
   return {
     claims,
     fromLedgers: sum(({ fromLedger, payment }) =>
-      payment.isPaid ? 0 : fromLedger,
+      isHeld(payment) ? fromLedger : 0,
     ),
     fromScheduled: sum(({ scheduled }) => scheduled),
-    missing: sum(({ missing, payment }) => (payment.isPaid ? 0 : missing)),
+    missing: sum(({ missing, payment }) => (isHeld(payment) ? missing : 0)),
     paidFromLedgers: sum(({ fromLedger, payment }) =>
-      payment.isPaid ? fromLedger : 0,
+      isHeld(payment) ? 0 : fromLedger,
     ),
   };
 }
@@ -145,9 +147,9 @@ export function leaveInLedgers(
     nearby.claims
       .toReversed()
       .map((claim) => {
-        const kept = claim.payment.isPaid
-          ? 0
-          : Math.min(left, claim.fromLedger);
+        const kept = isHeld(claim.payment)
+          ? Math.min(left, claim.fromLedger)
+          : 0;
         left -= kept;
         return {
           ...claim,
@@ -160,7 +162,7 @@ export function leaveInLedgers(
 }
 
 /**
- * What Everyday holds for each nearby payment not paid, besides what was covered
+ * What Everyday holds for each nearby payment still held, besides what was covered
  * on its due day (`coveredExpenses`): its Ledger's part, then as much of the
  * rest as `spare`, the cash no Ledger holds, covers. Nothing is sold for the
  * rest.
@@ -171,7 +173,7 @@ export function holdNearbyBills(
 ): PlacedNearbyPayment[] {
   let left = Math.max(0, dollarsToWholeCents(spare));
   return claims
-    .filter(({ payment }) => !payment.isPaid)
+    .filter(({ payment }) => isHeld(payment))
     .map(({ fromLedger, missing, payment }) => {
       const fromSpare = Math.min(missing, left);
       left -= fromSpare;

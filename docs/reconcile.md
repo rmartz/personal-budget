@@ -54,7 +54,8 @@ own Bills (`nearbyBillPayments`, #1360):
   oldest, `oldestEntryDay`) up to the 1st. Later balances drop them, since they are then without
   that money. One the paying account's own balance is already without counts as paid.
 
-Each is on the account that pays it, listed apart from the month's own, with the same Paid box. One
+Each is on the account that pays it, listed apart from the month's own, with the same Paid box: one
+marked paid stays held until that account's balance is entered again or confirmed (#1384). One
 charged to a credit card is never held. Holding one never changes which account is inferred as
 Primary (`inferredPrimaryId`). With no Everyday account, Primary can still change when a buy is
 smaller or a payment has already left, since those change the cash itself.
@@ -73,7 +74,8 @@ smaller or a payment has already left, since those change the cash itself.
   shown as invested, and this month sells nothing for it. Only what is left isn't covered
   (`notCovered`, `nearbyBillsResult`).
 - A payment that counts as paid takes its Ledger's cash first, since that money has already left,
-  but never what covers an early Bill.
+  but never what covers an early Bill. One still held after it was marked paid (`isHeld`) goes
+  first too, so entering its account's balance without that money changes no other Bill's part.
 - A month short of cash takes the gap from the Ledgers' cash first, what they hold for these
   payments included, so Savings is never drawn on for a Bill of the next month (`leaveInLedgers`).
 - It can lower or remove a buy. **It never causes a sale or a shortfall.** So the Ledgers' figures

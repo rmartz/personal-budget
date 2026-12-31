@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { CalendarDay } from "@/lib/calendar-day";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { NearbyBillPayment } from "@/lib/reconciliation/bill-payments";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
@@ -52,6 +53,31 @@ describe("calculateReconciliation — a nearby Bill paid early (#1360)", () => {
       invested: 300,
       notCovered: 0,
     });
+  });
+});
+
+describe("calculateReconciliation — a nearby Bill marked paid after its balance (#1384)", () => {
+  const after = (balance: number, enteredOn: CalendarDay) =>
+    resultOf({
+      accountBalances: { checking: balance, mm: 2000 },
+      accounts: [everyday, moneyMarket],
+      billPayments: [],
+      cashEnteredOn: { checking: enteredOn },
+      holdingBalances: {},
+      holdings: [],
+      ledgers: homeWith(1000),
+      nearbyBillPayments: [makeNearby("rent", 1800, "2027-01-01")],
+      paidBillPayments: {
+        rent: { accountId: "checking", paidOn: "2026-12-20" },
+      },
+    });
+
+  it.each([
+    ["stays held while that balance is older", 3000, "2026-12-01", 3200],
+    ["is freed once the balance is without it", 1200, "2026-12-20", 3200],
+    ["is freed when the balance is confirmed", 3000, "2026-12-20", 5000],
+  ] as const)("%s", (_name, balance, enteredOn, unallocated) => {
+    expect(after(balance, enteredOn).unallocatedCash).toBe(unallocated);
   });
 });
 

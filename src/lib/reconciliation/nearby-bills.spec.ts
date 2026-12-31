@@ -80,6 +80,26 @@ describe("nearbyClaims", () => {
     expect(missing).toBe(500);
   });
 
+  it("still holds one paid since its balance was entered, first (#1384)", () => {
+    const nearby = claimsOf([
+      makeNearby("rent", 1000),
+      makeNearby("water", 500, {
+        date: "2027-02-02",
+        isPaid: true,
+        outdatedAccountId: "checking",
+      }),
+    ]);
+    expect(nearby).toMatchObject({
+      fromLedgers: 1000,
+      missing: 500,
+      paidFromLedgers: 0,
+    });
+    expect(holdNearbyBills(nearby, 100)).toMatchObject([
+      { amount: 500, id: "water" },
+      { amount: 600, id: "rent" },
+    ]);
+  });
+
   it("counts a scheduled deposit only for its own Ledger's Bills", () => {
     const nearby = [
       makeNearby("rent", 1400),
@@ -119,6 +139,25 @@ describe("leaveInLedgers", () => {
       ["water", 0],
     ]);
     expect([fromLedgers, missing]).toEqual([500, 400]);
+  });
+});
+
+describe("leaveInLedgers — one paid but still held (#1384)", () => {
+  it("leaves its Ledger's cash only after every other payment's", () => {
+    const { claims } = leaveInLedgers(
+      claimsOf([
+        makeNearby("rent", 600),
+        makeNearby("water", 300, {
+          isPaid: true,
+          outdatedAccountId: "checking",
+        }),
+      ]),
+      700,
+    );
+    expect(claims.map((c) => [c.payment.id, c.fromLedger])).toEqual([
+      ["water", 20000],
+      ["rent", 0],
+    ]);
   });
 });
 
@@ -198,6 +237,14 @@ describe("nearbyClaims — what a Ledger covered on the due day (#1360)", () => 
       { amount: 700, early: true, payingAccountId: "checking" },
     ]);
     expect(nearby).toMatchObject({ fromLedgers: 0, missing: 300 });
+  });
+
+  it("is held for one paid since its balance was entered (#1384)", () => {
+    const nearby = claimsOf(
+      [{ ...rent, isPaid: true, outdatedAccountId: "checking" }],
+      { earlyBills: { rent: 700 }, ledgers: [] },
+    );
+    expect(coveredExpenses(nearby)).toMatchObject([{ amount: 700 }]);
   });
 
   it("stays with it when a later one was paid early", () => {
