@@ -20,4 +20,6 @@ export const baseProps = {
   accounts: [],
   accountBalances: {},
   onAccountBalanceChange: vi.fn(),
+  onAccountBalanceReenter: vi.fn(),
+  today: "2026-12-10",
 };

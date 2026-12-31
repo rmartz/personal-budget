@@ -4,6 +4,7 @@ import {
   ANY_EVERYDAY_ACCOUNT,
   availablePaidFrom,
   type ExpensePaidFrom,
+  hasPaidFromChoice,
   paidFromFields,
   paidFromOf,
 } from "@/lib/expenses/paid-from";
@@ -42,6 +43,17 @@ describe("paidFromFields", () => {
     [ANY_EVERYDAY_ACCOUNT, { cardId: undefined, payingAccountId: undefined }],
   ])("stores %j with the other field cleared", (paidFrom, expected) => {
     expect(paidFromFields(paidFrom)).toEqual(expected);
+  });
+});
+
+describe("hasPaidFromChoice", () => {
+  it.each([
+    ["nothing", [], [], false],
+    ["an Everyday account", [checking], [], true],
+    ["a card", [], [rewards], true],
+    ["only an account that isn't Everyday", [savings], [], false],
+  ])("given %s", (_name, accounts, cards, expected) => {
+    expect(hasPaidFromChoice(accounts, cards)).toBe(expected);
   });
 });
 

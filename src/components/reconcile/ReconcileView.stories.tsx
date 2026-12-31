@@ -52,6 +52,7 @@ const rent = makeBillPayment({
 const bills = {
   onAmountChange: () => undefined,
   onLeave: () => undefined,
+  onPaidChange: () => undefined,
   onRetry: () => undefined,
   bills: [
     {
@@ -59,7 +60,14 @@ const bills = {
       isBillDeleted: false,
       ledgerName: rent.ledgerName,
       name: rent.name,
-      payments: [{ ...rent, accountId: "checking" }],
+      payments: [
+        {
+          ...rent,
+          accountId: "checking",
+          isPaid: false,
+          isPaidByEntryDay: false,
+        },
+      ],
     },
   ],
 };
@@ -68,7 +76,9 @@ export const MissingInputs: Story = {
   args: {
     accountBalances: { checking: 3000 },
     accounts,
+    balanceDays: { checking: "2026-05-01" },
     cardBalances: { rewards: { statementBalance: 500 } },
+    cardPayments: [],
     cards: [{ id: "rewards", name: "Rewards Card" }],
     bills,
     fieldSaves: { "accountBalances/checking": { edit: 1, state: "saving" } },
@@ -77,6 +87,7 @@ export const MissingInputs: Story = {
     latestMonth: "2026-12",
     month: "2026-05",
     onAccountBalanceChange: () => undefined,
+    onAccountBalanceReenter: () => undefined,
     onRetrySave: () => undefined,
     onCardBalancesChange: () => undefined,
     onHoldingBalanceChange: () => undefined,
@@ -95,6 +106,7 @@ export const MissingInputs: Story = {
     },
     posture: Posture.Balanced,
     saveStatus: { status: "saving" },
+    today: "2026-05-20",
   },
 };
 

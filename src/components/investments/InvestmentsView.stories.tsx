@@ -176,6 +176,16 @@ export const NoLedgers: Story = {
   },
 };
 
+/** Deposits the Ledgers' figures don't count yet (#1359). */
+export const ScheduledDeposits: Story = {
+  args: { ...base, scheduledDeposits: 600 },
+};
+
+/** The first Ledger deposits are dated after the balances. */
+export const FirstDepositsScheduled: Story = {
+  args: { ...NoLedgers.args, scheduledDeposits: 600 },
+};
+
 export const RefreshFailed: Story = {
   args: { ...base, refreshFailed: true },
 };

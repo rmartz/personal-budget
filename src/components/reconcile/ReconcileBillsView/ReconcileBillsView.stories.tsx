@@ -13,11 +13,14 @@ interface SampleBill {
   isFixed?: boolean;
   ledgerName?: string;
   name: string;
+  /** Its payments dated before this day count as paid. */
+  balanceEnteredOn?: string;
 }
 
 function sampleBill({
   accountName,
   amount,
+  balanceEnteredOn = "",
   dates,
   isFixed = false,
   ledgerName = "Home",
@@ -43,6 +46,8 @@ function sampleBill({
           name,
         }),
         accountId: "pursue",
+        isPaid: date < balanceEnteredOn,
+        isPaidByEntryDay: date < balanceEnteredOn,
       };
     }),
   };
@@ -77,9 +82,9 @@ const meta: Meta<typeof ReconcileBillsView> = {
         name: "Electric Bill",
       }),
     ],
-    month: "2026-12",
     onAmountChange: fn(),
     onLeave: fn(),
+    onPaidChange: fn(),
     onRetry: fn(),
   },
   component: ReconcileBillsView,
@@ -97,6 +102,42 @@ export default meta;
 type Story = StoryObj<typeof ReconcileBillsView>;
 
 export const Month: Story = {};
+
+/** Mid-month: Rent, two of Phone's payments and one of Cleaning's have left. */
+export const SomePaid: Story = {
+  args: {
+    bills: [
+      sampleBill({
+        accountName: "Thrift Checking",
+        amount: 1800,
+        dates: ["2026-12-01"],
+        isFixed: true,
+        name: "Rent",
+        balanceEnteredOn: "2026-12-16",
+      }),
+      sampleBill({
+        amount: 60,
+        dates: ["2026-12-01", "2026-12-15", "2026-12-29"],
+        isFixed: true,
+        ledgerName: "Household",
+        name: "Phone",
+        balanceEnteredOn: "2026-12-16",
+      }),
+      sampleBill({
+        amount: 40,
+        dates: ["2026-12-09", "2026-12-16"],
+        ledgerName: "Household",
+        name: "Cleaning",
+        balanceEnteredOn: "2026-12-16",
+      }),
+      sampleBill({
+        amount: 120,
+        dates: ["2026-12-20"],
+        name: "Electric Bill",
+      }),
+    ],
+  },
+};
 
 export const SaveFailed: Story = {
   args: {

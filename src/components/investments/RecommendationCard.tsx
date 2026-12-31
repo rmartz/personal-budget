@@ -5,8 +5,8 @@ import { explainTradeRule } from "@/components/investments/trade-explanation";
 import { tradeHeadline } from "@/components/investments/trade-headline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/formatters";
-import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import { toCents } from "@/lib/reconciliation/to-cents";
+import type { TradeBreakdown } from "@/lib/reconciliation/trade-breakdown";
 
 export interface RecommendationCardProps {
   buysTotal: number;

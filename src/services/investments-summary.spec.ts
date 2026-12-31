@@ -23,6 +23,7 @@ const DATA = {
   },
   ledgerFigures: [makeLedgerMonthFigures()],
   posture: Posture.Conservative,
+  scheduledDeposits: 600,
   summary: makeInvestmentsSummary(),
 };
 

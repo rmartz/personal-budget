@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ADVANCED_SECTION_COPY } from "@/components/advanced-section/AdvancedSection";
 import { BILL_DIALOG_COPY, BillDialog } from "@/components/bills/BillDialog";
 import { BILL_FUNDING_COPY } from "@/components/bills/copy";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
@@ -36,6 +37,13 @@ function renderDialog(props: Partial<Parameters<typeof BillDialog>[0]> = {}) {
     />,
   );
   return { onSubmit };
+}
+
+/** Shows the fields under Advanced. */
+function openAdvanced() {
+  fireEvent.click(
+    screen.getByRole("button", { name: ADVANCED_SECTION_COPY.title }),
+  );
 }
 
 function fill(label: string, value: string) {
@@ -83,6 +91,7 @@ describe("BillDialog — the tab it opens on (#1346)", () => {
 describe("BillDialog — a new monthly Bill's blank Next due (#1346)", () => {
   it("says it stands for the 1st of next month", () => {
     renderDialog();
+    openAdvanced();
     expect(screen.getByText(DEFAULT_NOTE)).toBeDefined();
   });
 
@@ -102,6 +111,7 @@ describe("BillDialog — a new monthly Bill's blank Next due (#1346)", () => {
   it("gives the funding hint and Already set aside it would if picked", () => {
     renderDialog();
     fillRent();
+    openAdvanced();
     const figures = () => [
       screen.getByLabelText<HTMLInputElement>(
         optionalLabelText(BILL_DIALOG_COPY.setAsideLabel),
@@ -117,6 +127,7 @@ describe("BillDialog — a new monthly Bill's blank Next due (#1346)", () => {
 
   it("drops the note once a day is picked", () => {
     renderDialog();
+    openAdvanced();
     fill(NEXT_DUE_OPTIONAL, "2027-01-20");
     expect(screen.queryByText(DEFAULT_NOTE)).toBeNull();
   });
@@ -124,6 +135,7 @@ describe("BillDialog — a new monthly Bill's blank Next due (#1346)", () => {
   it("saves the day picked over it", async () => {
     const { onSubmit } = renderDialog();
     fillRent();
+    openAdvanced();
     fill(NEXT_DUE_OPTIONAL, "2027-01-20");
     click(BILL_DIALOG_COPY.createButton);
     await vi.waitFor(() => {
@@ -138,6 +150,7 @@ describe("BillDialog — a new monthly Bill's blank Next due (#1346)", () => {
   it("refuses a half-typed day rather than saving the default", () => {
     const { onSubmit } = renderDialog();
     fillRent();
+    openAdvanced();
     const field = screen.getByLabelText<HTMLInputElement>(NEXT_DUE_OPTIONAL);
     Object.defineProperty(field, "validity", { value: { badInput: true } });
     click(BILL_DIALOG_COPY.createButton);
@@ -160,6 +173,7 @@ describe("BillDialog — where Next due is still required (#1346)", () => {
 
   it("requires it when an edited monthly Bill's is cleared", () => {
     const { onSubmit } = renderEdit(true);
+    openAdvanced();
     fill(BILL_DIALOG_COPY.nextDueLabel, "");
     click(BILL_DIALOG_COPY.saveButton);
     expect(screen.getByText(NEXT_DUE_REQUIRED)).toBeDefined();

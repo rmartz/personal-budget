@@ -1,9 +1,11 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import type {
   Draft,
   InputDraftSnapshot,
   SaveStatus,
 } from "@/lib/reconciliation/input-drafts";
 import type {
+  AmountGroup,
   InputFieldKey,
   InputValues,
 } from "@/lib/reconciliation/input-fields";
@@ -120,5 +122,22 @@ export function draftValues(
       key,
       draft.value,
     ]),
+  );
+}
+
+/**
+ * The day each edit in `group` was made, by id. An edit that leaves the value
+ * as it was is listed too.
+ */
+export function draftDays(
+  snapshot: InputDraftSnapshot,
+  month: string,
+  group: AmountGroup,
+): Record<string, CalendarDay> {
+  return Object.fromEntries(
+    Object.entries(snapshot.drafts[month] ?? {}).flatMap(([key, { day }]) => {
+      const [editedGroup, id] = key.split("/");
+      return editedGroup === group && id ? [[id, day]] : [];
+    }),
   );
 }

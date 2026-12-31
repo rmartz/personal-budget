@@ -82,20 +82,37 @@ Good to know:
   Water Bills. A Ledger's page lists its Bills on their own tab
   (`/ledgers/[id]?tab=bills`). The app writes their payments on its first server
   read. On `/reconcile` Thrift Checking holds the month's Rent and Pursue
-  Checking the rest of its Bills. Older closed months have only their old
+  Checking the rest of its Bills, until each counts as Paid: dated before the day
+  that account's balance was entered (the sample enters Pursue Checking's on the
+  1st). Older closed months have only their old
   monthly bills, so `/reconcile` shows them closed with no result. To see the
   load error, on `/bills` make `window.fetch` reject URLs containing
   `/api/bills`, click a Bill and wait about 10 seconds for the retries.
 - **To make Reconcile's pick of Primary change with a Bill's amount,** leave
   Primary unchosen. On `/bills` add two monthly varying Bills to Home, paid from
-  your Primary account: Gas, $2,000, **Next due** the 5th of next month, and
-  Internet, $50, on the 8th. On `/accounts` set Pursue Checking's reserve to
+  your Primary account: Gas, $2,000, **Next due** (under **Advanced**) the 5th of
+  next month, and Internet, $50, on the 8th. On `/accounts` set Pursue Checking's reserve to
   $1,500. On `/reconcile` go to next month, where both Bills can be edited, and
   enter Pursue Checking 3,200, Thrift Checking 2,000, Alley Savings 20,000 and 0
   for each card balance. Changing Gas to 6 makes Thrift Checking Primary: Rent
   stops naming it, and no row moves.
 - **To see a Bill's payment post without waiting,** set the Bill's
-  **Next due** to tomorrow, then edit it to today.
+  **Next due** (under **Advanced** on a monthly one) to tomorrow, then edit it to
+  today.
+- **To try Reconcile's Paid boxes late in the month,** add a Bill due tomorrow or
+  later (**Next due** is under **Advanced** on a monthly one): by then every sample
+  payment is in the past. What happens when a balance
+  is entered on a later day shows only after a real midnight, so leave
+  `/reconcile` open across it. To enter the same amount again, press its digits as
+  separate keys: a browser tool that types the whole number at once changes
+  nothing.
+- **To see deposits scheduled for Ledgers on Reconcile,** add a Ledger deposit dated after
+  the sample balances' entry day, the 1st: `/reconcile` lists it as "Scheduled for Ledgers"
+  even once its date has passed. Entering every account's balance again counts the ones
+  dated by today; **Still correct today** beside a balance does that in one click. To have
+  them lower a buy, choose it for Pursue Checking (3,200), enter Thrift Checking 3,000, Alley Savings
+  20,000, 0 for the Store Card, Bonds 4,450 and US Stocks 7,200 (a $450 buy), then schedule
+  $7,000 for tomorrow to lower it to $260, or $8,000 to remove it.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
   a day never changes a balance.
@@ -174,8 +191,14 @@ Good to know:
 - **Each browser signs in separately:** Chrome and the app's built-in browser each
   need their own click on **Keep existing data**.
 - **There is no dark theme,** so there is nothing to check in dark mode.
-- **Date fields in the built-in browser:** typing into a native date input's
-  segments does nothing there. Set it with `form_input` and a `YYYY-MM-DD` value.
+- **To see a new Bill's "Already set aside" fill in by itself,** add a yearly one to
+  Long-term Savings, which has money free. Home has only $40.00 free, so any larger
+  amount there is refused.
+- **Enter on a focused dropdown in the built-in browser** submits the form. To change it
+  from the keyboard, type its option's first letter.
+- **Date fields in the built-in browser:** the `type` action does nothing in a native
+  date input. Set it with `form_input` and a `YYYY-MM-DD` value, or half-type a date with the
+  `key` action, one digit at a time (`1 2 1 5`).
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from

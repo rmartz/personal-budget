@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Monthly target" lines total; and how a payment the Ledger couldn't cover is owed and repaid.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Monthly target" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -51,11 +51,18 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   costs nothing extra.
 - **Projection** (`projectFunding`): the rule replayed month by month, collecting each
   allowance and spending each period. Row hints and projected warnings read it rather than
-  assuming S. A Bill's hint names a later amount only when the projection settles at it for at
-  least a year (`settledFrom`), so a dip around a payment, or a change from next month, isn't
-  one: a change from next month shows the lasting amount alone. It says "until" a month only
-  when every month before the lasting amount is at this month's amount; otherwise it shows the
-  lasting amount alone.
+  assuming S. The exception is a Bill's average cost (`costText`), which is S: the Bills page
+  and the Bill's own page show it as "Avg. $100 a month", and leave it out for a monthly Bill
+  at its usual amount. While a Bill catches up it collects more than that, since the allowance
+  spreads what is missing over the months left. The average and the hint are costs, so both
+  round up to the dollar ([Figures and states](ux/guidelines.md#figures-and-states)).
+- **A Bill's hint** (`fundingHint`): names a later amount only when the projection settles at
+  it for at least a year (`settledFrom`), so a dip around a payment, or a change from next
+  month, isn't one: a change from next month shows the lasting amount alone. Nor is a drift of
+  less than $1, which the steady amount has from month to month: the hint shows the most
+  collected in those months. It says "until" a
+  month only when every month before the lasting amount is at this month's amount; otherwise it
+  shows the lasting amount alone.
 
 The worst cases behind the buffer and the 36-month horizon are checked over a 400-year calendar
 in `schedule-tests/worst-cases.spec.ts`.
@@ -100,7 +107,8 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
   Budgets (94 ms before the period counts were remembered).
 
 Which of a Bill's payments Reconcile holds cash for is in
-[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills").
+[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills" and
+"Which Bills count as paid").
 
 Each Bill's payments are written ahead, through the end of next month
 (`billHorizon`, the latest month Reconcile opens), by `writeDueBills`

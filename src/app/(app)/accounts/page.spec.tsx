@@ -196,7 +196,11 @@ describe("AccountsPage — creating an account", () => {
         createdMonth: "2026-11",
         id: PUSH_KEY,
         name: "Everyday",
-        startingBalance: { amount: 1250.5, month: "2026-11" },
+        startingBalance: {
+          amount: 1250.5,
+          enteredOn: "2026-11-30",
+          month: "2026-11",
+        },
         targetFloat: 500,
         tier: ReconciliationAccountTier.ShortTerm,
       });
@@ -418,6 +422,17 @@ describe("AccountsPage — updating a balance", () => {
         expect.stringMatching(/^\d{4}-\d{2}$/),
         { accountBalances: { a1: 1625.5 } },
       );
+    });
+  });
+
+  it("saves the balance it already had as entered again (#1352)", async () => {
+    mocks.patch.mockResolvedValue(new Date());
+    renderPage();
+    updateCheckingTo("1500");
+    await waitFor(() => {
+      expect(mocks.patch).toHaveBeenCalledExactlyOnceWith(expect.any(String), {
+        accountBalances: { a1: 1500 },
+      });
     });
   });
 

@@ -67,6 +67,12 @@ export interface AccountTargetInputs {
    */
   chosenPrimaryAccountId?: string;
   expenses: TierExpense[];
+  /**
+   * The Everyday account to use as Primary when none is chosen, worked out by
+   * `countedBills` from all the month's Bills, paid ones too (#1352). Absent,
+   * or in another tier, the primary is inferred from the targets here.
+   */
+  inferredPrimaryAccountId?: string;
   /** The tier targets less the cash gap (`plannedTierTargets`). */
   plannedTargets: TierTargets;
   /** The whole trade: a buy (+) leaves cash, a sale (−) adds to it. */
