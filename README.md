@@ -6,7 +6,7 @@ Personal Budget is a web app that ties together what your money is for and where
 
 This is a portfolio project by Reed Martz, built with TypeScript, Next.js and Firebase. AI agents write nearly all of the code under Reed's direction, and [how that works](#how-it-is-built-with-ai-agents) is part of what the repo is meant to show.
 
-![A Household Ledger with a $700 balance, a Groceries Budget, Water and Phone Bills, and the Phone Bill's next two payments already scheduled](docs/images/ledger.png)
+![A Household Ledger with a $700 balance, its Bills tab showing what is set aside for the Water and Phone Bills, and the Phone Bill's next two payments already scheduled](docs/images/ledger.png)
 
 _Every screenshot uses made-up sample data._
 
