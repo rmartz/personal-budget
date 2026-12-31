@@ -5,6 +5,7 @@ import {
   makeBudget,
   makeInsurance,
   makeRent,
+  monthlyTargetsOn,
   payRent,
   PRIOR_RENT,
   targetsOn,
@@ -197,5 +198,24 @@ describe("largerTarget (#1354)", () => {
         thisMonth: { amount: thisMonth, month: "2026-12" },
       }),
     ).toBe(expected);
+  });
+
+  it("is higher while a Bill catches up, and drops once it has", () => {
+    const shownOn = (
+      today: string,
+      transactions: Parameters<typeof monthlyTargetsOn>[2],
+    ) => {
+      const { bills } = monthlyTargetsOn(today, [makeRent()], transactions);
+      return bills && largerTarget(bills);
+    };
+    // December's Rent was paid with nothing set aside for it.
+    const behind = [payRent("2026-12-20")];
+    const caughtUp = [...behind, makeDeposit("2027-01-10", 2000)];
+
+    expect(shownOn("2027-01-05", behind)).toBe(2000);
+    expect(shownOn("2027-01-15", caughtUp)).toBe(2000);
+    expect(shownOn("2027-02-05", [...caughtUp, payRent("2027-01-20")])).toBe(
+      1000,
+    );
   });
 });

@@ -7,15 +7,19 @@ import { MONTHLY_TARGET_LINE_COPY } from "@/components/ledger-detail/MonthlyTarg
 afterEach(cleanup);
 
 describe("MonthlyTargetLine (#1354)", () => {
-  it.each(["bills", "budgets"] as const)(
-    "shows one amount for the %s, with what it is on hover",
-    (kind) => {
+  it.each([
+    { kind: "bills", nextMonth: 2340.5, thisMonth: 310 },
+    { kind: "bills", nextMonth: 310, thisMonth: 2340.5 },
+    { kind: "budgets", nextMonth: 2340.5, thisMonth: 2340.5 },
+  ] as const)(
+    "shows the larger month for $kind, of $thisMonth then $nextMonth",
+    ({ kind, nextMonth, thisMonth }) => {
       const { container } = render(
         <MonthlyTargetLine
           kind={kind}
           target={{
-            nextMonth: { amount: 2340.5, month: "2027-01" },
-            thisMonth: { amount: 310, month: "2026-12" },
+            nextMonth: { amount: nextMonth, month: "2027-01" },
+            thisMonth: { amount: thisMonth, month: "2026-12" },
           }}
         />,
       );

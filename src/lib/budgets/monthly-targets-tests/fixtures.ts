@@ -1,5 +1,8 @@
 import { billRowFactsById } from "@/lib/bills/bill-row";
-import { monthlyTargets } from "@/lib/budgets/monthly-targets";
+import {
+  type MonthlyTargets,
+  monthlyTargets,
+} from "@/lib/budgets/monthly-targets";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedgerSavingsGoal,
@@ -60,21 +63,26 @@ export function makeInsurance(openingAmount: number) {
 export const payRent = (date: string) =>
   makeExpense(date, 1000, { billDueOn: date, goalId: "rent" });
 
-/** The open records' targets on `today`: [this month, next month]. */
-export function targetsOn(
+/** The open records' targets on `today`, as the replay leaves them. */
+export function monthlyTargetsOn(
   today: string,
   records: BudgetLedgerSavingsGoal[],
   transactions: BudgetLedgerTransaction[] = [],
-) {
+): MonthlyTargets {
   const { budgets } = splitBudgets(
     withGoalFunding(records, transactions, today),
   );
   const open = budgets.filter(isGoalOpen);
-  const targets = monthlyTargets(
+  return monthlyTargets(
     open,
     billRowFactsById(open, {}, transactions, today),
     today.slice(0, 7),
   );
+}
+
+/** `monthlyTargetsOn` as amounts: [this month, next month]. */
+export function targetsOn(...args: Parameters<typeof monthlyTargetsOn>) {
+  const targets = monthlyTargetsOn(...args);
   const amounts = (kind: "bills" | "budgets") =>
     targets[kind] && [
       targets[kind].thisMonth.amount,
