@@ -111,7 +111,7 @@ export function BudgetDialog({
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
-    setErrors(budgetFormErrors(form));
+    setErrors(budgetFormErrors(form, today));
     const input = budgetInputOf(form, today);
     if (input === undefined) return;
     setSubmitError(undefined);

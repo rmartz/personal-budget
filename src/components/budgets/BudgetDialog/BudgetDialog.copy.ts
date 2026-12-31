@@ -11,6 +11,10 @@ const WEEKDAYS = [
   "Saturday",
 ] as const;
 
+/** What a Budget in weeks collects each month, and why. */
+const fiveWeekMonths = ({ amount }: { amount: string }) =>
+  `Some months have 5 weeks, so this collects about ${amount} each month to balance on average.`;
+
 export const BUDGET_DIALOG_COPY = {
   amountInvalid: "Enter an amount above zero.",
   /** The amount, by how often the Budget repeats. */
@@ -60,8 +64,9 @@ export const BUDGET_DIALOG_COPY = {
   savingButton: "Saving…",
   secondDayInvalid: "Enter a different day of the month, 1 to 31.",
   secondDayLabel: "Second day of the month",
-  startDateInvalid: "Enter a date.",
-  startDateLabel: "One of its start dates",
+  startDateInvalid: ({ first, last }: { first: string; last: string }) =>
+    `Enter a date from ${first} to ${last}.`,
+  startDateLabel: "Current 2 weeks started on",
   startDateNote: ({ end, start }: { end: string; start: string }) =>
     `The current 2 weeks are ${start} to ${end}.`,
   startDatePlaceholder: "Select start date",
@@ -77,10 +82,8 @@ export const BUDGET_DIALOG_COPY = {
   steadyMonthly: {
     twiceMonthly: ({ amount }: { amount: string }) =>
       `Collects ${amount} a month.`,
-    twoWeeks: ({ amount }: { amount: string }) =>
-      `Collects about ${amount} a month because 2 weeks is less than half a month.`,
-    week: ({ amount }: { amount: string }) =>
-      `Collects about ${amount} a month because some months have 5 weeks.`,
+    twoWeeks: fiveWeekMonths,
+    week: fiveWeekMonths,
   },
   submitError: "The budget couldn't be saved. Try again.",
   weekdayLabel: "Weeks start on",

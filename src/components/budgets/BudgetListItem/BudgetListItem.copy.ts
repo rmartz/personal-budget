@@ -45,7 +45,7 @@ export const BUDGET_LIST_ITEM_COPY = {
   /** What a faster Budget collects a month, and why it isn't 4 weeks' worth. */
   steadyHints: {
     twoWeeks:
-      "2 weeks is less than half a month so it collects more than twice its amount.",
+      "Some months have 5 weeks so it collects more than twice its amount.",
     week: "Some months have 5 weeks so it collects more than 4 weeks' worth.",
   },
   steadyLabel: ({ amount }: { amount: string }) => `About ${amount} a month`,

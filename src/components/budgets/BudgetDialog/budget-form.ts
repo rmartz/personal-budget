@@ -19,6 +19,7 @@ import {
   calendarDayNumber,
   calendarDayOfMonth,
   calendarDayWeekday,
+  formatCalendarDayNear,
   isCalendarDay,
 } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
@@ -45,7 +46,7 @@ export interface BudgetForm {
   cap: string;
   /** Weekly: the day weeks start on, 0 for Sunday. */
   weekday: number;
-  /** Every 2 weeks: a day one of its periods starts. */
+  /** Every 2 weeks: the day the period today is in started. */
   startOn: string;
   /** Twice a month: the two days its periods start. */
   firstDay: string;
@@ -65,6 +66,23 @@ const MONDAY = 1;
 function latestWeekday(weekday: number, today: CalendarDay): CalendarDay {
   const back = (calendarDayWeekday(today) - weekday + 7) % 7;
   return calendarDayFromNumber(calendarDayNumber(today) - back);
+}
+
+/** The days the 2 weeks `today` is in can have started: it or the 13 before. */
+export function twoWeekStarts(today: CalendarDay): {
+  first: CalendarDay;
+  last: CalendarDay;
+} {
+  return {
+    first: calendarDayFromNumber(calendarDayNumber(today) - 13),
+    last: today,
+  };
+}
+
+/** Whether `startOn` is a day the 2 weeks `today` is in can have started. */
+function isTwoWeekStart(startOn: string, today: CalendarDay): boolean {
+  const { first, last } = twoWeekStarts(today);
+  return isCalendarDay(startOn) && startOn >= first && startOn <= last;
 }
 
 /**
@@ -137,7 +155,7 @@ export function formCadence(
         : twiceMonthlyCadence(first, second, today);
     }
     case "twoWeeks":
-      return isCalendarDay(form.startOn)
+      return isTwoWeekStart(form.startOn, today)
         ? weeksCadence(2, form.startOn, today)
         : undefined;
     case "week":
@@ -165,11 +183,18 @@ export function isCapValid({ cap }: BudgetForm): boolean {
 }
 
 /** What the start of a period under Advanced has wrong. */
-function startErrors(form: BudgetForm): BudgetFormErrors {
-  if (form.repeat === "twoWeeks")
-    return isCalendarDay(form.startOn)
+function startErrors(form: BudgetForm, today: CalendarDay): BudgetFormErrors {
+  if (form.repeat === "twoWeeks") {
+    const { first, last } = twoWeekStarts(today);
+    return isTwoWeekStart(form.startOn, today)
       ? {}
-      : { startOn: COPY.startDateInvalid };
+      : {
+          startOn: COPY.startDateInvalid({
+            first: formatCalendarDayNear(first, today),
+            last: formatCalendarDayNear(last, today),
+          }),
+        };
+  }
   if (form.repeat !== "twiceMonthly") return {};
   const first = dayOfMonthFrom(form.firstDay);
   const second = dayOfMonthFrom(form.secondDay);
@@ -184,7 +209,10 @@ function startErrors(form: BudgetForm): BudgetFormErrors {
 }
 
 /** The form's errors, by field; none when it can be saved. */
-export function budgetFormErrors(form: BudgetForm): BudgetFormErrors {
+export function budgetFormErrors(
+  form: BudgetForm,
+  today: CalendarDay,
+): BudgetFormErrors {
   const amount = amountFromText(form.amount);
   return {
     ...(form.name.trim() === ""
@@ -200,7 +228,7 @@ export function budgetFormErrors(form: BudgetForm): BudgetFormErrors {
         ? { amount: COPY.amountInvalid }
         : {}),
     ...(isCapValid(form) ? {} : { cap: COPY.capInvalid }),
-    ...startErrors(form),
+    ...startErrors(form, today),
   };
 }
 
@@ -210,7 +238,10 @@ export function budgetInputOf(
   today: CalendarDay,
 ): BudgetInput | undefined {
   const amount = formAmount(form, today);
-  if (amount === undefined || Object.keys(budgetFormErrors(form)).length > 0)
+  if (
+    amount === undefined ||
+    Object.keys(budgetFormErrors(form, today)).length > 0
+  )
     return undefined;
   const cap = amountFromText(form.cap);
   return {
