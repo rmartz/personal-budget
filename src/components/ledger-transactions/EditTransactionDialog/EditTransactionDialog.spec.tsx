@@ -395,6 +395,7 @@ describe("EditTransactionDialog container — validation", () => {
       amount: 100,
       description: "Rent",
       notes: "",
+      shownAmount: 42.5,
     });
     await waitFor(() => {
       expect(onOpenChange).toHaveBeenCalledWith(false);
