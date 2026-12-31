@@ -19,7 +19,7 @@ import {
   isCalendarDay,
   shiftIsoMonth,
 } from "@/lib/dates";
-import type { Cadence } from "@/lib/schedule";
+import { type Cadence, sameSchedule } from "@/lib/schedule";
 
 /** What the schedule fields hold. */
 interface ScheduleFields {
@@ -149,4 +149,14 @@ export function monthEndDueDay(form: ScheduleForm): MonthEndDueDay | undefined {
   return isKept
     ? { day: dayOfMonth, kind: "kept" }
     : { day: shownDay, from: dayOfMonth, kind: "moved" };
+}
+
+/** Whether the form names other due days than `before`'s (`editBillIn`). */
+export function isRescheduled(
+  form: ScheduleForm,
+  before: Cadence,
+  today: CalendarDay,
+): boolean {
+  const cadence = formCadence(form);
+  return cadence !== undefined && !sameSchedule(before, cadence, today);
 }

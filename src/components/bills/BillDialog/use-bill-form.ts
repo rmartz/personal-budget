@@ -131,7 +131,7 @@ export function useBillForm({
     handleOpenChange,
     handleSubmit,
     hint,
-    mayNeedLess: bill !== undefined && mayNeedLess(form, bill.periodAmount),
+    mayNeedLess: bill !== undefined && mayNeedLess(form, bill, today),
     isSubmitting,
     replans: replannedEdited(form, bill?.cadence, editedUpcomingCount, today),
     setAside,

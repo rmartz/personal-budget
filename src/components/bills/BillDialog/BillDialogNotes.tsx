@@ -7,7 +7,7 @@ import { NoteSlot } from "@/components/note-slot/NoteSlot";
 export interface BillDialogNotesProps {
   /** What the Bill collects a month; undefined until the form says. */
   hint: Parameters<typeof fundingText>[0] | undefined;
-  mayNeedLess: boolean;
+  mayNeedLess?: boolean;
   /** How many edited payments a new schedule replaces; undefined for none. */
   replans: Parameters<typeof COPY.replansPayments>[0]["edited"] | undefined;
   submitError: string | undefined;
@@ -16,7 +16,7 @@ export interface BillDialogNotesProps {
 /** What the Bill dialog says about saving the form as it stands. */
 export function BillDialogNotes({
   hint,
-  mayNeedLess,
+  mayNeedLess = false,
   replans,
   submitError,
 }: BillDialogNotesProps) {

@@ -1,4 +1,4 @@
-import type { PaidDueDay } from "@/lib/budgets/bill-need";
+import type { PaidDueDay } from "@/lib/budgets/bill-payments";
 import {
   type BudgetMonthCollections,
   centsFor,
@@ -46,8 +46,8 @@ export interface CollectedCents {
   /**
    * By Bill id, what each held when this month began, in cents
    * (`monthStartTracker`), and its payments (`paidDueDays`): what its
-   * allowances are worked out from. `spentOn` is the last day it spent:
-   * a day's payments are spent only after its deposits.
+   * allowances are worked out from. `spentOn` is the last day each record,
+   * of any kind, spent: a day's payments are spent only after its deposits.
    */
   bills: {
     held: Map<string, number>;

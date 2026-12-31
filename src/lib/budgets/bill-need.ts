@@ -5,6 +5,7 @@
  * amount or schedule never changes what a payment already made cost.
  */
 import { isDueDayPassedOver } from "@/lib/bills/due-payments";
+import { type PaidDueDay, paymentsFor } from "@/lib/budgets/bill-payments";
 import {
   type CalendarDay,
   calendarDayMonth,
@@ -12,7 +13,6 @@ import {
   lastCalendarDayOfIsoMonth,
   shiftIsoMonth,
 } from "@/lib/dates";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import {
   goalBeforeChange,
@@ -21,16 +21,6 @@ import {
 } from "@/lib/goal-settings";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import { type Cadence, periodsStartingIn } from "@/lib/schedule";
-
-/** One payment of a Bill: the due day it is for, and when it was paid. */
-export interface PaidDueDay {
-  cents: number;
-  date: CalendarDay;
-  dueOn: CalendarDay;
-}
-
-/** The payments of a Bill that has made none, one list for `monthNeed`. */
-export const NO_PAYMENTS: readonly PaidDueDay[] = [];
 
 /** A record's cadence in force on a day, with its period amount in cents. */
 export interface CadenceInForce {
@@ -46,20 +36,6 @@ export function cadenceOn(
   const { cadence, periodAmount } = goalSettingsOn(goal, date);
   if (cadence === undefined || periodAmount === undefined) return undefined;
   return { cadence, periodCents: dollarsToWholeCents(periodAmount) };
-}
-
-/** Each Bill's payments among `transactions`, by the Bill's id. */
-export function paidDueDays(
-  transactions: readonly BudgetLedgerTransaction[],
-): Map<string, PaidDueDay[]> {
-  const paid = new Map<string, PaidDueDay[]>();
-  for (const { amount, billDueOn, date, goalId } of transactions) {
-    if (billDueOn === undefined || goalId === undefined) continue;
-    const own = paid.get(goalId) ?? [];
-    own.push({ cents: dollarsToWholeCents(amount), date, dueOn: billDueOn });
-    paid.set(goalId, own);
-  }
-  return paid;
 }
 
 /** The last day in the month of `date`, by then, that `cadence` took over. */
@@ -116,36 +92,10 @@ function writtenDueDays(
   );
 }
 
-// By list, the payments each month's need reads: those made in it, and those
-// for its due days or the month before's.
-const BY_MONTH = new WeakMap<
-  readonly PaidDueDay[],
-  ReadonlyMap<string, readonly PaidDueDay[]>
->();
-
-function paymentsFor(
-  paid: readonly PaidDueDay[],
-  month: string,
-): readonly PaidDueDay[] {
-  const known = BY_MONTH.get(paid);
-  if (known !== undefined) return known.get(month) ?? NO_PAYMENTS;
-  const byMonth = new Map<string, PaidDueDay[]>();
-  for (const payment of paid) {
-    const dueIn = calendarDayMonth(payment.dueOn);
-    for (const each of new Set([
-      calendarDayMonth(payment.date),
-      dueIn,
-      shiftIsoMonth(dueIn, 1),
-    ]))
-      byMonth.set(each, [...(byMonth.get(each) ?? []), payment]);
-  }
-  BY_MONTH.set(paid, byMonth);
-  return byMonth.get(month) ?? NO_PAYMENTS;
-}
-
 // Each Bill's last answer, good from one day to the day before another: a
 // replay asks for every Bill on every day, and the answer changes only with a
-// month, a payment or a change of settings.
+// month, a payment or a change of settings. The replay never changes a Bill's
+// record or its list of payments, only makes new ones.
 const LAST_NEEDS = new WeakMap<
   BudgetLedgerSavingsGoal,
   CadenceInForce & {
@@ -160,9 +110,10 @@ const LAST_NEEDS = new WeakMap<
  * What the month of `date` needs, from the payments `paid` by then. A due day
  * with no payment still counts, unless none is ever written for it: one
  * before the Bill was created (`isDueDayPassedOver`), or one of a new schedule
- * before the day it took over. The replay can't tell a payment the user
- * skipped from one moved to a later day, so either counts in its own month
- * and in the next, at the amount it had: neither month is understated.
+ * before the day it took over. The replay reads only payments already made, so
+ * it can't tell one the user skipped from one moved to a later day. Either
+ * counts in its own month and in the next, at the amount it had, so neither
+ * month leaves it out.
  * `isDaySettled` is false while the payments made on `date` are still to pay.
  */
 export function monthNeed(
@@ -172,20 +123,20 @@ export function monthNeed(
   date: CalendarDay,
   isDaySettled = true,
 ): MonthNeed {
-  const last = LAST_NEEDS.get(goal);
+  const known = LAST_NEEDS.get(goal);
   if (
     isDaySettled &&
-    last !== undefined &&
-    last.from <= date &&
-    date < last.before &&
-    last.paid === paid &&
-    last.cadence === cadence &&
-    last.periodCents === periodCents
+    known !== undefined &&
+    known.from <= date &&
+    date < known.before &&
+    known.paid === paid &&
+    known.cadence === cadence &&
+    known.periodCents === periodCents
   )
-    return last.need;
+    return known.need;
   const month = calendarDayMonth(date);
-  const known = paymentsFor(paid, month);
-  const made = known.filter(
+  const payments = paymentsFor(paid, month);
+  const made = payments.filter(
     (payment) => payment.date < date || (isDaySettled && payment.date === date),
   );
   const inMonth = made.filter(
@@ -195,18 +146,20 @@ export function monthNeed(
   const isUnpaid = (day: CalendarDay) => !covered.has(day);
   const toPay = writtenDueDays(goal, cadence, date).filter(isUnpaid);
   const lastMonth = lastCalendarDayOfIsoMonth(shiftIsoMonth(month, -1));
-  const then = cadenceOn(goal, lastMonth);
+  const last = cadenceOn(goal, lastMonth);
   const late =
-    then === undefined
+    last === undefined
       ? []
-      : writtenDueDays(goal, then.cadence, lastMonth).filter(isUnpaid);
+      : writtenDueDays(goal, last.cadence, lastMonth).filter(isUnpaid);
   // One moved to a later day keeps the amount it had: a new amount changes
   // only the payments due after the day it is set.
-  const costOn = (day: CalendarDay) =>
-    day <= date
-      ? (cadenceOn(goalBeforeChange(goal, day), day)?.periodCents ??
-        periodCents)
-      : periodCents;
+  const costOn = (day: CalendarDay) => {
+    if (day > date) return periodCents;
+    // A change on the day it was created isn't one: it always had the new
+    // amount.
+    const then = day === goal.createdAt ? goal : goalBeforeChange(goal, day);
+    return cadenceOn(then, day)?.periodCents ?? periodCents;
+  };
   const cents =
     inMonth.reduce((sum, payment) => sum + payment.cents, 0) +
     [...late, ...toPay].reduce((sum, day) => sum + costOn(day), 0);
@@ -225,7 +178,7 @@ export function monthNeed(
   };
   if (!isDaySettled) return need;
   const before = [
-    ...known.map((payment) => payment.date),
+    ...payments.map((payment) => payment.date),
     ...Object.keys(goal.priorSettings ?? {}),
   ].reduce(
     (next, day) => (day > date && day < next ? day : next),

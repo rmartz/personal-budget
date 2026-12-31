@@ -5,12 +5,8 @@
  * module only feeds it what the replay holds. A Budget with a cadence follows
  * its periods instead (`period-money.ts`).
  */
-import {
-  cadenceOn,
-  monthNeed,
-  NO_PAYMENTS,
-  type PaidDueDay,
-} from "@/lib/budgets/bill-need";
+import { cadenceOn, monthNeed } from "@/lib/budgets/bill-need";
+import { NO_PAYMENTS, type PaidDueDay } from "@/lib/budgets/bill-payments";
 import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {

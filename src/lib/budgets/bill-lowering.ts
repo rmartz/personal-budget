@@ -6,9 +6,8 @@ import {
   type CadenceInForce,
   cadenceOn,
   monthNeed,
-  NO_PAYMENTS,
-  type PaidDueDay,
 } from "@/lib/budgets/bill-need";
+import { NO_PAYMENTS, type PaidDueDay } from "@/lib/budgets/bill-payments";
 import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import { centsFor, replaceCents } from "@/lib/budgets/budget-months";
 import { cadenceAllowance } from "@/lib/budgets/cadence-allowance";

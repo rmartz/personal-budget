@@ -69,7 +69,10 @@ describe("EditBillDialog", () => {
     );
   });
 
-  it("the note on money going back shows for another repeat", () => {
+  it.each([
+    ["repeat", BILL_DIALOG_COPY.repeatLabel, "month"],
+    ["due day", BILL_DIALOG_COPY.nextDueLabel, "2027-06-03"],
+  ])("the note on money going back shows for another %s", (_, label, value) => {
     const { bill, facts } = makeBillEntry();
     render(
       <EditBillDialog
@@ -82,9 +85,7 @@ describe("EditBillDialog", () => {
         open
       />,
     );
-    fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.repeatLabel), {
-      target: { value: "month" },
-    });
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
     screen.getByText(BILL_DIALOG_COPY.needsLessNote);
   });
 });

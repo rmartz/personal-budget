@@ -129,9 +129,11 @@ const transactions = [
  * Recorded on the replay as it was before Budgets with a cadence got their
  * own rules (#1307), so those rules can't move a monthly Budget's or a Bill's
  * figures. A change here is a change to money the owner's Ledgers show:
- * update it only when that is the point of the change. Last updated when a
- * Bill's collections stopped counting money that had left past its cap
- * (#1358).
+ * update it only when that is the point of the change. Last updated for #1376,
+ * for two reasons. Bills changed: a month costs what was paid in it (#1321),
+ * and money that had left past a cap no longer counts as collected (#1358).
+ * The fixture did too: each month now replays the records as they stood then
+ * (`goalsOn`), and each Bill payment names its due day, as the app's do.
  */
 describe("computeLedgerGoalFunding — monthly Budgets and Bills (#1307)", () => {
   it.each(MONTHS)("replays to the same figures through %s", (month) => {

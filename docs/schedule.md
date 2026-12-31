@@ -84,8 +84,11 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
   created, and one of a new schedule before the day it took over. A due day still unpaid at the
   month's end counts in the next month too, but not after that. That keeps the money for a payment
   moved into the next month, which the Bill may hold past its cap (`beyondCapCents`). A payment the
-  user skipped counts the same way, because the replay can't tell it from a moved one, and a month
-  is never understated.
+  user skipped counts the same way. The replay reads only payments already made, so that a past day
+  never depends on what was scheduled later, and until then a skipped one looks like a moved one.
+  A month is never understated by a due day it leaves out. It can be by a payment to come whose own
+  amount is higher, one the user moved or edited before lowering the Bill: that counts at the Bill's
+  amount until it is made.
 - **A Bill's allowance for each month** (`cadenceAllowance`) comes from what the record held when
   the month began, before any of its allowance, and what the month costs. Deposits never change
   it. Next month's, which deposits may collect ahead, is the second row of the same
@@ -108,14 +111,16 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
 - **The funding order** (`fundingTier`) sorts each collection pass: Bills due in the month the
   pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
   A Bill that made a payment in the month counts as due, whatever its schedule is now.
-- **The cap**: a Bill's is `capCents`, plus what it has spent and what it has collected for
-  next month. The allowance is capped the same way. A Budget's is its own carryover cap, never
+- **The cap**: a Bill's is `capCents`, plus what it has spent, what it has collected for next month
+  and what late payments still cost (`beyondCapCents`). The allowance is capped the same way. A Budget's is its own carryover cap, never
   `capCents`.
 - **Cost**: `periodsStartingIn` remembers each cadence's period starts per month, which the 36-month
   horizon asks for on every allowance and each Budget on every day. Five years of 3,300
   transactions with eight Budgets replay in about 0.35 s when they repeat faster than monthly, and
   0.11 s when they are monthly (measured on a laptop, #1376). Working the starts out each time
-  took over four times as long.
+  took over four times as long. `monthNeed` keeps each Bill's last answer and its payments by month:
+  five years with 30 Bills and 4,300 transactions replay in about 0.37 s. Both rely on the replay
+  never changing a record or a list of payments in place.
 
 ### A Budget that repeats faster than monthly
 
@@ -270,7 +275,7 @@ it can need less even at a higher amount. The day's payments count as made befor
 Bill lowered on the 1st begins that month with its old cap.
 
 After a payment at the old amount, a weekly or 2-weekly Bill can hold less than one always at the
-new amount, by up to about half a payment, because the larger payment used part of its buffer. It
+new amount, by up to about half a payment at the old amount, because the larger payment used part of its buffer. It
 still covers this month and next, and later months rebuild the buffer.
 
 `goal-ledger-funding-tests/bill-rules.ts` states these rules as properties over seeded random
@@ -306,7 +311,7 @@ These are deliberate and don't break the rule:
 
 `goal-ledger-funding-tests/period-walk.spec.ts` compares the replay day by day with a plain
 period-by-period count, and `monthly-and-bills-pinned.spec.ts` pins what monthly Budgets and
-Bills replayed to before Budgets had periods, updated for how given-back money is shared (#1376).
+Bills replayed to before Budgets had periods, updated for #1376 (its comment says how).
 
 Which of a Bill's payments Reconcile holds cash for is in
 [the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills" and

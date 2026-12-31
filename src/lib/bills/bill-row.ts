@@ -4,7 +4,7 @@
  * included.
  */
 import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
-import { type PaidDueDay, paidDueDays } from "@/lib/budgets/bill-need";
+import { type PaidDueDay, paidDueDays } from "@/lib/budgets/bill-payments";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
 import { projectedFromCents } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";

@@ -3,7 +3,7 @@
  * #1156, #1291): the two collection passes, now and ahead, in funding order,
  * and the months each collection is for.
  */
-import { NO_PAYMENTS } from "@/lib/budgets/bill-need";
+import { NO_PAYMENTS } from "@/lib/budgets/bill-payments";
 import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import { centsFor, setCents } from "@/lib/budgets/budget-months";
 import { budgetRooms, collectInPeriods } from "@/lib/budgets/budget-periods";

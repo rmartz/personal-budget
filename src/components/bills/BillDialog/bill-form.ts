@@ -4,6 +4,7 @@
  */
 import {
   formCadence,
+  isRescheduled,
   loadedSchedule,
   type ScheduleForm,
 } from "@/components/bills/BillDialog/bill-form-schedule";
@@ -25,7 +26,7 @@ import {
 } from "@/lib/expenses/paid-from";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
-import { type Cadence, sameSchedule } from "@/lib/schedule";
+import type { Cadence } from "@/lib/schedule";
 
 /** What the dialog's fields hold. */
 export interface BillForm extends ScheduleForm {
@@ -62,17 +63,6 @@ export function billFormOf(
     secondDay: loaded?.secondDay ?? "",
     setAside: "",
   };
-}
-
-/**
- * Whether an edited Bill may need less than it did at `savedAmount`: at a lower
- * amount, or repeating another way, which can need less even at a higher one.
- */
-export function mayNeedLess(form: BillForm, savedAmount: number): boolean {
-  return (
-    form.repeat !== form.loaded?.repeat ||
-    (formAmount(form) ?? Infinity) < savedAmount
-  );
 }
 
 /** The form's amount, once it is one above zero. */
@@ -211,6 +201,21 @@ export function formFigures(
 }
 
 /**
+ * Whether the edited `bill` may need less than before: at a lower amount, or
+ * on a new schedule, which can need less even at a higher one (#1376).
+ */
+export function mayNeedLess(
+  form: BillForm,
+  bill: BillInput,
+  today: CalendarDay,
+): boolean {
+  return (
+    (formAmount(form) ?? Infinity) < bill.periodAmount ||
+    isRescheduled(form, bill.cadence, today)
+  );
+}
+
+/**
  * When the form names a new schedule (`editBillIn`), how many edited
  * payments the edit replaces: every payment not posted yet is re-planned,
  * edited or skipped, so the dialog says so. `undefined` on the same
@@ -222,10 +227,7 @@ export function replannedEdited(
   editedUpcoming: number,
   today: CalendarDay,
 ): number | undefined {
-  const cadence = formCadence(form);
-  return before === undefined ||
-    cadence === undefined ||
-    sameSchedule(before, cadence, today)
-    ? undefined
-    : editedUpcoming;
+  return before !== undefined && isRescheduled(form, before, today)
+    ? editedUpcoming
+    : undefined;
 }

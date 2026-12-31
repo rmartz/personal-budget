@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { cadenceOn, monthNeed, paidDueDays } from "@/lib/budgets/bill-need";
+import { cadenceOn, monthNeed } from "@/lib/budgets/bill-need";
+import { paidDueDays } from "@/lib/budgets/bill-payments";
 import { fundingTier } from "@/lib/budgets/cadence-allowance";
 import type { CalendarDay } from "@/lib/dates";
 import {
@@ -87,6 +88,16 @@ describe("monthNeed of a payment not made by its due day (#1376)", () => {
       periodAmount: 60,
     });
     expect(december(lowered, []).dollars).toBe(100);
+  });
+
+  it("counts one at the amount corrected the day it was created", () => {
+    const typedWrong = makeBill({
+      cadence: everyMonths("2026-12-10"),
+      createdAt: "2026-12-10",
+      periodAmount: 4000,
+    });
+    const corrected = editBill(typedWrong, "2026-12-10", { periodAmount: 400 });
+    expect(december(corrected, []).dollars).toBe(400);
   });
 
   it("leaves out one two months old", () => {
