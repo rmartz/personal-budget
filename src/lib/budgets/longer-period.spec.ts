@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  amountOverMonths,
   longerPeriodInStep,
   monthlyAmountOf,
 } from "@/lib/budgets/longer-period";
@@ -16,6 +17,34 @@ describe("monthlyAmountOf (#1392)", () => {
     "rounds $%d for %d months up to the cent",
     (amount, months, monthly) => {
       expect(monthlyAmountOf({ amount, months })).toBe(monthly);
+    },
+  );
+});
+
+describe("amountOverMonths", () => {
+  it.each([
+    [83.34, 1, 12, 1000.08],
+    [1000, 12, 3, 250],
+    [100.01, 6, 3, 50.01],
+    [1000, 12, 1, 83.34],
+  ])("turns $%d for %d months into %d months' worth", (amount, own, to, is) => {
+    expect(amountOverMonths({ amount, months: own }, to)).toBe(is);
+  });
+
+  it.each([3, 6] as const)(
+    "keeps a yearly amount's monthly one over %d months",
+    (months) => {
+      const amounts = [0.01, 100, 999.99, 1000, 1234.57];
+      expect(
+        amounts.map((amount) =>
+          monthlyAmountOf({
+            amount: amountOverMonths({ amount, months: 12 }, months),
+            months,
+          }),
+        ),
+      ).toEqual(
+        amounts.map((amount) => monthlyAmountOf({ amount, months: 12 })),
+      );
     },
   );
 });

@@ -103,7 +103,9 @@ export const FirebaseBudgetLedgerSavingsGoalSchema = z
         amount: z.number().positive(),
         months: z.literal(LONGER_PERIOD_MONTHS),
       })
-      .optional(),
+      .optional()
+      // Only shown: a period this version doesn't know never hides the budget.
+      .catch(undefined),
     // A budget's cadence and what one period spends (#1291); absent means
     // monthly, by `monthlyAmount`.
     cadence: FirebaseCadenceSchema.optional(),

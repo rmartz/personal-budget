@@ -5,8 +5,9 @@ import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goal
 import { createSavingsGoal } from "@/services/savings-goals";
 
 /**
- * What the user enters for a budget (#759): a monthly amount, or a cadence
- * and an amount for each of its periods (#1307).
+ * What the user enters for a budget (#759): a monthly amount, with the longer
+ * period it was typed for if any (#1392), or a cadence and an amount for each
+ * of its periods (#1307).
  */
 export type BudgetInput = {
   name: string;

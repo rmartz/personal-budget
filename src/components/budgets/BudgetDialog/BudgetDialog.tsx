@@ -3,13 +3,10 @@
 import { useId, useState } from "react";
 
 import {
-  amountForRepeat,
   type BudgetForm,
   type BudgetFormErrors,
   budgetFormErrors,
-  budgetFormOf,
   budgetInputOf,
-  type EditedBudget,
   formAmount,
   isCapValid,
 } from "@/components/budgets/BudgetDialog/budget-form";
@@ -18,6 +15,11 @@ import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/Bu
 import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeningNote";
 import { BudgetRepeatFields } from "@/components/budgets/BudgetDialog/BudgetRepeatFields";
 import { BudgetStartFields } from "@/components/budgets/BudgetDialog/BudgetStartFields";
+import {
+  amountForRepeat,
+  budgetFormOf,
+  type EditedBudget,
+} from "@/components/budgets/BudgetDialog/edited-budget-form";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
@@ -161,7 +163,12 @@ export function BudgetDialog({
           <BudgetRepeatFields
             idPrefix={baseId}
             form={form}
-            isChanged={isEdit && form.repeat !== (repeatChoiceOf(budget) ?? "")}
+            isChanged={
+              isEdit &&
+              form.repeat !== (repeatChoiceOf(budget) ?? "") &&
+              // From a month to longer, or back, changes no schedule (#1392).
+              (isFasterRepeat(form.repeat) || budget.cadence !== undefined)
+            }
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
               change({ amount: amountForRepeat(budget, repeat), repeat });

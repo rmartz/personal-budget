@@ -26,7 +26,7 @@ export interface BudgetRepeatFieldsProps {
   onAmountChange: (amount: string) => void;
 }
 
-/** What a Budget not entered by the month collects each month, once it is. */
+/** What an amount not for a month collects each month, once it is entered. */
 function steadyNote({ amount, repeat }: BudgetRepeatFieldsProps["form"]) {
   const entered = amountFromText(amount);
   if (repeat === "month" || entered === undefined || !(entered > 0))

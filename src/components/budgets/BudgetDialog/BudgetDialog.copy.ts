@@ -11,7 +11,7 @@ const WEEKDAYS = [
   "Saturday",
 ] as const;
 
-/** For an amount that divides into months exactly, or to the cent. */
+/** For a monthly amount exact to the cent, so without "about". */
 const collectsMonthly = ({ amount }: { amount: string }) =>
   `Collects ${amount} a month.`;
 
@@ -83,7 +83,7 @@ export const BUDGET_DIALOG_COPY = {
     week: ({ weekday }: { weekday: number }) =>
       `Weeks start on ${WEEKDAYS[weekday] ?? WEEKDAYS[1]}`,
   },
-  /** What it collects each month, and why that isn't 4 weeks' worth. */
+  /** What it collects each month and, for weeks, why it isn't 4 weeks' worth. */
   steadyMonthly: {
     sixMonths: collectsMonthly,
     threeMonths: collectsMonthly,

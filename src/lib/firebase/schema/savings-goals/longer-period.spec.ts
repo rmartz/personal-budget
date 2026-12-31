@@ -47,9 +47,9 @@ describe("a budget's longer period (#1392)", () => {
     ).toBe(false);
   });
 
-  it("is refused for a period the app doesn't offer", () => {
-    expect(() =>
+  it("reads a period the app doesn't offer as a budget by the month", () => {
+    expect(
       read({ ...stored, longerPeriod: { amount: 166.68, months: 2 } }),
-    ).toThrow();
+    ).toEqual(read(stored));
   });
 });

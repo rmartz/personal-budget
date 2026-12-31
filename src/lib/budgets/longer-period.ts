@@ -23,6 +23,18 @@ export function monthlyAmountOf({
 }
 
 /**
+ * What a monthly budget's amount is over `months`, from what was typed for its
+ * own period. Rounded up, so it comes to the same monthly amount: changing
+ * only the period changes nothing else.
+ */
+export function amountOverMonths(
+  { amount, months: own }: { amount: number; months: number },
+  months: number,
+): number {
+  return Math.ceil((dollarsToWholeCents(amount) * months) / own) / 100;
+}
+
+/**
  * The record's longer period, if its monthly amount is the one that period
  * comes to. The converters read and write it only through this, so a save
  * that changes one without the other (an edit of the monthly amount alone, a

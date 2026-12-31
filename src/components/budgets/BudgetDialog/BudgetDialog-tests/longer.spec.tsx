@@ -69,17 +69,64 @@ describe("BudgetDialog — longer than a month (#1392)", () => {
     enter("year");
     expect(screen.queryByText(ADVANCED_SECTION_COPY.title)).toBeNull();
   });
+});
 
-  it("shows the amount that was typed when edited", () => {
-    renderDialog({
-      budget: {
-        longerPeriod: { amount: 1000, months: 12 },
-        monthlyAmount: 83.34,
-        name: "Travel",
-      },
+describe("BudgetDialog — editing one longer than a month (#1392)", () => {
+  const yearly = {
+    longerPeriod: { amount: 1000, months: 12 },
+    monthlyAmount: 83.34,
+    name: "Travel",
+  } as const;
+
+  const amountShown = (repeat: "month" | "week" | LongerRepeat) =>
+    screen.getByLabelText<HTMLInputElement>(COPY.amountLabels[repeat]).value;
+
+  it("shows the amount that was typed", () => {
+    renderDialog({ budget: yearly });
+    expect(amountShown("year")).toBe("1,000.00");
+  });
+
+  it("works out the amount for another period at the same monthly one", () => {
+    renderDialog({ budget: yearly });
+    fill(COPY.repeatLabel, "threeMonths");
+    expect(amountShown("threeMonths")).toBe("250.00");
+  });
+
+  it("brings the typed amount back with its period", () => {
+    renderDialog({ budget: yearly });
+    fill(COPY.repeatLabel, "month");
+    fill(COPY.repeatLabel, "year");
+    expect(amountShown("year")).toBe("1,000.00");
+  });
+
+  it("asks for the amount again by the week", () => {
+    renderDialog({ budget: yearly });
+    fill(COPY.repeatLabel, "week");
+    expect(amountShown("week")).toBe("");
+  });
+
+  it("saves one turned monthly with no longer period", () => {
+    const onSubmit = renderDialog({ budget: yearly });
+    fill(COPY.repeatLabel, "month");
+    press(COPY.saveButton);
+    expect(onSubmit).toHaveBeenCalledWith({
+      monthlyAmount: 83.34,
+      name: "Travel",
     });
-    expect(
-      screen.getByLabelText<HTMLInputElement>(COPY.amountLabels.year).value,
-    ).toBe("1,000.00");
+  });
+
+  it.each(["year", "month"])(
+    "says nothing applies from today on %s",
+    (repeat) => {
+      renderDialog({ budget: yearly });
+      fill(COPY.repeatLabel, repeat);
+      expect(screen.queryByText(COPY.repeatChanged)).toBeNull();
+    },
+  );
+
+  it("says a change to weekly applies from today", () => {
+    renderDialog({ budget: yearly });
+    fill(COPY.repeatLabel, "week");
+    expect(screen.getByText(COPY.repeatChanged)).toBeDefined();
   });
 });

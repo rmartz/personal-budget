@@ -4,6 +4,7 @@ import {
   withRepeatRewritten,
 } from "@/lib/budgets/budget-history";
 import { assertBudgetRepeats } from "@/lib/budgets/budget-repeat";
+import type { LongerPeriodAmount } from "@/lib/budgets/longer-period";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import {
@@ -30,14 +31,13 @@ import type { StoredUserData } from "@/lib/user-data";
 export type LedgerRecordEdit = Partial<
   Pick<
     BudgetLedgerSavingsGoal,
-    | "cadence"
-    | "longerPeriod"
-    | "monthlyAmount"
-    | "name"
-    | "periodAmount"
-    | "priority"
+    "cadence" | "monthlyAmount" | "name" | "periodAmount" | "priority"
   >
-> & { targetAmount?: number | null };
+> &
+  (
+    | { longerPeriod: LongerPeriodAmount; monthlyAmount: number }
+    | { longerPeriod?: undefined }
+  ) & { targetAmount?: number | null };
 
 /** `record` with `edit` applied: a `null` cap leaves it with none. */
 function withEdit(
