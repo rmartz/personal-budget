@@ -91,7 +91,7 @@ export const noRestrictedSyntax = [
     // focus. An element around the control never holds it itself, so the
     // class there keeps the focused button hidden (#1323).
     selector:
-      "JSXOpeningElement[name.type='JSXIdentifier'][name.name=/^(?!button$)[a-z]/] > JSXAttribute[name.name='className'] Identifier[name='HIDDEN_ON_TOUCH_SCREENS']",
+      "JSXOpeningElement[name.type='JSXIdentifier'][name.name=/^(?!(a|button|input|summary)$)[a-z]/] > JSXAttribute[name.name='className'] Identifier[name='HIDDEN_ON_TOUCH_SCREENS']",
     message:
       "Put `HIDDEN_ON_TOUCH_SCREENS` on each button, not on an element around them: it shows only what holds keyboard focus itself.",
   },
