@@ -27,7 +27,10 @@ vi.mock("@/services/budget-spending", () => ({
 
 import { get, runTransaction, update } from "firebase/database";
 
-import { updateTransaction } from "@/services/transactions";
+import {
+  type TransactionEdit,
+  updateTransaction,
+} from "@/services/transactions";
 
 // A varying Bill's payment, written ahead by `writeDueBills` (#1291).
 const storedPayment = {
@@ -61,12 +64,15 @@ interface Written {
   budgetLedgerTransactions: { ledger: Record<string, object> };
 }
 
-/** Edits the payment to $64.12: what its one transaction writes. */
-async function editAmount(): Promise<Written> {
+/** Saves the payment with these changes: what its one transaction writes. */
+async function saveInTransaction(
+  changes: Partial<TransactionEdit>,
+  bill = storedBill,
+): Promise<Written> {
   let written: unknown;
   vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
     written = apply({
-      budgetLedgerSavingsGoals: { ledger: { phone: storedBill } },
+      budgetLedgerSavingsGoals: { ledger: { phone: bill } },
       budgetLedgerTransactions: {
         ledger: { "phone_2027-01-15": storedPayment },
       },
@@ -75,10 +81,12 @@ async function editAmount(): Promise<Written> {
   });
   await updateTransaction("uid", "ledger", "phone_2027-01-15", {
     ...edit,
-    amount: 64.12,
+    ...changes,
   });
   return written as Written;
 }
+
+const editAmount = () => saveInTransaction({ amount: 64.12 });
 
 beforeEach(() => {
   vi.mocked(get).mockResolvedValue({
@@ -128,6 +136,32 @@ describe("updateTransaction on a Bill's payment (#1291)", () => {
       expect(vi.mocked(update).mock.calls[0]?.[1]).not.toHaveProperty(
         "estimated",
       );
+    });
+
+    // The user can say what a payment cost before its day (#1375).
+    it("clears before the payment posts when the amount is the actual one", async () => {
+      vi.useFakeTimers({ now: new Date("2026-12-28T12:00:00") });
+      const written = await saveInTransaction({ isActualAmount: true });
+      expect(
+        written.budgetLedgerTransactions.ledger["phone_2027-01-15"],
+      ).not.toHaveProperty("estimated");
+    });
+
+    // A plain update would abort another payment's save still in flight.
+    it("clears without a plain update when the amount is the actual one", async () => {
+      await saveInTransaction({ isActualAmount: true });
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    // The Bill's amount may have changed since the payment was written.
+    it("leaves the Bill at its own amount when the amount is the actual one", async () => {
+      const written = await saveInTransaction(
+        { isActualAmount: true },
+        { ...storedBill, periodAmount: 65 },
+      );
+      expect(written.budgetLedgerSavingsGoals.ledger).toMatchObject({
+        phone: { periodAmount: 65 },
+      });
     });
 
     // A future payment moved to a day already gone is confirmed there.
