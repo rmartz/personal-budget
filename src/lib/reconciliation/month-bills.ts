@@ -2,22 +2,54 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import {
   type CountedBills,
   heldPayments,
+  holdingAccountId,
   type PlacedBillPayment,
 } from "@/lib/reconciliation/counted-bills";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
+/** The paid Bills an account's balance must be entered after. */
+export interface MarkedPaidBills {
+  amount: number;
+  /** The balance is from before they were marked paid (#1384). */
+  isBalanceOutdated: boolean;
+}
+
 /**
- * What each account paid of the Bills that only the user's mark counts as paid
- * (#1352), by account id: its balance may have been entered before them. An
- * account with none isn't listed.
+ * The paid Bills each account's balance must be entered after, by account id:
+ * those marked paid since it was entered (#1384), or else those that only the
+ * user's mark counts as paid (#1352), as it may have been entered before them.
+ * An account with none isn't listed. One out of date leaves out what was marked
+ * before the day was kept (`true`): whether its balance is without that isn't
+ * known.
  */
 export function markedPaidByAccount(
   bills: readonly MonthBill[],
-): Record<string, number> {
-  return sumByAccount(
-    paymentsOf(bills).filter(
-      ({ isPaid, isPaidByEntryDay }) => isPaid && !isPaidByEntryDay,
-    ),
+): Record<string, MarkedPaidBills> {
+  const payments = paymentsOf(bills);
+  const marked = payments.filter(
+    ({ isPaid, isPaidByEntryDay, outdatedAccountId }) =>
+      isPaid && !isPaidByEntryDay && outdatedAccountId === undefined,
+  );
+  const outdated = payments.flatMap(({ amount, outdatedAccountId }) =>
+    outdatedAccountId === undefined
+      ? []
+      : [{ accountId: outdatedAccountId, amount }],
+  );
+  return {
+    ...toMarkedPaidBills(sumByAccount(marked), false),
+    ...toMarkedPaidBills(sumByAccount(outdated), true),
+  };
+}
+
+function toMarkedPaidBills(
+  amounts: Record<string, number>,
+  isBalanceOutdated: boolean,
+): Record<string, MarkedPaidBills> {
+  return Object.fromEntries(
+    Object.entries(amounts).map(([id, amount]) => [
+      id,
+      { amount, isBalanceOutdated },
+    ]),
   );
 }
 
@@ -25,7 +57,12 @@ export function markedPaidByAccount(
 export function heldByAccount(
   bills: readonly MonthBill[],
 ): Record<string, number> {
-  return sumByAccount(heldPayments({ payments: paymentsOf(bills) }));
+  return sumByAccount(
+    heldPayments({ payments: paymentsOf(bills) }).map((payment) => ({
+      accountId: holdingAccountId(payment),
+      amount: payment.amount,
+    })),
+  );
 }
 
 function paymentsOf(bills: readonly MonthBill[]): PlacedBillPayment[] {
