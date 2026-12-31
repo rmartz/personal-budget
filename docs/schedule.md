@@ -168,8 +168,8 @@ period-by-period count, and `monthly-and-bills-pinned.spec.ts` pins what monthly
 Bills replayed to before Budgets had periods.
 
 Which of a Bill's payments Reconcile holds cash for is in
-[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills" and
-"Which Bills count as paid").
+[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills",
+"Which Bills count as paid" and "When a paid Bill's cash is freed").
 
 Each Bill's payments are written ahead, through the end of next month
 (`billHorizon`, the latest month Reconcile opens), by `writeDueBills`

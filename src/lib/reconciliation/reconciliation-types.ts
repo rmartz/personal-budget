@@ -55,8 +55,8 @@ export interface ReconciliationInputs {
   chosenPrimaryAccountId?: string;
   /**
    * The Bills' payments of the month, card-charged ones left out. Everyday
-   * holds each until it counts as paid (`countedBills`), and `ledgers` count
-   * them all as paid (#1291).
+   * holds each until it counts as paid and its money is out of the balances
+   * (`heldPayments`), and `ledgers` count them all as paid (#1291).
    */
   billPayments: LedgerBillPayment[];
   /**
@@ -235,8 +235,8 @@ export interface ReconciliationResult {
 export interface ReconciliationOutcome {
   completeness: DataCompletenessResult;
   /**
-   * The held Bill payments still at their Bill's estimate, by transaction id:
-   * none that counts as paid (#1352). In a month closed before #1291, the ids
+   * The held Bill payments still at their Bill's estimate, by transaction id
+   * (`heldPayments`). In a month closed before #1291, the ids
    * of the varying expenses that counted at their expected amount.
    */
   estimatedExpenseIds: string[];
