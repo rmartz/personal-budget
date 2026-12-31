@@ -2,7 +2,7 @@
 node_modules/
 dist/
 .next/
-# PID and log of servers started by `pnpm dev:uat` (scripts/dev-uat.mjs).
+# Records and logs of servers started by `pnpm dev:uat` (scripts/dev-uat.mjs).
 .dev-uat/
 package-lock.json
 tsconfig.tsbuildinfo
