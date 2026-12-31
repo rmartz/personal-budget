@@ -15,6 +15,11 @@ import {
   patchPaths,
   type ReconciliationPatch,
 } from "@/lib/reconciliation/reconciliation-patch";
+import {
+  entryDayPaths,
+  entryTimePaths,
+  paidMarkPaths,
+} from "@/server/data/balance-entry-paths";
 import { holdingValuePaths } from "@/server/data/holding-value-paths";
 
 /**
@@ -175,26 +180,12 @@ export async function keepLegacyEntryTimes(
   );
 }
 
-/** The entry-time paths of the balances a patch sets or clears (#1210). */
-function entryTimePaths(
-  field: "accountBalances" | "holdingBalances",
-  balances: Record<string, unknown> | undefined,
-  at: Date,
-): Record<string, string> {
-  return Object.fromEntries(
-    Object.keys(balances ?? {}).map((id) => [
-      `${field}UpdatedAt/${id}`,
-      formatIsoTimestamp(at),
-    ]),
-  );
-}
-
 /**
  * Writes the inputs named in `patch` to the month, as one multi-path update
  * stamped with `updatedAt`, and each cash-account or holding balance it sets
  * or clears with its `accountBalancesUpdatedAt` or `holdingBalancesUpdatedAt`
- * entry. Fields not named are left as they are, so the last
- * write to each field wins.
+ * entry, and each cash balance's day (`accountBalancesEnteredOn`). Fields not
+ * named are left as they are, so the last write to each field wins.
  */
 export async function patchReconciliation(
   uid: string,
@@ -209,6 +200,8 @@ export async function patchReconciliation(
       // A trade recorded after this is not yet in the balance (#1210).
       ...entryTimePaths("accountBalances", patch.accountBalances, updatedAt),
       ...entryTimePaths("holdingBalances", patch.holdingBalances, updatedAt),
+      ...entryDayPaths(patch, updatedAt),
+      ...paidMarkPaths(patch, updatedAt),
       updatedAt: formatIsoTimestamp(updatedAt),
     }).map(([path, value]) => [`reconciliations/${month}/${path}`, value]),
   );

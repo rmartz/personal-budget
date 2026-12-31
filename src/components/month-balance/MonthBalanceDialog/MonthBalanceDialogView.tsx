@@ -35,6 +35,8 @@ export interface MonthBalanceFieldView {
   optional?: boolean;
   /** Shown greyed out while the field is blank: what it will count as. */
   placeholderAmount?: number;
+  /** Save it even if unchanged: entering it again means something. */
+  savesUnchanged?: boolean;
 }
 
 export interface MonthBalanceDialogViewProps {

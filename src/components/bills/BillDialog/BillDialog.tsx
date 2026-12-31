@@ -2,16 +2,23 @@
 
 import { useId } from "react";
 
+import { monthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
+import { BillAdvancedFields } from "@/components/bills/BillDialog/BillAdvancedFields";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
-import { BillFixedField } from "@/components/bills/BillDialog/BillFixedField";
+import {
+  type BillLedgerChoice,
+  BillLedgerField,
+} from "@/components/bills/BillDialog/BillLedgerField";
 import { BillNameAmountFields } from "@/components/bills/BillDialog/BillNameAmountFields";
+import {
+  BillNextDueField,
+  nextDueFieldId,
+} from "@/components/bills/BillDialog/BillNextDueField";
 import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
 import { useBillForm } from "@/components/bills/BillDialog/use-bill-form";
 import { fundingText } from "@/components/bills/funding-text";
-import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
-import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import {
   Dialog,
   DialogContent,
@@ -21,6 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
 import type { ProjectedFrom } from "@/lib/bills/edit-projection";
+import { isCalendarDay } from "@/lib/dates";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -44,6 +52,8 @@ export interface BillDialogProps {
   /** Undefined until they load; "Paid from" waits for them. */
   accounts: ReconciliationAccount[] | undefined;
   cards: CreditCard[] | undefined;
+  /** When adding away from a Ledger's page: the choice of its Ledger. */
+  ledgerChoice?: BillLedgerChoice;
   /** Saves the Bill; `setAside` is $0 on an edit. */
   onSubmit: (input: NewBillInput) => Promise<void>;
 }
@@ -63,11 +73,13 @@ export function BillDialog({
   freeMoney,
   accounts,
   cards,
+  ledgerChoice,
   onSubmit,
 }: BillDialogProps) {
   const isEdit = bill !== undefined;
   const baseId = useId();
   const {
+    defaultDue,
     errors,
     form,
     handleOpenChange,
@@ -83,11 +95,29 @@ export function BillDialog({
     bill,
     editedUpcomingCount,
     freeMoney,
+    lacksLedger:
+      ledgerChoice !== undefined && ledgerChoice.ledgerId === undefined,
     onOpenChange,
     onSubmit,
     open,
     projectedFrom,
   });
+
+  // Most Bills are monthly, and leave it alone (#1349).
+  const isMonthly = form.repeat === "month";
+  const monthEndDay = monthEndDueDay(form);
+  const nextDueField = (
+    <BillNextDueField
+      idPrefix={baseId}
+      firstDue={form.firstDue}
+      defaultFirstDue={defaultDue}
+      monthEndDay={monthEndDay}
+      error={errors.firstDue}
+      onFirstDueChange={(firstDue) => {
+        update({ firstDue });
+      }}
+    />
+  );
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -103,13 +133,31 @@ export function BillDialog({
           className="flex flex-col gap-4 py-2"
           onSubmit={(e) => {
             e.preventDefault();
-            void handleSubmit();
+            const nextDue = e.currentTarget.elements.namedItem(
+              nextDueFieldId(baseId),
+            );
+            void handleSubmit(
+              nextDue instanceof HTMLInputElement && nextDue.validity.badInput,
+            );
           }}
         >
+          {ledgerChoice !== undefined && (
+            <BillLedgerField
+              {...ledgerChoice}
+              id={`${baseId}-ledger`}
+              error={errors.ledger}
+              onLedgerIdChange={(ledgerId) => {
+                // Its errors may stand for the other Ledger's free money.
+                update({});
+                ledgerChoice.onLedgerIdChange(ledgerId);
+              }}
+            />
+          )}
           <BillNameAmountFields
             idPrefix={baseId}
             name={form.name}
             amount={form.amount}
+            isFixed={form.isFixed}
             nameError={errors.name}
             amountError={errors.amount}
             onNameChange={(name) => {
@@ -118,10 +166,6 @@ export function BillDialog({
             onAmountChange={(amount) => {
               update({ amount });
             }}
-          />
-          <BillFixedField
-            id={`${baseId}-fixed`}
-            isFixed={form.isFixed}
             onIsFixedChange={(isFixed) => {
               update({ isFixed });
             }}
@@ -131,34 +175,29 @@ export function BillDialog({
             repeat={form.repeat}
             firstDue={form.firstDue}
             secondDay={form.secondDay}
-            firstDueError={errors.firstDue}
             secondDayError={errors.secondDay}
             onRepeatChange={(repeat) => {
               update({ repeat });
             }}
-            onFirstDueChange={(firstDue) => {
-              update({ firstDue });
-            }}
             onSecondDayChange={(secondDay) => {
               update({ secondDay });
             }}
-          />
-          {!isEdit && (
-            <GoalFormField
-              id={`${baseId}-set-aside`}
-              label={COPY.setAsideLabel}
-              optional
-              currency
-              emptyIsZero
-              value={setAside}
-              error={errors.setAside}
-              onValueChange={(text) => {
-                touchSetAside();
-                update({ setAside: text });
-              }}
-            />
-          )}
-          <ExpensePaidFromField
+          >
+            {!isMonthly && nextDueField}
+          </BillScheduleFields>
+          <BillAdvancedFields
+            idPrefix={baseId}
+            nextDueField={isMonthly ? nextDueField : undefined}
+            nextDue={isCalendarDay(form.firstDue) ? form.firstDue : defaultDue}
+            nextDueError={errors.firstDue}
+            monthEndDay={monthEndDay}
+            hasSetAside={!isEdit}
+            setAside={setAside}
+            setAsideError={errors.setAside}
+            onSetAsideChange={(text) => {
+              touchSetAside();
+              update({ setAside: text });
+            }}
             accounts={accounts}
             cards={cards}
             paidFrom={form.paidFrom}

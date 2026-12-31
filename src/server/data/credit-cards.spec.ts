@@ -21,7 +21,7 @@ const ref = vi.fn();
 
 beforeEach(() => {
   child.mockReturnValue({ child, get, push, set, update });
-  ref.mockReturnValue({ child, update });
+  ref.mockReturnValue({ child, get, update });
   push.mockReturnValue({ key: "new-card" });
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
 });
@@ -131,20 +131,23 @@ describe("updateCreditCard", () => {
 });
 
 describe("deleteCreditCard", () => {
-  it("removes the card and moves only its expenses to Short-term", async () => {
+  it("removes the card and moves only its Bills to the Primary account", async () => {
     stored({
-      gym: { cardId: "store" },
-      rent: {},
-      streaming: { cardId: "rewards" },
+      home: {
+        gym: { bill: { cardId: "store" } },
+        rent: { bill: {} },
+        streaming: { bill: { cardId: "rewards" } },
+        trip: { name: "Trip" },
+      },
     });
     await deleteCreditCard("uid-1", "rewards");
     expect(update).toHaveBeenCalledExactlyOnceWith({
       "creditCards/rewards": null,
-      "reconciliationExpenses/streaming/cardId": null,
+      "budgetLedgerSavingsGoals/home/streaming/bill/cardId": null,
     });
   });
 
-  it("removes the card when there are no expenses", async () => {
+  it("removes the card when there are no Bills", async () => {
     stored(null);
     await deleteCreditCard("uid-1", "rewards");
     expect(update).toHaveBeenCalledExactlyOnceWith({

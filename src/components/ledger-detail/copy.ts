@@ -51,7 +51,7 @@ export const LEDGER_DETAIL_COPY = {
   splitCashLabel: "Cash",
   splitInvestmentLabel: "Invested",
   splitSectionTitle: "Cash / Investment",
-  tagline: "Deposits, spending and the Budgets and Goals this Ledger funds.",
+  tagline: "Deposits, spending and what this Ledger funds.",
   totalSectionTitle: "Total balance",
   totalSubLabel: (cash: string, invested: string) =>
     `${cash} cash + ${invested} invested`,
@@ -61,8 +61,17 @@ export const LEDGER_GOALS_SUMMARY_COPY = {
   addBillButton: "Add bill",
   addBudgetButton: "Add budget",
   addGoalButton: "Add goal",
+  billsTab: ({ count }: { count: number }) => `Bills (${String(count)})`,
+  // Read with the Bills tab's name, for its warning triangle.
+  billsTabWarning: ({ count }: { count: number }) =>
+    count === 1
+      ? "1 Bill would take the Ledger's cash below zero."
+      : `${String(count)} Bills would take the Ledger's cash below zero.`,
+  budgetsGoalsTab: ({ count }: { count: number }) =>
+    `Budgets & Goals (${String(count)})`,
   seeAllLink: (count: number) => `See all ${String(count)} goals`,
-  title: "Budgets & Goals",
+  tabsLabel: "What this Ledger funds",
+  title: "Budgets, Goals & Bills",
 } as const;
 
 export const LEDGER_NOT_FOUND_COPY = {

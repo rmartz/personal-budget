@@ -49,7 +49,7 @@ export const PATCH = withIdentity<CreditCardRouteContext>(
   },
 );
 
-/** `DELETE /api/credit-cards/{id}` — deletes it and unlinks its expenses. */
+/** `DELETE /api/credit-cards/{id}` — deletes it and clears it from its Bills. */
 export const DELETE = withIdentity<CreditCardRouteContext>(
   async (uid, _request, { params }) => {
     const { id } = await params;

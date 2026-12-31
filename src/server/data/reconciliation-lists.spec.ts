@@ -6,10 +6,7 @@ vi.mock("@/lib/firebase/admin", () => ({
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import {
-  listReconciliationAccounts,
-  listReconciliationExpenses,
-} from "@/server/data/reconciliation-lists";
+import { listReconciliationAccounts } from "@/server/data/reconciliation-lists";
 
 const get = vi.fn();
 const ref = vi.fn();
@@ -48,38 +45,6 @@ describe("listReconciliationAccounts", () => {
         name: "Checking",
         targetFloat: 1500,
         tier: ReconciliationAccountTier.ShortTerm,
-      },
-    ]);
-  });
-});
-
-describe("listReconciliationExpenses", () => {
-  it("scopes the query to the caller's expenses", async () => {
-    get.mockResolvedValue({ exists: () => false });
-    await listReconciliationExpenses("uid-1");
-    expect(ref).toHaveBeenCalledWith("users/uid-1/reconciliationExpenses");
-  });
-
-  it("returns an empty array when there are no expenses", async () => {
-    get.mockResolvedValue({ exists: () => false });
-    expect(await listReconciliationExpenses("uid-1")).toEqual([]);
-  });
-
-  it("maps stored expenses to domain expenses", async () => {
-    get.mockResolvedValue({
-      exists: () => true,
-      val: () => ({
-        "exp-a": {
-          name: "Rent",
-          typicalAmount: 1800,
-        },
-      }),
-    });
-    expect(await listReconciliationExpenses("uid-1")).toEqual([
-      {
-        id: "exp-a",
-        name: "Rent",
-        typicalAmount: 1800,
       },
     ]);
   });

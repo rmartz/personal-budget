@@ -1,13 +1,14 @@
 import { z } from "zod";
 
+import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
-import { TRADE_RULES } from "@/lib/reconciliation/posture-recommendation";
 import type {
   ReconciliationOutcome,
   ReconciliationResult,
 } from "@/lib/reconciliation/reconciliation-types";
+import { TRADE_RULES } from "@/lib/reconciliation/trade-breakdown";
 
 /*
  * A month kept as fixed history: `users/{uid}/reconciliations/{YYYY-MM}/closed`,
@@ -76,6 +77,10 @@ const resultSchema = z.object({
   recordedSettlements: z
     .array(z.object({ accountId: z.string(), amount: z.number() }))
     .optional(),
+  // Absent when nothing was scheduled, and on months closed before #1359.
+  scheduledDeposits: z
+    .object({ amount: z.number(), notCovered: z.number() })
+    .optional(),
   tierTargets: tierAmountsSchema,
   tierTransfers: listOf(
     z.object({ amount: z.number(), from: tierSchema, to: tierSchema }),
@@ -90,8 +95,12 @@ const resultSchema = z.object({
       freeCash: z.number().optional(),
       ledgerTarget: z.number().optional(),
       margin: z.number(),
+      notInvested: z.number().optional(),
       posture: z.enum(Posture),
       rule: z.enum(TRADE_RULES),
+      saleAlreadyInCash: z.number().optional(),
+      scheduledDeposits: z.number().optional(),
+      scheduledToInvest: z.number().optional(),
     })
     .optional(),
   tradeAccountId: z.string().optional(),
@@ -116,6 +125,18 @@ const outcomeSchema = z.object({
 
 const rowSchema = { id: z.string(), name: z.string() };
 
+const expenseRowSchema = z.object({
+  ...rowSchema,
+  amount: z.number(),
+  estimated: z.literal(true).optional(),
+  // A Bill's payment (#1291); absent on months closed before it. A bad
+  // value reads as none, so it can't hide the month.
+  billId: z.string().optional().catch(undefined),
+  dueOn: calendarDaySchema.optional().catch(undefined),
+  ledgerId: z.string().optional().catch(undefined),
+  paid: z.literal(true).optional().catch(undefined),
+});
+
 const FirebaseClosedMonthSchema = z.object({
   accounts: listOf(z.object({ ...rowSchema, balance: z.number().optional() })),
   alreadyInvested: z.number().optional(),
@@ -127,13 +148,7 @@ const FirebaseClosedMonthSchema = z.object({
     }),
   ),
   closedAt: z.iso.datetime(),
-  expenses: listOf(
-    z.object({
-      ...rowSchema,
-      amount: z.number(),
-      estimated: z.literal(true).optional(),
-    }),
-  ),
+  expenses: listOf(expenseRowSchema),
   holdings: listOf(
     z.object({
       ...rowSchema,
@@ -169,11 +184,26 @@ export interface ClosedMonthCardRow extends ClosedMonthRow {
   totalBalance?: number;
 }
 
-/** A bill the month counted toward a target, and the amount it counted at. */
+/**
+ * A bill of the month, and the amount it had when the month closed. Since
+ * #1291 it is one payment of a Bill, whose `id` is the payment's transaction
+ * id; the optional fields are set only then.
+ */
 export interface ClosedMonthExpenseRow extends ClosedMonthRow {
   amount: number;
-  /** No amount was entered, so the expected amount was used. */
+  /** The Bill the payment was of. */
+  billId?: string;
+  /** The day the payment was dated. */
+  dueOn?: CalendarDay;
+  /** The amount was the expected one, which the user never entered or edited. */
   estimated: boolean;
+  /** The Ledger that paid it. */
+  ledgerId?: string;
+  /**
+   * It counted as paid (#1352), so Everyday held no cash for it.
+   * Absent when it was held, and on months closed before it.
+   */
+  paid?: true;
 }
 
 export interface ClosedMonth {
@@ -182,6 +212,12 @@ export interface ClosedMonth {
   alreadyInvested: number;
   cards: ClosedMonthCardRow[];
   closedAt: Date;
+  /**
+   * Since #1291, every Bill payment dated in the month, each held in
+   * Everyday unless it is `paid`. A month that holds another month's Bills
+   * (#1342) can say so in an optional field of its own: absent means this
+   * month's.
+   */
   expenses: ClosedMonthExpenseRow[];
   holdings: ClosedMonthHoldingRow[];
   outcome: ReconciliationOutcome;
@@ -202,6 +238,23 @@ function withAccountTransfers(
     : { ...result, accountTransfers: result.accountTransfers ?? [] };
 }
 
+function expenseFromFirebase({
+  estimated,
+  ...row
+}: z.output<typeof expenseRowSchema>): ClosedMonthExpenseRow {
+  return { ...definedOnly(row), estimated: estimated === true };
+}
+
+function expenseToFirebase({
+  estimated,
+  ...row
+}: ClosedMonthExpenseRow): z.input<typeof expenseRowSchema> {
+  return {
+    ...definedOnly(row),
+    ...(estimated ? { estimated: true as const } : {}),
+  };
+}
+
 export function firebaseToClosedMonth(data: unknown): ClosedMonth {
   const parsed = FirebaseClosedMonthSchema.parse(data);
   return {
@@ -209,10 +262,7 @@ export function firebaseToClosedMonth(data: unknown): ClosedMonth {
     alreadyInvested: parsed.alreadyInvested ?? 0,
     cards: parsed.cards,
     closedAt: parseIsoTimestamp(parsed.closedAt),
-    expenses: parsed.expenses.map(({ estimated, ...row }) => ({
-      ...row,
-      estimated: estimated === true,
-    })),
+    expenses: parsed.expenses.map(expenseFromFirebase),
     holdings: parsed.holdings.map(({ estimated, ...row }) => ({
       ...row,
       estimated: estimated === true,
@@ -251,10 +301,7 @@ export function closedMonthToFirebase(
     alreadyInvested: closed.alreadyInvested,
     cards: closed.cards.map(definedOnly),
     closedAt: formatIsoTimestamp(closed.closedAt),
-    expenses: closed.expenses.map(({ estimated, ...row }) => ({
-      ...row,
-      ...(estimated ? { estimated: true as const } : {}),
-    })),
+    expenses: closed.expenses.map(expenseToFirebase),
     holdings: closed.holdings.map(({ estimated, ...row }) => ({
       ...definedOnly(row),
       ...(estimated ? { estimated: true as const } : {}),

@@ -204,10 +204,11 @@ export const WithBudgets: Story = {
   },
 };
 
-/** A Bill among the Budgets, lined up under the same columns (#1291). */
+/** The Bills alone, under their own headings (#1291, #1346). */
 export const WithBills: Story = {
   args: {
     ...WithBudgets.args,
+    lists: "bills",
     budgets: {
       ...WithBudgets.args?.budgets,
       items: [

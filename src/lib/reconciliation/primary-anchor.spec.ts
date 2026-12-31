@@ -33,7 +33,6 @@ function targets(chosenPrimaryAccountId?: string) {
     accountBalances: BALANCES,
     accounts: ACCOUNTS,
     ...(chosenPrimaryAccountId !== undefined ? { chosenPrimaryAccountId } : {}),
-    expenseAmounts: {},
     expenses: cardExpenses([rewards], CARD_BALANCES),
     plannedTargets: TIERS,
     recommendedInvestment: 0,
@@ -91,7 +90,6 @@ describe("Everyday's anchor — one Everyday account", () => {
     const result = calculateAccountTargets({
       accountBalances: { alley: 3000, pursue: 100 },
       accounts: [pursue, alley],
-      expenseAmounts: {},
       expenses: cardExpenses([rewards], CARD_BALANCES),
       plannedTargets: TIERS,
       recommendedInvestment: 0,

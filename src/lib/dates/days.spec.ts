@@ -6,6 +6,7 @@ import {
   calendarDayNumber,
   calendarDayOfMonth,
   daysInIsoMonth,
+  formatCalendarDayNear,
 } from "@/lib/dates";
 
 describe("calendarDayNumber", () => {
@@ -58,5 +59,18 @@ describe("calendarDayInIsoMonth", () => {
 
   it("moves the 30th to February 29 in a leap year", () => {
     expect(calendarDayInIsoMonth("2028-02", 30)).toBe("2028-02-29");
+  });
+});
+
+describe("formatCalendarDayNear (#1346)", () => {
+  it.each([
+    ["later the same year", "2027-12-03", "2027-01-10", "Dec 3"],
+    ["early next year", "2027-03-03", "2026-12-29", "Mar 3"],
+    ["6 months off in another year", "2027-06-30", "2026-12-29", "Jun 30"],
+    ["7 months off in another year", "2027-07-01", "2026-12-29", "Jul 1, 2027"],
+    ["late last year", "2026-12-03", "2027-01-10", "Dec 3"],
+    ["a day a year ago", "2026-01-03", "2027-01-10", "Jan 3, 2026"],
+  ])("formats %s", (_name, day, today, expected) => {
+    expect(formatCalendarDayNear(day, today)).toBe(expected);
   });
 });

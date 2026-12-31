@@ -15,6 +15,7 @@ const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.clearAllMocks();
 });
 
@@ -99,12 +100,25 @@ describe("patchReconciliation", () => {
 
   it("sends the changed inputs to the month's endpoint", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ updatedAt }));
-    await patchReconciliation("2026-10", { accountBalances: { a1: null } });
+    await patchReconciliation("2026-10", {
+      cardBalances: { rewards: { totalBalance: 5 } },
+    });
     expect(fetchMock).toHaveBeenCalledWith("/api/reconciliations/2026-10", {
-      body: JSON.stringify({ accountBalances: { a1: null } }),
+      body: JSON.stringify({ cardBalances: { rewards: { totalBalance: 5 } } }),
       headers: { "Content-Type": "application/json" },
       keepalive: false,
       method: "PATCH",
+    });
+  });
+
+  it("sends the user's day with a cash balance (#1352)", async () => {
+    vi.useFakeTimers({ now: new Date(2026, 9, 12, 23, 30) });
+    fetchMock.mockResolvedValue(jsonResponse({ updatedAt }));
+    await patchReconciliation("2026-10", { accountBalances: { a1: 5 } });
+    const [, request] = fetchMock.mock.lastCall as [string, { body: string }];
+    expect(JSON.parse(request.body)).toEqual({
+      accountBalances: { a1: 5 },
+      valuesDate: "2026-10-12",
     });
   });
 

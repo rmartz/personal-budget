@@ -4,11 +4,10 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 
 /**
- * What an expense is paid from: the Primary account (none chosen), one
- * Everyday account, or a credit card. An expense stores at most one of
+ * What a Bill is paid from: the Primary account (none chosen), one Everyday
+ * account, or a credit card. A Bill stores at most one of
  * `payingAccountId` and `cardId`, so it can't be both.
  */
 export type ExpensePaidFrom =
@@ -18,11 +17,14 @@ export type ExpensePaidFrom =
 
 export const ANY_EVERYDAY_ACCOUNT: ExpensePaidFrom = { kind: "everyday" };
 
-/** What an expense is paid from, read from its stored fields. */
+/** What a Bill is paid from, read from its stored fields. */
 export function paidFromOf({
   cardId,
   payingAccountId,
-}: Pick<ReconciliationExpense, "cardId" | "payingAccountId">): ExpensePaidFrom {
+}: {
+  cardId?: string;
+  payingAccountId?: string;
+}): ExpensePaidFrom {
   if (cardId !== undefined) return { cardId, kind: "card" };
   if (payingAccountId !== undefined) {
     return { accountId: payingAccountId, kind: "account" };
@@ -31,7 +33,7 @@ export function paidFromOf({
 }
 
 /**
- * The stored fields for what an expense is paid from. Both are present, so a
+ * The stored fields for what a Bill is paid from. Both are present, so a
  * save that sends them clears the one not chosen.
  */
 export function paidFromFields(paidFrom: ExpensePaidFrom): {
@@ -45,11 +47,19 @@ export function paidFromFields(paidFrom: ExpensePaidFrom): {
   };
 }
 
-/** The accounts an expense can be paid from: Everyday accounts. */
+/** The accounts a Bill can be paid from: Everyday accounts. */
 export function payingAccounts(
   accounts: ReconciliationAccount[],
 ): ReconciliationAccount[] {
   return accounts.filter((a) => a.tier === ReconciliationAccountTier.ShortTerm);
+}
+
+/** Whether a Bill has anything to be paid from but the Primary account. */
+export function hasPaidFromChoice(
+  accounts: ReconciliationAccount[],
+  cards: CreditCard[],
+): boolean {
+  return payingAccounts(accounts).length > 0 || cards.length > 0;
 }
 
 /**

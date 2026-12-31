@@ -23,7 +23,7 @@ const baseProps = {
   onConfirm: vi.fn(),
   isDeleting: false,
   deleteError: undefined,
-  references: { cards: [], expenses: [] },
+  references: { bills: [], cards: [], reserveCards: [] },
 };
 
 describe("DeleteAccountDialogView — rendering", () => {
@@ -97,7 +97,11 @@ describe("DeleteAccountDialogView — what the account pays", () => {
     render(
       <DeleteAccountDialogView
         {...baseProps}
-        references={{ cards: ["Rewards Card"], expenses: ["Rent"] }}
+        references={{
+          bills: ["Rent"],
+          cards: ["Rewards Card"],
+          reserveCards: [],
+        }}
       />,
     );
     expect(
@@ -119,12 +123,11 @@ describe("DeleteAccountDialog — container", () => {
       <DeleteAccountDialog
         account={account}
         cards={[{ id: "rewards", name: "Rewards Card" }]}
-        expenses={[
+        bills={[
           {
             id: "rent",
             name: "Rent",
             payingAccountId: "checking",
-            typicalAmount: 900,
           },
         ]}
         onClose={onClose}

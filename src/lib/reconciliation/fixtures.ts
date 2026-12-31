@@ -11,6 +11,7 @@ import type {
   FirebaseReconciliation,
   Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
+import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import type {
   HoldingSplitRow,
   InvestmentsSummary,
@@ -18,8 +19,8 @@ import type {
   Recommendation,
 } from "@/lib/reconciliation/investments-summary";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
-import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import type { TradeBreakdown } from "@/lib/reconciliation/trade-breakdown";
 
 export function makeInvestmentAccount(
   overrides: Partial<InvestmentAccount> = {},
@@ -42,6 +43,25 @@ export function makeLedgerMonthFigures(
     ledgerId: "ledger-primary",
     ledgerName: "Primary",
     monthlyInvestmentTarget: 450,
+    ...overrides,
+  };
+}
+
+/** Rent's payment on December 1, $1,600 and posted, of a varying Bill. */
+export function makeBillPayment(
+  overrides: Partial<LedgerBillPayment> = {},
+): LedgerBillPayment {
+  return {
+    amount: 1600,
+    billId: "rent",
+    date: "2026-12-01",
+    estimated: false,
+    id: "rent_2026-12-01",
+    isBillDeleted: false,
+    isFixed: false,
+    ledgerId: "home",
+    ledgerName: "Home",
+    name: "Rent",
     ...overrides,
   };
 }
@@ -151,7 +171,6 @@ export function makeReconciliation(
     cardBalances: {
       "card-a": { statementBalance: 480, totalBalance: 730 },
     },
-    expenseAmounts: { "expense-a": 240 },
     holdingBalances: { "holding-a": 6650 },
     month: "2026-11",
     updatedAt: new Date("2026-11-30T18:00:00.000Z"),

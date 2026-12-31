@@ -85,7 +85,8 @@ export function ReconcileCard({
   outcome,
   status,
 }: ReconcileCardProps) {
-  // A bill not entered yet counts at its expected amount, as on /reconcile.
+  // A payment nobody has edited counts at its Bill's estimate, as on
+  // /reconcile.
   const estimatedBills =
     outcome.result === undefined ? 0 : outcome.estimatedExpenseIds.length;
   const lastLine = isLastUnavailable

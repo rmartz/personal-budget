@@ -2,27 +2,20 @@
 
 import { useMemo, useState } from "react";
 
-import { CreateExpenseDialog } from "@/components/reconcile/CreateExpenseDialog";
-import { EditExpenseDialog } from "@/components/reconcile/EditExpenseDialog";
+import { AddBillDialog } from "@/components/bills/AddBillDialog";
 import { ReconcileView } from "@/components/reconcile/ReconcileView";
 import { useAuth } from "@/hooks/use-auth";
+import { useBillAmountEdits } from "@/hooks/use-bill-amount-edits";
 import { useCloseEndedMonths } from "@/hooks/use-close-ended-months";
+import { useLedgers } from "@/hooks/use-ledgers";
 import { usePastMonthValues } from "@/hooks/use-past-month-values";
+import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { useReconcileMonth } from "@/hooks/use-reconcile-month";
 import { useReconciliation } from "@/hooks/use-reconciliation";
 import { useReconciliationInputs } from "@/hooks/use-reconciliation-inputs";
 import { hasIsoMonthEndedEverywhere } from "@/lib/dates";
-import { paidFromFields } from "@/lib/expenses/paid-from";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
-import { withFixedAmounts } from "@/lib/reconciliation/fixed-expenses";
-import {
-  currentReconciliationMonth,
-  latestReconciliationMonth,
-} from "@/lib/reconciliation/reconciliation-month";
-import {
-  createReconciliationExpense,
-  updateReconciliationExpense,
-} from "@/services/reconciliation-expenses";
+import { saveStatusWithBills } from "@/lib/reconciliation/input-draft-status";
+import { latestReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 // One route serves /reconcile and /reconcile/YYYY/MM. Months are stepped through
 // with `history.pushState` (`useReconcileMonth`), because a real navigation would
@@ -30,9 +23,11 @@ import {
 export default function ReconcilePage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
-  const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
-  const [editingExpense, setEditingExpense] = useState<ReconciliationExpense>();
+  // When the Add Bill dialog opened, while it is open.
+  const [addingBillSince, setAddingBillSince] = useState<Date>();
+  const { ledgers } = useLedgers(uid);
   const { month, setMonth } = useReconcileMonth();
+  const billEdits = useBillAmountEdits(uid, month);
   const inputs = useReconciliationInputs(uid, month);
   const { shown } = inputs;
   const entries = useMemo(
@@ -40,8 +35,8 @@ export default function ReconcilePage() {
       accountBalances: shown.accountBalances,
       alreadyInvestedThisMonth: shown.alreadyInvested ?? 0,
       cardBalances: shown.cardBalances,
-      expenseAmounts: shown.expenseAmounts,
       holdingBalances: shown.holdingBalances,
+      paidBillPayments: shown.paidBillPayments,
     }),
     [shown],
   );
@@ -51,8 +46,8 @@ export default function ReconcilePage() {
     entries,
     inputs.enteredAt,
   );
+  const today = usePostedThroughDay();
   const pastMonth = usePastMonthValues(uid, month);
-  const { expenses } = reconciliation;
   const hasEnded = hasIsoMonthEndedEverywhere(month, new Date());
   const hasClosed = inputs.closed !== undefined || inputs.closedUnreadable;
   // An ended month with inputs waits for its `closed` snapshot, unless the
@@ -76,13 +71,21 @@ export default function ReconcilePage() {
       <ReconcileView
         accountBalances={shown.accountBalances}
         accounts={reconciliation.accounts}
+        balanceDays={inputs.enteredAt.cashDays}
+        bills={{
+          bills: reconciliation.bills,
+          editedAmounts: billEdits.amounts,
+          onAmountChange: billEdits.setAmount,
+          onLeave: billEdits.leave,
+          onPaidChange: inputs.setBillPaid,
+          onRetry: billEdits.retry,
+          saves: billEdits.saves,
+        }}
         cardBalances={shown.cardBalances}
         cardPayments={reconciliation.cardPayments}
         cards={reconciliation.cards}
         closedMonth={inputs.closed}
         isUnshowable={isUnshowable}
-        expenseAmounts={withFixedAmounts(shown.expenseAmounts, expenses)}
-        expenses={expenses}
         fieldSaves={inputs.fieldSaves}
         onRetrySave={inputs.retry}
         hasError={
@@ -107,11 +110,8 @@ export default function ReconcilePage() {
         onAccountBalanceChange={(accountId, balance) => {
           inputs.setAmount("accountBalances", accountId, balance);
         }}
+        onAccountBalanceReenter={inputs.reenterAccountBalance}
         onCardBalancesChange={inputs.setCardBalances}
-        onEditExpense={setEditingExpense}
-        onExpenseAmountChange={(expenseId, amount) => {
-          inputs.setAmount("expenseAmounts", expenseId, amount);
-        }}
         onHoldingBalanceChange={(holdingId, balance) => {
           inputs.setAmount("holdingBalances", holdingId, balance);
         }}
@@ -120,49 +120,38 @@ export default function ReconcilePage() {
           inputs.flushAll();
           setMonth(nextMonth);
         }}
-        onNewExpense={() => {
-          setExpenseDialogOpen(true);
-        }}
+        onNewBill={
+          ledgers.length > 0
+            ? () => {
+                setAddingBillSince(new Date());
+              }
+            : undefined
+        }
         outcome={reconciliation.outcome}
         pastMonth={pastMonth.values}
         posture={reconciliation.posture}
         refreshFailed={reconciliation.refreshFailed}
         saveStatus={{
-          status: inputs.saveStatus,
+          status: saveStatusWithBills(
+            inputs.saveStatus,
+            Object.values(billEdits.saves),
+          ),
           updatedAt: inputs.updatedAt,
         }}
+        today={today}
       />
-      <CreateExpenseDialog
-        accounts={reconciliation.loadedAccounts}
-        cards={reconciliation.loadedCards}
-        open={expenseDialogOpen}
-        onOpenChange={setExpenseDialogOpen}
-        onSubmit={async ({ paidFrom, ...data }) => {
-          const current = currentReconciliationMonth();
-          // Added while an earlier month is open, it counts in that month too.
-          await createReconciliationExpense(uid, {
-            ...data,
-            ...paidFromFields(paidFrom),
-            createdMonth: month < current ? month : current,
-          });
-        }}
-      />
-      <EditExpenseDialog
-        accounts={reconciliation.loadedAccounts}
-        cards={reconciliation.loadedCards}
-        expense={editingExpense}
-        key={editingExpense?.id ?? "none"}
-        onOpenChange={(open) => {
-          if (!open) setEditingExpense(undefined);
-        }}
-        onSubmit={(id, { paidFrom, ...data }) =>
-          updateReconciliationExpense(uid, id, {
-            ...data,
-            ...paidFromFields(paidFrom),
-          })
-        }
-        open={editingExpense !== undefined}
-      />
+      {addingBillSince !== undefined && (
+        <AddBillDialog
+          accounts={reconciliation.loadedAccounts}
+          cards={reconciliation.loadedCards}
+          ledgers={ledgers}
+          onClose={() => {
+            setAddingBillSince(undefined);
+          }}
+          openedAt={addingBillSince}
+          uid={uid}
+        />
+      )}
     </>
   );
 }

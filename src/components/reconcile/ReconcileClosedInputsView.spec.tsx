@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { RECONCILE_CLOSED_BILLS_COPY as BILLS_COPY } from "@/components/reconcile/ReconcileClosedBills";
 import { ReconcileClosedInputsView } from "@/components/reconcile/ReconcileClosedInputsView";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
@@ -33,6 +34,33 @@ describe("ReconcileClosedInputsView", () => {
     render(<ReconcileClosedInputsView closed={makeClosedMonth()} />);
     expect(screen.getByText("Electric").closest("li")?.textContent).toContain(
       COPY.estimatedMarker,
+    );
+  });
+
+  const phone = (dueOn: string) => ({
+    amount: 60,
+    billId: "phone",
+    dueOn,
+    estimated: false,
+    id: `phone_${dueOn}`,
+    ledgerId: "home",
+    name: "Phone",
+  });
+
+  it("lists the month's Bills, each due date under its Bill (#1291)", () => {
+    expect(
+      listText(
+        makeClosedMonth({
+          expenses: [phone("2027-01-05"), phone("2027-01-19")],
+        }),
+        COPY.billsHeading,
+      ),
+    ).toBe("PhoneJan 5$60.00Jan 19$60.00");
+  });
+
+  it("shows a month closed before Bills had due dates as it did", () => {
+    expect(listText(makeClosedMonth(), COPY.expensesHeading)).toBe(
+      `Rent$1,900.00Electric${BILLS_COPY.estimatedMarker} ${BILLS_COPY.estimatedHint}$95.00`,
     );
   });
 

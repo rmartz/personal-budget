@@ -36,22 +36,11 @@ vi.mock("@/services/credit-cards", () => ({
 vi.mock("@/hooks/use-reconciliation-accounts", () => ({
   useReconciliationAccounts: () => ({ loadedAccounts: mocks.accounts }),
 }));
-vi.mock("@/hooks/use-reconciliation-expenses", () => ({
-  useReconciliationExpenses: () => ({
-    error: undefined,
-    isLoading: false,
-    reconciliationExpenses: [
-      {
-        cardId: "rewards",
-        id: "e1",
-        name: "Streaming",
-        typicalAmount: 15,
-      },
-      {
-        id: "e2",
-        name: "Rent",
-        typicalAmount: 1500,
-      },
+vi.mock("@/hooks/use-bills", () => ({
+  useBills: () => ({
+    loadedPaidFrom: [
+      { cardId: "rewards", id: "streaming", name: "Streaming" },
+      { id: "rent", name: "Rent" },
     ],
   }),
 }));
@@ -190,7 +179,7 @@ describe("CreditCardSection", () => {
     });
   });
 
-  it("lists only the card's own expenses before deleting it", async () => {
+  it("lists only the card's own Bills before deleting it", async () => {
     await renderAndClick(CREDIT_CARD_LIST_COPY.deleteAriaLabel("Rewards Card"));
     const dialog = screen.getByRole("dialog");
     expect(

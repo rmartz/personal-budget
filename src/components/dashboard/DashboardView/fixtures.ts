@@ -135,7 +135,7 @@ export function makeDashboardProps(
       })),
       status: "ready",
     },
-    expenses: { count: 4, status: "ready" },
+    bills: { count: 4, status: "ready" },
     goals: {
       goals: [
         makeDashboardGoal(),
@@ -180,7 +180,7 @@ export function makeEmptyDashboardProps(): DashboardViewProps {
   return {
     accounts: { accounts: [], status: "ready" },
     annuities: { annuities: [], status: "ready" },
-    expenses: { count: 0, status: "ready" },
+    bills: { count: 0, status: "ready" },
     goals: { goals: [], status: "ready" },
     investments: {
       data: makeInvestmentsSummaryData({ accounts: [], ledgerFigures: [] }),

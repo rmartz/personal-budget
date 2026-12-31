@@ -5,6 +5,10 @@ import { useId } from "react";
 import { PageContainer } from "@/components/app-shell/PageContainer";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { ReconcileBalanceInputsView } from "@/components/reconcile/ReconcileBalanceInputsView";
+import {
+  ReconcileBillsView,
+  type ReconcileBillsViewProps,
+} from "@/components/reconcile/ReconcileBillsView";
 import { ReconcileCardInputsView } from "@/components/reconcile/ReconcileCardInputsView";
 import { ReconcileClosedMonthView } from "@/components/reconcile/ReconcileClosedMonthView";
 import { ReconcileInvestmentInputsView } from "@/components/reconcile/ReconcileInvestmentInputsView";
@@ -16,6 +20,7 @@ import {
 } from "@/components/reconcile/ReconcileSaveStatusView";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
 import { Button } from "@/components/ui/button";
+import type { CalendarDay } from "@/lib/dates";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type {
@@ -23,26 +28,32 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import type { HoldingEstimate } from "@/lib/investment-trades/holding-estimate";
 import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
+import {
+  heldByAccount,
+  markedPaidByAccount,
+  sumByAccount,
+} from "@/lib/reconciliation/month-bills";
 import type { PastMonthValues } from "@/lib/reconciliation/past-month-values";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 
 export interface ReconcileViewProps {
   accountBalances: Record<string, number | undefined>;
   accounts: ReconciliationAccount[];
+  /** The day each cash balance was entered, by account id (#1352). */
+  balanceDays: Record<string, CalendarDay>;
+  /** The Bill payments the month counts, and their edits (#1291). */
+  bills: Omit<ReconcileBillsViewProps, "fieldSaves" | "onRetrySave">;
   cardBalances: Record<string, CardBalances | undefined>;
   /** Each card's statement on the account paying it (`cardPayments`). */
   cardPayments: CardPayment[];
   cards: CreditCard[];
   /** The month as it closed, shown read-only in place of the inputs. */
   closedMonth?: ClosedMonth;
-  expenseAmounts: Record<string, number | undefined>;
-  expenses: ReconciliationExpense[];
   /** How each input's latest edit is saving, by field key. */
   fieldSaves: Record<InputFieldKey, FieldSave>;
   /** Loading any of the data failed. */
@@ -54,7 +65,7 @@ export interface ReconcileViewProps {
   /** What each holding is estimated at, where it has a value to start from. */
   holdingEstimates?: Record<string, HoldingEstimate>;
   holdings: InvestmentAccount[];
-  /** Accounts, cards, expenses, ledgers, posture or the month's inputs are still loading. */
+  /** Accounts, cards, ledgers and their Bills, posture or the month's inputs are still loading. */
   isLoading?: boolean;
   /**
    * The month has ended or closed, so it is read-only: as it closed, or with
@@ -71,12 +82,9 @@ export interface ReconcileViewProps {
     accountId: string,
     balance: number | undefined,
   ) => void;
+  /** Enters an account's balance again as it is, as today's. */
+  onAccountBalanceReenter: (accountId: string) => void;
   onCardBalancesChange: (cardId: string, balances: CardBalances) => void;
-  onEditExpense: (expense: ReconciliationExpense) => void;
-  onExpenseAmountChange: (
-    expenseId: string,
-    amount: number | undefined,
-  ) => void;
   onHoldingBalanceChange: (
     holdingId: string,
     balance: number | undefined,
@@ -84,7 +92,8 @@ export interface ReconcileViewProps {
   /** Focus left the inputs, so the edits made in them can be saved now. */
   onInputsBlur?: () => void;
   onMonthChange: (month: string) => void;
-  onNewExpense?: () => void;
+  /** Absent while there is no Ledger to add a Bill to. */
+  onNewBill?: () => void;
   /** Resends the month's failed edits, from a field's failed mark. */
   onRetrySave: () => void;
   outcome: ReconciliationOutcome;
@@ -94,17 +103,19 @@ export interface ReconcileViewProps {
   refreshFailed?: boolean;
   /** How the month's inputs are saving. */
   saveStatus: ReconcileSaveStatusViewProps;
+  /** The browser's today. */
+  today: CalendarDay;
 }
 
 export function ReconcileView({
   accountBalances,
   accounts,
+  balanceDays,
+  bills,
   cardBalances,
   cardPayments,
   cards,
   closedMonth,
-  expenseAmounts,
-  expenses,
   fieldSaves,
   hasError = false,
   hasNoLedgers = false,
@@ -118,19 +129,19 @@ export function ReconcileView({
   latestMonth,
   month,
   onAccountBalanceChange,
+  onAccountBalanceReenter,
   onCardBalancesChange,
-  onEditExpense,
-  onExpenseAmountChange,
   onHoldingBalanceChange,
   onInputsBlur,
   onMonthChange,
-  onNewExpense,
+  onNewBill,
   onRetrySave,
   outcome,
   pastMonth,
   posture,
   refreshFailed = false,
   saveStatus,
+  today,
 }: ReconcileViewProps) {
   const inputsHeadingId = useId();
   const missingCount =
@@ -172,7 +183,7 @@ export function ReconcileView({
             />
             {/* Hidden, not removed, on a month that is over, so the month
               arrows stay in place while stepping through months. */}
-            {onNewExpense !== undefined && (
+            {onNewBill !== undefined && (
               <Button
                 type="button"
                 variant="outline"
@@ -180,9 +191,9 @@ export function ReconcileView({
                 className={isMonthOver ? "invisible" : undefined}
                 disabled={isMonthOver}
                 tabIndex={isMonthOver ? -1 : undefined}
-                onClick={onNewExpense}
+                onClick={onNewBill}
               >
-                {RECONCILE_VIEW_COPY.actionAddExpense}
+                {RECONCILE_VIEW_COPY.actionAddBill}
               </Button>
             )}
           </div>
@@ -226,15 +237,21 @@ export function ReconcileView({
               <ReconcileBalanceInputsView
                 accountBalances={accountBalances}
                 accounts={accounts}
-                expenseAmounts={expenseAmounts}
-                expenses={expenses}
                 fieldSaves={fieldSaves}
+                enteredOn={balanceDays}
+                markedPaidBills={markedPaidByAccount(bills.bills)}
+                onAccountBalanceReenter={onAccountBalanceReenter}
+                today={today}
                 onRetrySave={onRetrySave}
                 onAccountBalanceChange={onAccountBalanceChange}
-                onEditExpense={onEditExpense}
-                onExpenseAmountChange={onExpenseAmountChange}
-                pastExpenseAmounts={pastMonth?.expenseAmounts}
               />
+              {bills.bills.length > 0 && (
+                <ReconcileBillsView
+                  {...bills}
+                  fieldSaves={fieldSaves}
+                  onRetrySave={onRetrySave}
+                />
+              )}
               {cards.length > 0 && (
                 <ReconcileCardInputsView
                   cardPayments={cardPayments}
@@ -261,7 +278,8 @@ export function ReconcileView({
           <ReconcileOutcomeView
             accountBalances={accountBalances}
             accounts={accounts}
-            cardPayments={cardPayments}
+            billTotals={heldByAccount(bills.bills)}
+            cardTotals={sumByAccount(cardPayments)}
             cards={cards}
             hasNoLedgers={hasNoLedgers}
             hasUnreadableHolding={hasUnreadableHolding}

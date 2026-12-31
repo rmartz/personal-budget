@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { BILL_DELETE_DIALOG_COPY } from "@/components/bills/BillDeleteDialog";
 import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
+import { BILL_DUE_LINE_COPY } from "@/components/bills/BillDueLine";
 import {
   BILL_LIST_ITEM_COPY,
   BillListItem,
@@ -16,7 +18,14 @@ import type { BillRowFacts } from "@/lib/bills/bill-row";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 
 stubSwipeActionsWidth(160);
-afterEach(cleanup);
+// Whether a due day shows its year is told from today.
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date("2027-01-10T12:00:00"), toFake: ["Date"] });
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 function makeBill(overrides: Partial<FundedBudget> = {}): FundedBudget {
   return {
@@ -75,7 +84,7 @@ describe("BillListItem", () => {
     renderRow(makeFacts());
     expect(
       screen.getByText(
-        BILL_LIST_ITEM_COPY.dueLabel({ amount: "$600.00", day: "Mar 3" }),
+        BILL_DUE_LINE_COPY.dueLabel({ amount: "$600.00", day: "Mar 3" }),
       ),
     ).toBeDefined();
   });
@@ -132,7 +141,7 @@ describe("BillListItem", () => {
     );
     expect(
       screen.getByText(
-        BILL_LIST_ITEM_COPY.estimatedDueLabel({
+        BILL_DUE_LINE_COPY.estimatedDueLabel({
           amount: "$600.00",
           day: "Mar 3",
         }),
@@ -164,7 +173,7 @@ describe("BillListItem", () => {
     expect(onDelete).not.toHaveBeenCalled();
     fireEvent.click(
       await screen.findByRole("button", {
-        name: BILL_LIST_ITEM_COPY.deleteConfirmButton,
+        name: BILL_DELETE_DIALOG_COPY.confirmButton,
       }),
     );
     expect(onDelete).toHaveBeenCalledWith("insurance");

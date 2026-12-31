@@ -4,7 +4,7 @@ vi.mock("@/lib/firebase/admin", () => ({
   getAdminDatabase: vi.fn(),
 }));
 vi.mock("@/server/data/ledger-figures", () => ({
-  listLedgerMonthFigures: vi.fn(),
+  getMonthLedgerFigures: vi.fn(),
 }));
 
 import { Posture } from "@/lib/firebase/schema/investments";
@@ -23,7 +23,7 @@ import {
   resetFakeDatabase,
   stored,
 } from "@/server/data/investments-tests/fake-database";
-import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
+import { getMonthLedgerFigures } from "@/server/data/ledger-figures";
 
 const DECEMBER = monthBounds("2026-12")!;
 const CLOCK = {
@@ -71,15 +71,18 @@ describe("getReconciliationPosture", () => {
 describe("getInvestmentsSummary", () => {
   it("reads the month's ledger figures for the caller", async () => {
     await getInvestmentsSummary("uid-1", "2026-12", DECEMBER, CLOCK);
-    expect(vi.mocked(listLedgerMonthFigures).mock.calls).toEqual([
+    expect(vi.mocked(getMonthLedgerFigures).mock.calls).toEqual([
       ["uid-1", DECEMBER, "2026-12-15"],
     ]);
   });
 
   it("summarizes the ledger figures", async () => {
-    vi.mocked(listLedgerMonthFigures).mockResolvedValue([
-      makeLedgerMonthFigures({ monthlyInvestmentTarget: 275 }),
-    ]);
+    vi.mocked(getMonthLedgerFigures).mockResolvedValue({
+      billPayments: [],
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
+      ledgers: [makeLedgerMonthFigures({ monthlyInvestmentTarget: 275 })],
+    });
     const { summary } = await getInvestmentsSummary(
       "uid-1",
       "2026-12",

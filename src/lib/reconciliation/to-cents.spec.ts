@@ -6,6 +6,10 @@ describe("toCents", () => {
   it("rounds dollars to whole cents, still in dollars", () => {
     expect(toCents(0.1 + 0.2)).toBe(0.3);
   });
+
+  it("rounds dust below zero to 0, never −0", () => {
+    expect(toCents(-1e-14)).toBe(0);
+  });
 });
 
 describe("dollarsToWholeCents", () => {

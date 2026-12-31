@@ -56,6 +56,21 @@ describe("GoalFormField", () => {
     ).toBe("0.00");
   });
 
+  it("shows an empty date field's placeholder", () => {
+    render(
+      <GoalFormField
+        id="bill-next-due"
+        label="Next due"
+        type="date"
+        placeholder="Select due date"
+        value=""
+        error={undefined}
+        onValueChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Select due date")).toBeDefined();
+  });
+
   it("shows a currency field's text as a formatted amount", () => {
     render(
       <GoalFormField

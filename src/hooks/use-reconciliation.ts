@@ -1,42 +1,42 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
-import { keepAcrossDays } from "@/hooks/keep-across-days";
 import { useCreditCards } from "@/hooks/use-credit-cards";
 import { useHoldingValues } from "@/hooks/use-holding-values";
 import { useInvestmentAccounts } from "@/hooks/use-investment-accounts";
 import { useInvestmentTrades } from "@/hooks/use-investment-trades";
+import { useLedgersInMonth } from "@/hooks/use-ledgers-in-month";
 import { usePostedThroughDay } from "@/hooks/use-posted-through-day";
 import { usePrimaryAccountSetting } from "@/hooks/use-primary-account-setting";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
-import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import { useReconciliationPosture } from "@/hooks/use-reconciliation-posture";
-import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
 import {
   estimateHoldingValues,
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
+import type { BalanceEntryTimes } from "@/lib/reconciliation/balance-entry-times";
 import { cardPayments } from "@/lib/reconciliation/card-payments";
+import { countedBills } from "@/lib/reconciliation/counted-bills";
+import {
+  countsOnEntryDay,
+  oldestEntryDay,
+} from "@/lib/reconciliation/ledgers-in-month";
+import { monthBills } from "@/lib/reconciliation/month-bills";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
-import type { BalanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
-import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
 /**
- * Combines the user's accounts, credit cards, expenses, investment holdings,
- * posture and the month's ledger figures with the values entered for the month,
- * and runs the reconciliation engine over them. What was added in a later month
- * with nothing entered for this one is left out of the outcome
+ * Combines the user's accounts, credit cards, investment holdings, posture and
+ * the month's ledger figures and Bill payments with the values entered for the
+ * month, and runs the reconciliation engine over them. What was added in a
+ * later month with nothing entered for this one is left out of the outcome
  * (`setupForMonth`), as the server leaves it out when the month closes. Its
  * account, card and holding rows still show, blank and not asked for, so a
- * balance can be entered for one that already existed then; a later expense is
- * left out of the rows too, since a blank one would show its expected amount as
- * if it counted. The computation lives in the pure
- * `calculateReconciliation`, so a server path can run it too.
+ * balance can be entered for one that already existed then. The computation
+ * lives in the pure `calculateReconciliation`, so a server path can run it too.
  */
 export function useReconciliation(
   uid: string,
@@ -46,30 +46,19 @@ export function useReconciliation(
   enteredAt?: BalanceEntryTimes,
 ) {
   const accountsQuery = useReconciliationAccounts(uid);
-  const expensesQuery = useReconciliationExpenses(uid);
-  const cardsQuery = useCreditCards(uid, expensesQuery.reconciliationExpenses);
+  const cardsQuery = useCreditCards(uid);
   const holdingsQuery = useInvestmentAccounts(uid);
   const tradesQuery = useInvestmentTrades(uid);
   const valuesQuery = useHoldingValues(uid);
   const postureQuery = useReconciliationPosture(uid);
   const primaryQuery = usePrimaryAccountSetting(uid);
   // The month's figures count the transactions dated by the browser's today
-  // (#1157).
+  // (#1157), and the month's Bill payments, held or paid, whatever their day
+  // (#1291).
   const postedThrough = usePostedThroughDay();
-  const figuresKey = ["ledger-figures", uid, month, postedThrough];
-  const figuresQuery = useQuery({
-    queryKey: figuresKey,
-    placeholderData: keepAcrossDays(figuresKey),
-    queryFn: () => getLedgerMonthFigures(month, postedThrough),
-    enabled: uid.length > 0,
-  });
+  const figuresQuery = useLedgersInMonth(uid, month, postedThrough);
 
   const { creditCards: cards, loadedCards } = cardsQuery;
-  const storedExpenses = expensesQuery.reconciliationExpenses;
-  const todaysExpenses = useMemo(
-    () => unlinkMissingCards(storedExpenses, loadedCards),
-    [storedExpenses, loadedCards],
-  );
   const accounts = accountsQuery.reconciliationAccounts;
   const holdings = holdingsQuery.accounts;
   const monthSetup = useMemo(
@@ -79,20 +68,26 @@ export function useReconciliation(
         {
           accounts,
           cards,
-          expenses: todaysExpenses,
           holdings,
         },
         entries,
       ),
-    [accounts, cards, entries, holdings, month, todaysExpenses],
+    [accounts, cards, entries, holdings, month],
   );
-  const { expenses } = monthSetup;
   const { posture } = postureQuery;
   const { chosenPrimaryAccountId } = primaryQuery;
-  const ledgers = figuresQuery.data;
-  // Not react-query's own `isLoading`, which is false while a first load waits
-  // for the network and would make "not loaded" look like "no ledgers".
-  const figuresLoading = uid.length > 0 && figuresQuery.isPending;
+  const { billPayments, inMonth } = figuresQuery;
+  // A deposit dated after the balances stays scheduled until they are newer
+  // (#1359).
+  const enteredOn = oldestEntryDay({
+    accountBalances: entries.accountBalances,
+    accounts: monthSetup.accounts,
+    cashEnteredOn: enteredAt?.cashDays,
+  });
+  const counts = useMemo(
+    () => inMonth && countsOnEntryDay(inMonth, enteredOn),
+    [enteredOn, inMonth],
+  );
 
   // A holding with no balance entered counts at its last entered value plus
   // the trades since (#1080), through the browser's today.
@@ -113,36 +108,44 @@ export function useReconciliation(
     ],
   );
 
-  const calculated = useMemo(
-    () =>
-      calculateReconciliation({
-        // What was already traded comes from the month's recorded trades once
-        // it has one (#1080).
-        ...withNetTraded(entries, month, tradesQuery.trades, enteredAt),
-        ...monthSetup,
-        ...(chosenPrimaryAccountId !== undefined
-          ? { chosenPrimaryAccountId }
-          : {}),
-        estimatedHoldingBalances: Object.fromEntries(
-          Object.entries(holdingEstimates).map(([id, { amount }]) => [
-            id,
-            amount,
-          ]),
-        ),
-        ledgers: ledgers ?? [],
-        posture,
-      }),
+  const inputs = useMemo(
+    () => ({
+      // What was already traded comes from the month's recorded trades once
+      // it has one (#1080).
+      ...withNetTraded(entries, month, tradesQuery.trades, enteredAt),
+      ...monthSetup,
+      ...(chosenPrimaryAccountId !== undefined
+        ? { chosenPrimaryAccountId }
+        : {}),
+      billPayments,
+      estimatedHoldingBalances: Object.fromEntries(
+        Object.entries(holdingEstimates).map(([id, { amount }]) => [
+          id,
+          amount,
+        ]),
+      ),
+      ...(counts ?? { ledgers: [] }),
+      posture,
+    }),
     [
+      billPayments,
       chosenPrimaryAccountId,
+      counts,
       enteredAt,
       entries,
       holdingEstimates,
-      ledgers,
       month,
       monthSetup,
       posture,
       tradesQuery.trades,
     ],
+  );
+  const calculated = useMemo(() => calculateReconciliation(inputs), [inputs]);
+
+  // From the same counting as the outcome, so the page lists what it held.
+  const bills = useMemo(
+    () => monthBills(countedBills(inputs), inputs.accounts),
+    [inputs],
   );
 
   const primaryAccountId =
@@ -184,24 +187,24 @@ export function useReconciliation(
 
   return {
     accounts,
+    /** The month's Bills, held in Everyday until paid (#1291). */
+    bills,
     /** Each card's statement owed, on the Everyday account that pays it. */
     cardPayments: payments,
     cards,
     error:
       accountsQuery.error ??
       cardsQuery.error ??
-      expensesQuery.error ??
       holdingsQuery.error ??
       tradesQuery.error ??
       valuesQuery.error ??
       postureQuery.error ??
       primaryQuery.error ??
-      // A failed refetch keeps the last figures: see `refreshFailed`.
-      (figuresQuery.isRefetchError ? null : figuresQuery.error) ??
+      figuresQuery.error ??
       undefined,
-    expenses,
-    /** The ledgers have loaded and there are none. */
-    hasNoLedgers: ledgers?.length === 0,
+    /** The ledgers have loaded, and no money is in them or scheduled (#1359). */
+    hasNoLedgers:
+      counts?.ledgers.length === 0 && counts.scheduledDeposits === 0,
     /**
      * A holding, recorded trade or holding value couldn't be read, so
      * `outcome` has no result.
@@ -213,18 +216,17 @@ export function useReconciliation(
     isLoading:
       accountsQuery.isLoading ||
       cardsQuery.isLoading ||
-      expensesQuery.isLoading ||
       holdingsQuery.isLoading ||
       tradesQuery.isLoading ||
       valuesQuery.isLoading ||
       postureQuery.isLoading ||
       primaryQuery.isLoading ||
-      figuresLoading,
+      figuresQuery.isLoading,
     /**
      * A fetch of the ledger figures or cards is under way, or waiting for the
      * network. The rest update live.
      */
-    isRefreshing: figuresQuery.fetchStatus !== "idle" || cardsQuery.isFetching,
+    isRefreshing: figuresQuery.isRefreshing || cardsQuery.isFetching,
     loadedAccounts: accountsQuery.loadedAccounts,
     loadedCards,
     outcome,
@@ -232,6 +234,6 @@ export function useReconciliation(
     /** Every investment trade the user recorded, in any month. */
     trades: tradesQuery.trades,
     /** The ledger figures or cards shown are the last good ones. */
-    refreshFailed: figuresQuery.isRefetchError || cardsQuery.refreshFailed,
+    refreshFailed: figuresQuery.refreshFailed || cardsQuery.refreshFailed,
   };
 }

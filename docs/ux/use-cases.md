@@ -19,7 +19,7 @@ Tap counts start on the Dashboard (`/dashboard`), signed in as the test user. A 
 
 ## 2. Log a spend on a phone
 
-- **Goal:** record a dated spend on a Ledger while out, not a recurring Bill: $12 of parking from the Car Maintenance Ledger's Parking Budget. One-off spends are Expenses and recurring monthly costs are Bills ([#1205](https://github.com/rmartz/personal-budget/issues/1205)).
+- **Goal:** record a dated spend on a Ledger while out, not a recurring Bill: $12 of parking from the Car Maintenance Ledger's Parking Budget. One-off spends are Expenses and recurring costs are Bills ([#1205](https://github.com/rmartz/personal-budget/issues/1205)).
 - **Start:** sample data, on a phone-sized screen (375 px wide), on the Dashboard.
 - **Success:** the spend is recorded on Car Maintenance against its Parking Budget in at most 5 taps from the Dashboard, with no zoom on focus, and its effect on the Ledger shows straight away.
 
@@ -68,7 +68,7 @@ Tap counts start on the Dashboard (`/dashboard`), signed in as the test user. A 
 ## 10. Review last month and a Goal's history
 
 - **Goal:** look back at last month and at how a Goal was funded.
-- **Start:** sample data, which has a closed month and a year of Bill history.
+- **Start:** sample data, which has a closed month and older closed months with their Bills.
 - **Success:** the user reaches last month's Reconcile in at most 3 taps from the Dashboard, reads it as fixed history and follows a Goal's deposits and purchases over time.
 
 ## Open questions

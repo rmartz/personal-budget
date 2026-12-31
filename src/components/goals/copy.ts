@@ -64,7 +64,7 @@ export const GOAL_FIGURES_COPY = {
 
 export const GOAL_BAR_COPY = {
   funded: (amount: string) => `${amount} funded`,
-  legend: "Pale blue is spent, grey spent ahead and red past the target.",
+  legend: "Pale blue is spent, light amber spent ahead and amber past target.",
   overTarget: (amount: string) => `over target by ${amount}`,
   owed: (amount: string) => `${amount} spent ahead of funding`,
   owedPastTarget: (amount: string) =>

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import { Label } from "@/components/ui/label";
@@ -16,27 +18,27 @@ export interface BillScheduleFieldsProps {
   repeat: BillRepeat;
   firstDue: string;
   secondDay: string;
-  firstDueError: string | undefined;
   secondDayError: string | undefined;
   onRepeatChange: (repeat: BillRepeat) => void;
-  onFirstDueChange: (firstDue: string) => void;
   onSecondDayChange: (secondDay: string) => void;
+  /** "Next due", unless it is under Advanced. */
+  children?: ReactNode;
 }
 
 /**
  * A Bill's schedule (#1291, design section 3): how often it repeats, the
- * day it is first due, and, twice a month, its second day of the month.
+ * day it is next due, and, twice a month, its second day of the month. A
+ * monthly Bill's "Next due" is under Advanced instead (#1349).
  */
 export function BillScheduleFields({
   idPrefix,
   repeat,
   firstDue,
   secondDay,
-  firstDueError,
   secondDayError,
   onRepeatChange,
-  onFirstDueChange,
   onSecondDayChange,
+  children,
 }: BillScheduleFieldsProps) {
   const repeatId = `${idPrefix}-repeat`;
   return (
@@ -58,14 +60,7 @@ export function BillScheduleFields({
           ))}
         </Select>
       </div>
-      <GoalFormField
-        id={`${idPrefix}-first-due`}
-        label={COPY.firstDueLabel}
-        type="date"
-        value={firstDue}
-        error={firstDueError}
-        onValueChange={onFirstDueChange}
-      />
+      {children}
       {repeat === "twiceMonthly" && (
         <GoalFormField
           id={`${idPrefix}-second-day`}

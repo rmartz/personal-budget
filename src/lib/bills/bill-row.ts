@@ -1,7 +1,7 @@
 /**
- * What a Bill's row in a Ledger's Budgets & Goals shows (#1291, design
- * sections 4a and 6), from its replayed funding and the Ledger's
- * transactions, scheduled ones included.
+ * What a Bill's row on a Ledger's page shows (#1291, design sections 4a and
+ * 6), from its replayed funding and the Ledger's transactions, scheduled ones
+ * included.
  */
 import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
@@ -41,7 +41,12 @@ export interface BillRowFacts {
    * (`editedUpcomingPayments`), which a new schedule replaces.
    */
   editedUpcomingCount: number;
-  /** What it holds now: everything collected, less its posted payments. */
+  /**
+   * What it has set aside now: everything collected, less its posted
+   * payments, and never below zero (#1340). What it has paid beyond that is
+   * its `owedAmount`, which the Ledger's free money already takes off
+   * (`availableLedgerMoney`) and later deposits repay.
+   */
   heldAmount: number;
   /**
    * What it held when this month began, before this month's allowance
@@ -174,7 +179,7 @@ export function billRowFacts(
       transactions,
       postedThrough,
     ).length,
-    heldAmount: heldCents / 100,
+    heldAmount: Math.max(0, heldCents) / 100,
     heldBeforeAmount: heldBeforeCents / 100,
     projectedFromAmount:
       (heldBeforeCents + passedOverCents(bill, postedThrough)) / 100,

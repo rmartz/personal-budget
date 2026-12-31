@@ -10,10 +10,12 @@ import {
   formFigures,
   replannedEdited,
 } from "@/components/bills/BillDialog/bill-form";
+import { defaultFirstDue } from "@/components/bills/BillDialog/bill-form-schedule";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
 import type { ProjectedFrom } from "@/lib/bills/edit-projection";
 import { calendarDayMonth, todayCalendarDay } from "@/lib/dates";
+import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { formatCurrency } from "@/lib/formatters";
 
 export interface UseBillFormOptions {
@@ -23,6 +25,8 @@ export interface UseBillFormOptions {
   projectedFrom: ProjectedFrom | undefined;
   editedUpcomingCount: number;
   freeMoney: number | undefined;
+  /** The dialog asks for a Ledger and none is chosen. */
+  lacksLedger: boolean;
   onSubmit: (input: NewBillInput) => Promise<void>;
 }
 
@@ -37,10 +41,12 @@ export function useBillForm({
   projectedFrom,
   editedUpcomingCount,
   freeMoney,
+  lacksLedger,
   onSubmit,
 }: UseBillFormOptions) {
   const isEdit = bill !== undefined;
-  const [form, setForm] = useState<BillForm>(() => billFormOf(bill));
+  const today = todayCalendarDay();
+  const [form, setForm] = useState<BillForm>(() => billFormOf(bill, today));
   // "Already set aside" follows its default until the user types in it.
   const [setAsideTouched, setSetAsideTouched] = useState(false);
   const [errors, setErrors] = useState<ReturnType<typeof billFormErrors>>({});
@@ -48,7 +54,7 @@ export function useBillForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const reset = () => {
-    setForm(billFormOf(bill));
+    setForm(billFormOf(bill, today));
     setSetAsideTouched(false);
     setErrors({});
     setSubmitError(undefined);
@@ -59,11 +65,17 @@ export function useBillForm({
     if (open) reset();
   }
 
-  const today = todayCalendarDay();
+  const defaultDue = defaultFirstDue(form, today);
+  // An empty "Next due" counts as its default everywhere but in its field.
+  const dated: BillForm = {
+    ...form,
+    firstDue: form.firstDue === "" ? (defaultDue ?? "") : form.firstDue,
+  };
+
   // Each row mounts its Edit dialog closed: its 36-month projection waits
   // until it opens.
   const { hint, setAside } = open
-    ? formFigures(form, {
+    ? formFigures(dated, {
         freeMoney,
         projectedFrom,
         isEdit,
@@ -71,7 +83,7 @@ export function useBillForm({
         setAsideTouched,
       })
     : { hint: undefined, setAside: form.setAside };
-  const shown = { ...form, setAside };
+  const shown = { ...dated, setAside };
 
   const update = (change: Partial<BillForm>) => {
     setForm((current) => ({ ...current, ...change }));
@@ -84,15 +96,18 @@ export function useBillForm({
     onOpenChange(next);
   };
 
-  const handleSubmit = async () => {
+  /** `hasPartialDue`: "Next due" is half typed, which its value calls empty. */
+  const handleSubmit = async (hasPartialDue: boolean) => {
     if (isSubmitting) return;
-    const found = billFormErrors(
-      shown,
-      isEdit,
-      today,
-      freeMoney,
-      formatCurrency,
-    );
+    const found = {
+      ...billFormErrors(shown, isEdit, today, freeMoney, formatCurrency),
+      ...(hasPartialDue ? { firstDue: COPY.nextDueInvalid } : {}),
+      ...(lacksLedger
+        ? {
+            ledger: FORM_ERRORS_COPY.requiredField({ field: COPY.ledgerLabel }),
+          }
+        : {}),
+    };
     setErrors(found);
     const input = billInputOf(shown);
     if (Object.keys(found).length > 0 || input === undefined) return;
@@ -109,6 +124,7 @@ export function useBillForm({
   };
 
   return {
+    defaultDue,
     errors,
     form,
     handleOpenChange,

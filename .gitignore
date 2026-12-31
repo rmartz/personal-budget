@@ -15,6 +15,9 @@ storybook-static
 screenshots
 next-env.d.ts
 
+# A user's exported data. This repository is public: never commit one.
+personal-budget-export*.json
+
 # Written by @sentry/nextjs during `next build` when VERCEL is set, which the
 # pulled .env.local does.
 /src/app/sentry-tunnel/

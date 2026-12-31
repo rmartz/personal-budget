@@ -13,7 +13,8 @@ const EXPECTED_TIMEOUT_MINUTES: Record<string, Record<string, number>> = {
     "detect-changes": 1,
     format: 2,
     lint: 2,
-    tests: 2,
+    // More headroom than the rest: the suite keeps growing with the app.
+    tests: 5,
     "type-check": 2,
   },
   "database-rules.yml": {
