@@ -8,6 +8,7 @@ import type {
 } from "@/components/savings-goals";
 import { billRowFactsById } from "@/lib/bills/bill-row";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
+import { monthlyTargets } from "@/lib/budgets/monthly-targets";
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
@@ -28,6 +29,11 @@ export interface LedgerBudgetsListInput {
   /** Every transaction of the ledger, scheduled ones too. */
   transactions: readonly BudgetLedgerTransaction[];
   postedThrough: CalendarDay;
+  /**
+   * Whether every transaction and record of the ledger was read: without
+   * them a monthly target could be wrong, so none is shown (#1354).
+   */
+  isFundingKnown: boolean;
   unused: ReadonlySet<string>;
   onEdit: SavingsGoalListBudgets["onEdit"];
   bills: LedgerDetailBills | undefined;
@@ -38,15 +44,26 @@ export function ledgerBudgetsList({
   ledger,
   transactions,
   postedThrough,
+  isFundingKnown,
   unused,
   onEdit,
   bills,
 }: LedgerBudgetsListInput): SavingsGoalListBudgets {
   const posted = postedTransactions([...transactions], postedThrough);
+  const month = calendarDayMonth(postedThrough);
+  const facts = billRowFactsById(
+    openBudgets,
+    ledger,
+    transactions,
+    postedThrough,
+  );
   return {
+    monthlyTargets: isFundingKnown
+      ? monthlyTargets(openBudgets, facts, month)
+      : undefined,
     items: openBudgets,
     spent: budgetSpentAmounts(posted),
-    spentThisMonth: budgetSpentAmounts(posted, calendarDayMonth(postedThrough)),
+    spentThisMonth: budgetSpentAmounts(posted, month),
     unused,
     onEdit,
     ...(bills === undefined
@@ -55,13 +72,8 @@ export function ledgerBudgetsList({
           bills: {
             accounts: bills.accounts,
             cards: bills.cards,
-            facts: billRowFactsById(
-              openBudgets,
-              ledger,
-              transactions,
-              postedThrough,
-            ),
-            hintMonth: calendarDayMonth(postedThrough),
+            facts,
+            hintMonth: month,
             onEdit: bills.onEdit,
           },
         }),

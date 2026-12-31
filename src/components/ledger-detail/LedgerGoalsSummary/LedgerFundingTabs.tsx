@@ -11,6 +11,7 @@ import {
   isLedgerTab,
   type LedgerTab,
 } from "@/components/ledger-detail/ledger-tab";
+import { MonthlyTargetLine } from "@/components/ledger-detail/MonthlyTargetLine";
 import {
   type SavingsGoalListBudgets,
   SavingsGoalListView,
@@ -86,6 +87,7 @@ export function LedgerFundingTabs({
   const overdrawingCount = [...(budgets?.bills?.facts.values() ?? [])].filter(
     ({ overdraws }) => overdraws,
   ).length;
+  const targets = budgets?.monthlyTargets;
   const hasBudgets = budgetCount > 0;
   // The goals carry their ledger, so the link needs no ledger to have loaded.
   const moreGoalsLedgerId =
@@ -139,6 +141,9 @@ export function LedgerFundingTabs({
         </TabsTab>
       </TabsList>
       <TabsPanel value="budgets-goals" className="flex flex-col gap-4">
+        {targets?.budgets !== undefined && (
+          <MonthlyTargetLine kind="budgets" target={targets.budgets} />
+        )}
         <SavingsGoalListView
           {...listProps}
           limit={hasBudgets ? undefined : LEDGER_PAGE_GOAL_LIMIT}
@@ -152,7 +157,10 @@ export function LedgerFundingTabs({
           </Link>
         )}
       </TabsPanel>
-      <TabsPanel value="bills">
+      <TabsPanel value="bills" className="flex flex-col gap-4">
+        {targets?.bills !== undefined && (
+          <MonthlyTargetLine kind="bills" target={targets.bills} />
+        )}
         <SavingsGoalListView {...listProps} lists="bills" />
       </TabsPanel>
     </TabsRoot>
