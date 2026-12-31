@@ -14,7 +14,8 @@ import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
  * Whether a payment of `tx`'s Bill due after it already holds an actual
  * amount (no estimate mark, posted or not): the Bill's amount follows the
  * last actual (design section 2), so an older payment's edit leaves it. A
- * future payment saved at its estimate keeps the mark (`updateTransaction`).
+ * future payment saved at its estimate keeps the mark, unless the amount was
+ * entered on Reconcile (`updateTransaction`, #1375).
  */
 function hasLaterActual(
   transactions: readonly BudgetLedgerTransaction[],

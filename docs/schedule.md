@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; the rules a Budget's money follows when its amount is lowered or raised or its days or repeat change, with examples; who shares the money a lower amount, a cap or a closed record gives back; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Monthly target" lines total; and how a payment the Ledger couldn't cover is owed and repaid.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; the rules a Budget's money follows when its amount is lowered or raised or its days or repeat change, with examples; who shares the money a lower amount, a cap or a closed record gives back; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -51,11 +51,18 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   costs nothing extra.
 - **Projection** (`projectFunding`): the rule replayed month by month, collecting each
   allowance and spending each period. Row hints and projected warnings read it rather than
-  assuming S. A Bill's hint names a later amount only when the projection settles at it for at
-  least a year (`settledFrom`), so a dip around a payment, or a change from next month, isn't
-  one: a change from next month shows the lasting amount alone. It says "until" a month only
-  when every month before the lasting amount is at this month's amount; otherwise it shows the
-  lasting amount alone.
+  assuming S. The exception is a Bill's average cost (`costText`), which is S: the Bills page
+  and the Bill's own page show it as "Avg. $100 a month", and leave it out for a monthly Bill
+  at its usual amount. While a Bill catches up it collects more than that, since the allowance
+  spreads what is missing over the months left. The average and the hint are costs, so both
+  round up to the dollar ([Figures and states](ux/guidelines.md#figures-and-states)).
+- **A Bill's hint** (`fundingHint`): names a later amount only when the projection settles at
+  it for at least a year (`settledFrom`), so a dip around a payment, or a change from next
+  month, isn't one: a change from next month shows the lasting amount alone. Nor is a drift of
+  less than $1, which the steady amount has from month to month: the hint shows the most
+  collected in those months. It says "until" a
+  month only when every month before the lasting amount is at this month's amount; otherwise it
+  shows the lasting amount alone.
 
 The worst cases behind the buffer and the 36-month horizon are checked over a 400-year calendar
 in `schedule-tests/worst-cases.spec.ts`.
@@ -76,13 +83,16 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
   deposits may collect ahead, is the second row of the same `projectFunding` call. An opening
   ("Already set aside") is money the record holds, not an allowance, so it lowers what its
   months collect.
-- **The Ledger page's "Monthly target" lines** (`monthlyTargets`) total this month and the next,
-  Bills apart from Budgets. A Bill adds its allowances, projected from what it held when the month
-  began. A Budget adds its monthly amount, or its steady one with a cadence, even at its carryover
-  cap; one saved with neither is left out. Deposits never move a target. Next month's keeps its
-  value when the month turns, unless a Bill's month ended short (the next one then makes up what is
-  missing) or its amount changed after a payment (#1321). Neither line shows while a record of the
-  Ledger can't be read.
+- **The Ledger page's "Estimated set-aside for Bills" and "for Budgets" lines** show one amount a
+  month: the larger of this month's total and next month's (`largerTarget`). It compares the
+  totals, not each Bill's own larger month, so it is higher while a Bill catches up and drops
+  once it has. `monthlyTargets` works out both months, Bills apart from Budgets. A Bill adds its
+  allowances, projected from what it held when the month began. A Budget adds its monthly amount,
+  or its steady one with a cadence, even at its carryover cap; one saved with neither is left
+  out. So the Budgets line leaves out what a Budget with a cadence collects beyond that: its
+  buffer in its first month, and its catch-up after a month that ended short. Deposits never move a target. Next month's keeps its value when the month turns, unless a
+  Bill's month ended short (the next one then makes up what is missing) or its amount changed
+  after a payment (#1321). Neither line shows while a record of the Ledger can't be read.
 - **What a Bill held when the month began** (`monthStartTracker`) is recorded by the replay,
   plus an opening taken since and less what a lowered cap gave back, and a Bill's row, its Edit dialog and its target
   project from it. `cadenceAllowance` still works it back from the collections
@@ -136,9 +146,11 @@ each of them the replay keeps one record of how much money is in each period (`P
   #1376). What they don't need goes back to the Ledger.
 - **Moving it to other days** (weeks from Sunday, not Monday) keeps what it had left, spent ahead
   included. Each month's money stays in its month: a move can start a period early, but only with
-  money this month already has, or the buffer kept for a month with a period more. Moving it there
-  and back adds nothing to spend, unless it had spent money ahead: a period that began early stays
-  begun. A new Budget nothing was spent from is rewritten as if created
+  money this month already has, or the buffer kept for a month with a period more. If some of
+  the current period was already spent, a move that begins a new one gives it a whole period's money,
+  and moving back keeps it: with $100 spent on January 5 and $80 on the 12th, moving to weeks from
+  the 13th and back the next day leaves $100, not $20. That comes from later periods and the buffer,
+  which a month gives at most once. A new Budget nothing was spent from is rewritten as if created
   that way, when that asks for no more to start with (`withRepeatRewritten`).
 - **Its anchor is a start on or before the day it is saved** (`weeksCadence`,
   `twiceMonthlyCadence`), since no period falls before the anchor. Saving the same schedule again
@@ -164,7 +176,8 @@ them is stored:
 4. **Raising moves nothing.** Later deposits fill the higher amount, and a deposit that pays part of
    it adds that much at once: $100 a week raised to $140 has $125 after a $25 deposit. Until deposits
    have paid for the raise, undoing it changes nothing, and the Budget's own leftover pays for none
-   of it (`paidAmount`).
+   of it (`paidAmount`). Once they fill one period at the higher amount, the raise counts as paid
+   for in later ones too, so what is left over past the cap may fill those.
 5. **Spending ahead stays** until a period's own money or a deposit covers it.
 
 Six cases need a rule of their own. Each example is a $100 weekly Budget from Monday, January 4,
@@ -182,8 +195,8 @@ which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pi
   $20 goes back, with what later weeks no longer need.
 - **It never gives back more than it holds.** After spending $480 in the first week it holds $2.16.
   Lowering to $60 frees more than that in later weeks, but gives back only the $2.16.
-- **A period that a move begins counts what was spent since its first day.** $90 is spent on Tuesday
-  the 12th and $30 on the 13th, so $20 is spent ahead. Moved on the 14th to weeks from Wednesday, the
+- **A period that a move begins counts what was spent since its first day.** $100 is spent on
+  January 5, $90 on Tuesday the 12th and $30 on the 13th, so $20 is spent ahead. Moved on the 14th to weeks from Wednesday, the
   new week has $100 less the $30: $70.
 - **A move can start a new week early while the Budget is spent ahead,** with money already set aside
   for the same month. $100 is spent on January 5 and $150 on the 12th, so $50 is spent ahead. Moved
@@ -211,9 +224,9 @@ More about changes:
 - **Bills** don't follow this yet: a lower Bill gives back only what is past its cap (#1376,
   #1358).
 
-`goal-ledger-funding-tests/amount-rules.ts` and `amount-rules-deposits.ts` state these rules as
-properties, which `amount-rules.spec.ts` checks over seeded random histories, whatever happened
-before a change. Add a property there for a new rule.
+`goal-ledger-funding-tests/amount-rules.ts`, `amount-rules-deposits.ts` and `amount-rules-moves.ts`
+state most of these rules as properties, which `amount-rules.spec.ts` checks over seeded random
+histories. Named examples cover the rest, such as what fills a short period past the cap. Add a property there for a new rule.
 
 ### Sharing money a record gives back
 
@@ -248,7 +261,8 @@ period-by-period count, and `monthly-and-bills-pinned.spec.ts` pins what monthly
 Bills replayed to before Budgets had periods, updated for how given-back money is shared (#1376).
 
 Which of a Bill's payments Reconcile holds cash for is in
-[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills").
+[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills" and
+"Which Bills count as paid").
 
 Each Bill's payments are written ahead, through the end of next month
 (`billHorizon`, the latest month Reconcile opens), by `writeDueBills`
@@ -281,7 +295,10 @@ Editing one payment's amount on a varying Bill (`paymentEditIn`, in `updateTrans
 it the Bill's amount from today on, unless a later payment already holds an actual (no estimate
 mark, posted or not), and the Bill's unedited payments after it follow, in the same write; a
 save clears its estimate mark when the amount changes or once the payment has posted, so a note
-on a future payment confirms nothing.
+on a future payment confirms nothing. An amount entered on Reconcile always clears it, at the
+same figure too (`isActualAmount`, #1375): that is how its "It was $120.00" button confirms a paid
+payment's estimate. Confirming changes only that payment, like any save at an unchanged amount: the
+Bill keeps its own amount even when that differs.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only from the value the run read, and never onto a

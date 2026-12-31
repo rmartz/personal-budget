@@ -1,11 +1,17 @@
-import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
-import { ledgerBillPayments } from "@/lib/reconciliation/bill-payments";
 import {
-  calculateLedgerMonthFigures,
+  type CalendarDay,
+  calendarDayMonth,
+  firstCalendarDayOfMonth,
+  shiftIsoMonth,
+} from "@/lib/dates";
+import { ledgerBillPayments } from "@/lib/reconciliation/bill-payments";
+import { ledgerCounts } from "@/lib/reconciliation/ledger-counts";
+import {
   isInMonthFigures,
   type MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
 import type { LedgersInMonth } from "@/lib/reconciliation/ledgers-in-month";
+import { waitsForBalances } from "@/lib/reconciliation/waiting-transactions";
 import { listCreditCards } from "@/server/data/credit-cards";
 import { listLedgerRecords } from "@/server/data/ledgers";
 import { listAllSavingsGoals } from "@/server/data/savings-goals";
@@ -13,8 +19,8 @@ import { listAllTransactions } from "@/server/data/transactions";
 
 /**
  * Every ledger's cash and investment portions at the end of a month, plus that
- * month's investment target, and the month's Bill payments that Everyday
- * holds, from one read of the ledgers and one of all their transactions. The
+ * month's investment target, and the month's Bill payments, held or
+ * paid, from one read of the ledgers and one of all their transactions. The
  * two come together because the figures count exactly those payments as paid
  * (#1291), whether or not they have posted. Shared by the HTTP endpoint (UI)
  * and the month's outcome.
@@ -30,6 +36,12 @@ import { listAllTransactions } from "@/server/data/transactions";
  * The current month counts other transactions posted by `postedThrough`: a
  * scheduled one counts from its date (#1157). A month that has ended is cut
  * at its end, as before.
+ *
+ * A deposit dated after the balances were entered stays scheduled until newer
+ * ones are (#1359). Only the caller knows when that was, and it changes as a
+ * balance is typed, so `enteredEarlier` has the counts for balances entered
+ * before each deposit since the month before, the earliest a month's balances
+ * can be entered. `countsOnEntryDay` picks from them.
  */
 export async function getMonthLedgerFigures(
   uid: string,
@@ -51,28 +63,29 @@ export async function getMonthLedgerFigures(
   });
   const counting = {
     bounds,
-    heldPaymentIds: new Set(billPayments.map(({ id }) => id)),
+    billPaymentIds: new Set(billPayments.map(({ id }) => id)),
     postedThrough,
   };
-  const ledgerIds = new Set(ledgers.map((ledger) => ledger.id));
-  const hasBeenUsed = transactions.some(
-    (tx) =>
-      tx.billDueOn === undefined &&
-      ledgerIds.has(tx.ledgerId) &&
-      isInMonthFigures(tx, counting),
+  const countsWith = (depositsBefore?: CalendarDay) =>
+    ledgerCounts({ ...counting, depositsBefore, ledgers, transactions });
+  const earliestEntry = firstCalendarDayOfMonth(
+    shiftIsoMonth(calendarDayMonth(bounds.start), -1),
+  );
+  const depositDays = new Set(
+    transactions
+      .filter(
+        (tx) =>
+          tx.date > earliestEntry &&
+          waitsForBalances(tx) &&
+          isInMonthFigures(tx, counting),
+      )
+      .map(({ date }) => date),
   );
   return {
     billPayments,
-    ledgers: hasBeenUsed
-      ? ledgers.map((ledger) =>
-          calculateLedgerMonthFigures({
-            ...counting,
-            ledger,
-            transactions: transactions.filter(
-              (tx) => tx.ledgerId === ledger.id,
-            ),
-          }),
-        )
-      : [],
+    ...countsWith(),
+    enteredEarlier: [...depositDays]
+      .toSorted()
+      .map((before) => ({ before, ...countsWith(before) })),
   };
 }

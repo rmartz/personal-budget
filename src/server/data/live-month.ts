@@ -8,6 +8,7 @@ import {
   estimateHoldingValues,
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
+import { balanceEntryTimes } from "@/lib/reconciliation/balance-entry-times";
 import {
   type CountedBills,
   countedBills,
@@ -16,11 +17,14 @@ import type {
   LedgerMonthFigures,
   MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
+import {
+  countsOnEntryDay,
+  oldestEntryDay,
+} from "@/lib/reconciliation/ledgers-in-month";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
-import { balanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import {
   type ReconciliationEntryValues,
   storedEntries,
@@ -54,6 +58,8 @@ export interface DerivedMonth {
   ledgerFigures: LedgerMonthFigures[];
   outcome: ReconciliationOutcome;
   posture: Posture;
+  /** Ledger deposits `ledgerFigures` doesn't count yet (#1359). */
+  scheduledDeposits?: number;
   /**
    * The trade the month would recommend under each posture: to buy (+) or to
    * sell (−). Absent while the month has no recommendation, and once it has
@@ -97,9 +103,11 @@ export interface LiveMonth extends DerivedMonth {
  *
  * This is the month as it stands today, whether or not it has closed: read a
  * month through `deriveMonth`, which keeps a closed one as it closed. The
- * ledgers' figures count the month's held Bill payments (#1291) and the other
- * transactions dated by `postedThrough`: the browser's today for a read it
- * asked for, the server's (UTC−12) when a month closes (#1157).
+ * ledgers' figures count the month's Bill payments, held or paid (#1291), and
+ * the other transactions dated by `postedThrough`: the browser's today for a
+ * read it asked for, the server's (UTC−12) when a month closes (#1157). A
+ * deposit dated after the balances stays scheduled instead, until they are
+ * newer (`countsOnEntryDay`, #1359).
  */
 export async function deriveLiveMonth(
   uid: string,
@@ -110,7 +118,7 @@ export async function deriveLiveMonth(
   const [
     allHoldings,
     chosenPrimaryAccountId,
-    { billPayments, ledgers: ledgerFigures },
+    ledgersInMonth,
     posture,
     todaysSetup,
     stored,
@@ -149,18 +157,24 @@ export async function deriveLiveMonth(
       ),
     ).map(([id, { amount }]) => [id, amount]),
   );
+  // A deposit dated after the balances stays scheduled until they are newer
+  // (#1359).
+  const counts = countsOnEntryDay(
+    ledgersInMonth,
+    oldestEntryDay({ ...entries, accounts: setup.accounts }),
+  );
   const shared = {
     ...setup,
     ...entries,
     ...(chosenPrimaryAccountId !== undefined ? { chosenPrimaryAccountId } : {}),
-    billPayments,
+    billPayments: ledgersInMonth.billPayments,
   };
   const outcomeUnder = (p: Posture) =>
     calculateReconciliation({
       ...shared,
       estimatedHoldingBalances: holdingEstimates,
       holdings,
-      ledgers: ledgerFigures,
+      ...counts,
       posture: p,
     });
   const outcomes: Record<Posture, ReconciliationOutcome> = {
@@ -168,6 +182,7 @@ export async function deriveLiveMonth(
     [Posture.Balanced]: outcomeUnder(Posture.Balanced),
     [Posture.Conservative]: outcomeUnder(Posture.Conservative),
   };
+  const { result } = outcomes[posture];
   const aggressive = outcomes[Posture.Aggressive].result;
   const balanced = outcomes[Posture.Balanced].result;
   const conservative = outcomes[Posture.Conservative].result;
@@ -178,9 +193,14 @@ export async function deriveLiveMonth(
     holdingEstimates,
     holdings,
     inputs: stored,
-    ledgerFigures,
+    ledgerFigures: counts.ledgers,
     outcome: outcomes[posture],
     posture,
+    // As Reconcile shows it, once there is a result.
+    scheduledDeposits:
+      result === undefined
+        ? counts.scheduledDeposits
+        : result.scheduledDeposits?.amount,
     setup,
     ...(aggressive && balanced && conservative
       ? {

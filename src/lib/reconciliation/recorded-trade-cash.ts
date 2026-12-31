@@ -2,12 +2,10 @@ import {
   earliestTodayCalendarDay,
   latestTodayCalendarDay,
 } from "@/lib/calendar-day";
-import { parseIsoTimestamp } from "@/lib/dates";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { tierAnchor } from "@/lib/reconciliation/account-slots";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import type {
@@ -129,31 +127,6 @@ export function recordedSettlementsOf(
   });
 }
 
-// Later than any trade, so a balance typed but not yet saved includes them
-// all, with room for the day math `recordedSince` does on it.
-const TYPED_NOW = parseIsoTimestamp("9999-12-01T00:00:00.000Z");
-
-/**
- * Each balance's entry time (cash or holding), with a balance edited on the
- * page but not yet saved counted as entered after every trade: the user
- * typed it from the bank as it is now, so a trade recorded earlier is in it.
- */
-export function enteredWithEdits(
-  enteredAt: Record<string, Date>,
-  stored: Record<string, number | undefined>,
-  shown: Record<string, number | undefined>,
-): Record<string, Date> {
-  const edited = Object.keys({ ...stored, ...shown }).filter(
-    (id) => stored[id] !== shown[id],
-  );
-  return edited.length === 0
-    ? enteredAt
-    : {
-        ...enteredAt,
-        ...Object.fromEntries(edited.map((id) => [id, TYPED_NOW])),
-      };
-}
-
 /** A holding's trades recorded since its balance was entered, net (#1210). */
 export interface RecordedHoldingTrade {
   /** A buy (+) added to the holding; a sale (−) took from it. */
@@ -193,52 +166,4 @@ export function holdingsAfterRecorded(
     balances[holdingId] = Math.max(0, cents) / 100;
   }
   return { balances, recorded };
-}
-
-/** When each cash and holding balance was entered (#1210). */
-export interface BalanceEntryTimes {
-  cash: Record<string, Date>;
-  holdings: Record<string, Date>;
-}
-
-/**
- * Each entered balance's entry time, by id. A balance saved before these
- * were stored counts from the month's last write (`updatedAt`): a trade
- * recorded after that can't be in it, as entering it would have moved that
- * time on. A month with neither counts every trade as in its balances.
- */
-export function balanceEntryTimes(
-  stored:
-    | Pick<
-        Reconciliation,
-        | "accountBalances"
-        | "accountBalancesUpdatedAt"
-        | "holdingBalances"
-        | "holdingBalancesUpdatedAt"
-        | "updatedAt"
-      >
-    | undefined,
-): BalanceEntryTimes {
-  const updatedAt = stored?.updatedAt;
-  const withFallback = (
-    balances: Record<string, number> | undefined,
-    times: Record<string, Date> | undefined,
-  ): Record<string, Date> => ({
-    ...(updatedAt === undefined
-      ? {}
-      : Object.fromEntries(
-          Object.keys(balances ?? {}).map((id) => [id, updatedAt]),
-        )),
-    ...times,
-  });
-  return {
-    cash: withFallback(
-      stored?.accountBalances,
-      stored?.accountBalancesUpdatedAt,
-    ),
-    holdings: withFallback(
-      stored?.holdingBalances,
-      stored?.holdingBalancesUpdatedAt,
-    ),
-  };
 }

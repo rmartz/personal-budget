@@ -133,7 +133,7 @@ describe("computeLedgerGoalFunding — weeks moved to start on another day (#130
     ).toMatchObject({ availableAmount: 110, carriedOverAmount: 10 });
   });
 
-  it("starts afresh when it repeats another way", () => {
+  it("starts a whole period and keeps what it carried over when it repeats another way", () => {
     expect(
       leftOn(
         "2027-01-14",

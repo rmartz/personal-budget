@@ -7,4 +7,4 @@ export function parseStartArgs(
 
 export function parseStopArgs(
   args: readonly string[],
-): { error: string } | { port: number };
+): { error: string } | { keepCache: boolean; port: number };

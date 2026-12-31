@@ -13,7 +13,7 @@ export type Figures = ReturnType<typeof figuresOn>;
 export type Rule = (history: History) => string | undefined;
 
 /** Amounts within this are the same: prorated money rounds to the cent. */
-export const CENTS = 0.021;
+const CENTS = 0.021;
 export const isMore = (a: number, b: number) => a > b + CENTS;
 export const isSame = (a: number, b: number) => !isMore(a, b) && !isMore(b, a);
 

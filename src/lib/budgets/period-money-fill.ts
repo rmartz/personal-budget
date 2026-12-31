@@ -41,10 +41,7 @@ const pastMonth = ({ later }: PeriodMoney, month: string) =>
 const BUFFERS = new WeakMap<Cadence, Map<string, number>>();
 
 /** What `month` puts by for a later one with more periods (the buffer). */
-export function bufferCents(
-  { amount, cadence }: PeriodMoney,
-  month: string,
-): number {
+function bufferCents({ amount, cadence }: PeriodMoney, month: string): number {
   const buffers = BUFFERS.get(cadence) ?? new Map<string, number>();
   BUFFERS.set(cadence, buffers);
   const key = `${month} ${String(amount)}`;

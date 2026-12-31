@@ -86,13 +86,20 @@ describe("BudgetDialog — Repeats (#1307)", () => {
     expect(screen.getByText(summary)).toBeDefined();
   });
 
-  it("says what a weekly amount collects a month", () => {
-    renderDialog();
-    enter("week");
-    expect(
-      screen.getByText(COPY.steadyMonthly.week({ amount: "$435" })),
-    ).toBeDefined();
-  });
+  // $434.82 and $217.41: what it needs is a cost, so it rounds up (#1349).
+  it.each([
+    ["week", "$435"],
+    ["twoWeeks", "$218"],
+  ] as const)(
+    "says what an amount for %s collects a month, rounded up",
+    (repeat, amount) => {
+      renderDialog();
+      enter(repeat);
+      expect(
+        screen.getByText(COPY.steadyMonthly[repeat]({ amount })),
+      ).toBeDefined();
+    },
+  );
 
   it("saves the day picked for weeks to start on", () => {
     const onSubmit = renderDialog();

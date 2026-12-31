@@ -83,6 +83,7 @@ const entries: LiveMonthEntries = {
   alreadyInvestedThisMonth: 0,
   cardBalances: {},
   holdingBalances: {},
+  paidBillPayments: {},
 };
 
 describe("useReconciliation — Bill payments (#1291)", () => {
@@ -97,6 +98,8 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [electric],
       ledgers: [],
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
     });
     return renderHook(
       () => useReconciliation("uid-1", "2026-05", monthEntries),
@@ -119,6 +122,8 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [electric],
       ledgers: [],
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
     });
     const { result } = renderHook(
       () => ({
@@ -139,6 +144,8 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [{ ...electric, amount: 131.5, estimated: false }],
       ledgers: [],
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
     });
     act(() => {
       result.current.edits.leave(electric.id);
@@ -147,5 +154,59 @@ describe("useReconciliation — Bill payments (#1291)", () => {
       expect(everyday()).toBe(131.5);
     });
     expect(result.current.edits.amounts).toEqual({});
+  });
+
+  it("holds nothing for a payment marked paid (#1352)", async () => {
+    const { result } = renderWithBill({
+      ...entries,
+      paidBillPayments: { [electric.id]: true },
+    });
+    await waitFor(() => {
+      expect(result.current.bills).toMatchObject([
+        { payments: [{ id: electric.id, isPaid: true }] },
+      ]);
+    });
+    expect(result.current.outcome.result?.tierTargets.shortTerm).toBe(0);
+  });
+});
+
+describe("useReconciliation — deposits scheduled for Ledgers (#1359)", () => {
+  it("counts a past deposit as soon as its balances are entered again", async () => {
+    vi.mocked(getLedgerMonthFigures).mockResolvedValue({
+      billPayments: [],
+      enteredEarlier: [
+        {
+          before: "2026-05-10",
+          ledgers: [],
+          scheduledDeposits: 300,
+          scheduledToInvest: 0,
+        },
+      ],
+      ledgers: [],
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
+    });
+    const enteredOn = (day: string) => ({
+      cash: {},
+      cashDays: { checking: day },
+      holdings: {},
+    });
+    const { rerender, result } = renderHook(
+      ({ day }) =>
+        useReconciliation("uid-1", "2026-05", entries, enteredOn(day)),
+      {
+        initialProps: { day: "2026-05-01" },
+        wrapper: sharedWrapper(),
+      },
+    );
+    await waitFor(() => {
+      expect(result.current.outcome.result).toMatchObject({
+        scheduledDeposits: { amount: 300, notCovered: 0 },
+        unallocatedCash: 700,
+      });
+    });
+    rerender({ day: "2026-05-10" });
+    expect(result.current.outcome.result?.scheduledDeposits).toBeUndefined();
+    expect(vi.mocked(getLedgerMonthFigures).mock.calls.length).toBe(1);
   });
 });

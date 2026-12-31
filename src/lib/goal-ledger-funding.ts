@@ -117,7 +117,7 @@ import { goalBeforeChange } from "@/lib/goal-settings";
  * handed out later: a new goal, or one whose target went up, fills
  * only from later deposits and closings, or from a deposit earmarked for it,
  * whatever day that is dated. The one exception is money held for
- * overspending (step 3): once let go, it flows to the goals sharing then,
+ * overspending (step 3): once let go, it flows to the records sharing then,
  * even ones created after the deposit it came from, on a later day or later
  * the same day (#999).
  *

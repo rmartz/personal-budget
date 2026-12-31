@@ -47,7 +47,7 @@ function settingsOf({ amount, cadence, cap }: Amount): SavingsGoalSettings {
 }
 
 /** The Budget as saved after all of `changes`. */
-export function makeChangedBudget({ changes = [], first }: Scenario) {
+function makeChangedBudget({ changes = [], first }: Scenario) {
   const seen = [first, ...changes.map(([, change]) => change)];
   const budget = {
     ...makeGoal({ id: "groceries" }),

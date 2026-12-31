@@ -1,5 +1,6 @@
 import { BillDueLine } from "@/components/bills/BillDueLine";
 import { BILL_SUMMARY_COPY as COPY } from "@/components/bills/BillSummary/BillSummary.copy";
+import { costText } from "@/components/bills/funding-text";
 import { paidFromText } from "@/components/bills/paid-from-text";
 import { repeatText } from "@/components/bills/repeat-text";
 import type { BillEntry } from "@/lib/bills/bill-entry";
@@ -18,8 +19,9 @@ export interface BillSummaryProps {
 }
 
 /**
- * A Bill's next payment, amount, schedule, what it holds and what pays it.
- * The Bill's own page shows it, so the page has all that its list row has.
+ * A Bill's next payment, amount, schedule, average monthly cost, what it
+ * holds and what pays it. The Bill's own page shows it, so the page has all
+ * that its list row has.
  */
 export function BillSummary({
   accounts,
@@ -29,6 +31,7 @@ export function BillSummary({
 }: BillSummaryProps) {
   const { bill, facts } = entry;
   const repeat = repeatText(bill);
+  const cost = costText(bill, facts);
   return (
     <div
       className={cn(
@@ -45,6 +48,7 @@ export function BillSummary({
           })}
         </span>
       )}
+      {cost !== undefined && <span>{cost}</span>}
       <span>{COPY.setAside({ amount: formatCurrency(facts.heldAmount) })}</span>
       <span>{paidFromText(entry.bill, accounts, cards)}</span>
     </div>

@@ -58,15 +58,29 @@ describe("parseStartArgs", () => {
 
 describe("parseStopArgs", () => {
   it("accepts a port", () => {
-    expect(parseStopArgs(["3021"])).toEqual({ port: 3021 });
+    expect(parseStopArgs(["3021"])).toEqual({ keepCache: false, port: 3021 });
   });
 
-  it.each([[[]], [["3021", "3022"]], [["a", "3021"]]])(
-    "refuses %j, which isn't exactly one argument",
-    (args) => {
-      expect(parseStopArgs(args)).toHaveProperty("error");
-    },
-  );
+  it("accepts a port and --keep-cache", () => {
+    expect(parseStopArgs(["3021", "--keep-cache"])).toEqual({
+      keepCache: true,
+      port: 3021,
+    });
+  });
+
+  it.each([
+    [[]],
+    [["3021", "3022"]],
+    [["a", "3021"]],
+    [["--keep-cache"]],
+    [["--keep-cache", "3021"]],
+    [["3021", "--keep-cache", "--keep-cache"]],
+    [["3021", "--keep-cache=yes"]],
+    [["3021", "--keep"]],
+    [["3021", ""]],
+  ])("refuses %j, which isn't a port and at most --keep-cache", (args) => {
+    expect(parseStopArgs(args)).toHaveProperty("error");
+  });
 
   it.each(["4000", "2999", "3021;ls", "-1"])("refuses the port %j", (port) => {
     expect(parseStopArgs([port])).toHaveProperty("error");

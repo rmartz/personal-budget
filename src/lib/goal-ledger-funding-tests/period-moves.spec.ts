@@ -137,6 +137,25 @@ describe("computeLedgerGoalFunding — moved back after spending ahead (#1376)",
     expect(left).toBe(100);
   });
 
+  it("keeps it after ordinary spending too", () => {
+    const usual: Scenario = {
+      first: weekly(MONDAYS),
+      spending: [
+        ["2027-01-05", 100],
+        ["2027-01-12", 80],
+      ],
+    };
+    const { held, left } = figuresOn("2027-01-14", {
+      ...usual,
+      changes: [
+        ["2027-01-13", weekly(weeksCadence(1, "2027-01-13", "2027-01-13"))],
+        ["2027-01-14", weekly(MONDAYS)],
+      ],
+    });
+    expect(figuresOn("2027-01-14", usual)).toMatchObject({ held, left: 20 });
+    expect(left).toBe(100);
+  });
+
   it("takes a month's buffer only once, however often it moves", () => {
     const fridays = (on: CalendarDay) =>
       weekly(weeksCadence(1, "2027-01-15", on));
@@ -152,6 +171,42 @@ describe("computeLedgerGoalFunding — moved back after spending ahead (#1376)",
     });
     // Four weeks and the $82.16 kept for a month with five.
     expect(left).toBe(482.16);
+  });
+});
+
+describe("computeLedgerGoalFunding — a deposit after a move (#1376)", () => {
+  const weekly = (start: CalendarDay, on: CalendarDay) => ({
+    amount: 100,
+    cadence: weeksCadence(1, start, on),
+  });
+
+  it.each<[string, CalendarDay]>([
+    ["before", "2027-01-06"],
+    ["after", "2027-01-08"],
+  ])("fills the period it began, as one just %s it does", (_, paidOn) => {
+    const { held, left } = figuresOn("2027-01-08", {
+      changes: [["2027-01-07", weekly("2027-01-07", "2027-01-07")]],
+      deposits: [[paidOn, 1000]],
+      first: weekly(CREATED, CREATED),
+      opensWith: 150,
+      spending: [["2027-01-05", 50]],
+    });
+    expect({ held, left }).toEqual({ held: 600, left: 100 });
+  });
+
+  it.each<[string, CalendarDay]>([
+    ["before", "2027-01-13"],
+    ["on", "2027-01-14"],
+    ["after", "2027-01-15"],
+  ])("pays for the week that ended, spent ahead, %s the move", (_, paidOn) => {
+    const { left } = figuresOn("2027-01-15", {
+      changes: [["2027-01-14", weekly("2027-01-14", "2027-01-14")]],
+      deposits: [[paidOn, 2000]],
+      first: weekly(CREATED, CREATED),
+      opensWith: 100,
+      spending: [["2027-01-05", 300]],
+    });
+    expect(left).toBe(0);
   });
 });
 

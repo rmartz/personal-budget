@@ -1,4 +1,4 @@
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { MonthlyTargetLine } from "@/components/ledger-detail/MonthlyTargetLine";
@@ -7,26 +7,28 @@ import { MONTHLY_TARGET_LINE_COPY } from "@/components/ledger-detail/MonthlyTarg
 afterEach(cleanup);
 
 describe("MonthlyTargetLine (#1354)", () => {
-  it.each(["bills", "budgets"] as const)(
-    "names each month with the target of the %s",
-    (kind) => {
+  it.each([
+    { kind: "bills", nextMonth: 2340.5, thisMonth: 310 },
+    { kind: "bills", nextMonth: 310, thisMonth: 2340.5 },
+    { kind: "budgets", nextMonth: 2340.5, thisMonth: 2340.5 },
+  ] as const)(
+    "shows the larger month for $kind, of $thisMonth then $nextMonth",
+    ({ kind, nextMonth, thisMonth }) => {
       const { container } = render(
         <MonthlyTargetLine
           kind={kind}
           target={{
-            nextMonth: { amount: 2340, month: "2027-01" },
-            thisMonth: { amount: 2310.5, month: "2026-12" },
+            nextMonth: { amount: nextMonth, month: "2027-01" },
+            thisMonth: { amount: thisMonth, month: "2026-12" },
           }}
         />,
       );
-      expect(container.textContent).toBe(
-        MONTHLY_TARGET_LINE_COPY[kind]({
-          amount: "$2,310.50",
-          month: "December",
-          nextAmount: "$2,340.00",
-          nextMonth: "January",
-        }),
-      );
+      const { hint, label } = MONTHLY_TARGET_LINE_COPY[kind];
+      const amount = MONTHLY_TARGET_LINE_COPY.amountAMonth({
+        amount: "$2,340.50",
+      });
+      expect(container.textContent).toBe(`${label} ${amount} ${hint}`);
+      expect(screen.getByRole("button").textContent).toBe(`${amount} ${hint}`);
     },
   );
 });

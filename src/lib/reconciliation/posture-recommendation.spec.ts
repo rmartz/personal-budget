@@ -54,6 +54,17 @@ describe("recommendTrade — the ledgers' own trades (#709)", () => {
 });
 
 describe("recommendTrade — Conservative", () => {
+  it.each([
+    [Aggressive, undefined],
+    [Balanced, undefined],
+    [Conservative, 300],
+  ])("%s records %s of a lead scheduled to invest", (posture, kept) => {
+    expect(
+      breakdown({ margin: 400, posture, scheduledToInvest: 300 })
+        .scheduledToInvest,
+    ).toBe(kept);
+  });
+
   it("sells what investments are ahead", () => {
     expect(trade({ margin: 400, posture: Conservative })).toBe(-400);
   });
@@ -194,9 +205,7 @@ describe("recommendTrade — never leaves cash short", () => {
   it.each([Balanced, Conservative])(
     "%s sells no more than the holdings are worth for the ledgers",
     (posture) => {
-      expect(
-        trade({ invested: 100, ledgerTarget: -300, margin: -900, posture }),
-      ).toBe(-100);
+      expect(trade({ invested: 100, ledgerTarget: -300, posture })).toBe(-100);
     },
   );
 
@@ -218,6 +227,56 @@ describe("recommendTrade — never leaves cash short", () => {
     expect(trade({ freeCash: -100, margin: 400, posture: Conservative })).toBe(
       -400,
     );
+  });
+});
+
+describe("recommendTrade — Ledger money not invested (#1368)", () => {
+  it.each(POSTURES)("%s sells less by what is behind", (posture) => {
+    expect(
+      breakdown({ ledgerTarget: -500, margin: -200, posture }),
+    ).toMatchObject({ amount: -300, behind: 0, saleAlreadyInCash: 200 });
+  });
+
+  it.each([Balanced, Conservative])("%s keeps it apart", (posture) => {
+    expect(breakdown({ margin: -400, posture }).notInvested).toBe(400);
+  });
+
+  it("counts no more than the cash left", () => {
+    expect(breakdown({ freeCash: 300, margin: -400 }).notInvested).toBe(300);
+  });
+
+  it("counts only the cash the scheduled deposits leave", () => {
+    expect(
+      breakdown({ freeCash: 500, margin: -400, scheduledDeposits: 300 })
+        .notInvested,
+    ).toBe(200);
+  });
+
+  it("asks for nothing more once the smaller sale is recorded", () => {
+    expect(
+      breakdown({
+        alreadyInvestedThisMonth: -300,
+        ledgerTarget: -500,
+        margin: -200,
+      }),
+    ).toMatchObject({ amount: 0, saleAlreadyInCash: 200 });
+  });
+
+  it("counts a sale the user made beyond the Ledgers'", () => {
+    expect(breakdown({ alreadyInvestedThisMonth: -250 }).notInvested).toBe(250);
+  });
+
+  it("is absent when Aggressive buys all it can", () => {
+    expect(
+      breakdown({ freeCash: 300, margin: -400, posture: Aggressive })
+        .notInvested,
+    ).toBeUndefined();
+  });
+
+  it("sells what a cash shortfall needs of the Ledgers' sale", () => {
+    expect(
+      breakdown({ freeCash: -450, ledgerTarget: -500, margin: -200 }),
+    ).toMatchObject({ amount: -450, behind: 150, saleAlreadyInCash: 50 });
   });
 });
 

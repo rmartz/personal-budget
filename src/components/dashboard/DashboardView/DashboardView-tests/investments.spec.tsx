@@ -106,4 +106,17 @@ describe("DashboardView investments", () => {
     });
     expect(screen.getByText(COPY.ledgersUnused)).toBeDefined();
   });
+
+  it("says the first Ledger deposits are scheduled (#1359)", () => {
+    renderView({
+      investments: {
+        data: makeInvestmentsSummaryData({
+          ledgerFigures: [],
+          scheduledDeposits: 600,
+        }),
+        status: "ready",
+      },
+    });
+    expect(screen.getByText(COPY.ledgersScheduled)).toBeDefined();
+  });
 });

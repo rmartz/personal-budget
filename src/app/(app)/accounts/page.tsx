@@ -151,6 +151,8 @@ export default function AccountsPage() {
                 ],
               key: "balance",
               label: ACCOUNTS_PAGE_COPY.balanceLabel,
+              // The day it is entered decides which Bills it has paid (#1352).
+              savesUnchanged: true,
             },
           ]}
           loadFailed={monthBalances.loadFailed}

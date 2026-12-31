@@ -158,7 +158,7 @@ function addBuffer(
 /**
  * Moves the periods to other days: each later one keeps its money, in order.
  * If a new period has begun by the new days, it is given its money now, but
- * only what tops up what was left, so moving back and forth adds nothing.
+ * only what tops up what was left.
  */
 export function moveDays(
   money: PeriodMoney,

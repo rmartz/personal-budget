@@ -106,6 +106,15 @@ describe("computeLedgerGoalFunding — a lower amount (#1376)", () => {
     );
   });
 
+  it("gives back nothing that later weeks are still short of", () => {
+    const { held, rent } = figuresOn("2027-01-05", {
+      changes: [["2027-01-05", weekly(60)]],
+      first: weekly(100),
+      opensWith: 250,
+    });
+    expect({ held, rent }).toEqual({ held: 250, rent: 0 });
+  });
+
   it("releases what moving its days had kept back", () => {
     const sundays = weeksCadence(1, "2027-01-10", CUT);
     const moved = { amount: 100, cadence: sundays };

@@ -1,7 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { ReconcileCashTiersView } from "@/components/reconcile/ReconcileCashTiersView";
 import { RECONCILE_CASH_TIERS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.copy";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -113,59 +112,44 @@ describe("ReconcileCashTiersView", () => {
   });
 });
 
-describe("ReconcileCashTiersView — card payments", () => {
-  function renderWithPayment(amount = 640) {
+describe("ReconcileCashTiersView — what an Everyday account pays (#1352)", () => {
+  function renderWithTotals(tier = ShortTerm) {
     render(
       <ReconcileCashTiersView
+        accountTargets={accountTargets.map((t) => ({ ...t, tier }))}
         accountBalances={{ checking: 3000 }}
-        accountTargets={accountTargets}
         accounts={accounts}
-        cardPayments={[
-          {
-            accountId: "thrift",
-            accountName: "Thrift Checking",
-            amount,
-            cardId: "rewards",
-            chosen: true,
-            primaryKnown: false,
-            dueDay: 15,
-            name: "Rewards Card",
-          },
-        ]}
-        tiers={tiers}
+        billTotals={{ checking: 1920, thrift: 0 }}
+        cardTotals={{ thrift: 640 }}
+        tiers={tiers.map((t) => ({ ...t, tier }))}
       />,
     );
     expand();
   }
+  const rowOf = (text: string) =>
+    screen.getByText(text).closest("tr")?.textContent;
 
-  const paymentText = CARD_PAYMENT_COPY.statementPayment({
-    amount: "$640.00",
-    card: "Rewards Card",
-    dueDay: 15,
+  it("sums the Bills held under the account that pays them", () => {
+    renderWithTotals();
+    expect(rowOf(COPY.bills({ amount: "$1,920.00" }))).toContain(
+      "Pursue Checking",
+    );
   });
 
-  it("lists a card's statement under the account that pays it", () => {
-    renderWithPayment();
-    expect(screen.getByText(paymentText).closest("tr")?.textContent).toContain(
+  it("sums the card statements under the account that pays them", () => {
+    renderWithTotals();
+    expect(rowOf(COPY.creditCards({ amount: "$640.00" }))).toContain(
       "Thrift Checking",
     );
   });
 
-  it("lists it under no other account", () => {
-    renderWithPayment();
-    expect(screen.getAllByText(paymentText)).toHaveLength(1);
+  it("leaves out a sum of $0", () => {
+    renderWithTotals();
+    expect(screen.queryByText(COPY.bills({ amount: "$0.00" }))).toBeNull();
   });
 
-  it("leaves out a card that owes nothing on its statement", () => {
-    renderWithPayment(0);
-    expect(
-      screen.queryByText(
-        CARD_PAYMENT_COPY.statementPayment({
-          amount: "$0.00",
-          card: "Rewards Card",
-          dueDay: 15,
-        }),
-      ),
-    ).toBeNull();
+  it("shows no sums under another tier's account", () => {
+    renderWithTotals(ReconciliationAccountTier.Reserve);
+    expect(screen.queryByText(COPY.bills({ amount: "$1,920.00" }))).toBeNull();
   });
 });

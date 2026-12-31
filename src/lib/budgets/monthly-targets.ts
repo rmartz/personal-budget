@@ -21,6 +21,15 @@ export interface GroupTarget {
   thisMonth: MonthTarget;
 }
 
+/**
+ * The larger of a group's two totals, which its Ledger's page shows. It
+ * compares the totals, not each record's own larger month: what one Bill needs
+ * this month and another needs next month never fall in the same month.
+ */
+export function largerTarget({ nextMonth, thisMonth }: GroupTarget): number {
+  return Math.max(thisMonth.amount, nextMonth.amount);
+}
+
 /** Each is undefined when no record of its kind has a monthly target. */
 export interface MonthlyTargets {
   bills: GroupTarget | undefined;
@@ -59,7 +68,8 @@ function billTarget(
 
 /**
  * A budget's monthly amount, or its steady one with a cadence, the same every
- * month whatever it holds. Undefined for one saved with neither.
+ * month whatever it holds. With a cadence, its first month and any catch-up
+ * collect more than this (#1307). Undefined for one saved with neither.
  */
 function budgetTarget({
   cadence,

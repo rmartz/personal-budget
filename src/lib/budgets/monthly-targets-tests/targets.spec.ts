@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { monthlyTargets } from "@/lib/budgets/monthly-targets";
+import { largerTarget, monthlyTargets } from "@/lib/budgets/monthly-targets";
 import {
   makeBudget,
   makeInsurance,
   makeRent,
+  monthlyTargetsOn,
   payRent,
   PRIOR_RENT,
   targetsOn,
@@ -182,5 +183,39 @@ describe("monthlyTargets (#1354)", () => {
       bills: [1000, 1000],
       budgets: [400, 400],
     });
+  });
+});
+
+describe("largerTarget (#1354)", () => {
+  it.each([
+    ["this month's total when it is larger", 2000, 1000, 2000],
+    ["next month's total when it is larger", 108.34, 2068.34, 2068.34],
+    ["the one total when both are the same", 400, 400, 400],
+  ])("is %s", (_, thisMonth, nextMonth, expected) => {
+    expect(
+      largerTarget({
+        nextMonth: { amount: nextMonth, month: "2027-01" },
+        thisMonth: { amount: thisMonth, month: "2026-12" },
+      }),
+    ).toBe(expected);
+  });
+
+  it("is higher while a Bill catches up, and drops once it has", () => {
+    const shownOn = (
+      today: string,
+      transactions: Parameters<typeof monthlyTargetsOn>[2],
+    ) => {
+      const { bills } = monthlyTargetsOn(today, [makeRent()], transactions);
+      return bills && largerTarget(bills);
+    };
+    // December's Rent was paid with nothing set aside for it.
+    const behind = [payRent("2026-12-20")];
+    const caughtUp = [...behind, makeDeposit("2027-01-10", 2000)];
+
+    expect(shownOn("2027-01-05", behind)).toBe(2000);
+    expect(shownOn("2027-01-15", caughtUp)).toBe(2000);
+    expect(shownOn("2027-02-05", [...caughtUp, payRent("2027-01-20")])).toBe(
+      1000,
+    );
   });
 });

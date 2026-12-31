@@ -177,7 +177,7 @@ export function ledgerOpenings(
           0,
         );
         // Held money stays held even once what it covered is repaid: it
-        // goes to the goals when it is let go. A goal's "Already saved"
+        // is shared when it is let go. A goal's "Already saved"
         // (#849) is what the user says the goal already holds, so it opens
         // in full even past the free money, taking unassigned money below
         // zero for later deposits to refill.

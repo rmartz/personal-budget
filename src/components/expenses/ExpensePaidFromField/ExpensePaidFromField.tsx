@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import {
   ANY_EVERYDAY_ACCOUNT,
   type ExpensePaidFrom,
+  hasPaidFromChoice,
   payingAccounts,
 } from "@/lib/expenses/paid-from";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
@@ -58,7 +59,6 @@ export function ExpensePaidFromField({
   const everyday = accounts === undefined ? [] : payingAccounts(accounts);
   const cardChoices = cards ?? [];
   const isLoaded = accounts !== undefined && cards !== undefined;
-  const hasChoice = everyday.length > 0 || cardChoices.length > 0;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -67,7 +67,7 @@ export function ExpensePaidFromField({
           {COPY.notLoaded}
         </p>
       )}
-      {isLoaded && hasChoice && (
+      {isLoaded && hasPaidFromChoice(accounts, cards) && (
         <>
           <Label htmlFor={selectId}>{COPY.label}</Label>
           <Select

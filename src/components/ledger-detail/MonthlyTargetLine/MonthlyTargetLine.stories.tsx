@@ -15,8 +15,18 @@ export const Bills: Story = {
   args: {
     kind: "bills",
     target: {
-      nextMonth: { amount: 2340, month: "2027-01" },
-      thisMonth: { amount: 2310, month: "2026-12" },
+      nextMonth: { amount: 2068.34, month: "2027-01" },
+      thisMonth: { amount: 108.34, month: "2026-12" },
+    },
+  },
+};
+
+export const BillsLargerThisMonth: Story = {
+  args: {
+    kind: "bills",
+    target: {
+      nextMonth: { amount: 1000, month: "2027-01" },
+      thisMonth: { amount: 2000, month: "2026-12" },
     },
   },
 };
