@@ -55,7 +55,7 @@ import { goalBeforeChange } from "@/lib/goal-settings";
  *    that day (`takeSpendingBeforeChange`), which steps 3 and 4 leave out.
  *    Then a goal whose cap came down that day below its funding keeps only its
  *    new cap, and a budget whose amount came down only what the new one needs
- *    (`changeBudgets`, #1376). The rest, like money past a carryover
+ *    (`changeBudgets`; `lowerBill` for a Bill, #1376). The rest, like money past a carryover
  *    cap as a month or period begins, comes back to the ledger as a deposit
  *    would (step 3), except that the record it came from takes none.
  *    A goal's cap is its target, or what it has spent if that is more: a
