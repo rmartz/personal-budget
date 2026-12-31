@@ -23,6 +23,8 @@ export {
   calendarDayInIsoMonth,
   calendarDayNumber,
   calendarDayOfMonth,
+  calendarDayWeekday,
+  dayAfter,
   daysInIsoMonth,
   formatCalendarDayNear,
   lastCalendarDayOfIsoMonth,

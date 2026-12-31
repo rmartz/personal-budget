@@ -11,7 +11,7 @@ import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
 
-const CAP_LABEL = optionalLabelText(BUDGET_DIALOG_COPY.amountLabel);
+const CAP_LABEL = optionalLabelText(BUDGET_DIALOG_COPY.capLabel);
 
 function renderDialog(props: Partial<Parameters<typeof BudgetDialog>[0]> = {}) {
   const onSubmit = vi.fn().mockResolvedValue(undefined);
@@ -46,7 +46,7 @@ describe("BudgetDialog", () => {
     const { onSubmit } = renderDialog();
     fill(BUDGET_DIALOG_COPY.nameLabel, "  Eating Out ");
     fill(CAP_LABEL, "300");
-    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
+    fill(BUDGET_DIALOG_COPY.amountLabels.month, "60");
     fireEvent.click(
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
     );
@@ -62,7 +62,7 @@ describe("BudgetDialog", () => {
   it("asks for a name", () => {
     const { onSubmit } = renderDialog();
     fill(CAP_LABEL, "300");
-    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
+    fill(BUDGET_DIALOG_COPY.amountLabels.month, "60");
     fireEvent.click(
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
     );
@@ -76,7 +76,7 @@ describe("BudgetDialog", () => {
     // It limits only what carries over, so it may be smaller.
     const { onSubmit } = renderDialog();
     fill(BUDGET_DIALOG_COPY.nameLabel, "Eating Out");
-    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
+    fill(BUDGET_DIALOG_COPY.amountLabels.month, "60");
     fill(CAP_LABEL, "40");
     fireEvent.click(
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
@@ -91,8 +91,7 @@ describe("BudgetDialog", () => {
   it("asks for an amount above zero", () => {
     renderDialog();
     fill(BUDGET_DIALOG_COPY.nameLabel, "Eating Out");
-    fill(CAP_LABEL, "0");
-    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
+    fill(BUDGET_DIALOG_COPY.amountLabels.month, "0");
     fireEvent.click(
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
     );
@@ -115,8 +114,9 @@ describe("BudgetDialog", () => {
       budget: { monthlyAmount: 40, name: "Clothes", targetAmount: 120 },
     });
     expect(
-      screen.getByLabelText<HTMLInputElement>(BUDGET_DIALOG_COPY.monthlyLabel)
-        .value,
+      screen.getByLabelText<HTMLInputElement>(
+        BUDGET_DIALOG_COPY.amountLabels.month,
+      ).value,
     ).toBe("40.00");
   });
 
@@ -129,7 +129,7 @@ describe("BudgetDialog", () => {
     );
     expect(screen.getByRole("alert").textContent).toBe(
       FORM_ERRORS_COPY.requiredField({
-        field: BUDGET_DIALOG_COPY.monthlyField,
+        field: BUDGET_DIALOG_COPY.amountLabels.month,
       }),
     );
     expect(onSubmit).not.toHaveBeenCalled();
@@ -139,7 +139,7 @@ describe("BudgetDialog", () => {
     renderDialog({ onSubmit: vi.fn().mockRejectedValue(new Error("offline")) });
     fill(BUDGET_DIALOG_COPY.nameLabel, "Eating Out");
     fill(CAP_LABEL, "300");
-    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
+    fill(BUDGET_DIALOG_COPY.amountLabels.month, "60");
     fireEvent.click(
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
     );
@@ -177,7 +177,7 @@ describe("BudgetDialog — no cap (#1082)", () => {
   it("creates a budget with no cap when the cap is left blank", async () => {
     const { onSubmit } = renderDialog();
     fill(BUDGET_DIALOG_COPY.nameLabel, "Groceries");
-    fill(BUDGET_DIALOG_COPY.monthlyLabel, "400");
+    fill(BUDGET_DIALOG_COPY.amountLabels.month, "400");
     fireEvent.click(
       screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
     );
@@ -222,7 +222,7 @@ describe("BudgetDialog — no cap (#1082)", () => {
 
 describe("BudgetDialog — what a new budget starts with (#1068)", () => {
   function enter(monthly: string, cap: string) {
-    fill(BUDGET_DIALOG_COPY.monthlyLabel, monthly);
+    fill(BUDGET_DIALOG_COPY.amountLabels.month, monthly);
     fill(CAP_LABEL, cap);
   }
 
@@ -258,7 +258,7 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
 
   it("says what a budget with no cap starts with", () => {
     renderDialog({ freeMoney: 500 });
-    fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
+    fill(BUDGET_DIALOG_COPY.amountLabels.month, "60");
     expect(openingNote()?.textContent).toBe(
       BUDGET_DIALOG_COPY.openingFunded("$60.00"),
     );
@@ -311,7 +311,7 @@ describe("BudgetDialog — what a new budget starts with (#1068)", () => {
       const { onSubmit } = renderDialog({ ledger });
       fill(BUDGET_DIALOG_COPY.nameLabel, "Eating Out");
       fill(CAP_LABEL, "300");
-      fill(BUDGET_DIALOG_COPY.monthlyLabel, "60");
+      fill(BUDGET_DIALOG_COPY.amountLabels.month, "60");
       fireEvent.click(
         screen.getByRole("button", { name: BUDGET_DIALOG_COPY.createButton }),
       );

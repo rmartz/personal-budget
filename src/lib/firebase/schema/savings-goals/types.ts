@@ -120,10 +120,10 @@ export interface BudgetLedgerSavingsGoal {
   bill?: SavingsGoalBill;
   /**
    * What it takes when it is created, at most (#1068): a new budget starts
-   * funded for its first month from the ledger's free money, up to its room
-   * below its cap and never below zero (`ledgerOpenings`). Not a deposit, so
-   * it counts towards no month's collection. Absent on records saved
-   * without one, which start at zero.
+   * funded for its first month from the ledger's free money, never below zero
+   * (`ledgerOpenings`), and that counts as its first month's collection. Not
+   * a deposit, so it never counts towards a goal's deposit rate. Absent on
+   * records saved without one, which start at zero.
    */
   openingAmount?: number;
   /**
@@ -164,6 +164,25 @@ export interface BudgetCollection {
 }
 
 /**
+ * What a budget with a cadence has left in its current period (#1307), in
+ * dollars (`periodFigures`).
+ */
+export interface BudgetPeriodFigures {
+  /**
+   * What it can spend through `end`: the period's amount and what earlier
+   * periods left, less what they overspent and what the period has spent,
+   * never more than it holds. Below zero once it has spent ahead.
+   */
+  availableAmount: number;
+  /** The part of `availableAmount` that earlier periods left. */
+  carriedOverAmount: number;
+  end: CalendarDay;
+  /** What it collects ahead for next month in all. */
+  nextMonthTarget: number;
+  start: CalendarDay;
+}
+
+/**
  * A goal with its funding, derived by replaying its ledger
  * (`computeLedgerGoalFunding`).
  */
@@ -193,6 +212,8 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
    * owed.
    */
   heldAtMonthStart?: number;
+  /** On a budget with a cadence, never a Bill: its current period (#1307). */
+  period?: BudgetPeriodFigures;
 }
 
 /** A budget (#759): a record that refills (`isBudget`). */
