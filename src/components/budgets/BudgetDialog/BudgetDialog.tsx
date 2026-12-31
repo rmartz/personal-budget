@@ -16,8 +16,8 @@ import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeni
 import { BudgetRepeatFields } from "@/components/budgets/BudgetDialog/BudgetRepeatFields";
 import { BudgetStartFields } from "@/components/budgets/BudgetDialog/BudgetStartFields";
 import {
-  amountForRepeat,
   budgetFormOf,
+  changedRepeat,
   type EditedBudget,
 } from "@/components/budgets/BudgetDialog/edited-budget-form";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
@@ -113,7 +113,7 @@ export function BudgetDialog({
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
-    setErrors(budgetFormErrors(form));
+    setErrors(budgetFormErrors(form, today));
     const input = budgetInputOf(form, today);
     if (input === undefined) return;
     setSubmitError(undefined);
@@ -171,10 +171,7 @@ export function BudgetDialog({
             }
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
-              change({
-                amount: amountForRepeat(budget, form.entered, repeat),
-                repeat,
-              });
+              change(changedRepeat(budget, form.entered, repeat, today));
             }}
             onAmountChange={(amount) => {
               change({ amount, entered: { amount, repeat: form.repeat } });

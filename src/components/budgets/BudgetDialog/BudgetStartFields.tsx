@@ -5,6 +5,7 @@ import {
   type BudgetForm,
   type BudgetFormErrors,
   formCadence,
+  twoWeekStarts,
 } from "@/components/budgets/BudgetDialog/budget-form";
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
@@ -80,6 +81,7 @@ export function BudgetStartFields({
   const weekdayId = `${idPrefix}-weekday`;
   const startNoteId = `${idPrefix}-start-note`;
   const startNote = currentPeriodNote(form, today);
+  const starts = twoWeekStarts(today);
   return (
     <AdvancedSection
       hasError={
@@ -112,6 +114,8 @@ export function BudgetStartFields({
           id={`${idPrefix}-start`}
           label={COPY.startDateLabel}
           type="date"
+          min={starts.first}
+          max={starts.last}
           placeholder={COPY.startDatePlaceholder}
           value={form.startOn}
           aria-describedby={startNote === undefined ? undefined : startNoteId}

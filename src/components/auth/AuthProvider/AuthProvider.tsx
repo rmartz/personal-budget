@@ -5,6 +5,7 @@ import { createContext, useEffect, useState } from "react";
 
 import { getClientAuth } from "@/lib/firebase/client";
 import { setUnreadableRecordsUser } from "@/lib/firebase/unreadable-records";
+import { setSaveOrderUser } from "@/lib/save-order";
 import {
   renewServerSessionIfDue,
   restoreClientSession,
@@ -54,6 +55,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     function publish(nextUser: User | null): void {
       setUnreadableRecordsUser(nextUser?.uid);
+      setSaveOrderUser(nextUser?.uid);
       setUser(nextUser);
       setLoading(false);
     }

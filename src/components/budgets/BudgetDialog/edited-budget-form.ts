@@ -82,7 +82,7 @@ function enteredAmountOf(budget: EditedBudget | undefined): EnteredAmount {
  * The amount the form shows once `repeat` is chosen: from the one last
  * entered, else from the budget's own, else blank to be asked for.
  */
-export function amountForRepeat(
+function amountForRepeat(
   budget: EditedBudget | undefined,
   entered: EnteredAmount,
   repeat: BudgetRepeat,
@@ -119,6 +119,28 @@ export function budgetFormOf(
       cadence !== undefined && entered.repeat === "twoWeeks"
         ? weeksCadence(2, cadence.anchorOn, today).anchorOn
         : latestWeekday(weekday, today),
+    weekday,
+  };
+}
+
+/**
+ * What changes in the form once `repeat` is chosen. The start goes back to
+ * what the form opened with, so one refused for another choice doesn't stay,
+ * or hold Advanced open with nothing wrong in it.
+ */
+export function changedRepeat(
+  budget: EditedBudget | undefined,
+  entered: EnteredAmount,
+  repeat: BudgetRepeat,
+  today: CalendarDay,
+): Partial<BudgetForm> {
+  const { firstDay, secondDay, startOn, weekday } = budgetFormOf(budget, today);
+  return {
+    amount: amountForRepeat(budget, entered, repeat),
+    firstDay,
+    repeat,
+    secondDay,
+    startOn,
     weekday,
   };
 }

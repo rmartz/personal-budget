@@ -154,6 +154,10 @@ by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
   `twiceMonthlyCadence`), since no period falls before the anchor. Saving the same schedule again
   keeps the stored anchor (`sameSchedule`), so an edit of the name restarts nothing, and neither
   does changing it and back on one day.
+- **Every 2 weeks asks when the current 2 weeks started** and takes only today or one of the 13 days
+  before it (`twoWeekStarts`), so nothing is counted back from a later date. Edit shows the current
+  period's start, not the stored anchor. Starting a Budget on a future date is
+  [#1411](https://github.com/rmartz/personal-budget/issues/1411).
 - **Two days of the month must differ in every month** (`areDaysApart`): the 28th to the 31st are
   all February's last day, which would collect for two periods and start one.
 - **A slower cadence is refused** in the code every save goes through (`assertBudgetRepeats`, in
@@ -212,7 +216,9 @@ save clears its estimate mark when the amount changes or once the payment has po
 on a future payment confirms nothing. An amount entered on Reconcile always clears it, at the
 same figure too (`isActualAmount`, #1375): that is how its "It was $120.00" button confirms a paid
 payment's estimate. Confirming changes only that payment, like any save at an unchanged amount: the
-Bill keeps its own amount even when that differs.
+Bill keeps its own amount even when that differs. An edit in the Ledger that leaves the amount as
+shown keeps the one stored now (`shownAmount`, #1337), so a new note can't undo an amount just
+entered on Reconcile.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only from the value the run read, and never onto a
