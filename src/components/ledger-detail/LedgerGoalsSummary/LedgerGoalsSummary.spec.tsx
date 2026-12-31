@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LEDGER_GOALS_SUMMARY_COPY } from "@/components/ledger-detail/copy";
 import type { LedgerTab } from "@/components/ledger-detail/ledger-tab";
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
+import { MONTHLY_TARGET_LINE_COPY } from "@/components/ledger-detail/MonthlyTargetLine/MonthlyTargetLine.copy";
 import {
   SAVINGS_GOAL_LIST_COPY,
   type SavingsGoalListBills,
@@ -17,7 +18,6 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 import type { MonthlyTargets } from "@/lib/budgets/monthly-targets";
-import { formatIsoMonthName } from "@/lib/dates";
 import type {
   FundedBudget,
   FundedGoal,
@@ -145,7 +145,7 @@ describe("LedgerGoalsSummary — monthly targets (#1354)", () => {
     });
     const { textContent } = screen.getByRole("tabpanel");
     expect(textContent).not.toContain("$700.00");
-    expect(textContent).not.toContain(formatIsoMonthName("2027-01"));
+    expect(textContent).not.toContain(MONTHLY_TARGET_LINE_COPY.budgets.label);
   });
 });
 
