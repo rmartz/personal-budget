@@ -38,6 +38,7 @@ export function makeBillEntry({
       heldBeforeAmount: 400,
       nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
       overdraws: false,
+      paidThisMonthAmount: 0,
       projectedFromAmount: 400,
       ...facts,
     },

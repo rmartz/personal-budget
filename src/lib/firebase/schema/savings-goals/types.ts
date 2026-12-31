@@ -187,6 +187,12 @@ export interface FundedSavingsGoal extends BudgetLedgerSavingsGoal {
    * for, oldest first, spendable from that month's 1st (#1156).
    */
   collected?: BudgetCollection[];
+  /**
+   * On a Bill: what it still has of what it held when this month began, any
+   * opening taken since included (`monthStartTracker`). Below zero when it
+   * owed.
+   */
+  heldAtMonthStart?: number;
 }
 
 /** A budget (#759): a record that refills (`isBudget`). */
