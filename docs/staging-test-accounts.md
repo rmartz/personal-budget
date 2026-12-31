@@ -178,8 +178,9 @@ Good to know:
 - **To see the cash-cap warning locally,** move the sample data's Three-month
   buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
   The test-user page offers only the sample data, not the seeded `edge` profile.
-- **To fill both tabs on a Ledger,** add a Budget and a Goal to Home, which has
-  only Bills. For the warning mark on its Bills tab, add a $5,000 monthly Bill.
+- **To fill both tabs on a Ledger,** add a Goal to Household, which has a Budget
+  and Bills. For the warning mark on a Bills tab, add a $5,000 monthly Bill to
+  Home.
 - **To edit a Budget on Household,** add one first: the sample data's weekly
   Groceries can't be saved with a monthly amount.
 - **To see a yearly Bill partly paid for by earlier months,** add one on Home
@@ -207,8 +208,6 @@ Good to know:
 - **Don't record New Account in Chrome:** its Name field can open the browser's
   own suggestions, which may show personal data. Record a negative amount on
   `/reconcile` instead.
-- **To see every kind of row on one Ledger,** add a Goal to Household, which has
-  a Budget and, on its own tab, Bills.
 - **Each browser signs in separately:** Chrome and the app's built-in browser each
   need their own click on **Keep existing data**.
 - **There is no dark theme,** so there is nothing to check in dark mode.

@@ -6,6 +6,7 @@ import { Bar } from "@/components/ui/bar";
 import type { BudgetFigures } from "@/lib/budgets/budget-figures";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { formatCurrency } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 
 const NOTE = "text-xs text-muted-foreground";
 
@@ -67,9 +68,10 @@ export function BudgetRowProgress({
         className="min-w-12 max-w-24"
       />
       {spentAhead ? (
+        // A trigger is a button, which centres its text when it wraps.
         <InfoTooltip
           label={COPY.spentAheadHint(collecting, spentAheadText)}
-          className={NOTE}
+          className={cn(NOTE, "text-left")}
         >
           <span>{COPY.collectingLabel(nextMonth)}</span>
         </InfoTooltip>

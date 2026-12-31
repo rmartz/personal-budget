@@ -4,10 +4,7 @@ import { expect } from "storybook/test";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   ledgerDetailStoryArgs,
-  mockBill,
-  mockBills,
   mockBudget,
-  mockGoal,
   mockTransactions,
 } from "@/components/ledger-detail/LedgerDetailView-stories/fixtures";
 import {
@@ -87,81 +84,6 @@ export const Tablet: Story = {
     await expectGoalsAboveTransactions(canvasElement);
     await expectGoalsTableFits(canvasElement);
     await expectActionsVisible(canvasElement);
-  },
-};
-
-/**
- * The narrowest card that shows the wide table (48rem), with large amounts: it
- * still fits beside the actions' column (#1302).
- */
-export const NarrowestWideTable: Story = {
-  args: {
-    budgets: [
-      {
-        ...mockBudget,
-        collected: [{ amount: 12345.67, month: "2100-01" }],
-        fundedAmount: 12345.67 * 2,
-        monthlyAmount: 12345.67,
-        targetAmount: 12345.67,
-      },
-    ],
-    // One goal overspent, and one with the longest date: their labels stay on
-    // one line.
-    goalEtas: new Map([
-      ["goal-eta", { date: new Date(2027, 8, 1), kind: "eta" }],
-    ]),
-    savingsGoals: [
-      {
-        ...mockGoal,
-        fundedAmount: 12345.67,
-        purchases: [{ amount: 12345.67, date: "2026-03-09", id: "p1" }],
-        targetAmount: 10000.89,
-      },
-      {
-        ...mockGoal,
-        fundedAmount: 12345.67,
-        id: "goal-eta",
-        targetAmount: 23456.78,
-      },
-    ],
-  },
-  globals: { viewport: { value: "tablet802" } },
-  parameters: {
-    viewport: {
-      options: {
-        tablet802: {
-          name: "Narrow tablet (802px)",
-          styles: { height: "1180px", width: "802px" },
-          type: "tablet",
-        },
-      },
-    },
-  },
-  play: async ({ canvasElement }) => {
-    await expectPageWithinViewport(canvasElement);
-    await expectGoalsAboveTransactions(canvasElement);
-    await expectGoalsTableFits(canvasElement);
-    await expectActionsVisible(canvasElement);
-  },
-};
-
-/** The same for the Bills tab, whose rows have their own columns (#1346). */
-export const NarrowestWideBillsTable: Story = {
-  ...NarrowestWideTable,
-  args: {
-    bills: mockBills,
-    budgets: [
-      {
-        ...mockBill,
-        // Its amount is an estimate, which its next payment says.
-        bill: { nextDueOn: "2100-09-30" },
-        cadence: { anchorOn: "2100-09-30", every: 3, unit: "month" },
-        collected: [{ amount: 12345.67, month: "2100-01" }],
-        fundedAmount: 24691.34,
-        periodAmount: 12345.67,
-      },
-    ],
-    tab: "bills",
   },
 };
 

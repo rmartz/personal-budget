@@ -66,8 +66,8 @@ async function expectRowActionsVisible(scroller: HTMLElement) {
 }
 
 /**
- * With a mouse, a Budgets & Goals row's actions sit in their own column, so
- * they never cover the row's last figure (#1302).
+ * With a mouse, a Budgets & Goals or Bills row's actions sit in their own
+ * column, so they never cover the row's last figure (#1302).
  */
 async function expectActionsClearOfFigures(scroller: HTMLElement) {
   const cells = scroller.querySelectorAll<HTMLTableCellElement>(
