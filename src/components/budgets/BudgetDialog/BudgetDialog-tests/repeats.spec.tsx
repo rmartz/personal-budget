@@ -113,25 +113,61 @@ describe("BudgetDialog — Repeats (#1307)", () => {
     );
   });
 
-  it("says which 2 weeks today is in when the start is still to come", () => {
+  it("says when the current 2 weeks end", () => {
     renderDialog();
     enter("twoWeeks");
-    fill(COPY.startDateLabel, "2027-01-15");
+    fill(COPY.startDateLabel, "2027-01-01");
     expect(
       screen.getByText(COPY.startDateNote({ end: "Jan 14", start: "Jan 1" })),
     ).toBeDefined();
   });
 
-  it("saves the start of the 2 weeks today is in when the start is still to come", () => {
+  it.each([
+    ["today", "2027-01-06"],
+    ["13 days ago", "2026-12-24"],
+  ])("saves 2 weeks that started %s", (_, anchorOn) => {
     const onSubmit = renderDialog();
     enter("twoWeeks");
-    fill(COPY.startDateLabel, "2027-01-15");
+    fill(COPY.startDateLabel, anchorOn);
     press(COPY.createButton);
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({
-        cadence: { anchorOn: "2027-01-01", every: 2, unit: "week" },
+        cadence: { anchorOn, every: 2, unit: "week" },
       }),
     );
+  });
+
+  const outside = [
+    ["still to come", "2027-01-07"],
+    ["14 days ago", "2026-12-23"],
+    ["blank", ""],
+  ] as const;
+
+  it.each(outside)("says which days a start %s can be", (_, startOn) => {
+    renderDialog();
+    enter("twoWeeks");
+    fill(COPY.startDateLabel, startOn);
+    press(COPY.createButton);
+    expect(screen.getByRole("alert").textContent).toBe(
+      COPY.startDateInvalid({ first: "Dec 24", last: "Jan 6" }),
+    );
+  });
+
+  it.each(outside)("doesn't save a start %s", (_, startOn) => {
+    const onSubmit = renderDialog();
+    enter("twoWeeks");
+    fill(COPY.startDateLabel, startOn);
+    press(COPY.createButton);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("limits the date picker to the days it can have started", () => {
+    renderDialog();
+    enter("twoWeeks");
+    const { max, min } = screen.getByLabelText<HTMLInputElement>(
+      COPY.startDateLabel,
+    );
+    expect({ max, min }).toEqual({ max: "2027-01-06", min: "2026-12-24" });
   });
 
   it("says a second day can't be the first again", () => {
@@ -188,6 +224,18 @@ describe("BudgetDialog — editing how it repeats (#1307)", () => {
     expect(
       screen.getByText(COPY.startSummary.week({ weekday: 5 })),
     ).toBeDefined();
+  });
+
+  it("shows when the current 2 weeks started, not an older start", () => {
+    renderDialog({
+      budget: {
+        ...weekly,
+        cadence: { anchorOn: "2026-11-06", every: 2, unit: "week" },
+      },
+    });
+    expect(
+      screen.getByLabelText<HTMLInputElement>(COPY.startDateLabel).value,
+    ).toBe("2027-01-01");
   });
 
   it("says a change applies from today", () => {
