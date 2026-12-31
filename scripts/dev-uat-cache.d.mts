@@ -9,8 +9,6 @@ type ProcessLister = () => readonly RunningProcess[] | undefined;
 
 export const UNUSED_DAYS: number;
 
-export function listWorktrees(root: string): { linked: string[]; main: string };
-export function lastUsed(worktree: string): number;
 export function clearCache(
   root: string,
   processLister?: ProcessLister,
@@ -20,4 +18,3 @@ export function clearUnusedCaches(
   report: (name: string, result: ClearResult) => void,
   processLister?: ProcessLister,
 ): void;
-export function formatSize(bytes: number): string;

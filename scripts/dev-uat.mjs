@@ -34,9 +34,8 @@ import {
   START_USAGE,
   STOP_USAGE,
 } from "./dev-uat-args.mjs";
-import { clearCache, formatSize } from "./dev-uat-cache.mjs";
+import { clearOwnCache, startCleanUp } from "./dev-uat-clean-up.mjs";
 import {
-  CLEAN_UP_LOG,
   HOST,
   isAlive,
   isGroupAlive,
@@ -58,9 +57,6 @@ import {
 // Under the Bash tool's default 120 s timeout, so the wait is never cut off.
 const READY_TIMEOUT_MS = 110_000;
 const STOP_TIMEOUT_MS = 10_000;
-const CLEAN_UP_SCRIPT = fileURLToPath(
-  new URL("dev-uat-cache.mjs", import.meta.url),
-);
 
 const urlFor = (name, port) => `http://${name}.localhost:${String(port)}`;
 const delay = (ms) =>
@@ -115,45 +111,6 @@ function report(outcome, name, port, pid) {
     `next dev hasn't answered yet but is still running. Run the same command again to keep waiting. Log: ${logPath(port)}`,
   );
   return 1;
-}
-
-// Clears unused caches in other worktrees in a process of its own, so neither
-// its work nor its failure can hold up the server. Returns a function that
-// prints what it has done so far.
-function startCleanUp() {
-  let running = true;
-  try {
-    const log = openSync(CLEAN_UP_LOG, "w");
-    const child = spawn(process.execPath, [CLEAN_UP_SCRIPT], {
-      cwd: ROOT,
-      detached: true,
-      stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-    const finish = () => {
-      running = false;
-    };
-    child.once("exit", finish);
-    child.once("error", finish);
-    child.unref();
-  } catch (error) {
-    return () => {
-      console.log(`Couldn't clear unused build caches: ${error.message}`);
-    };
-  }
-  return () => {
-    try {
-      const done = readFileSync(CLEAN_UP_LOG, "utf8").trim();
-      if (done !== "") console.log(done);
-    } catch {
-      // Only the report is lost.
-    }
-    if (running) {
-      console.log(
-        `Still clearing unused build caches in the background. Log: ${CLEAN_UP_LOG}`,
-      );
-    }
-  };
 }
 
 async function startLocked(name, port) {
@@ -236,23 +193,6 @@ async function start(name, port) {
     return await startLocked(name, port);
   } finally {
     rmSync(lockPath(port), { force: true });
-  }
-}
-
-// Once the server on `port` is down. Its failure is only reported: the server
-// did stop.
-function clearOwnCache(port, keepCache) {
-  if (keepCache) {
-    console.log("Kept this worktree's build cache (.next).");
-    return;
-  }
-  const result = clearCache(ROOT);
-  if (result.kind === "cleared") {
-    console.log(
-      `Cleared this worktree's build cache (.next, ${formatSize(result.bytes)}). To keep it next time: pnpm dev:uat:stop ${String(port)} --keep-cache`,
-    );
-  } else if (result.kind === "kept") {
-    console.log(`Kept this worktree's build cache (.next): ${result.reason}.`);
   }
 }
 
