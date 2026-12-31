@@ -15,6 +15,7 @@ import {
   type BillsViewProps,
 } from "@/components/bills/BillsView";
 import { BILL_COST_COPY, BILL_PAID_FROM_COPY } from "@/components/bills/copy";
+import { HIDDEN_ON_TOUCH_SCREENS } from "@/components/swipe-reveal/SwipeReveal";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 
@@ -78,6 +79,17 @@ describe("BillsView", () => {
   ])("gives a Bill's %s", (_name, text) => {
     renderView();
     expect(rowOf("Vet Plan")).toContain(text);
+  });
+
+  // On the button itself, so it shows there while it holds keyboard focus.
+  it.each([
+    ["Edit", COPY.editAriaLabel({ name: "Rent" })],
+    ["Delete", COPY.deleteAriaLabel({ name: "Rent" })],
+  ])("hides a Bill's %s button on touch screens", (_action, name) => {
+    renderView();
+    expect(screen.getByRole("button", { name }).className).toContain(
+      HIDDEN_ON_TOUCH_SCREENS,
+    );
   });
 
   it("gives a monthly Bill's usual cost beside an edited next payment", () => {

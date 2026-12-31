@@ -45,3 +45,21 @@ type Story = StoryObj<typeof EditLedgerTransactionDialog>;
 
 /** A varying Bill's payment still to come, at the Bill's estimate. */
 export const BillPayment: Story = {};
+
+/** An Expense, with the Budgets of its Ledger to pick from. */
+export const Expense: Story = {
+  args: {
+    budgetOptions: [{ id: "groceries", kind: "budget", name: "Groceries" }],
+    transaction: {
+      amount: 42.5,
+      createdAt: new Date("2027-01-01T12:00:00Z"),
+      date: "2027-01-10",
+      description: "Market",
+      goalId: "groceries",
+      id: "market",
+      ledgerId: bill.ledgerId,
+      order: "a0",
+      type: BudgetLedgerTransactionType.Expense,
+    },
+  },
+};

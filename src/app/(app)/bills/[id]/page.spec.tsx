@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -29,6 +30,7 @@ const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
   skipPayment: vi.fn(),
   toastError: vi.fn(),
+  useBillPayments: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -37,11 +39,8 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { error: mocks.toastError } }));
 vi.mock("@/hooks/use-bill-payments", () => ({
-  useBillPayments: () => ({
-    editPayment: mocks.editPayment,
-    isEditing: false,
-    skipPayment: mocks.skipPayment,
-  }),
+  useBillPayments: (...args: unknown[]): unknown =>
+    mocks.useBillPayments(...args),
 }));
 vi.mock("@/hooks/use-funded-savings-goals", () => ({
   useFundedSavingsGoals: (...args: unknown[]): unknown => mocks.funded(...args),
@@ -116,6 +115,11 @@ beforeEach(() => {
   mocks.editPayment.mockResolvedValue(undefined);
   mocks.funded.mockReturnValue(funded);
   mocks.skipPayment.mockResolvedValue(undefined);
+  mocks.useBillPayments.mockReturnValue({
+    editPayment: mocks.editPayment,
+    isEditing: false,
+    skipPayment: mocks.skipPayment,
+  });
   mocks.history.mockReturnValue({ ...none, history: makeBillHistory() });
 });
 afterEach(cleanup);
@@ -185,6 +189,19 @@ describe("BillDetailPage", () => {
     expect(mocks.funded).toHaveBeenLastCalledWith("uid-1", "home");
   });
 
+  it("changes payments on the Ledger the Bill is on", () => {
+    render(<BillDetailPage />);
+    expect(mocks.useBillPayments).toHaveBeenLastCalledWith("uid-1", "home");
+  });
+
+  it("closes a payment's edit when the Bill is gone", () => {
+    const { rerender } = render(<BillDetailPage />);
+    click(editLabel);
+    mocks.history.mockReturnValue(none);
+    rerender(<BillDetailPage />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it.each([
     ["is loading", { ...funded, isLoading: true }],
     ["failed to load", { ...funded, error: new Error("offline") }],
@@ -220,16 +237,41 @@ describe("BillDetailPage", () => {
     });
   });
 
+  it("deletes the Bill from its Ledger", () => {
+    render(<BillDetailPage />);
+    confirmDelete();
+    expect(mocks.deleteBill).toHaveBeenCalledExactlyOnceWith(
+      "home",
+      "insurance",
+    );
+  });
+
   it("opens the Bills page once the Bill is deleted", async () => {
     render(<BillDetailPage />);
     confirmDelete();
     await waitFor(() => {
       expect(mocks.replace).toHaveBeenCalledExactlyOnceWith("/bills");
     });
-    expect(mocks.deleteBill).toHaveBeenCalledExactlyOnceWith(
-      "home",
-      "insurance",
-    );
+  });
+
+  it("stays on the page the user opened while the delete ran", async () => {
+    const deleting = Promise.withResolvers<undefined>();
+    mocks.deleteBill.mockReturnValue(deleting.promise);
+    const { unmount } = render(<BillDetailPage />);
+    confirmDelete();
+    unmount();
+    await act(async () => {
+      deleting.resolve(undefined);
+      await deleting.promise;
+    });
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
+  it("offers nothing on the Bill while it is being deleted", () => {
+    mocks.deleteBill.mockReturnValue(Promise.withResolvers().promise);
+    render(<BillDetailPage />);
+    confirmDelete();
+    expect(screen.queryByRole("button", { name: COPY.editButton })).toBeNull();
   });
 
   it("doesn't call the Bill missing while its delete finishes", () => {

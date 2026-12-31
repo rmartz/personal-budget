@@ -77,11 +77,11 @@ export function BillDetailView({
               />
             </div>
             <div className="flex shrink-0 gap-2">
-              <Button type="button" variant="outline" onClick={onDelete}>
-                {COPY.deleteButton}
-              </Button>
               <Button type="button" variant="outline" onClick={onEdit}>
                 {COPY.editButton}
+              </Button>
+              <Button type="button" variant="outline" onClick={onDelete}>
+                {COPY.deleteButton}
               </Button>
             </div>
           </div>

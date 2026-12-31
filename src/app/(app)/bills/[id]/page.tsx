@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { BillDeleteDialog } from "@/components/bills/BillDeleteDialog";
@@ -45,6 +45,14 @@ export default function BillDetailPage() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   // From the confirmed delete until the Bills page opens.
   const [isLeaving, setIsLeaving] = useState(false);
+  // The user may open another page before a delete finishes.
+  const isMounted = useRef(false);
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
   const [editingPayment, setEditingPayment] = useState<
     BudgetLedgerTransaction | undefined
   >(undefined);
@@ -59,7 +67,7 @@ export default function BillDetailPage() {
     setIsLeaving(true);
     try {
       await deleteBill(ledgerId, id);
-      router.replace("/bills");
+      if (isMounted.current) router.replace("/bills");
     } catch {
       setIsLeaving(false);
       toast.error(BILLS_VIEW_COPY.deleteError);
@@ -92,8 +100,9 @@ export default function BillDetailPage() {
         cards={loadedCards}
         hasError={error !== undefined}
         hasLedgerError={funded.error !== undefined}
-        history={history}
-        // A deleted Bill reads as none before the Bills page opens.
+        // A Bill being deleted takes no more actions, and is never called
+        // missing before the Bills page opens.
+        history={isLeaving ? undefined : history}
         isLoading={isLoading || isLeaving}
         onDelete={() => {
           setIsDeleteOpen(true);
@@ -120,7 +129,7 @@ export default function BillDetailPage() {
         onConfirm={() => void handleDelete()}
         onOpenChange={setIsDeleteOpen}
       />
-      {editingPayment !== undefined && (
+      {history !== undefined && editingPayment !== undefined && (
         <EditLedgerTransactionDialog
           transaction={editingPayment}
           isSubmitting={isEditing}

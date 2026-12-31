@@ -5,7 +5,10 @@ import { Pencil, Trash2 } from "lucide-react";
 import { BILL_DETAIL_VIEW_COPY as COPY } from "@/components/bills/BillDetailView/BillDetailView.copy";
 import { InfoTooltip } from "@/components/info-tooltip";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
-import { HOVER_ROW_ACTIONS_PANEL } from "@/components/row-actions/hover-row-actions";
+import {
+  EMPTY_ON_TOUCH_SCREENS_PANEL,
+  HOVER_ROW_ACTIONS_PANEL,
+} from "@/components/row-actions/hover-row-actions";
 import {
   editDeleteActions,
   HIDDEN_ON_TOUCH_SCREENS,
@@ -70,7 +73,7 @@ export function BillPaymentRow({
             className={cn(
               "z-10 flex items-center gap-1",
               HOVER_ROW_ACTIONS_PANEL,
-              HIDDEN_ON_TOUCH_SCREENS,
+              EMPTY_ON_TOUCH_SCREENS_PANEL,
             )}
           >
             {onEdit !== undefined && (
@@ -78,6 +81,7 @@ export function BillPaymentRow({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
+                className={HIDDEN_ON_TOUCH_SCREENS}
                 aria-label={COPY.editPaymentAriaLabel({ day })}
                 onClick={onEdit}
               >
@@ -88,6 +92,7 @@ export function BillPaymentRow({
               type="button"
               variant="ghost"
               size="icon-sm"
+              className={HIDDEN_ON_TOUCH_SCREENS}
               aria-label={LEDGER_TRANSACTION_LIST_COPY.skipAriaLabel({
                 description: day,
               })}

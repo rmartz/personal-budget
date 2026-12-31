@@ -8,7 +8,10 @@ import {
 } from "@/components/bills/BillDetailView";
 import { BILL_SUMMARY_COPY } from "@/components/bills/BillSummary";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
-import { SWIPE_REVEAL_COPY } from "@/components/swipe-reveal/SwipeReveal";
+import {
+  HIDDEN_ON_TOUCH_SCREENS,
+  SWIPE_REVEAL_COPY,
+} from "@/components/swipe-reveal/SwipeReveal";
 import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/get-swipe-action";
 import { makeBillHistory } from "@/lib/bills/bill-tests/entry-fixtures";
 
@@ -141,6 +144,22 @@ describe("BillDetailView", () => {
     expect(onSkipPayment).toHaveBeenCalledExactlyOnceWith(upcoming);
   });
 
+  // On the button itself, so it shows there while it holds keyboard focus.
+  it.each([
+    ["Edit", COPY.editPaymentAriaLabel({ day: "Mar 3, 2027" })],
+    [
+      "Skip",
+      LEDGER_TRANSACTION_LIST_COPY.skipAriaLabel({
+        description: "Mar 3, 2027",
+      }),
+    ],
+  ])("hides a payment's %s button on touch screens", (_action, name) => {
+    renderView();
+    expect(screen.getByRole("button", { name }).className).toContain(
+      HIDDEN_ON_TOUCH_SCREENS,
+    );
+  });
+
   it("offers no payment edit until its Ledger is read", () => {
     renderView({ onEditPayment: undefined });
     expect(
@@ -153,6 +172,14 @@ describe("BillDetailView", () => {
   it("says when its Ledger failed to load", () => {
     renderView({ hasLedgerError: true, onEditPayment: undefined });
     expect(screen.getByRole("alert").textContent).toBe(COPY.paymentsReadOnly);
+  });
+
+  it("mentions no payments to edit when the Bill has none", () => {
+    renderView({
+      hasLedgerError: true,
+      history: { ...makeBillHistory(), payments: [] },
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("says it is loading", () => {

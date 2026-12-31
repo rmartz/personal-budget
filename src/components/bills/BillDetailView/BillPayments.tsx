@@ -32,7 +32,7 @@ export function BillPayments({
       <h2 id={headingId} className="text-lg font-semibold">
         {COPY.paymentsTitle}
       </h2>
-      {hasLedgerError && (
+      {hasLedgerError && payments.length > 0 && (
         <p role="alert" className="text-sm text-destructive">
           {COPY.paymentsReadOnly}
         </p>
