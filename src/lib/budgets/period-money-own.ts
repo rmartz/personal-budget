@@ -35,18 +35,6 @@ export function ownMoney(money: PeriodMoney, left: number, spent: number) {
 }
 
 /**
- * Takes what was settled (#1398) back out of the current period, which is
- * about to end early: its carryover cap bounds what ended periods collect.
- * After a higher `cap`, or none, it stays, as that brings no money back.
- */
-export function unsettleEnding(money: PeriodMoney, cap = Infinity) {
-  const current = currentPeriod(money);
-  if (cap > (current.settledCap ?? Infinity)) return;
-  current.filled -= current.settled ?? 0;
-  current.settled = 0;
-}
-
-/**
  * Ends the current period early, on `date`: it only still needs what it spent,
  * and `owed`, what earlier spending took of its money (`ownMoney`). This
  * month's deposits still pay for that if it began last month, as they would

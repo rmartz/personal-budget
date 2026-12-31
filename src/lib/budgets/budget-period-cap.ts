@@ -47,59 +47,30 @@ export function earlierLimit(
 }
 
 /**
- * What `money` carried over past `cap`, spent or not, when its current period
- * may use `amount`. Spending past that uses carried-over money for good.
+ * Counts carried-over money past a lowered `cap` that the Budget already spent
+ * as its current period's own (#1398). Otherwise a deposit would pay for that
+ * spending and free the money again, past the cap. Later changes leave it so.
  */
-function carriedPastCap(
+function settleSpentPastCap(
   money: PeriodMoney,
-  { held, spent }: Holding,
-  { amount, cap }: { amount: number; cap: number },
-): number {
-  const carried = held - laterCents(money) - ownBalanceCents(money, spent);
-  const overspent = Math.max(0, spent - money.spentBefore - amount);
-  return Math.max(0, carried - overspent - cap);
-}
-
-/**
- * Counts carried-over money past a lowered cap that `goal` already spent as
- * its current period's own (#1398). Otherwise a deposit would pay for that
- * spending and free the money again, past the cap.
- */
-function settleSpentPastCap(money: PeriodMoney, cap: number, holding: Holding) {
-  const current = currentPeriod(money);
-  const settled = Math.min(
-    carriedPastCap(money, holding, { amount: money.amount, cap }),
-    Math.max(0, -ownBalanceCents(money, holding.spent)),
-    missing(money, current),
-  );
-  if (settled <= 0) return;
-  current.filled += settled;
-  current.settled = (current.settled ?? 0) + settled;
-  current.settledCap = Math.min(current.settledCap ?? cap, cap);
-}
-
-/**
- * Takes back out of the current period what wouldn't have been settled at a
- * lower `amount`, which more of the spending is past. Call before lowering.
- */
-export function settleForLess(
-  money: PeriodMoney,
-  amount: number,
+  cap: number,
   { held, spent }: Holding,
 ) {
   const current = currentPeriod(money);
-  const { settled = 0, settledCap: cap = 0 } = current;
-  if (settled <= 0) return;
-  current.filled -= settled;
-  const past = carriedPastCap(money, { held, spent }, { amount, cap });
-  current.settled = Math.min(settled, past);
-  current.filled += current.settled;
+  const own = ownBalanceCents(money, spent);
+  const carried = held - laterCents(money) - own;
+  // Spending past the period's whole amount uses carried-over money for good.
+  const overspent = Math.max(0, spent - money.spentBefore - money.amount);
+  const past = carried - overspent - cap;
+  const settled = Math.max(0, Math.min(past, -own, missing(money, current)));
+  current.filled += settled;
+  current.settled = (current.settled ?? 0) + settled;
 }
 
 /**
  * Settles what `goal` already spent past its carryover cap, then puts what it
  * has left past it in its own periods that are still short, before the rest
- * leaves. All a monthly Budget has left past it leaves.
+ * leaves. A monthly Budget keeps none of what it has left past it.
  */
 export function keepPastCap(
   goal: BudgetLedgerSavingsGoal,

@@ -22,17 +22,8 @@ export interface BegunPeriod {
    * money came in for.
    */
   settled?: number;
-  /** The lowest cap that settled it, which still applies when it is lowered. */
-  settledCap?: number;
   /** The amount it had when it ended. The current one has the amount now. */
   amountAtEnd?: number;
-}
-
-/** What a Budget is changed to. `cap` is what it may carry over, if limited. */
-export interface PeriodSettings {
-  amount: number;
-  cadence: Cadence;
-  cap?: number;
 }
 
 export interface PeriodMoney {

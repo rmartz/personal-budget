@@ -2,7 +2,7 @@
  * More rules like those in `amount-rules.ts` (#1376): what a deposit pays for
  * and what a lower amount gives back.
  */
-import { shiftIsoMonth } from "@/lib/dates";
+import { calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   compare,
   isMore,
@@ -152,29 +152,42 @@ export const DEPOSIT_RULES: Record<string, Rule> = {
         }
     return undefined;
   },
-  "lowering its cap and then its amount leaves what lowering both at once does":
-    (history) => {
-      const { base, changesOn, lower, now } = history;
-      const next = addDays(changesOn, 1);
-      // A period that begins between the two would tell them apart.
-      if (beginsOn(now, next) || beginsOn(now, addDays(changesOn, 2)))
-        return undefined;
-      const capped = { ...now, cap: Math.min(now.cap ?? Infinity, 20) };
-      const both = { ...capped, amount: lower };
-      const money = {
-        deposits: [...base.deposits, [addDays(changesOn, 2), 5000] as const],
-        // What it carried over pays for some of this.
-        spending: [...base.spending, [changesOn, now.amount * 1.2] as const],
-      };
-      return compare(
-        history,
-        { ...withChanges(history, [next, both]), ...money },
-        {
-          ...withChanges(history, [changesOn, capped], [next, both]),
-          ...money,
-        },
-        [2],
-        (before, after) => !isSame(before.left, after.left),
-      );
-    },
+  "lowering its amount after its cap takes at most the cut a period": (
+    history,
+  ) => {
+    const { base, changesOn, lower, now } = history;
+    const next = addDays(changesOn, 1);
+    const paidOn = addDays(changesOn, 2);
+    // This month's deposits also pay for its earlier periods, and the first
+    // of them may have begun last month.
+    const begun =
+      now.cadence === undefined
+        ? 1
+        : periodsStartingIn(now.cadence, calendarDayMonth(paidOn)).filter(
+            (start) => start <= paidOn,
+          ).length + 1;
+    const cut = begun * (now.amount - lower);
+    const capped = { ...now, cap: Math.min(now.cap ?? Infinity, 20) };
+    const money = {
+      deposits: [...base.deposits, [paidOn, 5000] as const],
+      // What it carried over pays for some of this.
+      spending: [...base.spending, [changesOn, now.amount * 1.2] as const],
+    };
+    return compare(
+      history,
+      { ...withChanges(history, [changesOn, capped]), ...money },
+      {
+        ...withChanges(
+          history,
+          [changesOn, capped],
+          [next, { ...capped, amount: lower }],
+        ),
+        ...money,
+      },
+      [2],
+      (before, after) =>
+        isMore(after.left, before.left) ||
+        isMore(before.left - cut, after.left),
+    );
+  },
 };

@@ -14,9 +14,11 @@ const monthly: Scenario = {
   spending: [["2027-02-03", 200]],
 };
 
+const HALVES = twiceMonthlyCadence(1, 16, CREATED);
+
 const twiceMonthly = (amount: number): Amount => ({
   amount,
-  cadence: twiceMonthlyCadence(1, 16, CREATED),
+  cadence: HALVES,
   cap: 0,
 });
 
@@ -57,8 +59,9 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
 
   it.each([
     ["all of it and $50 more", 650, -50],
+    ["$50 more than the month's amount", 350, 100],
     ["down to less than the cap", 550, 50],
-  ])("takes nothing from a Budget that spent %s", (_, spent, left) => {
+  ])("leaves what the cap allows a Budget that spent %s", (_, spent, left) => {
     const figures = figuresOn("2027-02-14", {
       ...capped(100),
       deposits: [["2027-02-14", 1000]],
@@ -67,24 +70,69 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
     expect(figures.left).toBe(left);
   });
 
-  it.each([
-    [400, 0],
-    [250, 100],
-  ])(
-    "leaves the same when its amount is lowered a day later, after spending $%i",
-    (spent, left) => {
-      const figures = figuresOn("2027-02-14", {
-        ...monthly,
-        changes: [
-          ["2027-02-10", { amount: 300, cap: 100 }],
-          ["2027-02-11", { amount: 100, cap: 100 }],
-        ],
-        deposits: [["2027-02-14", 1000]],
-        spending: [["2027-02-03", spent]],
-      });
-      expect(figures.left).toBe(left);
-    },
-  );
+  // Each comes after the cap took $200 that was already spent.
+  it.each<[string, Scenario["changes"], number, number]>([
+    [
+      "the cap is removed and the amount lowered",
+      [
+        ["2027-02-11", { amount: 300 }],
+        ["2027-02-12", { amount: 290 }],
+      ],
+      190,
+      100,
+    ],
+    [
+      "the cap is lowered again and then the amount",
+      [
+        ["2027-02-11", { amount: 300, cap: 0 }],
+        ["2027-02-12", { amount: 290, cap: 0 }],
+      ],
+      90,
+      0,
+    ],
+    [
+      "the repeat changes and the cap is removed",
+      [
+        ["2027-02-11", { amount: 300, cadence: HALVES, cap: 100 }],
+        ["2027-02-12", { amount: 300, cadence: HALVES }],
+      ],
+      400,
+      100,
+    ],
+    [
+      "the amount is lowered and put back without a cap",
+      [
+        ["2027-02-11", { amount: 100, cap: 100 }],
+        ["2027-02-12", { amount: 300 }],
+      ],
+      200,
+      100,
+    ],
+  ])("brings nothing back when %s", (_, changes = [], left, carriedOver) => {
+    const figures = figuresOn("2027-02-14", {
+      ...monthly,
+      changes: [["2027-02-10", { amount: 300, cap: 100 }], ...changes],
+      deposits: [["2027-02-14", 5000]],
+    });
+    expect(figures).toMatchObject({ carriedOver, left });
+  });
+
+  it("doesn't bring back spending from after the cap when the amount is lowered", () => {
+    // The cap's $100 and February's $300 cover all but $1 of the $400.
+    const figures = figuresOn("2027-02-14", {
+      ...monthly,
+      changes: [
+        ["2027-02-10", { amount: 300, cap: 100 }],
+        ["2027-02-12", { amount: 299, cap: 100 }],
+      ],
+      deposits: [["2027-02-14", 5000]],
+      spending: [
+        ["2027-02-03", 200],
+        ["2027-02-11", 200],
+      ],
+    });
+    expect(figures.left).toBe(-1);
+  });
 
   it("holds for a deposit after the amount, the repeat and the cap changed", () => {
     // Monthly from February 11. It carried $195.15 into March and spent $90.
@@ -100,7 +148,7 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
     expect({ carriedOver, left }).toEqual({ carriedOver: 50, left: 150 });
   });
 
-  // $100 a week from January 4, with nothing for the weeks after the first.
+  // Weekly from January 4.
   const weekly = (amount: number, cap?: number): Amount => ({
     amount,
     cadence: weeksCadence(1, CREATED, CREATED),
@@ -108,7 +156,8 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
   });
 
   it("holds for a Budget that repeats weekly", () => {
-    // The first week's $100 is carried over, and $80 of it spent.
+    // It has nothing for the weeks after the first, whose $100 is carried over
+    // and $80 of it spent.
     const { carriedOver, left } = figuresOn("2027-01-13", {
       changes: [["2027-01-13", weekly(100, 30)]],
       deposits: [["2027-01-13", 1000]],
@@ -146,8 +195,8 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
     },
   );
 
-  // $150 of the period is spent and paid for by carried-over money, and a
-  // deposit then brings the other $150.
+  // Carried-over money paid for the $150 the period spent, and its own other
+  // $150 comes in the same day.
   it.each([
     ["it turns monthly", { amount: 300, cap: 0 }, 150],
     ["its amount is lowered to $200", twiceMonthly(200), 50],
@@ -163,38 +212,5 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
       spending: [["2027-01-26", 150]],
     });
     expect(figures.left).toBe(left);
-  });
-
-  it("stays settled when the amount is lowered after the cap is removed", () => {
-    const figures = figuresOn("2027-02-14", {
-      ...monthly,
-      changes: [
-        ["2027-02-10", { amount: 300, cap: 100 }],
-        ["2027-02-11", { amount: 300 }],
-        ["2027-02-12", { amount: 290 }],
-      ],
-      deposits: [["2027-02-14", 1000]],
-    });
-    expect(figures.left).toBe(190);
-  });
-
-  it("collects up to the cap after its repeat changes too", () => {
-    const { carriedOver, left } = figuresOn("2027-02-11", {
-      changes: [
-        ["2027-02-07", { amount: 280, cap: 20 }],
-        [
-          "2027-02-08",
-          {
-            amount: 140,
-            cadence: weeksCadence(2, "2027-02-07", CREATED),
-            cap: 20,
-          },
-        ],
-      ],
-      deposits: [["2027-02-11", 5000]],
-      first: { amount: 280 },
-      spending: [["2027-02-03", 330]],
-    });
-    expect({ carriedOver, left }).toEqual({ carriedOver: 20, left: 160 });
   });
 });

@@ -3,18 +3,13 @@
  * ledger's replay reaches it (#1376, `period-money-change.ts`).
  */
 import { centsFor } from "@/lib/budgets/budget-months";
-import { settleForLess } from "@/lib/budgets/budget-period-cap";
 import {
   holdingOf,
   MONTHLY,
   noteMonths,
   type PeriodState,
 } from "@/lib/budgets/budget-period-state";
-import {
-  emptyPeriods,
-  type PeriodMoney,
-  type PeriodSettings,
-} from "@/lib/budgets/period-money";
+import { emptyPeriods, type PeriodMoney } from "@/lib/budgets/period-money";
 import { lowerAmount, restartPeriods } from "@/lib/budgets/period-money-change";
 import { fillPeriods } from "@/lib/budgets/period-money-fill";
 import { moveDays } from "@/lib/budgets/period-money-move";
@@ -29,25 +24,12 @@ import { goalSettingsOn, sameCadence } from "@/lib/goal-settings";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /** What each of a Budget's periods may use on `date`, and when they begin. */
-function settingsOn(
-  goal: BudgetLedgerSavingsGoal,
-  date: CalendarDay,
-): PeriodSettings | undefined {
-  const { cadence, monthlyAmount, periodAmount, targetAmount } = goalSettingsOn(
-    goal,
-    date,
-  );
+function settingsOn(goal: BudgetLedgerSavingsGoal, date: CalendarDay) {
+  const { cadence, monthlyAmount, periodAmount } = goalSettingsOn(goal, date);
   const amount = cadence === undefined ? monthlyAmount : periodAmount;
   return amount === undefined
     ? undefined
-    : {
-        amount: dollarsToWholeCents(amount),
-        cadence: cadence ?? MONTHLY,
-        cap:
-          targetAmount === undefined
-            ? undefined
-            : dollarsToWholeCents(targetAmount),
-      };
+    : { amount: dollarsToWholeCents(amount), cadence: cadence ?? MONTHLY };
 }
 
 /** A Budget's periods on the day it is created, or first has an amount. */
@@ -71,19 +53,17 @@ function firstPeriods(
 /** `money` with the settings of `date`, and what the change gives back. */
 function changed(
   money: PeriodMoney,
-  { amount, cadence, cap }: PeriodSettings,
+  { amount, cadence }: Pick<PeriodMoney, "amount" | "cadence">,
   date: CalendarDay,
   holding: Holding,
 ): { money: PeriodMoney; released: number } {
   const { every, unit } = money.cadence;
   if (cadence.unit !== unit || cadence.every !== every)
-    return restartPeriods(money, { amount, cadence, cap }, date, holding);
+    return restartPeriods(money, { amount, cadence }, date, holding);
   if (!sameCadence(cadence, money.cadence))
-    moveDays(money, { cadence, cap }, date, holding);
-  if (amount < money.amount) {
-    settleForLess(money, amount, holding);
+    moveDays(money, cadence, date, holding);
+  if (amount < money.amount)
     return { money, released: lowerAmount(money, amount, date, holding) };
-  }
   // A raise moves nothing: later deposits fill the higher amount.
   money.amount = amount;
   return { money, released: 0 };

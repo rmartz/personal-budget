@@ -135,7 +135,9 @@ what already covered earlier spending ahead.
 
 - **It collects what its periods are short of.** This month's come first, with the buffer, then
   next month's. Overspending never raises that. Money left over never lowers it, except what is past
-  the carryover cap: that first fills its own short periods, and what it already spent counts too. A Budget that isn't behind collects S in a month.
+  the carryover cap: what is left of that first fills its own short periods, and what was
+  already spent of it counts as money this period was given. A Budget that isn't behind collects S
+  in a month.
 - **It keeps a buffer** for months with more periods (5 weeks, or 3 fortnights): what it must
   still hold after the month's last period. The buffer isn't shown as money to spend, unless a
   move uses it to begin a period early.
@@ -212,10 +214,9 @@ and `lowered-caps.spec.ts` pin them:
   the $100 February still needs: $200 left, $100 of it carried over. Only what it spends beyond the
   period's whole amount uses up what it carries over: had it spent $350, $50 of the $300 would be
   gone, and $100 left. Spending after the cap changed finds only the cap carried over. Money settled this way
-  pays for none of a raise, until a deposit leaves the month needing nothing more. Lowering the
-  amount later settles again at the lowest cap that applied (`settleForLess`), as if both had
-  changed at once. When a change of days or repeat ends the period, it is taken back out
-  (`unsettleEnding`), since the cap bounds what ended periods collect.
+  pays for none of a raise, until a deposit leaves the month needing nothing more. It stays settled
+  whatever changes later. Raising or removing the cap brings none of it back. Lowering the amount a
+  day later never leaves more, though it can leave less than changing both at once.
 - **A period spends its own amount before money carried over.** With $100 carried over and $80 spent
   this week, lowering to $60 leaves the $100: the week's own $100 paid for the $80, and the other
   $20 goes back, with what later weeks no longer need.
