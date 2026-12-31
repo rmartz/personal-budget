@@ -57,6 +57,27 @@ describe("explainTrade — with recommendTrade's own figures", () => {
       ],
     ],
     [
+      "a buy lowered by deposits scheduled for the Ledgers",
+      { freeCash: 2000, ledgerTarget: 800, scheduledDeposits: 1500 },
+      [
+        COPY.ledgersBuy("$800.00"),
+        COPY.marginEven,
+        COPY.cashLeft("$2,000.00"),
+        COPY.scheduledDeposits({ amount: "$1,500.00" }),
+        rule.cashShortfall(outcome.buy("$500.00")),
+      ],
+    ],
+    [
+      "a gain Conservative keeps for deposits scheduled to invest",
+      { margin: 800, posture: Conservative, scheduledToInvest: 800 },
+      [
+        COPY.ledgersNone,
+        COPY.marginAhead("$800.00"),
+        COPY.leadScheduled({ amount: "$800.00" }),
+        rule.ledgersOnly.conservative(outcome.hold),
+      ],
+    ],
+    [
       "a Conservative sale of the gain left after a buy",
       { ledgerTarget: 150, margin: 400, posture: Conservative },
       [
@@ -72,7 +93,18 @@ describe("explainTrade — with recommendTrade's own figures", () => {
       [
         COPY.ledgersNone,
         COPY.marginBehind("$100.00"),
+        COPY.notInvested({ amount: "$100.00" }),
         rule.ledgersOnly.conservative(outcome.hold),
+      ],
+    ],
+    [
+      "a sale smaller by what is already in cash",
+      { ledgerTarget: -500, margin: -200 },
+      [
+        COPY.ledgersSell("$500.00"),
+        COPY.marginBehind("$200.00"),
+        COPY.saleAlreadyInCash({ amount: "$200.00" }),
+        rule.ledgersOnly.balanced(outcome.sell("$300.00")),
       ],
     ],
     [
@@ -83,6 +115,15 @@ describe("explainTrade — with recommendTrade's own figures", () => {
         COPY.marginAhead("$400.00"),
         COPY.cashShort("$200.00"),
         rule.cashShortfall(outcome.sell("$200.00")),
+      ],
+    ],
+    [
+      "a whole sale while behind when cash needs all of it",
+      { freeCash: -500, ledgerTarget: -500, margin: -200 },
+      [
+        COPY.ledgersSell("$500.00"),
+        COPY.marginBehind("$200.00"),
+        rule.ledgersOnly.balanced(outcome.sell("$500.00")),
       ],
     ],
     [

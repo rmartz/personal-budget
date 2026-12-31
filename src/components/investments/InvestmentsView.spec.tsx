@@ -292,6 +292,16 @@ describe("InvestmentsView — no ledgers", () => {
     expect(link.closest("a")?.getAttribute("href")).toBe("/ledgers");
   });
 
+  it("says the first deposits are scheduled instead (#1359)", () => {
+    render(<InvestmentsView {...props} scheduledDeposits={600} />);
+    expect(screen.queryByText(INVESTMENTS_VIEW_COPY.ledgersUnused)).toBeNull();
+    expect(
+      screen.getByText(
+        INVESTMENTS_VIEW_COPY.scheduledDeposits({ amount: "$600.00" }),
+      ),
+    ).toBeDefined();
+  });
+
   it("hides the recommendation", () => {
     render(<InvestmentsView {...props} />);
     expect(screen.queryByText(RECOMMENDATION_CARD_COPY.title)).toBeNull();

@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { BILL_DUE_LINE_COPY } from "@/components/bills/BillDueLine/BillDueLine.copy";
 import { BILLS_VIEW_COPY as COPY } from "@/components/bills/BillsView/BillsView.copy";
+import { costText } from "@/components/bills/funding-text";
 import { paidFromText } from "@/components/bills/paid-from-text";
 import { repeatText } from "@/components/bills/repeat-text";
 import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
@@ -38,10 +39,11 @@ export interface BillsViewRowProps {
 
 /**
  * A Bill in the Bills list: its name, next due date and amount, then its
- * Ledger, how often it repeats and what pays it. That is two lines, or three
- * on a phone, where the due date sits under the amount. Everything else is on
- * its own page. Its name link stretches over the row, so a tap anywhere opens
- * it. Edit and Delete show on hover, or by a left swipe on a touch screen.
+ * Ledger, how often it repeats, what pays it and what it costs a month. That
+ * is two lines, or three on a phone, where the due date and monthly cost sit
+ * under the amount. Everything else is on its own page. Its name link
+ * stretches over the row, so a tap anywhere opens it. Edit and Delete show on
+ * hover, or by a left swipe on a touch screen.
  */
 export function BillsViewRow({
   accounts,
@@ -56,14 +58,12 @@ export function BillsViewRow({
   const { id, name } = bill;
   const { amount, dueOn, estimated } = facts.nextPayment;
   const dueText = COPY.due({ day: formatCalendarDayNear(dueOn, today) });
-  const schedule = COPY.schedule({
-    // Until both load, a named account would read as the Primary.
-    paidFrom:
-      accounts === undefined || cards === undefined
-        ? undefined
-        : paidFromText(bill, accounts, cards),
-    repeat: repeatText(bill),
-  });
+  // Until both load, a named account would read as the Primary.
+  const paidFrom =
+    accounts === undefined || cards === undefined
+      ? undefined
+      : paidFromText(bill, accounts, cards);
+  const cost = costText(bill, facts);
   const due = facts.overdraws ? (
     // Above the row's stretched link, so its warning can be opened.
     <span className="relative z-10">
@@ -81,7 +81,7 @@ export function BillsViewRow({
     <li>
       <SwipeReveal actions={editDeleteActions({ onDelete, onEdit })} {...swipe}>
         <div className="group relative flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted/30">
-          <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_8.5rem_6.5rem]">
+          <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto_auto] gap-x-1.5 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_7.5rem_8rem] sm:gap-x-3">
             <div className="truncate">
               <Link
                 href={`/bills/${id}`}
@@ -90,10 +90,10 @@ export function BillsViewRow({
                 {name}
               </Link>
             </div>
-            <span className="col-start-2 row-start-2 text-right text-xs/5 whitespace-nowrap text-muted-foreground sm:row-start-1 sm:text-left sm:text-sm">
+            <span className="col-start-3 row-start-2 text-right text-xs/5 whitespace-nowrap text-muted-foreground sm:col-start-2 sm:row-start-1 sm:text-left sm:text-sm">
               {due}
             </span>
-            <span className="col-start-2 row-start-1 text-right whitespace-nowrap sm:col-start-3">
+            <span className="col-span-2 col-start-2 row-start-1 text-right whitespace-nowrap sm:col-span-1 sm:col-start-3">
               {estimated && (
                 <span className="mr-1 text-xs text-muted-foreground">
                   {COPY.estimatedMarker}
@@ -101,16 +101,35 @@ export function BillsViewRow({
               )}
               {formatCurrency(amount)}
             </span>
-            <span className="col-start-1 row-start-2 truncate text-xs/5 text-muted-foreground sm:col-span-full">
-              {COPY.ledger({ name: ledgerName })}
-              {schedule !== "" && (
-                <span className="hidden sm:inline"> · {schedule}</span>
+            <span
+              className={cn(
+                "col-span-2 col-start-1 row-start-2 truncate text-xs/5 text-muted-foreground",
+                cost === undefined && "sm:col-span-full",
+              )}
+            >
+              {COPY.ledgerAndRepeat({
+                name: ledgerName,
+                repeat: repeatText(bill),
+              })}
+              {paidFrom !== undefined && (
+                <span className="hidden sm:inline"> · {paidFrom}</span>
               )}
             </span>
-            {/* A phone has no room for it beside the due date. */}
-            <span className="col-span-full row-start-3 truncate text-xs text-muted-foreground sm:hidden">
-              {schedule}
+            {/* A phone has no room for it beside the due date. It keeps its
+                line until it loads, so the rows below don't move. */}
+            <span
+              className={cn(
+                "col-start-1 row-start-3 min-h-4 truncate text-xs text-muted-foreground sm:hidden",
+                cost === undefined && "col-span-full",
+              )}
+            >
+              {paidFrom}
             </span>
+            {cost !== undefined && (
+              <span className="col-span-2 col-start-2 row-start-3 text-right text-xs whitespace-nowrap text-muted-foreground sm:col-span-1 sm:col-start-3 sm:row-start-2 sm:leading-5">
+                {cost}
+              </span>
+            )}
           </div>
           <RowChevron />
           <div

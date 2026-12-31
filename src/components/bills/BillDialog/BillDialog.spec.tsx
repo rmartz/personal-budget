@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ADVANCED_SECTION_COPY } from "@/components/advanced-section/AdvancedSection";
 import { BILL_DIALOG_COPY, BillDialog } from "@/components/bills/BillDialog";
 import { BILL_FUNDING_COPY } from "@/components/bills/copy";
 import { optionalLabelText } from "@/components/field-label/FieldLabel";
@@ -35,6 +36,13 @@ function renderDialog(props: Partial<Parameters<typeof BillDialog>[0]> = {}) {
 
 function openTab(name: string) {
   fireEvent.click(screen.getByRole("tab", { name }));
+}
+
+/** Shows the fields under Advanced. */
+function openAdvanced() {
+  fireEvent.click(
+    screen.getByRole("button", { name: ADVANCED_SECTION_COPY.title }),
+  );
 }
 
 function fill(label: string, value: string) {
@@ -97,6 +105,7 @@ describe("BillDialog (#1291)", () => {
   it("refuses more set aside than the Ledger has free", () => {
     const { onSubmit } = renderDialog({ freeMoney: 120 });
     fillInsurance();
+    openAdvanced();
     fill(SET_ASIDE_LABEL, "200");
     submit();
     expect(
@@ -110,6 +119,7 @@ describe("BillDialog (#1291)", () => {
   it("refuses more set aside than the Bill can hold", () => {
     const { onSubmit } = renderDialog({ freeMoney: 5000 });
     fillInsurance();
+    openAdvanced();
     fill(SET_ASIDE_LABEL, "700");
     submit();
     expect(
@@ -179,6 +189,7 @@ describe("BillDialog (#1291)", () => {
 
   it("leaves a new Bill's due date to be selected", () => {
     renderDialog({ freeMoney: 0 });
+    openAdvanced();
     expect(screen.getByText(BILL_DIALOG_COPY.dueDatePlaceholder)).toBeDefined();
   });
 
@@ -201,6 +212,7 @@ describe("BillDialog (#1291)", () => {
       },
       projectedFrom: () => 0,
     });
+    openAdvanced();
     expect(screen.queryByLabelText(SET_ASIDE_LABEL)).toBeNull();
     fill(BILL_DIALOG_COPY.amountLabel, "1850");
     fireEvent.click(
@@ -230,6 +242,7 @@ describe("BillDialog (#1291)", () => {
 
     it("shows its next due day", () => {
       renderEdit();
+      openAdvanced();
       expect(
         screen.getByLabelText<HTMLInputElement>(BILL_DIALOG_COPY.nextDueLabel)
           .value,
@@ -238,6 +251,7 @@ describe("BillDialog (#1291)", () => {
 
     it("says it is still due on the 31st", () => {
       renderEdit();
+      openAdvanced();
       expect(
         screen.getByText(BILL_DIALOG_COPY.monthEndKept({ day: 31 })),
       ).toBeDefined();
@@ -278,6 +292,7 @@ describe("BillDialog (#1291)", () => {
         editedUpcomingCount: 1,
         projectedFrom: () => 0,
       });
+      openAdvanced();
       fill(BILL_DIALOG_COPY.nextDueLabel, "2027-02-03");
       expect(
         screen.getByText(BILL_DIALOG_COPY.replansPayments({ edited: 1 })),
@@ -290,6 +305,7 @@ describe("BillDialog (#1291)", () => {
         editedUpcomingCount: 0,
         projectedFrom: () => 0,
       });
+      openAdvanced();
       fill(BILL_DIALOG_COPY.nextDueLabel, "2027-02-03");
       expect(
         screen.getByText(BILL_DIALOG_COPY.replansPayments({ edited: 0 })),
