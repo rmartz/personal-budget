@@ -191,7 +191,8 @@ export function budgetHeadroomCents(
  * lowered cap on one that caps all it holds) off what it collected for next
  * month first, then this month's allowance. So a budget that gave money back
  * is never counted as still holding it, and one that spent ahead still shows
- * it: what it collected may stay above what it holds.
+ * it: what it collected may stay above what it holds. A Budget's periods are
+ * emptied first, the last one first (`emptyClosedPeriods`).
  */
 export function trimCollected(
   collected: CollectedCents,

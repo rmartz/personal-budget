@@ -7,6 +7,14 @@
 import { twiceMonthlyCadence, weeksCadence } from "@/lib/budgets/budget-repeat";
 import { shiftIsoMonth } from "@/lib/dates";
 import {
+  compare,
+  type Figures,
+  isMore,
+  isSame,
+  lowered,
+  type Rule,
+} from "@/lib/goal-ledger-funding-tests/amount-rules-compare";
+import {
   type Amount,
   figuresOn,
   type Scenario,
@@ -19,37 +27,6 @@ import {
 } from "@/lib/goal-ledger-funding-tests/random-histories";
 import { periodContaining } from "@/lib/schedule";
 import { proratedSetAsideCents } from "@/lib/schedule/funding";
-
-type Figures = ReturnType<typeof figuresOn>;
-type Rule = (history: History) => string | undefined;
-
-/** Amounts within this are the same: prorated money rounds to the cent. */
-const CENTS = 0.021;
-const isMore = (a: number, b: number) => a > b + CENTS;
-const isSame = (a: number, b: number) => !isMore(a, b) && !isMore(b, a);
-
-/** Compares the Budget with and without a change, some days after it. */
-function compare(
-  { changesOn }: History,
-  without: Scenario,
-  changed: Scenario,
-  daysAfter: readonly number[],
-  isBroken: (before: Figures, after: Figures) => boolean,
-): string | undefined {
-  for (const days of daysAfter) {
-    const day = addDays(changesOn, days);
-    const before = figuresOn(day, without);
-    const after = figuresOn(day, changed);
-    if (isBroken(before, after))
-      return `+${String(days)}: left ${String(before.left)} -> ${String(after.left)}, held ${String(before.held)} -> ${String(after.held)}`;
-  }
-  return undefined;
-}
-
-const lowered = (history: History, now = history.now): Amount => ({
-  ...now,
-  amount: history.lower,
-});
 
 /** Breaks "lowering" if it adds to what is left, or takes more than the cut. */
 const lowersWrongly =

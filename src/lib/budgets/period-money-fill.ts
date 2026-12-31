@@ -69,10 +69,32 @@ function laterRoom(money: PeriodMoney, date: CalendarDay, month: string) {
   return room;
 }
 
+/** The buffer `month` puts by, at the amount money has come in for. */
+export const paidBufferCents = (money: PeriodMoney, month: string): number =>
+  bufferCents({ ...money, amount: money.paidAmount }, month);
+
 /** What next month was already given: all past this month and its buffer. */
 export function aheadCents(money: PeriodMoney, date: CalendarDay): number {
   const month = calendarDayMonth(date);
-  return Math.max(0, pastMonth(money, month) - bufferCents(money, month));
+  return Math.max(0, pastMonth(money, month) - paidBufferCents(money, month));
+}
+
+/** What next month needs in all, whatever it was given. */
+export const nextMonthNeedCents = (money: PeriodMoney, date: CalendarDay) =>
+  periodRooms({ ...money, later: new Map() }, date).ahead;
+
+/**
+ * Notes how much of a raise money that came in has paid for: as far as it
+ * filled the current period, or all of it once the month needs nothing more.
+ */
+export function notePaid(money: PeriodMoney, date: CalendarDay) {
+  money.paidAmount =
+    periodRooms(money, date, 0).now === 0
+      ? money.amount
+      : Math.min(
+          money.amount,
+          Math.max(money.paidAmount, currentPeriod(money).filled),
+        );
 }
 
 /** What this month's earlier periods still need, at most `limit`. */

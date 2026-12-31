@@ -55,8 +55,8 @@ describe("computeLedgerGoalFunding — several changes in a row (#1376)", () => 
   });
 
   it("can't clear money spent ahead across the turn of a month", () => {
-    const amount = (cents: number) => ({
-      amount: cents,
+    const amount = (dollars: number) => ({
+      amount: dollars,
       cadence: TWICE_MONTHLY,
     });
     const untouched: Scenario = {

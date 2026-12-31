@@ -34,9 +34,14 @@ export function addDays(day: CalendarDay, days: number): CalendarDay {
   return calendarDayFromNumber(calendarDayNumber(day) + days);
 }
 
+/** The same numbers on every run: a small linear congruential generator. */
+export function makeRandom(seed: number) {
+  let state = seed;
+  return () => (state = (state * 48_271) % 2_147_483_647) / 2_147_483_647;
+}
+
 function randomFrom(seed: number) {
-  let state = seed * 7919 + 101;
-  const next = () => (state = (state * 48271) % 2147483647) / 2147483647;
+  const next = makeRandom(seed * 7919 + 101);
   next();
   next();
   const int = (from: number, to: number) =>

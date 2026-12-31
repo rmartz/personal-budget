@@ -16,8 +16,14 @@ export type BudgetPeriods = Map<string, PeriodMoney>;
 /** What the periods read of the replay, and write back to it. */
 export interface PeriodState {
   balances: GoalBalances;
+  /**
+   * What each collected by month, for the figures: the current month's total
+   * leaves out what a lower amount gave back only for a monthly Budget.
+   */
   forMonth: BudgetMonthCollections;
   periods: BudgetPeriods;
+  /** What each had spent when the month began. */
+  spentAtMonthStart: ReadonlyMap<string, number>;
 }
 
 // A monthly Budget stores no cadence: its period is the calendar month.
@@ -35,17 +41,27 @@ export function holdingOf(
   return { held: (funded.get(goalId) ?? 0) - spentCents, spent: spentCents };
 }
 
-/** Notes what next month was given, and this one, for a monthly Budget. */
+/**
+ * Notes what next month was given and, for a monthly Budget, this one: with
+ * what it spent earlier in the month, if it repeated another way until then.
+ */
 export function noteMonths(
   goalId: string,
   date: CalendarDay,
-  { forMonth, periods }: PeriodState,
+  { forMonth, periods, spentAtMonthStart }: PeriodState,
 ) {
   const money = periods.get(goalId);
   if (money === undefined) return;
   const month = calendarDayMonth(date);
   const next = shiftIsoMonth(month, 1);
   replaceCents(forMonth, goalId, next, aheadCents(money, date));
-  if (money.cadence === MONTHLY)
-    replaceCents(forMonth, goalId, month, currentPeriod(money).filled);
+  if (money.cadence !== MONTHLY) return;
+  const spentBefore =
+    money.spentBefore - (spentAtMonthStart.get(goalId) ?? money.spentBefore);
+  replaceCents(
+    forMonth,
+    goalId,
+    month,
+    currentPeriod(money).filled + spentBefore,
+  );
 }

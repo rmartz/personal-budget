@@ -1,0 +1,123 @@
+/**
+ * More rules like those in `amount-rules.ts` (#1376): what a deposit pays for
+ * and what a lower amount gives back.
+ */
+import { shiftIsoMonth } from "@/lib/dates";
+import {
+  compare,
+  isMore,
+  isSame,
+  lowered,
+  type Rule,
+} from "@/lib/goal-ledger-funding-tests/amount-rules-compare";
+import type { Scenario } from "@/lib/goal-ledger-funding-tests/lowered-amounts-fixtures";
+import {
+  addDays,
+  beginsOn,
+  withChanges,
+} from "@/lib/goal-ledger-funding-tests/random-histories";
+import { periodsStartingIn } from "@/lib/schedule";
+import { proratedSetAsideCents } from "@/lib/schedule/funding";
+
+export const DEPOSIT_RULES: Record<string, Rule> = {
+  "raising and lowering again with nothing paid is the same as only lowering": (
+    history,
+  ) => {
+    const { changesOn, now } = history;
+    const next = addDays(changesOn, 1);
+    for (const amount of [history.now.amount, history.lower])
+      for (const raise of [40, 900]) {
+        const broken = compare(
+          history,
+          withChanges(history, [next, { ...now, amount }]),
+          withChanges(
+            history,
+            [changesOn, { ...now, amount: now.amount + raise }],
+            [next, { ...now, amount }],
+          ),
+          [1, 20, 40],
+          (before, after) =>
+            !isSame(before.left, after.left) ||
+            !isSame(before.held, after.held) ||
+            !isSame(before.ahead, after.ahead),
+        );
+        if (broken !== undefined) return broken;
+      }
+    return undefined;
+  },
+  "a cent after a raise adds a cent": (history) => {
+    const { base, changesOn, now } = history;
+    const raised = withChanges(history, [
+      changesOn,
+      { ...now, amount: now.amount + 40 },
+    ]);
+    const cent = [addDays(changesOn, 1), 0.01] as const;
+    return compare(
+      history,
+      raised,
+      { ...raised, deposits: [...base.deposits, cent] },
+      [1, 7, 14, 35],
+      (before, after) => !isSame(before.left, after.left),
+    );
+  },
+  "lowering keeps no more than the new amount needs, except of money spent ahead":
+    (history) => {
+      const { base, changesOn, lower, now } = history;
+      const { cadence } = now;
+      const month = changesOn.slice(0, 7);
+      const starts = (each: string) =>
+        cadence === undefined ? 1 : periodsStartingIn(cadence, each).length;
+      const bufferOf = (each: string) =>
+        cadence === undefined
+          ? 0
+          : proratedSetAsideCents(
+              cadence,
+              Math.round(lower * 100),
+              shiftIsoMonth(each, 1),
+            ) / 100;
+      const next = shiftIsoMonth(month, 1);
+      const later =
+        cadence === undefined
+          ? 0
+          : periodsStartingIn(cadence, month).filter((day) => day > changesOn)
+              .length;
+      const nextNeeds = starts(next) * lower + bufferOf(next) - bufferOf(month);
+      return compare(
+        history,
+        base,
+        withChanges(history, [changesOn, lowered(history)]),
+        [0],
+        (before, after) =>
+          before.left >= 0 &&
+          isMore(
+            after.held - after.left,
+            later * lower + bufferOf(month) + Math.min(before.ahead, nextNeeds),
+          ),
+      );
+    },
+  "a deposit after spending leaves what it does before, within its cap": (
+    history,
+  ) => {
+    const { base, changesOn, now } = history;
+    const next = addDays(changesOn, 1);
+    if (beginsOn(now, next)) return undefined;
+    for (const spent of [now.amount, now.amount * 2.5]) {
+      const swapped = (first: string, second: string): Scenario => ({
+        ...base,
+        deposits: [...base.deposits, [first, 1000]],
+        spending: [...base.spending, [second, spent]],
+      });
+      const broken = compare(
+        history,
+        swapped(changesOn, next),
+        swapped(next, changesOn),
+        [1],
+        (before, after) =>
+          !isSame(before.left, after.left) ||
+          isMore(after.carriedOver, now.cap ?? Infinity),
+      );
+      if (broken !== undefined) return broken;
+    }
+    return undefined;
+  },
+};

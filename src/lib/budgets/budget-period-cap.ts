@@ -34,7 +34,9 @@ export function earlierLimit(
   const { targetAmount } = goalSettingsOn(goal, date);
   if (targetAmount === undefined) return Infinity;
   const { held, spent } = holdingOf(goal.id, balances);
-  const carried = held - periodHeadroomCents(money, spent);
+  // What was carried over before this period's spending past its own money,
+  // which filling the period frees again.
+  const carried = held - laterCents(money) - ownBalanceCents(money, spent);
   return Math.max(0, dollarsToWholeCents(targetAmount) - carried);
 }
 
@@ -52,17 +54,15 @@ export function keepPastCap(
   if (money === undefined || targetAmount === undefined) return;
   if (money.cadence === MONTHLY) return;
   const { held, spent } = holdingOf(goal.id, balances);
-  const past =
+  // Its own leftover never pays for a raise: only money coming in does.
+  const paidFor = { ...money, amount: money.paidAmount };
+  const pastCap = () =>
     held -
     periodHeadroomCents(money, spent) -
     dollarsToWholeCents(targetAmount);
-  // Its own leftover never pays for a raise: only money coming in does.
-  const paidFor = { ...money, amount: money.paidAmount };
-  if (past > 0)
-    fillPeriods(
-      paidFor,
-      date,
-      Math.min(past, periodRooms(paidFor, date, 0).now),
-      0,
-    );
+  const canKeep = () => Math.min(pastCap(), periodRooms(paidFor, date, 0).now);
+  // Filling a period that has spent ahead frees money carried over, which can
+  // be past the cap in turn.
+  for (let keep = canKeep(); keep > 0; keep = canKeep())
+    fillPeriods(paidFor, date, keep, 0);
 }

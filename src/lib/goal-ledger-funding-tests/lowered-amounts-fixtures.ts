@@ -31,6 +31,8 @@ export interface Scenario {
   /** Ledger expenses that name no record. */
   expenses?: readonly Dated[];
   first: Amount;
+  /** What the Ledger starts with, if not the Budget's whole opening. */
+  opensWith?: number;
   spending?: readonly Dated[];
 }
 
@@ -99,7 +101,7 @@ export function figuresOn(day: CalendarDay, scenario: Scenario) {
         }),
       ],
       [
-        makeDeposit(CREATED, budget.openingAmount),
+        makeDeposit(CREATED, scenario.opensWith ?? budget.openingAmount),
         ...deposits.map(([on, amount]) => makeDeposit(on, amount)),
         ...expenses.map(([on, amount]) => makeExpense(on, amount)),
         ...past.map(([on, amount]) =>

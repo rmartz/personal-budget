@@ -147,7 +147,8 @@ function timedCreationsByDay(
  * with a budget that has a monthly amount, the 1st of every month through
  * `throughMonth` (`computeLedgerGoalFunding` replays them). On the 1st a
  * budget's unspent allowance becomes carry-over, and what passes its
- * carryover cap goes to the goals that day (#1156). A budget with a cadence
+ * carryover cap, less what its own short periods keep (`keepPastCap`), is
+ * shared among the ledger's other records that day (#1156). One with a cadence
  * does the same on the first day of each period through `throughDay`
  * (#1307). The app passes the
  * month of the day transactions have posted by (`withGoalFunding`); without

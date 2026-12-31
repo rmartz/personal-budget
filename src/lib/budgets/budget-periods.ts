@@ -20,6 +20,8 @@ import {
 import {
   aheadCents,
   fillPeriods,
+  nextMonthNeedCents,
+  notePaid,
   periodRooms,
   takeFromLater,
 } from "@/lib/budgets/period-money-fill";
@@ -70,8 +72,8 @@ export function collectInPeriods(
   const now = Math.min(cents, periodRooms(money, date, limit).now);
   const collected = centsFor(state.forMonth, goal.id, month);
   replaceCents(state.forMonth, goal.id, month, collected + now);
-  money.paidAmount = money.amount;
   fillPeriods(money, date, cents, limit);
+  notePaid(money, date);
   noteMonths(goal.id, date, state);
 }
 
@@ -116,7 +118,10 @@ export function periodFigures(
             carriedOverAmount: Math.max(0, left - ownLeft) / 100,
             end: period.end,
             nextMonthTarget:
-              (aheadCents(money, date) + periodRooms(money, date).ahead) / 100,
+              Math.max(
+                aheadCents(money, date),
+                nextMonthNeedCents(money, date),
+              ) / 100,
             start: period.start,
           },
         ],

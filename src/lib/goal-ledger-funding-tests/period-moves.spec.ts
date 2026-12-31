@@ -10,9 +10,12 @@ import {
   makeGoal,
   makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
+import {
+  CREATED,
+  figuresOn,
+  type Scenario,
+} from "@/lib/goal-ledger-funding-tests/lowered-amounts-fixtures";
 import type { Cadence } from "@/lib/schedule";
-
-const CREATED = "2027-01-04";
 
 /**
  * A $100 Budget with no cap and nothing spent, replayed through `through`. It
@@ -110,6 +113,45 @@ describe("computeLedgerGoalFunding — days moved and moved back (#1307)", () =>
       replayMoved(usual, other, [], "2027-03-31").funded ?? NaN,
       2,
     );
+  });
+});
+
+describe("computeLedgerGoalFunding — moved back after spending ahead (#1376)", () => {
+  const MONDAYS = weeksCadence(1, CREATED, CREATED);
+  const weekly = (cadence: Cadence) => ({ amount: 100, cadence });
+
+  it("keeps the week that the first move started early", () => {
+    const usual: Scenario = {
+      first: weekly(MONDAYS),
+      spending: [["2027-01-12", 150]],
+    };
+    const { held, left } = figuresOn("2027-01-15", {
+      ...usual,
+      changes: [
+        ["2027-01-14", weekly(weeksCadence(1, "2027-01-13", "2027-01-14"))],
+        ["2027-01-15", weekly(MONDAYS)],
+      ],
+    });
+    // Never moved, it has $50 left of the same $332.16.
+    expect(figuresOn("2027-01-15", usual)).toMatchObject({ held, left: 50 });
+    expect(left).toBe(100);
+  });
+
+  it("takes a month's buffer only once, however often it moves", () => {
+    const fridays = (on: CalendarDay) =>
+      weekly(weeksCadence(1, "2027-01-15", on));
+    const { left } = figuresOn("2027-01-29", {
+      changes: [
+        ["2027-01-19", fridays("2027-01-19")],
+        ["2027-01-20", weekly(MONDAYS)],
+        ["2027-01-21", fridays("2027-01-21")],
+        ["2027-01-22", weekly(MONDAYS)],
+      ],
+      deposits: [["2027-01-05", 1000]],
+      first: weekly(MONDAYS),
+    });
+    // Four weeks and the $82.16 kept for a month with five.
+    expect(left).toBe(482.16);
   });
 });
 

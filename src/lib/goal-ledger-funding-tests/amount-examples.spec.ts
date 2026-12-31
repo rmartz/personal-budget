@@ -65,11 +65,12 @@ describe("computeLedgerGoalFunding — the documented examples (#1376)", () => {
       first: weekly(100),
       spending: [["2027-01-12", 80]],
     };
-    expect(figuresOn("2027-01-12", { ...lowered, changes: [] }).left).toBe(120);
-    expect(figuresOn("2027-01-13", lowered)).toMatchObject({
-      carriedOver: 100,
-      left: 100,
-    });
+    const before = figuresOn("2027-01-13", { ...lowered, changes: [] });
+    const after = figuresOn("2027-01-13", lowered);
+    expect(before.left).toBe(120);
+    expect(after).toMatchObject({ carriedOver: 100, left: 100 });
+    // $20 of this week, $40 of each of two later ones, $32.84 of the buffer.
+    expect(before.held - after.held).toBeCloseTo(132.84, 2);
   });
 
   it("gives back no more than it holds", () => {
@@ -99,6 +100,41 @@ describe("computeLedgerGoalFunding — the documented examples (#1376)", () => {
     };
     expect(figuresOn("2027-01-14", { ...moved, changes: [] }).left).toBe(-20);
     expect(figuresOn("2027-01-14", moved).left).toBe(70);
+  });
+
+  it("starts a week early with money set aside for later ones", () => {
+    const cadence = weeksCadence(1, "2027-01-13", "2027-01-13");
+    const usual: Scenario = {
+      first: weekly(100),
+      spending: [
+        ["2027-01-05", 100],
+        ["2027-01-12", 150],
+      ],
+    };
+    const moved: Scenario = {
+      ...usual,
+      changes: [["2027-01-13", { amount: 100, cadence }]],
+    };
+    const leftAndHeld = (scenario: Scenario) =>
+      (["2027-01-13", "2027-01-18", "2027-01-20", "2027-01-27"] as const).map(
+        (day) => {
+          const { held, left } = figuresOn(day, scenario);
+          return [left, held];
+        },
+      );
+    expect(leftAndHeld(usual)).toEqual([
+      [-50, 232.16],
+      [50, 232.16],
+      [50, 232.16],
+      [150, 232.16],
+    ]);
+    expect(leftAndHeld(moved)).toEqual([
+      [50, 232.16],
+      [50, 232.16],
+      [150, 232.16],
+      // Its last week gets the $82.16 that was kept for a longer month.
+      [232.16, 232.16],
+    ]);
   });
 
   it("uses what it holds at once for a dearer repeat", () => {

@@ -5,11 +5,8 @@
  * is in whole cents.
  */
 import { shiftIsoMonth } from "@/lib/dates";
-import {
-  assertValidCadence,
-  type Cadence,
-  periodCountIn,
-} from "@/lib/schedule/cadence";
+import { assertValidCadence, type Cadence } from "@/lib/schedule/cadence";
+import { periodCountIn } from "@/lib/schedule/periods";
 
 // A Gregorian year averages 365.2425 days, so 365.2425 / 7 / 12 = 20871/4800
 // weeks a month.

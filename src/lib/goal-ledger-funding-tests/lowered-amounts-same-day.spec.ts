@@ -16,6 +16,22 @@ import {
 
 const CUT = "2027-01-12";
 
+const at = (time: string) => new Date(`${CUT}T${time}:00Z`);
+
+/** Opened with $400 a month, lowered to $100 on the day of the change. */
+function makeLoweredFood() {
+  const food = makeGoal({
+    createdAt: CREATED,
+    id: "food",
+    monthlyAmount: 100,
+    openingAmount: 400,
+    priorSettings: { [CUT]: { monthlyAmount: 400, priority: 1 } },
+    refills: true,
+  });
+  delete food.targetAmount;
+  return food;
+}
+
 describe("computeLedgerGoalFunding — spending on the day of a change (#1376)", () => {
   const monthly = (changes: Scenario["changes"]): Scenario => ({
     changes,
@@ -44,15 +60,7 @@ describe("computeLedgerGoalFunding — spending on the day of a change (#1376)",
   });
 
   it("counts it after the change once a new Budget took what was freed", () => {
-    const at = (time: string) => new Date(`${CUT}T${time}:00Z`);
-    const food = makeGoal({
-      createdAt: CREATED,
-      id: "food",
-      monthlyAmount: 100,
-      openingAmount: 400,
-      priorSettings: { [CUT]: { monthlyAmount: 400, priority: 1 } },
-      refills: true,
-    });
+    const food = makeLoweredFood();
     const fuel = makeGoal({
       createdAt: CUT,
       createdAtTime: at("09:00").toISOString(),
@@ -62,7 +70,6 @@ describe("computeLedgerGoalFunding — spending on the day of a change (#1376)",
       priority: 2,
       refills: true,
     });
-    delete food.targetAmount;
     delete fuel.targetAmount;
     const { owed, unassigned } = computeLedgerGoalFunding(
       [food, fuel],
@@ -80,16 +87,7 @@ describe("computeLedgerGoalFunding — spending on the day of a change (#1376)",
   });
 
   it("counts it after the change once a Goal moved away that day", () => {
-    const at = (time: string) => new Date(`${CUT}T${time}:00Z`);
-    const food = makeGoal({
-      createdAt: CREATED,
-      id: "food",
-      monthlyAmount: 100,
-      openingAmount: 400,
-      priorSettings: { [CUT]: { monthlyAmount: 400, priority: 1 } },
-      refills: true,
-    });
-    delete food.targetAmount;
+    const food = makeLoweredFood();
     const left = makeGoal({
       closedAt: CUT,
       createdAt: CREATED,

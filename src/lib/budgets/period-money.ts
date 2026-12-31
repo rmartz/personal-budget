@@ -25,8 +25,9 @@ export interface PeriodMoney {
   /** What each period may use. */
   amount: number;
   /**
-   * The amount before a raise no money has come in for yet, or `amount`. The
-   * Budget's own leftover past its cap fills its periods only up to this.
+   * How much of `amount` money has come in for: less only after a raise. The
+   * Budget's own leftover past its cap fills its periods only up to this, and
+   * until then its buffer is the one it had.
    */
   paidAmount: number;
   cadence: Cadence;

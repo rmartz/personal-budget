@@ -141,7 +141,7 @@ describe("computeLedgerGoalFunding — closing shares like a deposit (#1376)", (
       [
         roof(),
         makeBudget(100, { closedAt: CLOSED }),
-        rent({ createdAt: CLOSED, createdAtTime: "18:00" }),
+        rent({ createdAt: CLOSED, createdAtTime: `${CLOSED}T18:00:00.000Z` }),
       ],
       [savedEarlier(100)],
     );

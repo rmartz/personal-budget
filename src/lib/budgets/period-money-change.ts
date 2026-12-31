@@ -12,8 +12,9 @@ import {
 } from "@/lib/budgets/period-money";
 import {
   aheadCents,
-  bufferCents,
   fillLater,
+  nextMonthNeedCents,
+  paidBufferCents,
   periodRooms,
   takeFromLater,
 } from "@/lib/budgets/period-money-fill";
@@ -75,7 +76,7 @@ export function lowerAmount(
     money.later.set(start, Math.min(cents, amount));
   }
   // Next month keeps no more than it had, nor than it needs.
-  const need = periodRooms({ ...money, later: new Map() }, date).ahead;
+  const need = nextMonthNeedCents(money, date);
   const past = aheadCents(money, date) - Math.min(aheadBefore, need);
   freed += takeFromLater(money, Math.max(0, past));
   return settle(money, date, freed, aheadBefore, held);
@@ -162,7 +163,7 @@ export function moveDays(
   const cents = inMonth(true);
   const next = inMonth(false);
   const taken = money.bufferTaken.month === month ? money.bufferTaken.cents : 0;
-  const whole = Math.max(0, bufferCents(money, month) - taken);
+  const whole = Math.max(0, paidBufferCents(money, month) - taken);
   const unused = addBuffer(cents, next, whole, money.amount);
   const start = periodStartOn(cadence, date);
   money.cadence = cadence;

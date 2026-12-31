@@ -117,7 +117,7 @@ describe("computeLedgerGoalFunding — a lower amount (#1376)", () => {
       ],
       first: weekly(100),
     });
-    // $160 left, the weeks of the 17th, 24th and 31st, and no surplus.
+    // $160 left, the weeks of the 17th, 24th and 31st.
     expect({ held, left }).toEqual({ held: 340, left: 160 });
   });
 

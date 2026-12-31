@@ -15,7 +15,8 @@ export const BUDGET_DIALOG_COPY = {
   /** What saving another amount does to the money (#1376). */
   amountChanged: {
     lowered: "What this Budget no longer needs goes back to the Ledger.",
-    raised: "What is left to spend goes up with the next deposit.",
+    raised:
+      "What is left to spend stays the same until new money covers the raise.",
   },
   amountInvalid: "Enter an amount above zero.",
   /** The amount, by how often the Budget repeats. */

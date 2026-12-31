@@ -2,14 +2,6 @@ export {
   assertValidCadence,
   type Cadence,
   dueDaysBetween,
-  monthsLeftUntilDue,
-  nextDueDay,
-  periodContaining,
-  periodCountIn,
-  periodsLeftInMonth,
-  periodsStartingIn,
-  periodStartOn,
-  type SchedulePeriod,
 } from "@/lib/schedule/cadence";
 export {
   allowanceCents,
@@ -17,5 +9,14 @@ export {
   proratedSetAsideCents,
   steadyMonthlyCents,
 } from "@/lib/schedule/funding";
+export {
+  monthsLeftUntilDue,
+  nextDueDay,
+  periodContaining,
+  periodCountIn,
+  periodsStartingIn,
+  periodStartOn,
+  type SchedulePeriod,
+} from "@/lib/schedule/periods";
 export { type FundingMonth, projectFunding } from "@/lib/schedule/projection";
 export { sameSchedule } from "@/lib/schedule/same-schedule";

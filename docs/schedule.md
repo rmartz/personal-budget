@@ -137,7 +137,8 @@ each of them the replay keeps one record of how much money is in each period (`P
 - **Moving it to other days** (weeks from Sunday, not Monday) keeps what it had left, spent ahead
   included. Each month's money stays in its month: a move can start a period early, but only with
   money this month already has, or the buffer kept for a month with a period more. Moving it there
-  and back adds nothing to spend. A new Budget nothing was spent from is rewritten as if created
+  and back adds nothing to spend, unless it had spent money ahead: a period that began early stays
+  begun. A new Budget nothing was spent from is rewritten as if created
   that way, when that asks for no more to start with (`withRepeatRewritten`).
 - **Its anchor is a start on or before the day it is saved** (`weeksCadence`,
   `twiceMonthlyCadence`), since no period falls before the anchor. Saving the same schedule again
@@ -157,13 +158,16 @@ them is stored:
 1. **A Budget's money comes only from deposits**, its opening and what other records give back.
 2. **Each period may use up to its amount,** from money the Budget holds.
 3. **Lowering gives back what the new amount doesn't need,** and never money already spent. It keeps
-   the current period, the month's later ones, the buffer and next month's collection, each at the
-   new amount, and what earlier periods left unspent, up to the carryover cap.
+   the current period, the month's later ones and the buffer, each at the new amount, what it had
+   already collected for next month, up to what next month needs at the new amount, and what earlier
+   periods left unspent, up to the carryover cap.
 4. **Raising moves nothing.** Later deposits fill the higher amount, and a deposit that pays part of
-   it adds that much at once: $100 a week raised to $140 has $125 after a $25 deposit.
+   it adds that much at once: $100 a week raised to $140 has $125 after a $25 deposit. Until deposits
+   have paid for the raise, undoing it changes nothing, and the Budget's own leftover pays for none
+   of it (`paidAmount`).
 5. **Spending ahead stays** until a period's own money or a deposit covers it.
 
-Five cases need a rule of their own. Each example is a $100 weekly Budget from Monday, January 4,
+Six cases need a rule of their own. Each example is a $100 weekly Budget from Monday, January 4,
 which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pins them:
 
 - **A late deposit also covers this month's earlier periods, up to the carryover cap.** Raised to
@@ -175,12 +179,17 @@ which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pi
   shared.
 - **A period spends its own amount before money carried over.** With $100 carried over and $80 spent
   this week, lowering to $60 leaves the $100: the week's own $100 paid for the $80, and the other
-  $20 goes back.
+  $20 goes back, with what later weeks no longer need.
 - **It never gives back more than it holds.** After spending $480 in the first week it holds $2.16.
   Lowering to $60 frees more than that in later weeks, but gives back only the $2.16.
 - **A period that a move begins counts what was spent since its first day.** $90 is spent on Tuesday
   the 12th and $30 on the 13th, so $20 is spent ahead. Moved on the 14th to weeks from Wednesday, the
   new week has $100 less the $30: $70.
+- **A move can start a new week early while the Budget is spent ahead,** with money already set aside
+  for the same month. $100 is spent on January 5 and $150 on the 12th, so $50 is spent ahead. Moved
+  on the 13th to weeks from that day, it has $50 left on the 13th, not from the 18th. The weeks after
+  it come early too, so the month's last one, from the 27th, gets only the $82.16 kept for a longer
+  month. The Budget holds $232.16 throughout, and nothing is left for February until a deposit.
 
 More about changes:
 
@@ -194,15 +203,17 @@ More about changes:
   that. The cost is that overspending later that day, which the old amount covered, shows as $0.00
   left and not as spent ahead. Spending recorded after a record was created or a Goal moved away
   that day still counts as made after the change, since the freed money may already have gone
-  there.
+  there. For the same reason, lowering a Goal's target by any amount on a day it is overspent holds
+  that day's deposit for it, as if the spending came first, until a later deposit is shared.
 - **A new Budget nothing was spent from** is the exception to rule 3: lowering it rewrites it as if it
   was created that way, when that asks for no more to start with, and the opening money it no longer
   takes stays free (`editLedgerRecordIn`, `withRepeatRewritten`).
 - **Bills** don't follow this yet: a lower Bill gives back only what is past its cap (#1376,
   #1358).
 
-`goal-ledger-funding-tests/amount-rules.ts` states these rules as properties and checks them over
-seeded random histories, whatever happened before a change. Add a property there for a new rule.
+`goal-ledger-funding-tests/amount-rules.ts` and `amount-rules-deposits.ts` state these rules as
+properties, which `amount-rules.spec.ts` checks over seeded random histories, whatever happened
+before a change. Add a property there for a new rule.
 
 ### Sharing money a record gives back
 
