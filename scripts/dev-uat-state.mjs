@@ -4,6 +4,7 @@
  * Everything lives in the gitignored `.dev-uat/` folder of this worktree:
  * `<port>.json` records the server's PID, `<port>.log` holds its output, and
  * `<port>.lock` stops two starts on one port from running at once.
+ * `clean-up.log` says what the last start cleared (scripts/dev-uat-clean-up.mjs).
  */
 
 import { spawnSync } from "node:child_process";
