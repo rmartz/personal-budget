@@ -176,6 +176,10 @@ Good to know:
   The test-user page offers only the sample data, not the seeded `edge` profile.
 - **To fill both tabs on a Ledger,** add a Budget and a Goal to Home, which has
   only Bills. For the warning mark on its Bills tab, add a $5,000 monthly Bill.
+- **To edit a Budget on Household,** add one first: the sample data's weekly
+  Groceries can't be saved with a monthly amount.
+- **To see a yearly Bill partly paid for by earlier months,** add one on Home
+  due next month with "Already set aside" filled in.
 - **To reorder rows with the keyboard,** focus a "Reorder <name>" button, press
   Space, the arrow keys, then Space, and wait a second after each key.
 - **To test a record that can't be read,** use **Export my data** on `/profile`,
