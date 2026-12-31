@@ -114,9 +114,9 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
 
 A Budget repeats weekly, every 2 weeks, twice a month or monthly (#1307). The longer choices in the
 form are [monthly Budgets too](#a-budget-entered-by-the-quarter-half-year-or-year). A monthly one
-stores a `monthlyAmount` and no cadence, as before. A faster one stores a cadence and a `periodAmount`, and
-the replay keeps a plan for each month (`src/lib/budgets/period-plan.ts`, carried from day to day
-by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
+stores a `monthlyAmount` and no cadence, as before. A faster one stores a cadence and a
+`periodAmount`, and the replay keeps a plan for each month (`src/lib/budgets/period-plan.ts`,
+carried from day to day by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
 
 - **It collects the same whatever it spends.** Each month's collection is worked out on the 1st
   as if the last period had spent exactly its amount. So overspending never lowers it, and

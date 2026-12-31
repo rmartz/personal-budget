@@ -48,12 +48,14 @@ function monthsOf(repeat: BudgetRepeat): number | undefined {
 /**
  * `entered` for `repeat`: as it was for the choice it was entered for, and
  * between a month and longer worked out at the same monthly amount (#1392).
- * Otherwise undefined: an amount for a month would be far too much for a week.
+ * Otherwise undefined, as it is once cleared: an amount for a month would be
+ * far too much for a week.
  */
 function amountFor(
   entered: EnteredAmount,
   repeat: BudgetRepeat,
 ): string | undefined {
+  if (entered.amount === "") return undefined;
   if (entered.repeat === repeat) return entered.amount;
   const amount = amountFromText(entered.amount);
   const from = monthsOf(entered.repeat);

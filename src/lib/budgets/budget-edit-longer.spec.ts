@@ -32,12 +32,12 @@ const monthly = makeGoal({
 });
 const yearly = { ...monthly, longerPeriod: A_YEAR };
 
-/** `record` as stored after `edit`; spent from, unless it `isNew`. */
-function edited(
-  record: BudgetLedgerSavingsGoal,
+/** What is stored after `edit`; spent from, unless it `isNew`. */
+function storedAfter(
+  stored: object,
   edit: LedgerRecordEdit,
   isNew = false,
-): BudgetLedgerSavingsGoal {
+): unknown {
   const transactions = [
     makeDeposit("2027-03-01", 900),
     ...(isNew ? [] : [makeExpense("2027-03-09", 20, { goalId: "travel" })]),
@@ -45,7 +45,7 @@ function edited(
   const data = editLedgerRecordIn(
     {
       budgetLedgerSavingsGoals: {
-        ledger: { travel: budgetLedgerSavingsGoalToFirebase(record) },
+        ledger: { travel: stored },
       },
       budgetLedgerTransactions: {
         ledger: Object.fromEntries(
@@ -62,10 +62,19 @@ function edited(
     TODAY,
     NOW,
   );
+  return data?.budgetLedgerSavingsGoals?.["ledger"]?.["travel"];
+}
+
+/** `record` read back after `edit`; spent from, unless it `isNew`. */
+function edited(
+  record: BudgetLedgerSavingsGoal,
+  edit: LedgerRecordEdit,
+  isNew = false,
+): BudgetLedgerSavingsGoal {
   return firebaseToBudgetLedgerSavingsGoal(
     "travel",
     "ledger",
-    data?.budgetLedgerSavingsGoals?.["ledger"]?.["travel"],
+    storedAfter(budgetLedgerSavingsGoalToFirebase(record), edit, isNew),
   );
 }
 
@@ -106,5 +115,34 @@ describe("editLedgerRecordIn — a Budget's longer period (#1392)", () => {
     expect(
       edited(yearly, { longerPeriod, monthlyAmount: 50 }, true),
     ).toMatchObject({ longerPeriod, monthlyAmount: 50, openingAmount: 50 });
+  });
+
+  it("replaces a cadence on a Budget still new", () => {
+    const weekly: BudgetLedgerSavingsGoal = {
+      ...monthly,
+      cadence: weeksCadence(1, "2027-03-01", "2027-03-05"),
+      periodAmount: 30,
+    };
+    delete weekly.monthlyAmount;
+    const after = edited(
+      weekly,
+      { longerPeriod: A_YEAR, monthlyAmount: 100 },
+      true,
+    );
+    expect(after).toMatchObject({ longerPeriod: A_YEAR, monthlyAmount: 100 });
+    expect(after.cadence).toBeUndefined();
+  });
+
+  it.each([
+    ["doesn't match the monthly amount", { amount: 600, months: 12 }],
+    ["has a length this version doesn't know", { amount: 400, months: 4 }],
+  ])("is removed by the next save when it %s", (_, longerPeriod) => {
+    const stored = {
+      ...budgetLedgerSavingsGoalToFirebase(monthly),
+      longerPeriod,
+    };
+    expect(storedAfter(stored, { name: "Trips" })).not.toHaveProperty(
+      "longerPeriod",
+    );
   });
 });

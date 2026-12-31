@@ -85,6 +85,7 @@ describe("BudgetDialog — a new one longer than a month (#1392)", () => {
         .value,
     ).toBe("250.00");
   });
+
   it("doesn't add up rounding as its period changes back and forth", () => {
     const onSubmit = renderDialog();
     enter("year");
@@ -152,6 +153,14 @@ describe("BudgetDialog — editing one longer than a month (#1392)", () => {
     renderDialog({ budget: yearly });
     fill(COPY.repeatLabel, "week");
     fill(COPY.amountLabels.week, "20");
+    fill(COPY.repeatLabel, "year");
+    expect(amountShown("year")).toBe("1,000.00");
+  });
+
+  it("brings the saved amount back once a cleared one's period changes", () => {
+    renderDialog({ budget: yearly });
+    fill(COPY.amountLabels.year, "");
+    fill(COPY.repeatLabel, "threeMonths");
     fill(COPY.repeatLabel, "year");
     expect(amountShown("year")).toBe("1,000.00");
   });
