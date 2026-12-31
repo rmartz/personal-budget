@@ -5,6 +5,7 @@ import {
   assertBudgetRepeats,
   budgetRepeatOf,
   cadenceReaching,
+  repeatChoiceOf,
   steadyMonthlyAmount,
   twiceMonthlyCadence,
   weeksCadence,
@@ -28,6 +29,22 @@ describe("budgetRepeatOf", () => {
     [undefined, every(3, "month")],
   ])("reads %s", (repeat, cadence) => {
     expect(budgetRepeatOf(cadence)).toBe(repeat);
+  });
+});
+
+describe("repeatChoiceOf", () => {
+  it.each([
+    ["threeMonths", 3],
+    ["sixMonths", 6],
+    ["year", 12],
+  ] as const)("reads %s from its longer period", (repeat, months) => {
+    expect(repeatChoiceOf({ longerPeriod: { amount: 1200, months } })).toBe(
+      repeat,
+    );
+  });
+
+  it("reads a Budget with neither as monthly", () => {
+    expect(repeatChoiceOf({})).toBe("month");
   });
 });
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { LONGER_PERIOD_MONTHS } from "@/lib/budgets/longer-period";
 import { calendarDaySchema } from "@/lib/calendar-day";
 import { assertValidCadence, type Cadence } from "@/lib/schedule";
 
@@ -95,6 +96,14 @@ export const FirebaseBudgetLedgerSavingsGoalSchema = z
     refills: z.literal(true).optional(),
     // A budget's monthly allowance; absent means no monthly limit.
     monthlyAmount: z.number().positive().optional(),
+    // What was typed for a longer period (#1392), shown in place of the monthly
+    // amount; absent on a budget entered by the month.
+    longerPeriod: z
+      .object({
+        amount: z.number().positive(),
+        months: z.literal(LONGER_PERIOD_MONTHS),
+      })
+      .optional(),
     // A budget's cadence and what one period spends (#1291); absent means
     // monthly, by `monthlyAmount`.
     cadence: FirebaseCadenceSchema.optional(),

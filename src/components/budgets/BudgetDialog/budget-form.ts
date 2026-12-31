@@ -9,10 +9,13 @@ import {
   areDaysApart,
   type BudgetAmount,
   type BudgetRepeat,
-  budgetRepeatOf,
+  isLongerRepeat,
+  LONGER_REPEAT_MONTHS,
+  repeatChoiceOf,
   twiceMonthlyCadence,
   weeksCadence,
 } from "@/lib/budgets/budget-repeat";
+import { monthlyAmountOf } from "@/lib/budgets/longer-period";
 import {
   type CalendarDay,
   calendarDayFromNumber,
@@ -32,7 +35,12 @@ import type { BudgetInput } from "@/services/budgets";
  */
 export type EditedBudget = Pick<
   BudgetLedgerSavingsGoal,
-  "cadence" | "monthlyAmount" | "name" | "periodAmount" | "targetAmount"
+  | "cadence"
+  | "longerPeriod"
+  | "monthlyAmount"
+  | "name"
+  | "periodAmount"
+  | "targetAmount"
 >;
 
 /** What the dialog's fields hold. */
@@ -76,8 +84,12 @@ export function amountForRepeat(
   budget: EditedBudget | undefined,
   repeat: BudgetRepeat,
 ): string {
-  return budgetRepeatOf(budget?.cadence) === repeat
-    ? textFromAmount(budget?.periodAmount ?? budget?.monthlyAmount)
+  return repeatChoiceOf(budget ?? {}) === repeat
+    ? textFromAmount(
+        budget?.longerPeriod?.amount ??
+          budget?.periodAmount ??
+          budget?.monthlyAmount,
+      )
     : "";
 }
 
@@ -87,7 +99,7 @@ export function budgetFormOf(
   today: CalendarDay,
 ): BudgetForm {
   const cadence = budget?.cadence;
-  const repeat = budgetRepeatOf(cadence);
+  const repeat = repeatChoiceOf(budget ?? {});
   const weekday =
     cadence?.unit === "week" ? calendarDayWeekday(cadence.anchorOn) : MONDAY;
   const days =
@@ -126,6 +138,9 @@ export function formCadence(
 ): Cadence | undefined {
   switch (form.repeat) {
     case "month":
+    case "sixMonths":
+    case "threeMonths":
+    case "year":
       return undefined;
     case "twiceMonthly": {
       const first = dayOfMonthFrom(form.firstDay);
@@ -153,6 +168,10 @@ export function formAmount(
   const amount = amountFromText(form.amount);
   if (amount === undefined || !(amount > 0)) return undefined;
   if (form.repeat === "month") return { monthlyAmount: amount };
+  if (isLongerRepeat(form.repeat)) {
+    const longerPeriod = { amount, months: LONGER_REPEAT_MONTHS[form.repeat] };
+    return { longerPeriod, monthlyAmount: monthlyAmountOf(longerPeriod) };
+  }
   const cadence = formCadence(form, today);
   return cadence === undefined ? undefined : { cadence, periodAmount: amount };
 }

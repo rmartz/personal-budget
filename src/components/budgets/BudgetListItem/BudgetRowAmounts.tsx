@@ -4,7 +4,8 @@ import { BUDGET_LIST_ITEM_COPY as COPY } from "@/components/budgets/BudgetListIt
 import { GoalCashCapWarning } from "@/components/goals/GoalCashCapWarning";
 import { InfoTooltip } from "@/components/info-tooltip";
 import {
-  budgetRepeatOf,
+  isFasterRepeat,
+  repeatChoiceOf,
   steadyMonthlyAmount,
 } from "@/lib/budgets/budget-repeat";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
@@ -22,18 +23,26 @@ export interface BudgetRowAmountsProps {
   narrow?: boolean;
 }
 
-/** What a budget that repeats faster than monthly may spend (#1307). */
-function perPeriodOf({ cadence, periodAmount }: FundedBudget) {
-  const repeat = budgetRepeatOf(cadence);
-  return repeat === undefined ||
-    repeat === "month" ||
-    periodAmount === undefined
+/**
+ * A budget's amount for its own period, and what that is a month: one that
+ * repeats faster than monthly (#1307), or was entered for longer (#1392).
+ * Undefined for one by the month.
+ */
+function perPeriodOf(budget: FundedBudget) {
+  const { longerPeriod, monthlyAmount, periodAmount } = budget;
+  const repeat = repeatChoiceOf(budget);
+  if (repeat === undefined || repeat === "month") return undefined;
+  if (isFasterRepeat(repeat))
+    return periodAmount === undefined
+      ? undefined
+      : {
+          amount: periodAmount,
+          monthly: steadyMonthlyAmount(repeat, periodAmount),
+          repeat,
+        };
+  return longerPeriod === undefined || monthlyAmount === undefined
     ? undefined
-    : {
-        amount: periodAmount,
-        monthly: steadyMonthlyAmount(repeat, periodAmount),
-        repeat,
-      };
+    : { amount: longerPeriod.amount, monthly: monthlyAmount, repeat };
 }
 
 /** A budget row's amount, how often it repeats, and its carryover cap. */
@@ -54,7 +63,7 @@ export function BudgetRowAmounts({
         narrow ? "items-start text-xs" : "items-end",
       )}
     >
-      {budget.monthlyAmount !== undefined && (
+      {perPeriod === undefined && budget.monthlyAmount !== undefined && (
         <span>{COPY.monthlyLabel(formatCurrency(budget.monthlyAmount))}</span>
       )}
       {perPeriod !== undefined && (
@@ -64,11 +73,7 @@ export function BudgetRowAmounts({
               amount: formatCurrency(perPeriod.amount),
             })}
           </span>
-          {perPeriod.repeat === "twiceMonthly" ? (
-            <span className={NOTE}>
-              {COPY.monthlyLabel(formatCurrency(perPeriod.monthly))}
-            </span>
-          ) : (
+          {perPeriod.repeat === "week" || perPeriod.repeat === "twoWeeks" ? (
             <InfoTooltip
               label={COPY.steadyHints[perPeriod.repeat]}
               className={NOTE}
@@ -79,6 +84,10 @@ export function BudgetRowAmounts({
                 })}
               </span>
             </InfoTooltip>
+          ) : (
+            <span className={NOTE}>
+              {COPY.monthlyLabel(formatCurrency(perPeriod.monthly))}
+            </span>
           )}
         </>
       )}

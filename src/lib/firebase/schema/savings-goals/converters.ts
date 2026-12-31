@@ -1,3 +1,4 @@
+import { longerPeriodInStep } from "@/lib/budgets/longer-period";
 import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import {
   type FirebaseBudgetLedgerSavingsGoal,
@@ -76,6 +77,7 @@ export function budgetLedgerSavingsGoalToFirebase(
   ) {
     throw new Error("A cadence needs a period amount, on a budget");
   }
+  const longerPeriod = longerPeriodInStep(goal);
   return {
     name: goal.name,
     ...(goal.targetAmount !== undefined
@@ -89,6 +91,7 @@ export function budgetLedgerSavingsGoalToFirebase(
     ...(goal.monthlyAmount !== undefined
       ? { monthlyAmount: goal.monthlyAmount }
       : {}),
+    ...(longerPeriod !== undefined ? { longerPeriod } : {}),
     ...(goal.cadence !== undefined ? { cadence: goal.cadence } : {}),
     ...(goal.periodAmount !== undefined
       ? { periodAmount: goal.periodAmount }
@@ -141,6 +144,7 @@ export function firebaseToBudgetLedgerSavingsGoal(
   data: unknown,
 ): BudgetLedgerSavingsGoal {
   const parsed = FirebaseBudgetLedgerSavingsGoalSchema.parse(data);
+  const longerPeriod = longerPeriodInStep(parsed);
   const goal: BudgetLedgerSavingsGoal = {
     id,
     ledgerId,
@@ -163,6 +167,7 @@ export function firebaseToBudgetLedgerSavingsGoal(
     ...(parsed.monthlyAmount !== undefined
       ? { monthlyAmount: parsed.monthlyAmount }
       : {}),
+    ...(longerPeriod !== undefined ? { longerPeriod } : {}),
     ...(parsed.cadence !== undefined ? { cadence: parsed.cadence } : {}),
     ...(parsed.periodAmount !== undefined
       ? { periodAmount: parsed.periodAmount }

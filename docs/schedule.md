@@ -154,6 +154,10 @@ by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
   does changing it and back on one day.
 - **Two days of the month must differ in every month** (`areDaysApart`): the 28th to the 31st are
   all February's last day, which would collect for two periods and start one.
+- **A longer period is only how a monthly Budget is entered and shown** (#1392): "Every 3 months",
+  "Every 6 months" and "Yearly" store the monthly amount they come to, rounded up to the cent, and
+  keep what was typed in `longerPeriod`. Nothing here applies to one: it has no cadence, no yearly
+  reset, and "left" is what it holds now, not what is unspent of the year.
 - **A slower cadence is refused** in the code every save goes through (`assertBudgetRepeats`, in
   `rewriteLedgerGoals` and `createSavingsGoal`). One already stored still reads and takes other
   edits, and the edit form asks for its amount again.

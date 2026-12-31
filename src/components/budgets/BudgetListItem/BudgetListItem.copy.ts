@@ -29,11 +29,14 @@ export const BUDGET_LIST_ITEM_COPY = {
   monthlyValueText: (percent: number, monthly: string) =>
     `${percent.toString()}% of next month's ${monthly}`,
   nextMonthCovered: "Next month needs nothing more",
-  /** A faster Budget's amount for each time (#1307). */
+  /** The amount for each period but a month (#1307, #1392). */
   periodLabels: {
+    sixMonths: ({ amount }: { amount: string }) => `${amount} every 6 months`,
+    threeMonths: ({ amount }: { amount: string }) => `${amount} every 3 months`,
     twiceMonthly: ({ amount }: { amount: string }) => `${amount} twice a month`,
     twoWeeks: ({ amount }: { amount: string }) => `${amount} every 2 weeks`,
     week: ({ amount }: { amount: string }) => `${amount} a week`,
+    year: ({ amount }: { amount: string }) => `${amount} a year`,
   },
   periodSpentAhead: ({ amount }: { amount: string }) => `${amount} spent ahead`,
   // Read before the name, so a screen reader says "Budget: Eating Out".

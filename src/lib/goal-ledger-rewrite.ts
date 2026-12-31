@@ -77,6 +77,8 @@ function overStoredGoal(
   delete base["closedByPurchase"];
   delete base["closedPeriods"];
   delete base["deletedAt"];
+  // Absent on a budget changed to be shown by the month (#1392).
+  delete base["longerPeriod"];
   // Absent on a budget changed to a cadence (#1307), which can't have one.
   delete base["monthlyAmount"];
   delete base["movedGoalId"];

@@ -86,6 +86,20 @@ export const DeleteUnused: Story = {
   args: { deleteDialogOpen: true, removedOutright: true, spentAmount: 0 },
 };
 
+/** Entered as $1,000 a year (#1392), which rounds up to $83.34 a month. */
+export const Yearly: Story = {
+  args: {
+    budget: {
+      ...budget,
+      longerPeriod: { amount: 1000, months: 12 },
+      monthlyAmount: 83.34,
+      name: "Travel",
+    },
+    spentAmount: 0,
+    spentThisMonthAmount: 0,
+  },
+};
+
 /** $100 a week, in the week from Monday March 9 (#1307). */
 const weekly: FundedBudget = {
   ...budget,

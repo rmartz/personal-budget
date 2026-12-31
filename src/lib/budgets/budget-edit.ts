@@ -23,12 +23,19 @@ import type { StoredUserData } from "@/lib/user-data";
 /**
  * What editing a ledger's goal or budget may change. A `targetAmount` of
  * `null` removes a budget's cap (#1082); `undefined` leaves it as it is. A
- * `cadence` replaces a budget's monthly amount, and the reverse (#1307).
+ * `cadence` replaces a budget's monthly amount, and the reverse (#1307). A
+ * `monthlyAmount` replaces its longer period too, with none unless the edit
+ * gives one (#1392).
  */
 export type LedgerRecordEdit = Partial<
   Pick<
     BudgetLedgerSavingsGoal,
-    "cadence" | "monthlyAmount" | "name" | "periodAmount" | "priority"
+    | "cadence"
+    | "longerPeriod"
+    | "monthlyAmount"
+    | "name"
+    | "periodAmount"
+    | "priority"
   >
 > & { targetAmount?: number | null };
 
@@ -37,6 +44,7 @@ function withEdit(
   record: BudgetLedgerSavingsGoal,
   {
     cadence,
+    longerPeriod,
     monthlyAmount,
     periodAmount,
     targetAmount,
@@ -53,6 +61,9 @@ function withEdit(
   };
   if (targetAmount === null) delete edited.targetAmount;
   if (cadence !== undefined) delete edited.monthlyAmount;
+  if (cadence !== undefined || monthlyAmount !== undefined)
+    delete edited.longerPeriod;
+  if (longerPeriod !== undefined) edited.longerPeriod = longerPeriod;
   if (cadence === undefined && monthlyAmount !== undefined) {
     delete edited.cadence;
     delete edited.periodAmount;
@@ -95,6 +106,7 @@ function changesAmount({
 function withoutAmount(stored: unknown): object {
   const rest = { ...(stored as Record<string, unknown>) };
   delete rest["cadence"];
+  delete rest["longerPeriod"];
   delete rest["monthlyAmount"];
   delete rest["periodAmount"];
   return rest;

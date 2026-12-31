@@ -30,7 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { budgetRepeatOf } from "@/lib/budgets/budget-repeat";
+import { isFasterRepeat, repeatChoiceOf } from "@/lib/budgets/budget-repeat";
 import { todayCalendarDay } from "@/lib/dates";
 import type { BudgetInput } from "@/services/budgets";
 
@@ -136,7 +136,7 @@ export function BudgetDialog({
             <DialogDescription>
               {form.repeat === "month"
                 ? COPY.newDescription
-                : COPY.newDescriptionFaster}
+                : COPY.newDescriptionNotMonthly}
             </DialogDescription>
           )}
         </DialogHeader>
@@ -161,9 +161,7 @@ export function BudgetDialog({
           <BudgetRepeatFields
             idPrefix={baseId}
             form={form}
-            isChanged={
-              isEdit && form.repeat !== (budgetRepeatOf(budget.cadence) ?? "")
-            }
+            isChanged={isEdit && form.repeat !== (repeatChoiceOf(budget) ?? "")}
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
               change({ amount: amountForRepeat(budget, repeat), repeat });
@@ -181,7 +179,7 @@ export function BudgetDialog({
               change({ cap });
             }}
           />
-          {form.repeat !== "month" && (
+          {isFasterRepeat(form.repeat) && (
             <BudgetStartFields
               // A new choice starts closed on its own default.
               key={form.repeat}

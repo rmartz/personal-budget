@@ -10,6 +10,7 @@ import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/Bu
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { isFasterRepeat } from "@/lib/budgets/budget-repeat";
 import {
   type CalendarDay,
   formatCalendarDayNear,
@@ -32,9 +33,10 @@ export interface BudgetStartFieldsProps {
 
 /** The start the fields will save, or "" while it isn't valid. */
 function startSummary(form: BudgetForm, today: CalendarDay): string {
-  if (form.repeat === "month" || formCadence(form, today) === undefined)
+  const { repeat } = form;
+  if (!isFasterRepeat(repeat) || formCadence(form, today) === undefined)
     return "";
-  switch (form.repeat) {
+  switch (repeat) {
     case "twiceMonthly":
       return COPY.startSummary.twiceMonthly({
         first: formatOrdinal(Number(form.firstDay)),
