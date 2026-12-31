@@ -27,12 +27,20 @@ import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import type { Cadence } from "@/lib/schedule";
 import type { BudgetInput } from "@/services/budgets";
 
+/** An amount as last entered, and the choice of "Repeats" it was for. */
+export interface EnteredAmount {
+  amount: string;
+  repeat: BudgetRepeat;
+}
+
 /** What the dialog's fields hold. */
 export interface BudgetForm {
   name: string;
   repeat: BudgetRepeat;
   /** For each period: a month, or what `repeat` says. */
   amount: string;
+  /** What `amount` is worked out from when `repeat` changes. */
+  entered: EnteredAmount;
   /** Blank for no cap (#1082). */
   cap: string;
   /** Weekly: the day weeks start on, 0 for Sunday. */

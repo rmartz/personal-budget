@@ -171,10 +171,10 @@ export function BudgetDialog({
             }
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
-              change({ amount: amountForRepeat(budget, repeat), repeat });
+              change({ amount: amountForRepeat(form.entered, repeat), repeat });
             }}
             onAmountChange={(amount) => {
-              change({ amount });
+              change({ amount, entered: { amount, repeat: form.repeat } });
             }}
           />
           <BudgetCapField

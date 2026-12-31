@@ -71,6 +71,19 @@ describe("BudgetDialog — longer than a month (#1392)", () => {
   });
 });
 
+describe("BudgetDialog — a new one longer than a month (#1392)", () => {
+  it("keeps the monthly amount when its period changes", () => {
+    renderDialog();
+    enter("year");
+    fireEvent.blur(screen.getByLabelText(COPY.amountLabels.year));
+    fill(COPY.repeatLabel, "threeMonths");
+    expect(
+      screen.getByLabelText<HTMLInputElement>(COPY.amountLabels.threeMonths)
+        .value,
+    ).toBe("250.00");
+  });
+});
+
 describe("BudgetDialog — editing one longer than a month (#1392)", () => {
   const yearly = {
     longerPeriod: { amount: 1000, months: 12 },
@@ -115,7 +128,28 @@ describe("BudgetDialog — editing one longer than a month (#1392)", () => {
     });
   });
 
-  it.each(["year", "month"])(
+  it("works out a newly typed amount, not the one saved", () => {
+    renderDialog({ budget: yearly });
+    fill(COPY.amountLabels.year, "1500");
+    fireEvent.blur(screen.getByLabelText(COPY.amountLabels.year));
+    fill(COPY.repeatLabel, "threeMonths");
+    expect(amountShown("threeMonths")).toBe("375.00");
+  });
+
+  it("asks for the amount of a weekly Budget again by the year", () => {
+    renderDialog({
+      budget: {
+        cadence: { anchorOn: "2026-06-01", every: 1, unit: "week" },
+        name: "Groceries",
+        periodAmount: 100,
+      },
+    });
+    fill(COPY.repeatLabel, "year");
+    expect(amountShown("year")).toBe("");
+    expect(screen.getByText(COPY.repeatChanged)).toBeDefined();
+  });
+
+  it.each(["threeMonths", "month"])(
     "says nothing applies from today on %s",
     (repeat) => {
       renderDialog({ budget: yearly });
