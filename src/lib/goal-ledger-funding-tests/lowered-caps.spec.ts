@@ -174,6 +174,12 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
     cap,
   });
 
+  const fridays = (amount: number, cap?: number): Amount => ({
+    amount,
+    cadence: weeksCadence(1, "2027-01-01", CREATED),
+    cap,
+  });
+
   it("holds for a Budget that repeats weekly", () => {
     // It has nothing for the weeks after the first, whose $100 is carried over
     // and $80 of it spent.
@@ -213,6 +219,36 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
       expect(figures.ahead).toBe(ahead);
     },
   );
+
+  it("doesn't hold back a raise paid after it was closed and reopened", () => {
+    // Closing took its money, so the $10 settled is no longer in the week.
+    const figures = figuresOn("2027-03-01", {
+      changes: [
+        ["2027-02-23", weekly(200, 100)],
+        ["2027-02-26", weekly(300, 100)],
+      ],
+      closed: { closedAt: "2027-02-24", reopenedAt: "2027-02-25" },
+      deposits: [["2027-02-27", 500]],
+      first: weekly(200),
+      opensWith: 200,
+      spending: [["2027-02-22", 110]],
+    });
+    expect(figures.left).toBe(390);
+  });
+
+  it("counts a raise as paid by the deposit that fills the month's last week", () => {
+    const figures = figuresOn("2027-03-07", {
+      changes: [["2027-02-27", fridays(560, 50)]],
+      deposits: [
+        ["2027-01-13", 400],
+        ["2027-02-28", 790],
+      ],
+      first: fridays(280),
+      opensWith: 280,
+      spending: [["2027-02-26", 230]],
+    });
+    expect(figures.left).toBe(610);
+  });
 
   // Carried-over money paid for the $150 the period spent, and the $150 left
   // over fills the rest of it.

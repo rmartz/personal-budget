@@ -26,6 +26,8 @@ type Dated = readonly [CalendarDay, number];
 export interface Scenario {
   /** Its settings from each day they changed on. */
   changes?: readonly (readonly [CalendarDay, Amount])[];
+  /** The days it was closed and reopened. */
+  closed?: { closedAt: CalendarDay; reopenedAt: CalendarDay };
   /** What the Ledger takes in; just the opening by default. */
   deposits?: readonly Dated[];
   /** Ledger expenses that name no record. */
@@ -47,10 +49,11 @@ function settingsOf({ amount, cadence, cap }: Amount): SavingsGoalSettings {
 }
 
 /** The Budget as saved after all of `changes`. */
-function makeChangedBudget({ changes = [], first }: Scenario) {
+function makeChangedBudget({ changes = [], closed, first }: Scenario) {
   const seen = [first, ...changes.map(([, change]) => change)];
   const budget = {
     ...makeGoal({ id: "groceries" }),
+    closedPeriods: closed === undefined ? [] : [closed],
     createdAt: CREATED,
     openingAmount:
       first.cadence === undefined

@@ -91,6 +91,7 @@ export function emptyClosedPeriods(
   const current = currentPeriod(money);
   const rest = cents - takeFromLater(money, cents);
   current.filled = Math.max(0, current.filled - rest);
+  current.settled = Math.min(current.settled ?? 0, current.filled);
   noteMonths(goalId, date, state);
 }
 

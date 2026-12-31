@@ -218,7 +218,7 @@ and `lowered-caps.spec.ts` pin them:
   settled whatever changes later. Raising or removing the cap brings none of it back. Lowering the
   amount later in the period never leaves more than changing both at once, but it can leave less,
   even spent ahead: had it spent $400, lowering to $100 a day after the cap leaves $100 spent ahead
-  once money comes in, not $0.
+  once money comes in, not $0. Changing the days or repeat after the cap can leave less too.
 - **A period spends its own amount before money carried over.** With $100 carried over and $80 spent
   this week, lowering to $60 leaves the $100: the week's own $100 paid for the $80, and the other
   $20 goes back, with what later weeks no longer need.
