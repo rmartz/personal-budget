@@ -51,7 +51,7 @@ describe("ReconcileClosedBills", () => {
   it("says when a paid payment was still held (#1384)", () => {
     render(
       <ReconcileClosedBills
-        heading="Bills"
+        heading="Bills and Subscriptions"
         rows={[{ ...phone("2027-01-05"), held: true, paid: true }]}
       />,
     );
