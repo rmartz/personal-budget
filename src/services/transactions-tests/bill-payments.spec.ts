@@ -139,6 +139,18 @@ describe("updateTransaction on a Bill's payment (#1291)", () => {
     );
   });
 
+  it("stays an estimate at an amount the user wasn't shown", async () => {
+    await updateTransaction("uid", "ledger", "phone_2027-01-15", {
+      ...edit,
+      amount: storedPayment.amount - 10,
+      date: "2026-12-01",
+      shownAmount: storedPayment.amount - 10,
+    });
+    expect(vi.mocked(update).mock.calls[0]?.[1]).not.toHaveProperty(
+      "estimated",
+    );
+  });
+
   it("saves the shown amount when it is confirmed as the actual one", async () => {
     const amount = storedPayment.amount - 10;
     const written = await saveInTransaction({

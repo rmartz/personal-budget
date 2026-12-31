@@ -8,10 +8,10 @@
  * The order lasts as long as the tab's page load. As the page is closed or
  * reloaded nothing can wait: every waiting save that `outlivesPage` is sent at
  * once, so they may land in any order, or after a save made once the page has
- * loaded again. Any other waiting save is lost. Reconcile asks before closing
- * while it is saving (`useWarnBeforeLeaving`), but no other page does. An
- * earlier request that loses its connection or times out may also still be
- * handled after a later one.
+ * loaded again. Any other waiting save is lost, and only a Bill amount entered
+ * on this visit to Reconcile makes the browser ask first
+ * (`useWarnBeforeLeaving`). An earlier request that loses its connection or
+ * times out may also still be handled after a later one.
  *
  * TanStack Query's mutation `scope` orders saves too, but can't send the
  * waiting ones as the page closes.

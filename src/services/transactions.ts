@@ -175,7 +175,8 @@ export type TransactionEdit = Pick<
 };
 
 /**
- * Saves the edited fields. A transaction moved to another day also gets an
+ * Saves the edited fields, except an amount left as `shownAmount` says. A
+ * transaction moved to another day also gets an
  * order key after the rest of that day; one that keeps its day keeps its key.
  * Throws when the transaction no longer exists, rather than writing a partial
  * record. Spending from a budget must stay on or after the budget's first day
@@ -194,13 +195,13 @@ export async function updateTransaction(
   if (!current) {
     throw new Error(`Transaction ${id} not found`);
   }
-  if (
+  // The payment's amount has changed since it was shown, and not in this edit.
+  const keepsNewerAmount =
     current.billDueOn !== undefined &&
     data.amount === data.shownAmount &&
-    data.isActualAmount !== true
-  ) {
-    data.amount = current.amount;
-  }
+    data.amount !== current.amount &&
+    data.isActualAmount !== true;
+  if (keepsNewerAmount) data.amount = current.amount;
   if (data.budgetId !== undefined && data.earmarkGoalId !== undefined) {
     throw new Error("An edit can't name both a budget and an earmark");
   }
@@ -238,12 +239,12 @@ export async function updateTransaction(
     ...(data.kind !== undefined ? { kind: data.kind } : {}),
     // A saved payment is no longer the Bill's estimate when the user typed
     // a new amount or said it is the actual one, or confirmed it at its amount
-    // once it posted; a future payment saved at its estimate (a note, say)
+    // once it posted, but not at an amount they weren't shown; a future payment saved at its estimate (a note, say)
     // keeps it (#1291).
     ...(current.estimated === true &&
     (data.isActualAmount === true ||
       data.amount !== current.amount ||
-      date <= todayCalendarDay())
+      (date <= todayCalendarDay() && !keepsNewerAmount))
       ? { estimated: null }
       : {}),
   };
