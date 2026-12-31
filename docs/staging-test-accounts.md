@@ -107,9 +107,11 @@ Good to know:
   separate keys: a browser tool that types the whole number at once changes
   nothing.
 - **To see Bills just outside the month on Reconcile,** open this month: Rent is due on the 1st
-  of the next, from Thrift Checking, and Home holds enough for it. Raise Rent past what Home
-  holds and lower the balances to see part of it not covered. For one due before a month
-  starts, open next month, enter its balances today and add a Bill due today or tomorrow.
+  of the next, from Thrift Checking, and Home holds enough for it. Set Rent to **Varies** on its
+  page to change that payment's amount on `/reconcile`, and raise it until part isn't covered. To
+  have part invested, give Home a cash cap, then add a deposit: the cap moves nothing already
+  there. For one due before a month starts, open next month, enter its balances today and add a
+  Bill due today or tomorrow.
 - **To see Reconcile ask for a paid Bill's actual amount,** reset and press
   **Still correct today** beside Pursue Checking: Electric Bill, dated the 20th,
   then counts as Paid at its estimate once the 20th has passed. Before that, check
