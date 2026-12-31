@@ -43,6 +43,7 @@ Read this list before a task (the Documentation Loop in [`AGENTS.md`](../AGENTS.
 - [Staging Test Accounts](staging-test-accounts.md) - Sign in locally as an isolated test user with no password at `<name>.localhost`, and the seeded email/password test users in the staging Firebase project.
 - [Testing the MCP server](mcp-server-testing.md) - Mint a staging ID token and exercise the MCP tools (locally or against a preview) from a Claude Code session or the CLI.
 - [Testing touch gestures](touch-gesture-testing.md) - Try a swipe-to-reveal row (`SwipeReveal`, `SwipeRevealRow`) and other touch-only behaviour in the running app: the built-in browser's mobile preset, or the iOS Simulator drag that opens a row.
+- [Running a UAT dev server, and clearing its build cache](uat-dev-server.md) - Start and stop a dev server for someone to test on (`pnpm dev:uat`), and why a worktree's `.next` build cache was deleted or kept when the disk fills up.
 - [Writing docs agents can find](writing-docs.md) - How to add or change a page under `docs/`: the OKF frontmatter and index rules, and how to title, link and place an answer so the person with the question finds it.
 
 # Design
