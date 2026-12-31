@@ -75,7 +75,7 @@ export function BudgetRowAmounts({
             >
               <span>
                 {COPY.steadyLabel({
-                  amount: formatWholeCurrency(perPeriod.monthly),
+                  amount: formatWholeCurrency(perPeriod.monthly, "cost"),
                 })}
               </span>
             </InfoTooltip>

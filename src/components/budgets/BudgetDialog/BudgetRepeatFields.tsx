@@ -33,7 +33,7 @@ function steadyNote({ amount, repeat }: BudgetRepeatFieldsProps["form"]) {
     amount:
       repeat === "twiceMonthly"
         ? formatCurrency(steady)
-        : formatWholeCurrency(steady),
+        : formatWholeCurrency(steady, "cost"),
   });
 }
 
