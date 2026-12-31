@@ -336,6 +336,7 @@ export function calculateReconciliation(
       }),
       ...(recordedSettlements.length > 0 && { recordedSettlements }),
       ...unallocatedAfterDeposits({
+        notInvested: trade.notInvested,
         outsideLedgers: tierTargets.longTerm - longTermMinimum,
         scheduledDeposits: scheduled.scheduledDeposits,
       }),
