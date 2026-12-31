@@ -114,6 +114,14 @@ describe("editLedgerRecordIn — how often a Budget repeats (#1307)", () => {
     );
   });
 
+  it("changes nothing when 2 weeks are saved again from the current start", () => {
+    const stored = makeWeekly({
+      cadence: weeksCadence(2, "2027-01-04", "2027-01-05"),
+    });
+    const cadence = weeksCadence(2, "2027-03-01", TODAY);
+    expect(edited(stored, { cadence, periodAmount: 100 })).toEqual(stored);
+  });
+
   it("restores the schedule when it is changed and back on one day", () => {
     const stored = makeWeekly({
       cadence: weeksCadence(1, "2027-01-04", "2027-01-05"),

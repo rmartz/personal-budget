@@ -161,6 +161,30 @@ describe("BudgetDialog — Repeats (#1307)", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("closes Advanced when another choice follows a refused start", () => {
+    renderDialog();
+    enter("twoWeeks");
+    fill(COPY.startDateLabel, "2027-01-07");
+    press(COPY.createButton);
+    fill(COPY.repeatLabel, "week");
+    expect(
+      screen
+        .getByRole("button", { name: ADVANCED_SECTION_COPY.title })
+        .getAttribute("aria-expanded"),
+    ).toBe("false");
+  });
+
+  it("goes back to the default start when another choice follows a refused one", () => {
+    renderDialog();
+    enter("twoWeeks");
+    fill(COPY.startDateLabel, "2027-01-07");
+    fill(COPY.repeatLabel, "week");
+    fill(COPY.repeatLabel, "twoWeeks");
+    expect(
+      screen.getByText(COPY.startSummary.twoWeeks({ day: "Jan 4" })),
+    ).toBeDefined();
+  });
+
   it("limits the date picker to the days it can have started", () => {
     renderDialog();
     enter("twoWeeks");
