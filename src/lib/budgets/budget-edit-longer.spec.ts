@@ -9,6 +9,7 @@ import { budgetLedgerTransactionToFirebase } from "@/lib/firebase/schema/budget-
 import {
   type BudgetLedgerSavingsGoal,
   budgetLedgerSavingsGoalToFirebase,
+  type FirebaseBudgetLedgerSavingsGoal,
   firebaseToBudgetLedgerSavingsGoal,
 } from "@/lib/firebase/schema/savings-goals";
 import {
@@ -45,7 +46,8 @@ function storedAfter(
   const data = editLedgerRecordIn(
     {
       budgetLedgerSavingsGoals: {
-        ledger: { travel: stored },
+        // May be one the types rule out, as a stored record can be.
+        ledger: { travel: stored as FirebaseBudgetLedgerSavingsGoal },
       },
       budgetLedgerTransactions: {
         ledger: Object.fromEntries(
