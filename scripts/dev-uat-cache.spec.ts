@@ -58,13 +58,6 @@ describe("clearCache", () => {
     expect(existsSync(join(worktree, ".next"))).toBe(false);
   });
 
-  it("reports the space the cache took", () => {
-    const worktree = repository.makeWorktree("pawnee");
-    makeFile(join(worktree, ".next", "big"), "x".repeat(1_000_000));
-    const result = clearCache(worktree, noProcesses);
-    expect(result.kind === "cleared" && result.bytes >= 1_000_000).toBe(true);
-  });
-
   it("leaves everything else in the worktree", () => {
     const worktree = repository.makeWorktree("pawnee");
     makeCache(worktree);
@@ -159,7 +152,10 @@ describe("clearCache", () => {
     const worktree = repository.makeWorktree("pawnee");
     makeCache(worktree);
     const command = execFileSync("ps", [
-      ...["-o", "command=", "-p", String(process.pid)],
+      "-o",
+      "command=",
+      "-p",
+      String(process.pid),
     ])
       .toString()
       .trim();
@@ -229,16 +225,29 @@ describe("clearCache", () => {
     expect(existsSync(file)).toBe(true);
   });
 
-  it("reports a failure instead of throwing", () => {
+  it("deletes the moved cache on the next try, once the new server is gone", () => {
     const worktree = repository.makeWorktree("pawnee");
     makeCache(worktree);
-    const result = clearCache(worktree, () => {
+    const startServer = () => {
+      makeCache(worktree);
+    };
+    clearCache(worktree, startsMeanwhile(worktree, startServer));
+    clearCache(worktree, noProcesses);
+    expect(readdirSync(worktree)).toEqual([".git"]);
+  });
+
+  it("keeps the cache when checking the processes fails", () => {
+    const worktree = repository.makeWorktree("pawnee");
+    makeCache(worktree);
+    clearCache(worktree, () => {
       throw new Error("boom");
     });
-    expect(result).toEqual({
-      kind: "kept",
-      reason: "clearing it failed: boom",
-    });
+    expect(hasCache(worktree)).toBe(true);
+  });
+
+  it("reports a failure instead of throwing", () => {
+    const missing = join(repository.base, "missing");
+    expect(clearCache(missing, noProcesses).kind).toBe("kept");
   });
 });
 

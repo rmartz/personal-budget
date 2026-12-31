@@ -16,7 +16,6 @@
 import {
   mkdirSync,
   readFileSync,
-  realpathSync,
   renameSync,
   rmdirSync,
   rmSync,
@@ -30,6 +29,7 @@ import {
 } from "./dev-uat-processes.mjs";
 import { isAlive, isOurServer } from "./dev-uat-state.mjs";
 import {
+  canonicalPath,
   isRealDirectory,
   lastUsed,
   listEntries,
@@ -69,8 +69,16 @@ function describeRecord(worktree) {
 
 function makeUseCheck(processLister) {
   const ownPids = ownProcessIds();
-  return (worktree) =>
-    describeRecord(worktree) ?? describeUse(worktree, processLister(), ownPids);
+  return (worktree) => {
+    try {
+      return (
+        describeRecord(worktree) ??
+        describeUse(worktree, processLister(), ownPids)
+      );
+    } catch (error) {
+      return `couldn't check what is running there (${error.message})`;
+    }
+  };
 }
 
 // Deletes a cache that was already moved aside. rmSync removes a symlink
@@ -81,14 +89,15 @@ function deleteMoved(path) {
   return bytes;
 }
 
-// Caches moved aside by a clean-up that was cut off before it deleted them.
+// Caches moved aside but not deleted: the clean-up was cut off, or a new server
+// had already made its own cache.
 function clearLeftovers(worktree, findUse) {
   const leftovers = listEntries(stateDirOf(worktree)).filter((entry) => {
     const pid = LEFTOVER_PATTERN.exec(entry)?.[1];
     return (
       pid !== undefined &&
       isRealDirectory(join(stateDirOf(worktree), entry)) &&
-      !isAlive(Number(pid))
+      (Number(pid) === process.pid || !isAlive(Number(pid)))
     );
   });
   if (leftovers.length === 0 || findUse(worktree) !== undefined) return 0;
@@ -115,7 +124,13 @@ function clearWorktree(worktree, findUse) {
     return { kind: "kept", reason: ".dev-uat isn't a real folder" };
   }
   const moved = join(stateDir, `cleared-next-${String(process.pid)}`);
-  renameSync(cache, moved);
+  try {
+    renameSync(cache, moved);
+  } catch (error) {
+    // Another clean-up took it first.
+    if (error.code === "ENOENT") return { kind: "none" };
+    throw error;
+  }
   const newUse = findUse(worktree);
   if (newUse !== undefined) {
     try {
@@ -126,7 +141,16 @@ function clearWorktree(worktree, findUse) {
     }
     return { kind: "in-use", reason: newUse };
   }
-  const bytes = deleteMoved(moved);
+  let bytes;
+  try {
+    bytes = deleteMoved(moved);
+  } catch (error) {
+    // A later clean-up deletes the rest.
+    return {
+      kind: "kept",
+      reason: `only part of it could be deleted (${error.message})`,
+    };
+  }
   try {
     // Only succeeds if it is empty.
     rmdirSync(stateDir);
@@ -157,7 +181,7 @@ const attempt = (clear) => {
  */
 export function clearCache(root, processLister = listProcesses) {
   return attempt(() => {
-    const worktree = realpathSync(root);
+    const worktree = canonicalPath(root);
     if (!listWorktrees(worktree).linked.includes(worktree)) {
       return { kind: "kept", reason: "this isn't a linked worktree" };
     }
@@ -175,7 +199,7 @@ export function clearCache(root, processLister = listProcesses) {
  */
 export function clearUnusedCaches(root, report, processLister = listProcesses) {
   const { linked, main } = listWorktrees(root);
-  const own = realpathSync(root);
+  const own = canonicalPath(root);
   const findUse = makeUseCheck(processLister);
   for (const worktree of linked.filter((path) => path !== own)) {
     const result = attempt(() => {

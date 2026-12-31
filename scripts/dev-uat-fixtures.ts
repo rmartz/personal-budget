@@ -17,30 +17,20 @@ import { dirname, join } from "node:path";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
-const git = (home: string, dir: string, ...args: string[]) =>
+const git = (home: string, dir: string, ...args: string[]) => {
   // `env -i` drops a git hook's GIT_DIR, which would redirect the command.
-  execFileSync(
-    "env",
-    [
-      "-i",
-      `HOME=${home}`,
-      `PATH=${process.env["PATH"] ?? ""}`,
-      ...["git", "-C", dir, ...args],
-    ],
-    { stdio: "pipe" },
-  );
+  const env = ["-i", `HOME=${home}`, `PATH=${process.env["PATH"] ?? ""}`];
+  execFileSync("env", [...env, "git", "-C", dir, ...args], { stdio: "pipe" });
+};
 
 export function makeRepository() {
   const base = realpathSync(mkdtempSync(join(tmpdir(), "dev-uat-")));
   const main = join(base, "main");
   mkdirSync(main);
   git(base, main, "init", "-q");
-  git(
-    base,
-    main,
-    ...["-c", "user.name=Ron", "-c", "user.email=ron@example.test"],
-    ...["commit", "-q", "--allow-empty", "-m", "Start"],
-  );
+  git(base, main, "config", "user.name", "Ron");
+  git(base, main, "config", "user.email", "ron@example.test");
+  git(base, main, "commit", "-q", "--allow-empty", "-m", "Start");
   return {
     base,
     main,

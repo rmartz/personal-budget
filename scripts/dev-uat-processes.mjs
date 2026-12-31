@@ -4,13 +4,15 @@
  *
  * A process uses a worktree when its working folder, or any file it has open,
  * is inside it. That finds a dev server, build or Storybook however it was
- * started, including one started from another folder. Anything that can't be
- * told counts as in use, so the cache is kept.
+ * started. One started from another folder is found by its open files: Next.js
+ * holds its lock and trace in `.next`, or its compiler in `node_modules`.
+ * Anything that can't be told counts as in use, so the cache is kept.
  */
 
 import { spawnSync } from "node:child_process";
-import { realpathSync } from "node:fs";
 import { sep } from "node:path";
+
+import { canonicalPath } from "./dev-uat-worktrees.mjs";
 
 // Programs that sit in a worktree without using its build cache: the shells and
 // agent session a command is run from, and the tools its output is piped to.
@@ -65,7 +67,7 @@ export function listProcesses() {
   const processes = parseLsof(result.stdout);
   // A list without this very process and its working folder is incomplete.
   const self = processes.find(({ pid }) => pid === process.pid);
-  return self?.paths.includes(realpathSync(process.cwd()))
+  return self?.paths.includes(canonicalPath(process.cwd()))
     ? processes
     : undefined;
 }

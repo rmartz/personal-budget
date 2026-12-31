@@ -16,8 +16,13 @@ export const isRealDirectory = (path) => lstat(path)?.isDirectory() === true;
 export const listEntries = (dir) =>
   isRealDirectory(dir) ? readdirSync(dir) : [];
 
+// The path as the file system spells it, which is how lsof reports it. The plain
+// realpathSync keeps the letter case it is given, so on macOS, where case is
+// ignored, a busy worktree could look idle.
+export const canonicalPath = (path) => realpathSync.native(path);
+
 // { main, linked }: this repository's root checkout, and its other worktrees
-// that are still where git recorded them. `git worktree list` puts the root
+// that are still where git recorded them, as canonical paths. `git worktree list` puts the root
 // checkout first.
 export function listWorktrees(root) {
   // A git hook's GIT_DIR would point the command at another checkout.
@@ -34,7 +39,10 @@ export function listWorktrees(root) {
     .split("\0")
     .filter((line) => line.startsWith("worktree "))
     .map((line) => line.slice("worktree ".length));
-  return { linked: others.filter(isLinkedWorktree), main };
+  return {
+    linked: others.filter(isLinkedWorktree).map(canonicalPath),
+    main: canonicalPath(main),
+  };
 }
 
 // `.git` is a file in a linked worktree and a folder in a root checkout.

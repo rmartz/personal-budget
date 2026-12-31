@@ -5,7 +5,7 @@ export type ClearResult =
   | { kind: "in-use" | "kept"; reason: string }
   | { kind: "none" };
 
-type ProcessLister = () => readonly RunningProcess[] | undefined;
+export type ProcessLister = () => readonly RunningProcess[] | undefined;
 
 export const UNUSED_DAYS: number;
 

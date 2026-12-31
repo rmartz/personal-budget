@@ -1,20 +1,9 @@
 ---
 type: Guide
 title: Staging Test Accounts
-description: The isolated per-address test users for local testing, starting and stopping a UAT dev server and how its .next build cache is cleared from disk, and the seeded email/password test users in the staging Firebase project.
+description: The isolated per-address test users for local testing, and the seeded email/password test users in the staging Firebase project.
 resource: scripts/seed-staging.mjs
-tags:
-  [
-    staging,
-    testing,
-    firebase,
-    seed,
-    preview,
-    uat,
-    dev-server,
-    build-cache,
-    disk-space,
-  ]
+tags: [staging, testing, firebase, seed, preview, uat, dev-server]
 ---
 
 # Staging Test Accounts
@@ -58,7 +47,7 @@ Good to know:
 - **Different PRs need different dev servers.** An address picks the user, not the
   code. To test two PRs at once, run one dev server per PR, in its own worktree on
   its own port (`pnpm dev:uat <name> 3021`, see
-  [Starting a server for UAT](#starting-a-server-for-uat)).
+  [Starting a server for UAT](uat-dev-server.md)).
 - **The port isn't part of the user.** `a.localhost:3000` and `a.localhost:3021`
   are the same user, and share cookies. Choose a name that is yours, not only a
   port.
@@ -224,77 +213,8 @@ under `next dev`, so a production build doesn't contain them.
 
 `next dev` also listens on the local network, where a caller can fake the host and
 origin. All that gains them is a `local-test:` user in staging. To close it off,
-run `pnpm dev -H 127.0.0.1`. [`pnpm dev:uat`](#starting-a-server-for-uat) does
+run `pnpm dev -H 127.0.0.1`. [`pnpm dev:uat`](uat-dev-server.md) does
 this already.
-
-### Starting a server for UAT
-
-Agents start and stop a dev server for someone to test on with only these two
-commands, run in the worktree:
-
-```bash
-pnpm dev:uat <name> <port>   # e.g. pnpm dev:uat pr-700-review 3021
-pnpm dev:uat:stop <port>     # add --keep-cache when only restarting
-```
-
-`dev:uat` starts `next dev` in the background and prints
-`http://<name>.localhost:<port>` once the server answers. The name follows the
-[address rule](#local-test-users) above. The port is 3000–3999. Neither command
-takes any other argument than these, in this order.
-
-The server's record and log go in the gitignored `.dev-uat/` folder, as
-`<port>.json` and `<port>.log`. The server listens on `127.0.0.1` only.
-
-If this worktree's server already runs on the port, `dev:uat` waits for it and
-starts no other. It refuses a port that any other process holds. `dev:uat:stop`
-stops only the server that `dev:uat` recorded for the port, and leaves any other
-process alone.
-
-Next.js runs one dev server per folder, so a worktree has one `dev:uat` server
-at a time, and `pnpm dev` can't run beside it. To test another PR, start its
-server from that PR's worktree.
-
-Both commands also [clear build caches](#clearing-build-caches).
-
-Fixed commands let the owner allow them once, in `.claude/settings.json` or
-`.claude/settings.local.json`, instead of approving every start:
-
-```json
-"Bash(pnpm dev:uat *)",
-"Bash(pnpm dev:uat:stop *)"
-```
-
-The rules allow nothing passed in, but they do run this worktree's own code:
-`next dev` runs the app, its config and `node_modules`, and pnpm runs the
-`package.json` of the folder it is called in.
-
-### Clearing build caches
-
-A server leaves a `.next` build cache of about 0.3 to 1.7 GB in its worktree, which
-filled the disk once many worktrees had one. So the commands delete them, and say
-what they cleared:
-
-- **`pnpm dev:uat:stop <port>`** deletes the cache of the worktree its server ran
-  from. The next start there compiles from scratch, so when you are only
-  restarting the server, such as on a new version of the PR, keep the cache with
-  `pnpm dev:uat:stop <port> --keep-cache`.
-- **`pnpm dev:uat <name> <port>`** clears the caches in the repository's other
-  worktrees that nothing has used for 3 days, for servers that crashed or were
-  never stopped. It does this in the background, so the server doesn't wait for
-  it. The result is in `.dev-uat/clean-up.log`.
-
-The root checkout's cache is never deleted, nor is a `.next` that is a symlink. A
-worktree's cache is also kept while any program is running there, however it was
-started: a dev server, build, Storybook or test run, or an editor. Only shells,
-Claude Code sessions and a few basic tools don't count. If it can't tell, it keeps
-the cache. `dev:uat:stop` waits up to 5 seconds for such a program to end, then
-says which one it was. To clear the cache by hand after that, delete the
-worktree's `.next` folder.
-
-"Used" means written to: the newest change to the files Next.js writes at every
-start and compile, or to the server's record and log. How a cache is cleared
-without a lock, though a server could start at any moment, is explained in
-[`scripts/dev-uat-cache.mjs`](../scripts/dev-uat-cache.mjs).
 
 ## Seeded accounts
 

@@ -11,7 +11,7 @@ import {
   makeRepository,
   setAge,
 } from "./dev-uat-fixtures";
-import { lastUsed, listWorktrees } from "./dev-uat-worktrees.mjs";
+import { lastUsed, listWorktrees, sizeOf } from "./dev-uat-worktrees.mjs";
 
 let repository: ReturnType<typeof makeRepository>;
 
@@ -72,5 +72,22 @@ describe("lastUsed", () => {
     ageCache(worktree, 9);
     setAge(5, buildId);
     expect(ageOf(worktree)).toBe(5);
+  });
+});
+
+describe("sizeOf", () => {
+  it("adds up the files in every folder", () => {
+    const folder = join(repository.base, "folder");
+    makeFile(join(folder, "a"), "x".repeat(1_000_000));
+    makeFile(join(folder, "deep", "b"), "x".repeat(2_000_000));
+    expect(sizeOf(folder)).toBeGreaterThanOrEqual(3_000_000);
+  });
+
+  it("doesn't count what a symlink points to", () => {
+    const folder = join(repository.base, "folder");
+    const big = makeFile(join(repository.base, "big"), "x".repeat(1_000_000));
+    makeFile(join(folder, "a"));
+    symlinkSync(big, join(folder, "link"));
+    expect(sizeOf(folder)).toBeLessThan(1_000_000);
   });
 });

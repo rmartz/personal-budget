@@ -1,6 +1,157 @@
-import { describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 
-import { formatSize } from "./dev-uat-clean-up.mjs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  clearOwnCache,
+  formatSize,
+  startCleanUp,
+} from "./dev-uat-clean-up.mjs";
+import {
+  ageCache,
+  makeCache,
+  makeFile,
+  makeRepository,
+} from "./dev-uat-fixtures";
+
+// Starting real processes takes seconds on a busy machine.
+const SLOW = { timeout: 20_000 };
+
+let repository: ReturnType<typeof makeRepository>;
+let worktree: string;
+
+const hasCache = (path: string) => existsSync(join(path, ".next"));
+
+beforeEach(() => {
+  vi.spyOn(console, "log").mockReturnValue(undefined);
+  repository = makeRepository();
+  worktree = repository.makeWorktree("pawnee");
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  repository.remove();
+});
+
+describe("clearOwnCache", () => {
+  const busy = () => [{ name: "node", paths: [worktree], pid: 4321 }];
+
+  beforeEach(() => {
+    makeCache(worktree);
+  });
+
+  it("clears the cache", async () => {
+    await clearOwnCache(false, { processLister: () => [], root: worktree });
+    expect(hasCache(worktree)).toBe(false);
+  });
+
+  it("keeps the cache when asked to", async () => {
+    await clearOwnCache(true, { processLister: () => [], root: worktree });
+    expect(hasCache(worktree)).toBe(true);
+  });
+
+  it("waits for a process that is still exiting", async () => {
+    const lists = [busy(), busy()];
+    const processLister = () => lists.shift() ?? [];
+    await clearOwnCache(false, { processLister, root: worktree });
+    expect(hasCache(worktree)).toBe(false);
+  });
+
+  it("gives up on a process that keeps running", async () => {
+    await clearOwnCache(false, {
+      processLister: busy,
+      root: worktree,
+      timeoutMs: 300,
+    });
+    expect(hasCache(worktree)).toBe(true);
+  });
+});
+
+describe("startCleanUp", () => {
+  it("reports that it can't start instead of throwing", () => {
+    // Without a .dev-uat folder, it can't write its log.
+    startCleanUp(worktree)();
+    expect(console.log).toHaveBeenCalledWith(
+      expect.stringContaining("Couldn't clear unused build caches"),
+    );
+  });
+
+  it.skipIf(process.platform !== "darwin")(
+    "clears another worktree's old cache in the background",
+    SLOW,
+    async () => {
+      const other = repository.makeWorktree("eagleton");
+      makeCache(other);
+      ageCache(other, 9);
+      makeFile(join(worktree, ".dev-uat", "3021.log"));
+      startCleanUp(worktree);
+      await vi.waitFor(
+        () => {
+          expect(hasCache(other)).toBe(false);
+        },
+        { interval: 50, timeout: 15_000 },
+      );
+    },
+  );
+});
+
+// Runs a copy of the command in a temporary worktree, which is the only one it
+// can then stop a server in.
+describe.skipIf(process.platform !== "darwin")(
+  "pnpm dev:uat:stop",
+  SLOW,
+  () => {
+    const stop = (...args: string[]) => {
+      const scripts = join(worktree, "scripts");
+      for (const file of readdirSync(import.meta.dirname)) {
+        if (/^dev-uat.*\.mjs$/.test(file)) {
+          cpSync(join(import.meta.dirname, file), join(scripts, file));
+        }
+      }
+      spawnSync(process.execPath, [
+        join(scripts, "dev-uat.mjs"),
+        "stop",
+        "3999",
+        ...args,
+      ]);
+    };
+
+    const makeCrashedServer = () => {
+      const next = join(worktree, "node_modules/next/dist/bin/next");
+      makeFile(
+        join(worktree, ".dev-uat", "3999.json"),
+        JSON.stringify({
+          command: `node ${next} dev -p 3999 -H 127.0.0.1`,
+          // Above any PID macOS gives out, so never alive.
+          pid: 2 ** 30,
+        }),
+      );
+    };
+
+    beforeEach(() => {
+      makeCache(worktree);
+    });
+
+    it("clears the cache of a server that crashed", () => {
+      makeCrashedServer();
+      stop();
+      expect(hasCache(worktree)).toBe(false);
+    });
+
+    it("keeps it with --keep-cache", () => {
+      makeCrashedServer();
+      stop("--keep-cache");
+      expect(hasCache(worktree)).toBe(true);
+    });
+
+    it("keeps it when no server was recorded for the port", () => {
+      stop();
+      expect(hasCache(worktree)).toBe(true);
+    });
+  },
+);
 
 describe("formatSize", () => {
   it.each([

@@ -4,7 +4,8 @@
  * Everything lives in the gitignored `.dev-uat/` folder of this worktree:
  * `<port>.json` records the server's PID, `<port>.log` holds its output, and
  * `<port>.lock` stops two starts on one port from running at once.
- * `clean-up.log` says what the last start cleared (scripts/dev-uat-cache.mjs).
+ * `clean-up.log` says what the last start cleared, and `cleared-next-<pid>/` is a
+ * build cache being deleted (scripts/dev-uat-cache.mjs).
  */
 
 import { spawnSync } from "node:child_process";
@@ -31,7 +32,6 @@ export const NEXT_BIN = join(
 );
 export const HOST = "127.0.0.1";
 
-export const CLEAN_UP_LOG = join(STATE_DIR, "clean-up.log");
 export const statePath = (port) => join(STATE_DIR, `${String(port)}.json`);
 export const lockPath = (port) => join(STATE_DIR, `${String(port)}.lock`);
 export const logPath = (port) => join(STATE_DIR, `${String(port)}.log`);

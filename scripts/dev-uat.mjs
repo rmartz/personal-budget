@@ -226,7 +226,7 @@ async function stop(port, keepCache) {
     console.log(
       `Stopped the dev:uat server on port ${String(port)} (PID ${String(pid)}).`,
     );
-    await clearOwnCache(port, keepCache);
+    await clearOwnCache(keepCache);
     return 0;
   }
 
@@ -241,7 +241,7 @@ async function stop(port, keepCache) {
   if (read.kind === "ok") {
     // The server crashed or was stopped another way.
     rmSync(statePath(port), { force: true });
-    await clearOwnCache(port, keepCache);
+    await clearOwnCache(keepCache);
   }
   return 0;
 }

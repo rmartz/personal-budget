@@ -1,17 +1,28 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { clearCache } from "./dev-uat-cache.mjs";
+import { makeCache, makeRepository } from "./dev-uat-fixtures";
 import {
   describeUse,
   listProcesses,
   ownProcessIds,
   parseLsof,
 } from "./dev-uat-processes.mjs";
+
+// Starting real processes takes seconds on a busy machine.
+const SLOW = { timeout: 20_000 };
 
 const WORKTREE = "/repo/worktrees/pawnee";
 
@@ -87,8 +98,8 @@ describe("ownProcessIds", () => {
   });
 });
 
-// Needs lsof, which a Linux machine may not have.
-describe.skipIf(listProcesses() === undefined)("listProcesses", () => {
+// Needs lsof, which macOS always has and a Linux machine may not.
+describe.skipIf(process.platform !== "darwin")("listProcesses", SLOW, () => {
   let dir: string;
 
   beforeEach(() => {
@@ -125,3 +136,57 @@ describe.skipIf(listProcesses() === undefined)("listProcesses", () => {
     );
   });
 });
+
+// With the real process list, so that its paths and git's must match.
+describe.skipIf(process.platform !== "darwin")(
+  "clearing a worktree with a running process",
+  SLOW,
+  () => {
+    let repository: ReturnType<typeof makeRepository>;
+
+    beforeEach(() => {
+      repository = makeRepository();
+    });
+
+    afterEach(() => {
+      repository.remove();
+    });
+
+    const hasCache = (worktree: string) => existsSync(join(worktree, ".next"));
+
+    const clearWhileRunning = async (worktree: string) => {
+      makeCache(worktree);
+      const child = spawn(
+        process.execPath,
+        ["-e", 'console.log("up"); setInterval(() => {}, 1000)'],
+        { cwd: worktree, stdio: ["ignore", "pipe", "inherit"] },
+      );
+      try {
+        await once(child.stdout, "data");
+        clearCache(worktree);
+      } finally {
+        child.kill("SIGKILL");
+      }
+    };
+
+    it("keeps the cache", async () => {
+      const worktree = repository.makeWorktree("pawnee");
+      await clearWhileRunning(worktree);
+      expect(hasCache(worktree)).toBe(true);
+    });
+
+    it("keeps the cache when git recorded the path in another letter case", async () => {
+      mkdirSync(join(repository.base, "Parks"));
+      const worktree = repository.makeWorktree("parks/pawnee");
+      await clearWhileRunning(worktree);
+      expect(hasCache(worktree)).toBe(true);
+    });
+
+    it("doesn't keep an idle worktree's cache", () => {
+      const worktree = repository.makeWorktree("pawnee");
+      makeCache(worktree);
+      clearCache(worktree);
+      expect(hasCache(worktree)).toBe(false);
+    });
+  },
+);
