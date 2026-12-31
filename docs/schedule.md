@@ -194,8 +194,9 @@ them is stored:
    for in later ones too, so what is left over past the cap may fill those.
 5. **Spending ahead stays** until a period's own money or a deposit covers it.
 
-Six cases need a rule of their own. Each example is a $100 weekly Budget from Monday, January 4,
-which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pins them:
+Seven cases need a rule of their own. Unless it says otherwise, each example is a $100 weekly Budget
+from Monday, January 4, which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts`
+and `lowered-caps.spec.ts` pin them:
 
 - **A late deposit also covers this month's earlier periods, up to the carryover cap.** Raised to
   $140 on January 5, it has $300 left on January 19. A deposit on the 20th adds $40 for each of the
@@ -205,6 +206,10 @@ which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pi
   With a $0 cap and no deposits, the $100 unspent on January 31 stays, since February holds only
   $82.16 for its first week. A monthly Budget's covers nothing of its own new month: all of it is
   shared.
+- **A lower cap also counts for carried-over money already spent** (`settleSpentPastCap`, #1398). A $300
+  monthly Budget carries $300 into February, spends $200 and has its cap set to $100. The $200 past
+  the cap paid for that spending, so a deposit adds only the $100 February still needs: $200 left,
+  $100 of it carried over. Spending past the period's whole amount uses carried-over money first.
 - **A period spends its own amount before money carried over.** With $100 carried over and $80 spent
   this week, lowering to $60 leaves the $100: the week's own $100 paid for the $80, and the other
   $20 goes back, with what later weeks no longer need.

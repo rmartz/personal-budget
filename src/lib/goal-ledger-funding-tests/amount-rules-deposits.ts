@@ -123,4 +123,26 @@ export const DEPOSIT_RULES: Record<string, Rule> = {
       }
       return undefined;
     },
+  "a deposit after its cap is lowered never carries over more than the cap": (
+    history,
+  ) => {
+    const { base, changesOn, now } = history;
+    for (const cap of [0, 20])
+      for (const amount of [now.amount, now.amount + 40])
+        for (const each of [0, 1, 6]) {
+          const deposit = [addDays(changesOn, each), 1000] as const;
+          const broken = compare(
+            history,
+            base,
+            {
+              ...withChanges(history, [changesOn, { ...now, amount, cap }]),
+              deposits: [...base.deposits, deposit],
+            },
+            [each],
+            (_, after) => isMore(after.carriedOver, cap),
+          );
+          if (broken !== undefined) return `cap ${String(cap)}, ${broken}`;
+        }
+    return undefined;
+  },
 };

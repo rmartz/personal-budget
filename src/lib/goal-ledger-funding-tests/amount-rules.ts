@@ -123,7 +123,11 @@ export const AMOUNT_RULES: Record<string, Rule> = {
         (days) => [addDays(changesOn, days), 9000] as const,
       );
       const { changed, without } = putBack(history, full);
-      const cut = beginsOn(now, addDays(changesOn, 1)) ? now.amount - lower : 0;
+      // The first deposit comes two days on, after a period that begins then.
+      const hasEnded = [1, 2].some((day) =>
+        beginsOn(now, addDays(changesOn, day)),
+      );
+      const cut = hasEnded ? now.amount - lower : 0;
       return compare(history, without, changed, [2, 10, 35, 90], (a, b) =>
         cut === 0
           ? !isSame(a.left, b.left)
