@@ -3,7 +3,10 @@
  * 6), from its replayed funding and the Ledger's transactions, scheduled ones
  * included.
  */
-import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
+import {
+  editedUpcomingPayments,
+  upcomingPayments,
+} from "@/lib/bills/bill-edit";
 import { isPaymentOf } from "@/lib/bills/payment-of";
 import { type PaidDueDay, paidDueDays } from "@/lib/budgets/bill-payments";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
@@ -73,6 +76,11 @@ export interface BillRowFacts {
    * works out the month's cost from (`projectedFromAfterEdit`).
    */
   recentPayments: PaidDueDay[];
+  /**
+   * Its payments not posted yet, which the same hint counts as the edit would
+   * leave them (`changesOnEdit`). Absent when none is written.
+   */
+  upcomingPayments?: BudgetLedgerTransaction[];
   /**
    * Its next payment would take the Ledger's cash below zero on its due
    * day, counting every transaction written up to then (the amber rule,
@@ -164,6 +172,7 @@ export function billRowFacts(
     transactions,
     postedThrough,
   );
+  const upcoming = upcomingPayments(bill, transactions, postedThrough);
   return {
     collectingAmount: collectingCents / 100,
     editedUpcomingCount: editedUpcomingPayments(
@@ -179,6 +188,7 @@ export function billRowFacts(
     recentPayments: payments.filter(({ date, dueOn }) =>
       [date, dueOn].some((day) => calendarDayMonth(day) >= lastMonth),
     ),
+    ...(upcoming.length > 0 ? { upcomingPayments: upcoming } : {}),
     overdraws:
       writtenId !== undefined &&
       ledger !== undefined &&

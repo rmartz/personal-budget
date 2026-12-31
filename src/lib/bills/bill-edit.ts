@@ -1,11 +1,8 @@
 import { type BillInput, billPartOf } from "@/lib/bills/bill-input";
+import { changesOnEdit } from "@/lib/bills/edit-changes";
 import { isPaymentOf } from "@/lib/bills/payment-of";
-import {
-  followWrites,
-  keptWrites,
-  readsAsWritten,
-  replanWrites,
-} from "@/lib/bills/payment-records";
+import { changeWrites, readsAsWritten } from "@/lib/bills/payment-records";
+import { paidDueDays } from "@/lib/budgets/bill-payments";
 import type { CalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -25,13 +22,24 @@ import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
  * still reads as the Bill wrote it (`readsAsWritten`). Only these follow an
  * edit.
  */
-function isRewritable(
+export function isRewritable(
   tx: BudgetLedgerTransaction,
   bill: BudgetLedgerSavingsGoal,
   today: CalendarDay,
 ): boolean {
   return (
     isPaymentOf(tx, bill.id) && tx.date > today && readsAsWritten(tx, bill)
+  );
+}
+
+/** `bill`'s payments that haven't posted by `today`. */
+export function upcomingPayments(
+  bill: BudgetLedgerSavingsGoal,
+  transactions: readonly BudgetLedgerTransaction[],
+  today: CalendarDay,
+): BudgetLedgerTransaction[] {
+  return transactions.filter(
+    (tx) => isPaymentOf(tx, bill.id) && tx.date > today,
   );
 }
 
@@ -44,11 +52,8 @@ export function editedUpcomingPayments(
   transactions: readonly BudgetLedgerTransaction[],
   today: CalendarDay,
 ): BudgetLedgerTransaction[] {
-  return transactions.filter(
-    (tx) =>
-      isPaymentOf(tx, bill.id) &&
-      tx.date > today &&
-      !isRewritable(tx, bill, today),
+  return upcomingPayments(bill, transactions, today).filter(
+    (tx) => !isRewritable(tx, bill, today),
   );
 }
 
@@ -77,8 +82,7 @@ function withBillEdit(
  * ones too, and its `nextDueOn` moves to the new schedule's first due day
  * from today, for the server to write them from (`writeDueBills`, the one
  * writer of payments). Either way the record of what the user changed says so
- * from today (`followWrites`, `replanWrites`), and what the payments left as
- * they were cost (`keptWrites`).
+ * from today, and what the payments left as they were cost (`changesOnEdit`).
  * Posted payments never change. `undefined` when the Bill is gone.
  */
 export function editBillIn(
@@ -147,16 +151,24 @@ export function editBillIn(
     }),
     {
       ...paymentWrites,
-      ...(rescheduled
-        ? replanWrites(before, transactions, today)
-        : {
-            ...followWrites(before, followers, today),
-            ...keptWrites(
-              withBillEdit(before, input, nextDueOn),
-              transactions.filter((tx) => !followers.includes(tx)),
-              today,
-            ),
-          }),
+      ...changeWrites(
+        before,
+        changesOnEdit(
+          before,
+          withBillEdit(before, input, nextDueOn),
+          {
+            followers,
+            isRescheduled: rescheduled,
+            made:
+              paidDueDays(transactions.filter(({ date }) => date <= today)).get(
+                before.id,
+              ) ?? [],
+            upcoming: upcomingPayments(before, transactions, today),
+          },
+          today,
+        ),
+        today,
+      ),
     },
   );
 }

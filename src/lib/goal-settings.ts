@@ -7,6 +7,7 @@ import type {
   BudgetLedgerSavingsGoal,
   SavingsGoalSettings,
 } from "@/lib/firebase/schema/savings-goals";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import { settingsInForceOn, withPriorSettings } from "@/lib/settings-history";
 
 /** A goal, stored or not, with the settings that steer its funding. */
@@ -128,9 +129,14 @@ export function paymentsLoweredBy(
   day: CalendarDay,
 ): number {
   if (goal.paymentChanges === undefined || goal.createdAt === day) return 0;
-  const { periodAmount = 0 } =
-    goal.priorSettings?.[day] ?? goalSettingsOn(goal, day);
-  return paymentDropCents(goal, day, periodAmount);
+  return paymentDropCents(goal, day, (dueOn) => {
+    // One already due keeps the amount in force on its due day (`monthNeed`).
+    const then = dueOn < day ? dueOn : day;
+    const before =
+      then === goal.createdAt ? undefined : goal.priorSettings?.[then];
+    const { periodAmount = 0 } = before ?? goalSettingsOn(goal, then);
+    return dollarsToWholeCents(periodAmount);
+  });
 }
 
 /** Whether a record may need less from `day` on, so it may give money back. */

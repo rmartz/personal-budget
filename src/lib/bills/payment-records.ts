@@ -4,7 +4,6 @@
  * counts from the day it is made. Every write that changes, removes or takes
  * back a payment of its own goes through here.
  */
-import { isPaymentOf } from "@/lib/bills/payment-of";
 import { lastPaymentChange } from "@/lib/budgets/payment-changes";
 import type { CalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
@@ -19,8 +18,6 @@ import {
 } from "@/lib/firebase/schema/savings-goals";
 import type { StoredUserData } from "@/lib/user-data";
 import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
-
-type PaymentChanges = NonNullable<BudgetLedgerSavingsGoal["paymentChanges"]>;
 
 /** The Bill a payment names, as stored now; undefined when it is gone. */
 function storedBillOf(
@@ -56,7 +53,7 @@ export function readsAsWritten(
 }
 
 /** Whether the payment due on `dueOn` has a last change of its own. */
-function hasOwnChange(
+export function hasOwnChange(
   { paymentChanges }: Pick<BudgetLedgerSavingsGoal, "paymentChanges">,
   dueOn: CalendarDay,
 ): boolean {
@@ -72,7 +69,7 @@ const changePath = (
   `budgetLedgerSavingsGoals/${ledgerId}/${id}/paymentChanges/${dueOn}/${today}`;
 
 /** The change that skips `tx`, with all it takes to restore it. */
-function skipOf(
+export function skipOf(
   tx: BudgetLedgerTransaction,
   bill: BudgetLedgerSavingsGoal,
 ): BillPaymentChange {
@@ -140,120 +137,31 @@ export function skipPaymentIn(
   });
 }
 
-/**
- * The writes that take back the changes of the payments `followers`, which an
- * edit of `bill` has just rewritten to follow it again.
- */
-export function followWrites(
-  bill: BudgetLedgerSavingsGoal,
-  followers: readonly BudgetLedgerTransaction[],
+/** The writes that store `changes`, made on `today`, on `bill`. */
+export function changeWrites(
+  bill: Pick<BudgetLedgerSavingsGoal, "id" | "ledgerId">,
+  changes: ReadonlyMap<CalendarDay, BillPaymentChange>,
   today: CalendarDay,
 ): Record<string, unknown> {
   return Object.fromEntries(
-    followers.flatMap(({ billDueOn }) =>
-      billDueOn !== undefined && hasOwnChange(bill, billDueOn)
-        ? [[changePath(bill, billDueOn, today), { followsBill: true }]]
-        : [],
-    ),
+    [...changes].map(([dueOn, change]) => [
+      changePath(bill, dueOn, today),
+      change,
+    ]),
   );
 }
 
-/**
- * The writes that record each payment to come that an edit of `bill` leaves as
- * it was, now that `edited` no longer says what it costs or when it is made:
- * one before the payment whose edit gave the Bill its amount, or one the user
- * changed before changes were recorded. Unrecorded, it would count at the new
- * amount.
- */
-export function keptWrites(
-  edited: BudgetLedgerSavingsGoal,
-  kept: readonly BudgetLedgerTransaction[],
-  today: CalendarDay,
-): Record<string, unknown> {
-  return Object.fromEntries(
-    kept.flatMap((tx): [string, BillPaymentChange][] => {
-      const { amount, billDueOn, date } = tx;
-      if (
-        billDueOn === undefined ||
-        date <= today ||
-        !isPaymentOf(tx, edited.id)
-      )
-        return [];
-      const own = lastPaymentChange(edited.paymentChanges?.[billDueOn]);
-      const known =
-        own === undefined || "followsBill" in own
-          ? { amount: edited.periodAmount, date: billDueOn }
-          : own;
-      return known.amount === amount && known.date === date
-        ? []
-        : [[changePath(edited, billDueOn, today), { amount, date }]];
-    }),
-  );
-}
-
-/**
- * The due days from `today` on whose payment a new schedule writes again as
- * the Bill has it, edited and skipped ones too. One already in `payments` by
- * `today` was made early, and stays as it is.
- */
-function replannedDueDays(
-  bill: Pick<BudgetLedgerSavingsGoal, "paymentChanges">,
-  payments: readonly { date: CalendarDay; dueOn: CalendarDay }[],
-  today: CalendarDay,
-): CalendarDay[] {
-  return Object.keys(bill.paymentChanges ?? {}).filter(
-    (dueOn) =>
-      dueOn >= today &&
-      hasOwnChange(bill, dueOn) &&
-      !payments.some(
-        (payment) => payment.dueOn === dueOn && payment.date <= today,
-      ),
-  );
-}
-
-/** `bill`'s `paymentChanges` once it gets a new schedule on `today`. */
-export function replannedChanges(
-  bill: Pick<BudgetLedgerSavingsGoal, "paymentChanges">,
-  payments: readonly { date: CalendarDay; dueOn: CalendarDay }[],
-  today: CalendarDay,
-): PaymentChanges | undefined {
-  const changes = bill.paymentChanges;
-  return (
-    changes && {
-      ...changes,
-      ...Object.fromEntries(
-        replannedDueDays(bill, payments, today).map(
-          (dueOn): [CalendarDay, BillPaymentHistory] => [
-            dueOn,
-            { ...changes[dueOn], [today]: { followsBill: true } },
-          ],
-        ),
-      ),
-    }
-  );
-}
-
-/**
- * The writes a new schedule makes on `today` to the changes of `bill`'s
- * payments: those due from today on follow the Bill again, and one due before,
- * moved to a later day, is gone with the schedule it was for, so it counts as
- * skipped.
- */
-export function replanWrites(
+/** `bill` with `changes`, made on `today`, recorded. */
+export function withChanges(
   bill: BudgetLedgerSavingsGoal,
-  transactions: readonly BudgetLedgerTransaction[],
+  changes: ReadonlyMap<CalendarDay, BillPaymentChange>,
   today: CalendarDay,
-): Record<string, unknown> {
-  const own = transactions.flatMap((tx) =>
-    isPaymentOf(tx, bill.id) && tx.billDueOn !== undefined
-      ? [{ date: tx.date, dueOn: tx.billDueOn, tx }]
-      : [],
-  );
-  const changes = new Map<string, BillPaymentChange>();
-  for (const dueOn of replannedDueDays(bill, own, today))
-    changes.set(changePath(bill, dueOn, today), { followsBill: true });
-  for (const { date, dueOn, tx } of own)
-    if (date > today && dueOn < today)
-      changes.set(changePath(bill, dueOn, today), skipOf(tx, bill));
-  return Object.fromEntries(changes);
+): BudgetLedgerSavingsGoal {
+  if (changes.size === 0) return bill;
+  const paymentChanges: Record<CalendarDay, BillPaymentHistory> = {
+    ...bill.paymentChanges,
+  };
+  for (const [dueOn, change] of changes)
+    paymentChanges[dueOn] = { ...paymentChanges[dueOn], [today]: change };
+  return { ...bill, paymentChanges };
 }

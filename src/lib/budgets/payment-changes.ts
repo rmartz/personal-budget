@@ -98,28 +98,26 @@ export function withPaymentChangesBefore<T extends WithPaymentChanges>(
 /**
  * How much less the payments changed on `day` cost than before, in cents: all
  * of a skipped one. 0 when they cost as much or more, as one moved does.
- * `amountBefore` is what the Bill said a payment was before the day.
+ * `billCentsFor` is what the Bill said the payment due on a day was before
+ * `day`. One removed once made cost what it was made at.
  */
 export function paymentDropCents(
   goal: WithPaymentChanges,
   day: CalendarDay,
-  amountBefore: number,
+  billCentsFor: (dueOn: CalendarDay) => number,
 ): number {
   const before = withPaymentChangesBefore(goal, day);
-  const costs = (each: OwnPayment | undefined) =>
-    each === undefined
-      ? dollarsToWholeCents(amountBefore)
-      : each.isSkipped
-        ? 0
-        : each.cents;
+  const costs = (each: OwnPayment | undefined, dueOn: CalendarDay) =>
+    each === undefined ? billCentsFor(dueOn) : each.isSkipped ? 0 : each.cents;
   const drop = Object.entries(goal.paymentChanges ?? {})
     .filter(([, history]) => history[day] !== undefined)
-    .reduce(
-      (sum, [dueOn]) =>
-        sum +
-        costs(paymentChangeOn(before, dueOn, day)) -
-        costs(paymentChangeOn(goal, dueOn, day)),
-      0,
-    );
+    .reduce((sum, [dueOn]) => {
+      const now = paymentChangeOn(goal, dueOn, day);
+      const cost =
+        now?.isSkipped === true && now.date <= day
+          ? now.cents
+          : costs(paymentChangeOn(before, dueOn, day), dueOn);
+      return sum + cost - costs(now, dueOn);
+    }, 0);
   return Math.max(0, drop);
 }

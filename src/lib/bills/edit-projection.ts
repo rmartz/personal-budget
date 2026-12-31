@@ -5,8 +5,10 @@
  * written (`monthNeed`), so the Edit dialog's hint must read the Bill
  * as the edit would store it, or it disagrees with the row after saving.
  */
+import { isRewritable } from "@/lib/bills/bill-edit";
 import type { BillRowFacts } from "@/lib/bills/bill-row";
-import { replannedChanges } from "@/lib/bills/payment-records";
+import { changesOnEdit } from "@/lib/bills/edit-changes";
+import { withChanges } from "@/lib/bills/payment-records";
 import { heldOnceLowered } from "@/lib/budgets/bill-lowering";
 import { changesOf, projectionStart } from "@/lib/budgets/cadence-allowance";
 import type { CalendarDay } from "@/lib/dates";
@@ -34,7 +36,7 @@ export type ProjectedFrom = (edit: BillScheduleEdit) => HintProjection;
  * What the hint projects from once `edit` is saved on `day`: what the Bill
  * held when this month began, less what a lower amount would give back
  * (`heldOnceLowered`), and what the month would cost with the Bill as the
- * save would record it (`withSettingsRecorded`). The replay does the same
+ * save would record it (`withSettingsRecorded`, `changesOnEdit`). The replay does the same
  * once it is saved, except for a second edit on one day (#1363).
  */
 export function projectedFromAfterEdit(
@@ -42,19 +44,32 @@ export function projectedFromAfterEdit(
   {
     heldBeforeAmount,
     recentPayments,
-  }: Pick<BillRowFacts, "heldBeforeAmount" | "recentPayments">,
+    upcomingPayments = [],
+  }: Pick<
+    BillRowFacts,
+    "heldBeforeAmount" | "recentPayments" | "upcomingPayments"
+  >,
   edit: BillScheduleEdit,
   day: CalendarDay,
 ): HintProjection {
+  const next = { ...bill, ...edit };
+  const isRescheduled = !sameSchedule(bill.cadence, edit.cadence, day);
+  const changes = changesOnEdit(
+    bill,
+    next,
+    {
+      followers: upcomingPayments.filter(
+        (tx) => isRescheduled || isRewritable(tx, bill, day),
+      ),
+      isRescheduled,
+      made: recentPayments,
+      upcoming: upcomingPayments,
+    },
+    day,
+  );
   const edited = withSettingsRecorded(
     bill,
-    {
-      ...bill,
-      ...edit,
-      ...(sameSchedule(bill.cadence, edit.cadence, day)
-        ? {}
-        : { paymentChanges: replannedChanges(bill, recentPayments, day) }),
-    },
+    withChanges(next, changes, day),
     day,
   );
   const before = dollarsToWholeCents(heldBeforeAmount);

@@ -126,6 +126,25 @@ describe("a skipped payment of a Bill (#1404)", () => {
     });
   });
 
+  // December's payment, put off with no record of it, was still $400 when the
+  // Bill was lowered, so skipping it gives back all of that.
+  it("gives back what a late one cost before the Bill was lowered", () => {
+    const deposits = [
+      makeDeposit("2026-12-02", 1000),
+      makeDeposit("2027-01-04", 1500),
+    ];
+    const lowered = editBill(rent, "2027-01-05", { periodAmount: 100 });
+    const skipped = changePayment(lowered, "2026-12-28", "2027-01-10", {
+      amount: 400,
+      date: "2027-02-10",
+      skipped: { description: "Rent" },
+    });
+    expect([
+      holdsOn("2027-01-10", lowered, deposits),
+      holdsOn("2027-01-10", skipped, deposits),
+    ]).toEqual([600, 200]);
+  });
+
   it("is saved for again once it follows the Bill", () => {
     const back = changePayment(
       skipPayment(rent, "2027-02-28", CHANGED),
@@ -186,6 +205,19 @@ describe("a moved payment of a Bill (#1404)", () => {
     expect(
       holdsOn("2027-01-20", movedTo("2027-02-28", "2027-01-30"), next),
     ).toBe(800);
+  });
+
+  // Its due day isn't one of the new schedule's, so only the change says so.
+  it("is saved for when put off after a new schedule began", () => {
+    const rescheduled = editBill(rent, "2027-01-29", {
+      cadence: everyMonths("2027-02-15"),
+    });
+    const putOff = changePayment(rescheduled, "2027-01-28", "2027-01-30", {
+      amount: 400,
+      date: "2027-02-10",
+    });
+    const next = [...FUNDED, makeDeposit("2027-01-30", 5000)];
+    expect(holdsOn("2027-01-30", putOff, next)).toBe(800);
   });
 
   // Two months after the one it was due in, with both months' own payments.

@@ -98,17 +98,17 @@ export function monthNeed(
   date: CalendarDay,
   isDaySettled = true,
 ): MonthNeed {
-  const known = LAST_NEEDS.get(goal);
+  const lastNeed = LAST_NEEDS.get(goal);
   if (
     isDaySettled &&
-    known !== undefined &&
-    known.from <= date &&
-    date < known.before &&
-    known.paid === paid &&
-    known.cadence === cadence &&
-    known.periodCents === periodCents
+    lastNeed !== undefined &&
+    lastNeed.from <= date &&
+    date < lastNeed.before &&
+    lastNeed.paid === paid &&
+    lastNeed.cadence === cadence &&
+    lastNeed.periodCents === periodCents
   )
-    return known.need;
+    return lastNeed.need;
   const month = calendarDayMonth(date);
   const payments = paymentsFor(paid, month);
   const made = payments.filter(
@@ -135,18 +135,19 @@ export function monthNeed(
         (each.date < date || (isDaySettled && each.date === date)),
     ),
   }));
-  // Moved up to this month from a later one, or put off from one before last
-  // month: neither is among this month's or last month's due days.
+  // Moved up to this month from a later one, or still to be made though the
+  // schedule in force doesn't have its due day, or no longer looks back at it.
+  const known = new Set([...late, ...toPay]);
   const moved = own
     .filter(
-      (payment) =>
-        !payment.isPaid &&
-        !payment.isSkipped &&
-        (calendarDayMonth(payment.dueOn) > month
-          ? calendarDayMonth(payment.date) === month &&
-            isWritten(goal, cadence, payment.dueOn)
-          : calendarDayMonth(payment.dueOn) < calendarDayMonth(lastMonth) &&
-            calendarDayMonth(payment.date) >= month),
+      ({ date: paidOn, dueOn, isPaid, isSkipped }) =>
+        !isPaid &&
+        !isSkipped &&
+        !known.has(dueOn) &&
+        (calendarDayMonth(dueOn) > month
+          ? calendarDayMonth(paidOn) === month &&
+            isWritten(goal, cadence, dueOn)
+          : calendarDayMonth(paidOn) >= month),
     )
     .map(({ dueOn }) => dueOn);
   const costOn = (day: CalendarDay) => {

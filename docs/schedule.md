@@ -329,11 +329,12 @@ Reconcile, the cash warnings and the lists of payments don't see it.
 
 A payment changed before this was recorded has no date, and works as it did then: one skipped counts
 in its own month and the next, and one at a higher amount of its own counts at the Bill's amount.
-Changing it again, or its Bill on the same schedule, records it from that day (`keptWrites`). So does
+Changing it again, or its Bill on the same schedule, records it from that day (`changesOnEdit`). So does
 an edit to a varying Bill's payment for the earlier payments it leaves at the old amount.
 
 `goal-ledger-funding-tests/payment-rules.ts` states these rules over the same random histories, and
-`changed-payments.spec.ts` has the examples.
+`changed-payments.spec.ts` has the examples. `saved-payments.spec.ts` checks random changes made
+through the app's own writes, so it finds a write that forgets to record one.
 
 ### Sharing money a record gives back
 
