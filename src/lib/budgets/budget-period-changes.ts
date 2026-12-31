@@ -9,7 +9,11 @@ import {
   noteMonths,
   type PeriodState,
 } from "@/lib/budgets/budget-period-state";
-import { emptyPeriods, type PeriodMoney } from "@/lib/budgets/period-money";
+import {
+  emptyPeriods,
+  type PeriodMoney,
+  unsettle,
+} from "@/lib/budgets/period-money";
 import { lowerAmount, restartPeriods } from "@/lib/budgets/period-money-change";
 import { fillPeriods } from "@/lib/budgets/period-money-fill";
 import { moveDays } from "@/lib/budgets/period-money-move";
@@ -57,6 +61,10 @@ function changed(
   date: CalendarDay,
   holding: Holding,
 ): { money: PeriodMoney; released: number } {
+  // What was settled depends on the amount and the days, so the caps that
+  // apply after the change (`keepPastCap`) work it out again.
+  if (amount < money.amount || !sameCadence(cadence, money.cadence))
+    unsettle(money);
   const { every, unit } = money.cadence;
   if (cadence.unit !== unit || cadence.every !== every)
     return restartPeriods(money, { amount, cadence }, date, holding);

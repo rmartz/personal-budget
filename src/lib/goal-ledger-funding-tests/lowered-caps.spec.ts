@@ -61,6 +61,25 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
     expect(figures.left).toBe(left);
   });
 
+  it.each([
+    [400, 0],
+    [250, 100],
+  ])(
+    "leaves the same when its amount is lowered a day later, after spending $%i",
+    (spent, left) => {
+      const figures = figuresOn("2027-02-14", {
+        ...monthly,
+        changes: [
+          ["2027-02-10", { amount: 300, cap: 100 }],
+          ["2027-02-11", { amount: 100, cap: 100 }],
+        ],
+        deposits: [["2027-02-14", 1000]],
+        spending: [["2027-02-03", spent]],
+      });
+      expect(figures.left).toBe(left);
+    },
+  );
+
   it("holds for a deposit after the amount, the repeat and the cap changed", () => {
     // Monthly from February 11. It carried $195.15 into March and spent $90.
     const { carriedOver, left } = figuresOn("2027-03-26", {

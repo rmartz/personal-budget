@@ -58,6 +58,13 @@ export function currentPeriod({ begun }: PeriodMoney): BegunPeriod {
   return current;
 }
 
+/** Takes what was `settled` back out of the current period. */
+export function unsettle(money: PeriodMoney) {
+  const current = currentPeriod(money);
+  current.filled -= current.settled ?? 0;
+  current.settled = 0;
+}
+
 /** A Budget with no money in any period yet, its period of `date` begun. */
 export function emptyPeriods(
   cadence: Cadence,

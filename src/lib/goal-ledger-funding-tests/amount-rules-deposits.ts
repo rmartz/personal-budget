@@ -126,7 +126,13 @@ export const DEPOSIT_RULES: Record<string, Rule> = {
   "a deposit after its cap is lowered never carries over more than the cap": (
     history,
   ) => {
-    const { base, changesOn, now } = history;
+    const { changesOn, now } = history;
+    // All of what the period may use is spent before the change.
+    const spending = [
+      ...history.base.spending,
+      [changesOn, now.amount] as const,
+    ];
+    const base = { ...history.base, spending };
     for (const cap of [0, 20])
       for (const amount of [now.amount, now.amount + 40])
         for (const each of [0, 1, 6]) {
@@ -136,6 +142,7 @@ export const DEPOSIT_RULES: Record<string, Rule> = {
             base,
             {
               ...withChanges(history, [changesOn, { ...now, amount, cap }]),
+              spending,
               deposits: [...base.deposits, deposit],
             },
             [each],
@@ -145,4 +152,28 @@ export const DEPOSIT_RULES: Record<string, Rule> = {
         }
     return undefined;
   },
+  "lowering its cap and then its amount leaves what lowering both at once does":
+    (history) => {
+      const { base, changesOn, lower, now } = history;
+      const next = addDays(changesOn, 1);
+      // A period that begins between the two would tell them apart.
+      if (beginsOn(now, next) || beginsOn(now, addDays(changesOn, 2)))
+        return undefined;
+      const capped = { ...now, cap: Math.min(now.cap ?? Infinity, 20) };
+      const both = { ...capped, amount: lower };
+      const deposits = [
+        ...base.deposits,
+        [addDays(changesOn, 2), 5000] as const,
+      ];
+      return compare(
+        history,
+        { ...withChanges(history, [next, both]), deposits },
+        {
+          ...withChanges(history, [changesOn, capped], [next, both]),
+          deposits,
+        },
+        [2],
+        (before, after) => !isSame(before.left, after.left),
+      );
+    },
 };
