@@ -3,14 +3,18 @@
  * Start and stop a local `next dev` server for UAT on a `<name>.localhost` host.
  *
  *   pnpm dev:uat <name> <port>   start, detached; prints the URL once it answers
+ *                                and clears unused build caches in other worktrees
  *   pnpm dev:uat:stop <port>     stop the server `dev:uat` started on that port
+ *                                and delete this worktree's build cache, unless
+ *                                --keep-cache follows the port
  *
  * The commands are fixed so they can be allowlisted once: each takes exactly
  * its arguments (scripts/dev-uat-args.mjs) and never runs anything passed to
  * it. The server's record and log go in the gitignored `.dev-uat/` folder of
  * this worktree. Stop signals only the recorded process group, after checking
  * that the PID's command line is still exactly this worktree's `next dev` on
- * that port; it never kills whatever else holds the port.
+ * that port; it never kills whatever else holds the port. What may be cleared,
+ * and when, is in scripts/dev-uat-cache.mjs.
  */
 
 import { spawn } from "node:child_process";
@@ -30,6 +34,7 @@ import {
   START_USAGE,
   STOP_USAGE,
 } from "./dev-uat-args.mjs";
+import { clearOwnCache, startCleanUp } from "./dev-uat-clean-up.mjs";
 import {
   HOST,
   isAlive,
@@ -167,8 +172,10 @@ async function startLocked(name, port) {
     port,
     startedAt: new Date().toISOString(),
   });
+  const reportCleanUp = startCleanUp();
   const outcome = await waitUntilReady(port, () => !exited);
   child.unref();
+  reportCleanUp();
   if (outcome === "exited") rmSync(statePath(port), { force: true });
   return report(outcome, name, port, child.pid);
 }
@@ -188,7 +195,18 @@ async function start(name, port) {
   }
 }
 
-async function stop(port) {
+// The record of a stopped server stays while its cache can't be cleared yet, so
+// the same stop command can be run again to clear it.
+async function clearStopped(port, stopped, keepCache) {
+  const canRetry = await clearOwnCache(keepCache);
+  // Clearing takes a while, so a new server may have recorded itself by now.
+  const { state } = readState(port);
+  const isSame =
+    state?.pid === stopped.pid && state.startedAt === stopped.startedAt;
+  if (!canRetry && isSame) rmSync(statePath(port), { force: true });
+}
+
+async function stop(port, keepCache) {
   const read = readState(port);
   if (read.kind === "corrupt") {
     console.error(unrecognisedRecord(port));
@@ -215,14 +233,13 @@ async function stop(port) {
       );
       return 1;
     }
-    rmSync(statePath(port), { force: true });
     console.log(
       `Stopped the dev:uat server on port ${String(port)} (PID ${String(pid)}).`,
     );
+    await clearStopped(port, read.state, keepCache);
     return 0;
   }
 
-  if (read.kind === "ok") rmSync(statePath(port), { force: true });
   console.log(
     `No dev:uat server from this worktree is running on port ${String(port)}.`,
   );
@@ -230,6 +247,10 @@ async function stop(port) {
     console.log(
       `Another process holds port ${String(port)}; dev:uat:stop leaves it alone. To see it: lsof -nP -iTCP:${String(port)} -sTCP:LISTEN`,
     );
+  }
+  if (read.kind === "ok") {
+    // The server crashed or was stopped another way.
+    await clearStopped(port, read.state, keepCache);
   }
   return 0;
 }
@@ -246,7 +267,9 @@ async function main(argv) {
     console.error(parsed?.error ?? `${START_USAGE}\n${STOP_USAGE}`);
     return 2;
   }
-  return "name" in parsed ? start(parsed.name, parsed.port) : stop(parsed.port);
+  return "name" in parsed
+    ? start(parsed.name, parsed.port)
+    : stop(parsed.port, parsed.keepCache);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -12,7 +12,7 @@ const NAME_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const PORT_PATTERN = /^3[0-9]{3}$/;
 
 export const START_USAGE = "Usage: pnpm dev:uat <name> <port>";
-export const STOP_USAGE = "Usage: pnpm dev:uat:stop <port>";
+export const STOP_USAGE = "Usage: pnpm dev:uat:stop <port> [--keep-cache]";
 
 function parsePort(value) {
   if (!PORT_PATTERN.test(value)) {
@@ -36,6 +36,16 @@ export function parseStartArgs(args) {
 }
 
 export function parseStopArgs(args) {
-  if (args.length !== 1) return { error: STOP_USAGE };
-  return parsePort(args[0]);
+  const [portArg, option, ...rest] = args;
+  if (
+    portArg === undefined ||
+    rest.length > 0 ||
+    (option !== undefined && option !== "--keep-cache")
+  ) {
+    return { error: STOP_USAGE };
+  }
+  const parsed = parsePort(portArg);
+  return "error" in parsed
+    ? parsed
+    : { keepCache: option !== undefined, port: parsed.port };
 }
