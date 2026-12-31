@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { expenseSpendContext } from "@/components/ledger-transactions/expense-spend";
+import {
+  expenseSpendContext,
+  expenseSpendOf,
+} from "@/components/ledger-transactions/expense-spend";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { makeSpendTransaction } from "@/lib/ledgers/spend-outcome-tests/fixtures";
 
@@ -29,7 +32,7 @@ describe("expenseSpendContext", () => {
         postedThrough: "2026-12-23",
         scheduled: [],
       }).budgetAvailable,
-    ).toEqual({ amounts: { food: 250 }, month: "2026-12" });
+    ).toEqual({ amounts: { food: 250 }, month: "2026-12", periods: {} });
   });
 
   it("leaves the ledger out while it isn't read whole", () => {
@@ -59,4 +62,36 @@ describe("expenseSpendContext", () => {
       }).ledgerSpend?.scheduled,
     ).toEqual([later]);
   });
+});
+
+describe("expenseSpendOf — a Budget with a cadence (#1307)", () => {
+  // $64 left in the week from Monday December 21.
+  const budgetAvailable = {
+    amounts: { food: 64 },
+    month: "2026-12",
+    periods: { food: { end: "2026-12-27", start: "2026-12-21" } },
+  };
+  const spendOn = (date: string) =>
+    expenseSpendOf({
+      amount: "100",
+      budgetAvailable,
+      budgetId: "food",
+      budgets: [{ id: "food", kind: "budget", name: "Food" }],
+      date,
+    });
+
+  it("checks a spend in its current period", () => {
+    expect(spendOn("2026-12-27").outcome.budgetOver).toBe(36);
+  });
+
+  it("says when its next period starts", () => {
+    expect(spendOn("2026-12-27").budgetNextOn).toBe("2026-12-28");
+  });
+
+  it.each(["2026-12-20", "2026-12-28"])(
+    "leaves %s, outside its current period, unchecked",
+    (date) => {
+      expect(spendOn(date).outcome.budgetOver).toBe(0);
+    },
+  );
 });

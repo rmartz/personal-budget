@@ -220,6 +220,7 @@ export function EditTransactionDialog({
         amount: parseFloat(amount),
         description: description.trim() || (defaultDescription ?? ""),
         notes: notes.trim(),
+        shownAmount: initialAmount,
         ...(offersBudgets
           ? { budgetId: pickedBudgetId === "" ? null : pickedBudgetId }
           : {}),

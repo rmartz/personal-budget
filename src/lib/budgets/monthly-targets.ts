@@ -68,7 +68,8 @@ function billTarget(
 
 /**
  * A budget's monthly amount, or its steady one with a cadence, the same every
- * month whatever it holds. Undefined for one saved with neither.
+ * month whatever it holds. With a cadence, its first month and any catch-up
+ * collect more than this (#1307). Undefined for one saved with neither.
  */
 function budgetTarget({
   cadence,

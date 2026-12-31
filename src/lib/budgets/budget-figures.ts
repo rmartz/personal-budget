@@ -1,3 +1,9 @@
+import {
+  type BudgetFigures,
+  collectingCentsAfter,
+  wholePercent,
+} from "@/lib/budgets/budget-figure-parts";
+import { periodBudgetFigures } from "@/lib/budgets/period-budget-figures";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -5,61 +11,7 @@ import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
-/**
- * What a budget shows (#759): what it can spend this month, how much of that
- * it carried over (#1156), and what it is collecting for next month.
- */
-export interface BudgetFigures {
-  /** Everything spent from the budget so far. */
-  spentAmount: number;
-  /**
-   * What it can spend this month: what is left of this month's allowance,
-   * and what it carried over. Below zero once it has spent more than that.
-   */
-  availableAmount: number;
-  /**
-   * The part of what it can spend that it carried over from earlier months,
-   * never above its carryover cap (#1156): spending takes this month's
-   * allowance first. 0 when it has spent all it can.
-   */
-  carriedOverAmount: number;
-  /**
-   * What it has collected for next month, or a later one a deposit was dated
-   * ahead into: spendable from that month's 1st. What it collected for this
-   * month, catching up (#1156), is spendable now.
-   */
-  collectingAmount: number;
-  /**
-   * What it spent beyond what was available, 0 if none: next month starts
-   * at what it collects this month less this. Neutral, never a warning.
-   */
-  spentAheadAmount: number;
-  /**
-   * What next month will actually start with (#1037 UAT): what it is
-   * collecting less what it spent ahead. Below zero if it spent ahead more
-   * than it collected.
-   */
-  nextMonthAmount: number;
-  /**
-   * How much of next month's amount it has collected, as a whole percentage,
-   * 0 to 100 (#1037 UAT): what it collected against its monthly amount, or,
-   * with none, what it holds against its cap. 100 once it holds its cap,
-   * since it can't collect more then. A budget with no cap (#1082) always
-   * measures against its monthly amount.
-   */
-  fundedPercent: number;
-  /**
-   * The part of `fundedPercent` this month's spending ahead takes from next
-   * month (#1037 UAT), on the same scale, 0 if none. Only against a monthly
-   * amount: what it holds against its cap is already net of its spending.
-   */
-  spentAheadPercent: number;
-}
-
-function wholePercent(cents: number, ofCents: number): number {
-  if (ofCents <= 0) return 0;
-  return Math.max(0, Math.min(100, Math.floor((cents * 100) / ofCents)));
-}
+export type { BudgetFigures } from "@/lib/budgets/budget-figure-parts";
 
 /**
  * What each budget has spent, keyed by its id: the ledger expenses that name
@@ -94,12 +46,14 @@ export function budgetSpentAmounts(
 export function computeBudgetFigures(
   budget: Pick<
     FundedBudget,
-    "collected" | "fundedAmount" | "monthlyAmount" | "targetAmount"
+    "collected" | "fundedAmount" | "monthlyAmount" | "period" | "targetAmount"
   >,
   spentAmount: number,
   month: string,
   spentThisMonth: number,
 ): BudgetFigures {
+  if (budget.period !== undefined)
+    return periodBudgetFigures(budget, budget.period, spentAmount, month);
   // A budget with no cap (#1082) never fills: it measures against its
   // monthly amount.
   const capCents =
@@ -110,12 +64,7 @@ export function computeBudgetFigures(
     dollarsToWholeCents(budget.fundedAmount) - dollarsToWholeCents(spentAmount);
   // What it collected for a later month isn't spendable yet; what it
   // collected for this one, catching up a short month (#1156), is.
-  const collectingCents = (budget.collected ?? [])
-    .filter((collection) => collection.month > month)
-    .reduce(
-      (sum, collection) => sum + dollarsToWholeCents(collection.amount),
-      0,
-    );
+  const collectingCents = collectingCentsAfter(budget, month);
   const availableCents = heldCents - collectingCents;
   const spentAheadCents = Math.max(0, -availableCents);
   // This month's allowance, less this month's spending, is spent first; the
@@ -143,6 +92,7 @@ export function computeBudgetFigures(
     availableAmount: availableCents / 100,
     carriedOverAmount: carriedOverCents / 100,
     collectingAmount: collectingCents / 100,
+    keptAmount: 0,
     spentAheadAmount: spentAheadCents / 100,
     nextMonthAmount: (collectingCents - spentAheadCents) / 100,
     fundedPercent,
@@ -170,14 +120,14 @@ export function canSpendFromBudgetOn(
 }
 
 /**
- * What each budget can spend in `month` (`YYYY-MM`, the current month), keyed
- * by its id: its `availableAmount`, as its row shows it, from the ledger's
- * posted transactions.
+ * What each budget can spend in `month` (`YYYY-MM`, the current month), or in
+ * its current period with a cadence, keyed by its id: its `availableAmount`,
+ * as its row shows it, from the ledger's posted transactions.
  */
 export function budgetAvailableAmounts(
   budgets: readonly (Pick<
     FundedBudget,
-    "collected" | "fundedAmount" | "monthlyAmount" | "targetAmount"
+    "collected" | "fundedAmount" | "monthlyAmount" | "period" | "targetAmount"
   > & { id: string })[],
   transactions: Parameters<typeof budgetSpentAmounts>[0],
   month: string,

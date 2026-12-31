@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -74,9 +74,10 @@ August 2029 hold 87 Fridays. `schedule-tests/weekly-example.spec.ts` follows the
 ## In the ledger replay
 
 A Budget with a cadence, and every Bill, collects through the same replay as a monthly Budget
-(`computeLedgerGoalFunding`), in `src/lib/budgets/cadence-allowance.ts`:
+(`computeLedgerGoalFunding`). A Bill's rules are in `src/lib/budgets/cadence-allowance.ts`, and a
+Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
 
-- **Each month's allowance is fixed once**, the first time the replay needs it in that month,
+- **A Bill's allowance for each month is fixed once**, the first time the replay needs it in that month,
   from what the record held when the month began before any of its allowance
   (`heldBeforeAllowanceCents`). Spending during the month never changes it. Next month's, which
   deposits may collect ahead, is the second row of the same `projectFunding` call. An opening
@@ -88,7 +89,8 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
   once it has. `monthlyTargets` works out both months, Bills apart from Budgets. A Bill adds its
   allowances, projected from what it held when the month began. A Budget adds its monthly amount,
   or its steady one with a cadence, even at its carryover cap; one saved with neither is left
-  out. Deposits never move a target. Next month's keeps its value when the month turns, unless a
+  out. So the Budgets line leaves out what a Budget with a cadence collects beyond that: its
+  buffer in its first month, and its catch-up after a month that ended short. Deposits never move a target. Next month's keeps its value when the month turns, unless a
   Bill's month ended short (the next one then makes up what is missing) or its amount changed
   after a payment (#1321). Neither line shows while a record of the Ledger can't be read.
 - **What a Bill held when the month began** (`monthStartTracker`) is recorded by the replay,
@@ -101,12 +103,69 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
   A Bill whose old schedule had a payment written in the month, on or before a mid-month
   schedule change, counts as due.
 - **The cap**: a Bill's is `capCents`, plus what it has spent and what it has collected for
-  next month. A Budget with a cap takes the larger of its own and `capCents`, and one with no
-  cap (#1082) carries over all it doesn't spend. The allowance is capped the same way.
+  next month. The allowance is capped the same way. A Budget's is its own carryover cap, never
+  `capCents`.
 - **Cost**: `periodCountIn` remembers each cadence's period count per month, which the 36-month
   horizon asks for on every allowance. With six fast-cadence records over two years of
   transactions, the replay takes about 30 ms, against 13 ms for the same records as monthly
   Budgets (94 ms before the period counts were remembered).
+
+### A Budget that repeats faster than monthly
+
+A Budget repeats weekly, every 2 weeks, twice a month or monthly (#1307). A monthly one stores a
+`monthlyAmount` and no cadence, as before. A faster one stores a cadence and a `periodAmount`, and
+the replay keeps a plan for each month (`src/lib/budgets/period-plan.ts`, carried from day to day
+by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
+
+- **It collects the same whatever it spends.** Each month's collection is worked out on the 1st
+  as if the last period had spent exactly its amount. So overspending never lowers it, and
+  money left over never does either. It is S in a usual month, plus a catch-up when it is behind.
+- **It keeps a buffer** for months with more periods (5 weeks, or 3 fortnights): what it must
+  still hold after the month's last period. The buffer is never shown as money to spend.
+  The row shows what the Budget holds for later as "kept for later periods" (`keptAmount`): the
+  buffer, the month's later periods and what a move freed, less any spending ahead. That, what
+  is left and what is set aside for next month add up to what the Budget holds, unless it has
+  spent past what it keeps too.
+- **What the current period has left** (`periodFigures`) is what it holds, plus what the month
+  has still to collect, less the month's later periods and the buffer, and never more than it
+  holds. That is the period's amount, plus what earlier periods left, less its spending. Spending
+  past it is neutral and comes off the next period.
+- **A period belongs to the month it starts in,** so a week that runs past the month's end is
+  paid for by the month it began in.
+- **The carryover cap means what it does on a monthly Budget:** the most it carries over unspent.
+  The current period's amount, the month's later periods, the buffer and next month's collection
+  never count towards it (`periodHeadroomCents`). What is past the cap leaves when a period
+  starts, as a monthly Budget's does on the 1st: it first covers what the month has still to
+  collect, and the rest goes to the goals. $0 carries nothing over.
+- **A new one** asks for the current period, the month's later ones and the buffer
+  (`firstMonthNeedCents`), and its opening counts as its first month's collection.
+- **Changing how it repeats** applies from that day and leaves earlier months alone
+  (`priorSettings`). The current period starts again with its whole amount, and money the month
+  doesn't need shows as carried over. Changing only the amount changes the current period by the
+  difference. What a lower amount frees from the later periods is left to spend too, even when
+  the days move in the same save. Moving it to other days (weeks from Sunday, not Monday) keeps
+  what it had left, spent ahead included. If that starts a new period since the old one began,
+  it has that period's amount less what was spent in it, when that is more. Money the month no
+  longer needs after a move is taken off the next months' collection (`surplus`), so moving it
+  there and back adds nothing to spend. A new Budget nothing was spent from is rewritten as if
+  created that way, when that asks for no more to start with (`withRepeatRewritten`).
+- **Its anchor is a start on or before the day it is saved** (`weeksCadence`,
+  `twiceMonthlyCadence`), since no period falls before the anchor. Saving the same schedule again
+  keeps the stored anchor (`sameSchedule`), so an edit of the name restarts nothing, and neither
+  does changing it and back on one day.
+- **Every 2 weeks asks when the current 2 weeks started** and takes only today or one of the 13 days
+  before it (`twoWeekStarts`), so nothing is counted back from a later date. Edit shows the current
+  period's start, not the stored anchor. Starting a Budget on a future date is
+  [#1411](https://github.com/rmartz/personal-budget/issues/1411).
+- **Two days of the month must differ in every month** (`areDaysApart`): the 28th to the 31st are
+  all February's last day, which would collect for two periods and start one.
+- **A slower cadence is refused** in the code every save goes through (`assertBudgetRepeats`, in
+  `rewriteLedgerGoals` and `createSavingsGoal`). One already stored still reads and takes other
+  edits, and the edit form asks for its amount again.
+
+`goal-ledger-funding-tests/period-walk.spec.ts` compares the replay day by day with a plain
+period-by-period count, and `monthly-and-bills-pinned.spec.ts` pins what monthly Budgets and
+Bills replayed to before Budgets had periods.
 
 Which of a Bill's payments Reconcile holds cash for is in
 [the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills" and
@@ -146,7 +205,9 @@ save clears its estimate mark when the amount changes or once the payment has po
 on a future payment confirms nothing. An amount entered on Reconcile always clears it, at the
 same figure too (`isActualAmount`, #1375): that is how its "It was $120.00" button confirms a paid
 payment's estimate. Confirming changes only that payment, like any save at an unchanged amount: the
-Bill keeps its own amount even when that differs.
+Bill keeps its own amount even when that differs. An edit in the Ledger that leaves the amount as
+shown keeps the one stored now (`shownAmount`, #1337), so a new note can't undo an amount just
+entered on Reconcile.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only from the value the run read, and never onto a

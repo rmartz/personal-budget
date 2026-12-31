@@ -13,18 +13,16 @@ import {
 const NOW = new Date(2026, 2, 10, 12, 0);
 
 describe("budgetStartingAmount", () => {
-  const budget = { monthlyAmount: 60 };
-
   it("starts with its monthly amount when free money covers it", () => {
-    expect(budgetStartingAmount(budget, 500)).toBe(60);
+    expect(budgetStartingAmount(60, 500)).toBe(60);
   });
 
   it("starts with the free money there is when it is less", () => {
-    expect(budgetStartingAmount(budget, 40)).toBe(40);
+    expect(budgetStartingAmount(60, 40)).toBe(40);
   });
 
   it("starts at zero when the ledger is overspent", () => {
-    expect(budgetStartingAmount(budget, -25)).toBe(0);
+    expect(budgetStartingAmount(60, -25)).toBe(0);
   });
 });
 

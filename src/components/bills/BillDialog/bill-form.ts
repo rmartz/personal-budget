@@ -9,7 +9,6 @@ import {
 } from "@/components/bills/BillDialog/bill-form-schedule";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { amountFromText, textFromAmount } from "@/components/currency-input";
-import { sameSchedule } from "@/lib/bills/bill-edit";
 import {
   billCapAmount,
   defaultSetAside,
@@ -26,7 +25,7 @@ import {
 } from "@/lib/expenses/paid-from";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
-import type { Cadence } from "@/lib/schedule";
+import { type Cadence, sameSchedule } from "@/lib/schedule";
 
 /** What the dialog's fields hold. */
 export interface BillForm extends ScheduleForm {

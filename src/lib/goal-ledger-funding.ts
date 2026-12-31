@@ -1,15 +1,16 @@
 import {
   budgetHeadroomCents,
+  budgetPeriods,
   capsCarryOverOnly,
-  centsFor,
   newCollectedCents,
-  startBudgetMonth,
+  startBudgetDay,
   trimCollected,
 } from "@/lib/budgets/budget-allowance";
 import {
   budgetCollections,
   recordCollections,
 } from "@/lib/budgets/budget-collections";
+import { centsFor } from "@/lib/budgets/budget-months";
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
@@ -124,12 +125,15 @@ import { reflowToLedgerGoals } from "@/lib/goal-reflow";
  * @param transactions - The ledger's transactions, all of them.
  * @param fixed - What each opening takes, in cents by id (`fixedOpenings`).
  * @param throughMonth - The month to replay through (`ledgerEventDays`).
+ * @param throughDay - The day to replay through, for what each budget with a
+ *   cadence has left in that day's period; the last event day without it.
  */
 export function computeLedgerGoalFunding(
   goals: BudgetLedgerSavingsGoal[],
   transactions: BudgetLedgerTransaction[],
   fixed = fixedOpenings(goals, transactions, computeLedgerGoalFunding),
   throughMonth?: string,
+  throughDay?: CalendarDay,
 ): LedgerGoalFunding {
   const funded = new Map(goals.map((goal) => [goal.id, 0]));
   const spent = new Map(goals.map((goal) => [goal.id, 0]));
@@ -297,9 +301,10 @@ export function computeLedgerGoalFunding(
     (goalId, month) => centsFor(collected.forMonth, goalId, month),
     throughMonth,
   );
-  for (const day of ledgerEventDays(goals, transactions, throughMonth)) {
+  const days = ledgerEventDays(goals, transactions, throughMonth, throughDay);
+  for (const day of days) {
     rate.startDay();
-    startBudgetMonth(collected, goals, day.date, balances);
+    startBudgetDay(collected, goals, day.date, balances);
     monthStart.startDay(day.date);
     // The goals created later than part `part` of the day take no share of it.
     const notYetCreated = (part: number) => day.timedCreations.slice(part);
@@ -384,5 +389,6 @@ export function computeLedgerGoalFunding(
     collected,
     heldAtMonthStart: monthStart.finish(),
     opened: openings.opened,
+    periods: budgetPeriods(collected, balances, days, throughDay),
   });
 }

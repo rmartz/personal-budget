@@ -6,6 +6,7 @@ import { BudgetDialog } from "@/components/budgets/BudgetDialog";
 import { BudgetDeleteDialog } from "@/components/budgets/BudgetListItem/BudgetDeleteDialog";
 import { BUDGET_LIST_ITEM_COPY as COPY } from "@/components/budgets/BudgetListItem/BudgetListItem.copy";
 import { BudgetRowAmounts } from "@/components/budgets/BudgetListItem/BudgetRowAmounts";
+import { BudgetRowAvailable } from "@/components/budgets/BudgetListItem/BudgetRowAvailable";
 import { BudgetRowProgress } from "@/components/budgets/BudgetListItem/BudgetRowProgress";
 import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import {
@@ -30,7 +31,6 @@ import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 import { Button } from "@/components/ui/button";
 import { computeBudgetFigures } from "@/lib/budgets/budget-figures";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
-import { formatCurrency } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { BudgetInput } from "@/services/budgets";
 
@@ -65,8 +65,8 @@ export interface BudgetListItemViewProps {
 
 /**
  * A budget's row in a ledger's list of budgets and goals (#759): what it can
- * spend this month and how much of that it carried over, what it is
- * collecting for next month, and its monthly amount and carryover cap,
+ * spend this month, or this period (#1307), and how much of that it carried
+ * over, what it is collecting for next month, and its amount and carryover cap,
  * never a warning. It shares the goal rows' columns and ⋯ menu, and is
  * listed ahead of them, reordered only among the budgets (#1064). On a
  * touch screen a left swipe reveals Edit and Delete, and in a narrow card
@@ -96,7 +96,6 @@ export function BudgetListItemView({
     month,
     spentThisMonthAmount,
   );
-  const carriedOver = formatCurrency(figures.carriedOverAmount);
 
   return (
     <SwipeRevealRow
@@ -144,16 +143,7 @@ export function BudgetListItemView({
         </div>
       </td>
       <td className={cn(GOALS_CELL, "text-right text-sm")}>
-        <div className="flex flex-col items-end gap-1">
-          <span>{formatCurrency(figures.availableAmount)}</span>
-          {/* The part it carried over, which its carryover cap limits
-              (#1156). */}
-          {figures.carriedOverAmount > 0 && (
-            <span className="text-xs text-muted-foreground">
-              {COPY.carriedOverLabel({ amount: carriedOver })}
-            </span>
-          )}
-        </div>
+        <BudgetRowAvailable budget={budget} figures={figures} />
       </td>
       <td className={GOALS_WIDE_ONLY_CELL}>
         <BudgetRowProgress budget={budget} figures={figures} />
@@ -187,13 +177,7 @@ export function BudgetListItemView({
           <BudgetDialog
             open={editDialogOpen}
             onOpenChange={onEditDialogOpenChange}
-            budget={{
-              monthlyAmount: budget.monthlyAmount,
-              name: budget.name,
-              ...(budget.targetAmount !== undefined
-                ? { targetAmount: budget.targetAmount }
-                : {}),
-            }}
+            budget={budget}
             onSubmit={(data) => onEdit(budget.id, data)}
             ledger={ledger}
           />

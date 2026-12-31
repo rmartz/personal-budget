@@ -125,3 +125,40 @@ export const Bills: Story = {
     tab: "bills",
   },
 };
+
+const twoWeekBudget = {
+  ...mockBudget,
+  cadence: { anchorOn: "2100-01-01", every: 2, unit: "week" as const },
+  collected: [{ amount: 12345.67, month: "2100-01" }],
+  fundedAmount: 24691.34,
+  monthlyAmount: undefined,
+  period: {
+    availableAmount: 12345.67,
+    carriedOverAmount: 10345.67,
+    end: "2100-01-28",
+    nextMonthTarget: 26845.67,
+    start: "2100-01-15",
+  },
+  periodAmount: 12345.67,
+  targetAmount: 12345.67,
+};
+
+/** The same for Budgets that repeat faster, whose notes are longer (#1307). */
+export const FasterBudgets: Story = {
+  ...BudgetsAndGoals,
+  args: {
+    ...BudgetsAndGoals.args,
+    budgets: [
+      twoWeekBudget,
+      {
+        ...twoWeekBudget,
+        id: "budget-ahead",
+        period: {
+          ...twoWeekBudget.period,
+          availableAmount: -2345.67,
+          carriedOverAmount: 0,
+        },
+      },
+    ],
+  },
+};

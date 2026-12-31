@@ -1,5 +1,6 @@
 import { GoalFieldWarning } from "@/components/savings-goals/GoalFieldWarning";
 import { SPEND_OUTCOME_NOTE_COPY as COPY } from "@/components/spend-outcome/SpendOutcomeNote/SpendOutcomeNote.copy";
+import { type CalendarDay, formatCalendarDayNoYear } from "@/lib/dates";
 import { formatCurrency } from "@/lib/formatters";
 import type { SpendOutcome } from "@/lib/ledgers/spend-outcome";
 
@@ -9,6 +10,11 @@ export interface SpendOutcomeNoteProps {
   outcome: SpendOutcome;
   /** The Budget it is spent from, which `outcome.budgetOver` is about. */
   budgetName?: string;
+  /**
+   * The day that Budget's next period starts, when it repeats faster than
+   * monthly (#1307): spending over comes out of that one.
+   */
+  budgetNextOn?: CalendarDay;
 }
 
 /**
@@ -22,15 +28,22 @@ export function SpendOutcomeNote({
   id,
   outcome,
   budgetName,
+  budgetNextOn,
 }: SpendOutcomeNoteProps) {
   return (
     <div id={id} className="flex flex-col gap-1">
       {outcome.budgetOver > 0 && budgetName !== undefined && (
         <p role="status" className="text-xs text-muted-foreground">
-          {COPY.budgetOver({
-            amount: formatCurrency(outcome.budgetOver),
-            budget: budgetName,
-          })}
+          {budgetNextOn === undefined
+            ? COPY.budgetOver({
+                amount: formatCurrency(outcome.budgetOver),
+                budget: budgetName,
+              })
+            : COPY.budgetOverPeriod({
+                amount: formatCurrency(outcome.budgetOver),
+                budget: budgetName,
+                day: formatCalendarDayNoYear(budgetNextOn),
+              })}
         </p>
       )}
       {outcome.belowZero > 0 ? (

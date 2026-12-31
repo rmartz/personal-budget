@@ -5,7 +5,7 @@ import {
 } from "@/components/ledger-transactions/GoalPickerField";
 import { budgetAvailableAmounts } from "@/lib/budgets/budget-figures";
 import type { CalendarDay } from "@/lib/calendar-day";
-import { calendarDayMonth } from "@/lib/dates";
+import { calendarDayMonth, dayAfter } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
   type BudgetLedgerSavingsGoal,
@@ -18,6 +18,7 @@ import {
   type SpendOutcome,
   spendOutcome,
 } from "@/lib/ledgers/spend-outcome";
+import type { SchedulePeriod } from "@/lib/schedule";
 
 /** What New Expense and the edit form check a spend against (#1217, #1250). */
 export interface ExpenseSpendContext {
@@ -29,9 +30,13 @@ export interface ExpenseSpendContext {
   /**
    * What each budget has available in `month` (`YYYY-MM`, the current one),
    * keyed by its id, so the form says when a spend in that month takes one
-   * over.
+   * over. One in `periods` has it for its current period instead (#1307).
    */
-  budgetAvailable?: { amounts: Record<string, number>; month: string };
+  budgetAvailable?: {
+    amounts: Record<string, number>;
+    month: string;
+    periods?: Record<string, SchedulePeriod>;
+  };
 }
 
 export interface ExpenseSpendContextInput {
@@ -64,6 +69,13 @@ export function expenseSpendContext({
     budgetAvailable: {
       amounts: budgetAvailableAmounts(budgets, posted, month),
       month,
+      periods: Object.fromEntries(
+        budgets.flatMap(({ id, period }) =>
+          period === undefined
+            ? []
+            : [[id, { end: period.end, start: period.start }]],
+        ),
+      ),
     },
     ledgerSpend:
       ledger === undefined ? undefined : { ledger, posted, scheduled },
@@ -122,13 +134,36 @@ export interface ExpenseSpend {
   pickedBudgetId: string;
   /** The Budget `outcome.budgetOver` is about. */
   budgetName?: string;
+  /**
+   * The day its next period starts, which spending over comes out of (#1307);
+   * undefined on a monthly Budget, whose next month it comes out of.
+   */
+  budgetNextOn?: CalendarDay;
+}
+
+/** What a Budget has available for a spend on `date`, if that is known. */
+function availableOn(
+  budgetId: string,
+  date: CalendarDay,
+  {
+    amounts,
+    month,
+    periods,
+  }: NonNullable<ExpenseSpendContext["budgetAvailable"]>,
+): number | undefined {
+  const period = periods?.[budgetId];
+  const isCurrent =
+    period === undefined
+      ? calendarDayMonth(date) === month
+      : date >= period.start && date <= period.end;
+  return isCurrent ? amounts[budgetId] : undefined;
 }
 
 /**
  * What a spend does past what the Ledger and its Budget hold, as both
  * expense forms say it. A budget deleted while the form was open counts as
- * None, and only a spend in the month the budget figures are for is checked
- * against them.
+ * None, and only a spend in the month or period the budget figures are for is
+ * checked against them.
  */
 export function expenseSpendOf({
   budgets,
@@ -146,12 +181,17 @@ export function expenseSpendOf({
   const outcome = spendOutcome({
     amount: parseFloat(amount),
     budgetAvailable:
-      pickedBudget === undefined ||
-      calendarDayMonth(date) !== budgetAvailable?.month
+      pickedBudget === undefined || budgetAvailable === undefined
         ? undefined
-        : budgetAvailable.amounts[pickedBudget.id],
+        : availableOn(pickedBudget.id, date, budgetAvailable),
     date,
     ledger: ledgerSpend,
   });
-  return { budgetName: pickedBudget?.name, outcome, pickedBudgetId };
+  const period = budgetAvailable?.periods?.[pickedBudgetId];
+  return {
+    budgetName: pickedBudget?.name,
+    ...(period !== undefined ? { budgetNextOn: dayAfter(period.end) } : {}),
+    outcome,
+    pickedBudgetId,
+  };
 }

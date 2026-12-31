@@ -1,7 +1,14 @@
-import { calendarDayOf, formatIsoTimestamp } from "@/lib/dates";
+import type { BudgetAmount } from "@/lib/budgets/budget-repeat";
+import { firstMonthNeedCents } from "@/lib/budgets/period-plan";
+import {
+  type CalendarDay,
+  calendarDayOf,
+  formatIsoTimestamp,
+} from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 // Far more than any ledger holds, so the probe takes all the free money.
 const PROBE_AMOUNT = 1_000_000_000;
@@ -43,13 +50,24 @@ export function budgetOpeningFreeMoney(
 }
 
 /**
- * What a new budget will start with (#1068): its first month's allowance,
- * which its carryover cap doesn't limit (#1156), at most the ledger's free
- * money, never below zero.
+ * What a budget created on `day` asks for to start with (#1068): its first
+ * month's allowance, or with a cadence (#1307) what the rest of the month
+ * needs (`firstMonthNeedCents`). Its carryover cap doesn't limit it (#1156).
  */
-export function budgetStartingAmount(
-  budget: { monthlyAmount: number },
-  freeMoney: number,
+export function budgetOpeningCost(
+  { cadence, monthlyAmount, periodAmount }: BudgetAmount,
+  day: CalendarDay,
 ): number {
-  return Math.max(0, Math.min(budget.monthlyAmount, freeMoney));
+  return cadence === undefined
+    ? monthlyAmount
+    : firstMonthNeedCents(cadence, dollarsToWholeCents(periodAmount), day) /
+        100;
+}
+
+/**
+ * What a new budget that asks for `asked` will start with: at most the
+ * ledger's free money, never below zero.
+ */
+export function budgetStartingAmount(asked: number, freeMoney: number): number {
+  return Math.max(0, Math.min(asked, freeMoney));
 }
