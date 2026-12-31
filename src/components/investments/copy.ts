@@ -3,6 +3,8 @@ export const INVESTMENTS_VIEW_COPY = {
   loadFailed: "Couldn't load your investment figures. Refresh to try again.",
   recordTradesButton: "Record trades",
   refreshFailed: "Couldn't refresh your figures. Reload the page to try again.",
+  scheduledDeposits: ({ amount }: { amount: string }) =>
+    `${amount} is scheduled for your Ledgers. It counts once you enter balances on or after the deposit dates.`,
   tagline:
     "What to buy or sell this month, from your Ledgers and your Posture.",
   title: "Investments",
@@ -70,6 +72,8 @@ export const TRADE_EXPLANATION_COPY = {
   cashLeft: (amount: string) =>
     `Once everything you need is set aside, you have ${amount} of cash left over.`,
   cashShort: (amount: string) => `You're ${amount} short of cash.`,
+  leadScheduled: ({ amount }: { amount: string }) =>
+    `${amount} of any gain is scheduled for your Ledgers so it isn't sold.`,
   ledgersBuy: (amount: string) =>
     `Altogether, your ledgers ask to buy ${amount} this month.`,
   ledgersNone: "Altogether, your ledgers ask for no buys or sells this month.",
@@ -81,11 +85,13 @@ export const TRADE_EXPLANATION_COPY = {
     `Before this month's trades, your investments were ${amount} behind your ledgers' invested balances.`,
   marginEven:
     "Before this month's trades, your investments matched your ledgers' invested balances.",
-  noLedgers: "No money had gone into your Ledgers by the end of the month.",
+  noLedgers: "No money in your Ledgers counted toward this month.",
   notAheadAfterLedgers:
     "Counting this month's ledger buys and sells, your investments aren't ahead.",
   notAheadBeforeInvesting:
     "Counting this month's ledger buys and sells, but not what you've already invested, your investments aren't ahead.",
+  notInvested: ({ amount }: { amount: string }) =>
+    `${amount} of your cash is Ledger money not invested.`,
   outcome: {
     buy: (amount: string) => `buy ${amount}`,
     hold: "there is nothing to buy or sell",
@@ -120,6 +126,10 @@ export const TRADE_EXPLANATION_COPY = {
         `Conservative trades what your Ledgers ask and sells any gain, so ${outcome}.`,
     },
   },
+  saleAlreadyInCash: ({ amount }: { amount: string }) =>
+    `${amount} of what your Ledgers ask to sell is already in cash.`,
+  scheduledDeposits: ({ amount }: { amount: string }) =>
+    `${amount} is scheduled for your Ledgers.`,
 } as const;
 
 export const TARGET_ALLOCATION_COPY = {

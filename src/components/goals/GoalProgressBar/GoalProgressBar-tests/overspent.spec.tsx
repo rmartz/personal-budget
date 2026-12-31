@@ -66,7 +66,7 @@ describe("GoalProgressBar — overspent", () => {
     expect(screen.getByRole("progressbar").style.width).toBe("100%");
   });
 
-  it("draws funding past the target in blue, with no red", () => {
+  it("draws funding past the target in blue, with no amber", () => {
     renderBar(overspent);
     expect(screen.queryByTestId("bar-overspent")).toBeNull();
   });

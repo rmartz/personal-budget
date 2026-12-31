@@ -29,6 +29,10 @@ import {
 } from "@/lib/reconciliation/recorded-trade-cash";
 import { distributeInvestmentSale } from "@/lib/reconciliation/sale-distribution";
 import {
+  scheduledAfterBuys,
+  unallocatedAfterDeposits,
+} from "@/lib/reconciliation/scheduled-deposits";
+import {
   calculateLongTermMinimum,
   calculateTierTargets,
 } from "@/lib/reconciliation/tier-targets";
@@ -49,6 +53,8 @@ function sumTier(
 }
 
 /**
+ * What every change here must keep is in `docs/reconcile.md`.
+ *
  * Runs a month's reconciliation from the entered balances and the Bills'
  * payments. Every Bill payment of the month (`countedBills`, #1291) counts in
  * Everyday's target while it is held (`heldPayments`), and the ledgers'
@@ -217,6 +223,15 @@ export function calculateReconciliation(
     });
   };
 
+  const scheduled = scheduledAfterBuys({
+    alreadyInvestedThisMonth,
+    holdingsTotal,
+    ledgerInvested: ledgerInvestedTotal + grossInvestmentTarget,
+    ledgerTarget: grossInvestmentTarget,
+    scheduledDeposits: inputs.scheduledDeposits,
+    scheduledToInvest: inputs.scheduledToInvest,
+  });
+
   const before = targetsWith(cashAfterRecorded);
   const trade = recommendTrade({
     alreadyInvestedThisMonth,
@@ -228,6 +243,7 @@ export function calculateReconciliation(
     ledgerTarget: inputs.ledgers.length > 0 ? grossInvestmentTarget : undefined,
     margin: investmentMargin,
     posture: inputs.posture,
+    ...scheduled,
     ...(inputs.soldThisMonth !== undefined && {
       soldThisMonth: inputs.soldThisMonth,
     }),
@@ -319,6 +335,11 @@ export function calculateReconciliation(
         recordedHoldingTrades: enteredHoldings.recorded,
       }),
       ...(recordedSettlements.length > 0 && { recordedSettlements }),
+      ...unallocatedAfterDeposits({
+        notInvested: trade.notInvested,
+        outsideLedgers: tierTargets.longTerm - longTermMinimum,
+        scheduledDeposits: scheduled.scheduledDeposits,
+      }),
       tierTargets,
       tierTransfers: calculateTierTransfers({
         currentBalances: cashBalances,
@@ -327,7 +348,6 @@ export function calculateReconciliation(
         targets: plannedTargets,
       }),
       trade,
-      unallocatedCash: tierTargets.longTerm - longTermMinimum,
     },
   };
 }

@@ -3,6 +3,7 @@
 import { useId } from "react";
 
 import { monthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
+import { BillAdvancedFields } from "@/components/bills/BillDialog/BillAdvancedFields";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
 import { BillDialogFooter } from "@/components/bills/BillDialog/BillDialogFooter";
 import {
@@ -11,14 +12,13 @@ import {
 } from "@/components/bills/BillDialog/BillLedgerField";
 import { BillNameAmountFields } from "@/components/bills/BillDialog/BillNameAmountFields";
 import {
-  BillScheduleFields,
+  BillNextDueField,
   nextDueFieldId,
-} from "@/components/bills/BillDialog/BillScheduleFields";
+} from "@/components/bills/BillDialog/BillNextDueField";
+import { BillScheduleFields } from "@/components/bills/BillDialog/BillScheduleFields";
 import { useBillForm } from "@/components/bills/BillDialog/use-bill-form";
 import { fundingText } from "@/components/bills/funding-text";
-import { ExpensePaidFromField } from "@/components/expenses/ExpensePaidFromField";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
-import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import type { BillInput, NewBillInput } from "@/lib/bills/bill-input";
 import type { ProjectedFrom } from "@/lib/bills/edit-projection";
+import { isCalendarDay } from "@/lib/dates";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -102,6 +103,22 @@ export function BillDialog({
     projectedFrom,
   });
 
+  // Most Bills are monthly, and leave it alone (#1349).
+  const isMonthly = form.repeat === "month";
+  const monthEndDay = monthEndDueDay(form);
+  const nextDueField = (
+    <BillNextDueField
+      idPrefix={baseId}
+      firstDue={form.firstDue}
+      defaultFirstDue={defaultDue}
+      monthEndDay={monthEndDay}
+      error={errors.firstDue}
+      onFirstDueChange={(firstDue) => {
+        update({ firstDue });
+      }}
+    />
+  );
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent>
@@ -157,37 +174,30 @@ export function BillDialog({
             idPrefix={baseId}
             repeat={form.repeat}
             firstDue={form.firstDue}
-            defaultFirstDue={defaultDue}
-            monthEndDay={monthEndDueDay(form)}
             secondDay={form.secondDay}
-            firstDueError={errors.firstDue}
             secondDayError={errors.secondDay}
             onRepeatChange={(repeat) => {
               update({ repeat });
             }}
-            onFirstDueChange={(firstDue) => {
-              update({ firstDue });
-            }}
             onSecondDayChange={(secondDay) => {
               update({ secondDay });
             }}
-          />
-          {!isEdit && (
-            <GoalFormField
-              id={`${baseId}-set-aside`}
-              label={COPY.setAsideLabel}
-              optional
-              currency
-              emptyIsZero
-              value={setAside}
-              error={errors.setAside}
-              onValueChange={(text) => {
-                touchSetAside();
-                update({ setAside: text });
-              }}
-            />
-          )}
-          <ExpensePaidFromField
+          >
+            {!isMonthly && nextDueField}
+          </BillScheduleFields>
+          <BillAdvancedFields
+            idPrefix={baseId}
+            nextDueField={isMonthly ? nextDueField : undefined}
+            nextDue={isCalendarDay(form.firstDue) ? form.firstDue : defaultDue}
+            nextDueError={errors.firstDue}
+            monthEndDay={monthEndDay}
+            hasSetAside={!isEdit}
+            setAside={setAside}
+            setAsideError={errors.setAside}
+            onSetAsideChange={(text) => {
+              touchSetAside();
+              update({ setAside: text });
+            }}
             accounts={accounts}
             cards={cards}
             paidFrom={form.paidFrom}

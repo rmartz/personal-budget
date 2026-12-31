@@ -113,6 +113,8 @@ beforeEach(() => {
         }),
       ),
       ledgers: [],
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
     }),
   );
 });
@@ -209,6 +211,8 @@ describe("A paid payment at its Bill's estimate (#1375)", () => {
           }),
         ],
         ledgers: [],
+        scheduledDeposits: 0,
+        scheduledToInvest: 0,
       }),
     );
     vi.mocked(updatePaymentAmount).mockImplementation(() => {

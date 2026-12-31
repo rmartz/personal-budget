@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   defaultSetAside,
   fundingHint,
+  monthlyCost,
   settledFrom,
 } from "@/lib/bills/bill-funding";
 import type { Cadence, FundingMonth } from "@/lib/schedule";
@@ -51,9 +52,10 @@ describe("fundingHint (#1291, section 4a)", () => {
     });
   });
 
-  it("collects about $130 a month for $60 every two weeks", () => {
-    const hint = fundingHint(twoWeeks, 60, 0, "2027-01");
-    expect(Math.round(hint?.amount ?? 0)).toBe(130);
+  it("collects $130.45 a month for $60 every two weeks", () => {
+    expect(fundingHint(twoWeeks, 60, 0, "2027-01")).toEqual({
+      amount: 130.45,
+    });
   });
 
   // $600 every 6 months due in June, $200 set aside in December: $100 a
@@ -64,22 +66,22 @@ describe("fundingHint (#1291, section 4a)", () => {
   });
 
   // $60 every 2 weeks from Jan 5, in December: $130, $115, $120, $120,
-  // then $130 for good.
+  // then $130.45 for good.
   it("names no change that doesn't last", () => {
     const jan5: Cadence = { anchorOn: "2027-01-05", every: 2, unit: "week" };
     expect(fundingHint(jan5, 60, 0, "2026-12")).toEqual({
-      amount: expect.closeTo(130, 0) as number,
+      amount: 130.45,
     });
   });
 });
 
 describe("fundingHint over months at another amount (#1291)", () => {
   // Section 4a's $100 weekly Bill from Jan 1, held $0: $500 in January,
-  // $436 to December, then $435.
+  // about $436.37 to December, then at most $435.14.
   it("names no month as until when only this month is at its amount", () => {
     const weekly: Cadence = { anchorOn: "2027-01-01", every: 1, unit: "week" };
     expect(fundingHint(weekly, 100, 0, "2027-01")).toEqual({
-      amount: expect.closeTo(435, 0) as number,
+      amount: 435.14,
     });
   });
 
@@ -88,6 +90,44 @@ describe("fundingHint over months at another amount (#1291)", () => {
   it("names the lasting amount alone", () => {
     expect(fundingHint(halfYear, 600, 550, "2027-01")).toEqual({
       amount: 100,
+    });
+  });
+});
+
+describe("fundingHint where the steady amount drifts by cents (#1349)", () => {
+  // $24.99 a year due in March, held $0 in January: $8.33 to March, then
+  // $2.09 a month, but $2.00 in the month of each payment.
+  it("still names the end of a catch-up", () => {
+    const yearly: Cadence = {
+      anchorOn: "2027-03-03",
+      every: 12,
+      unit: "month",
+    };
+    expect(fundingHint(yearly, 24.99, 0, "2027-01")).toEqual({
+      amount: 8.33,
+      thenAmount: 2.09,
+      untilMonth: "2027-03",
+    });
+  });
+
+  // $100 every 5 weeks: at most $88.10 for six months, then at most $87.50.
+  it("gives one amount, the higher, for a later one under $1 less", () => {
+    const fiveWeeks: Cadence = {
+      anchorOn: "2027-01-05",
+      every: 5,
+      unit: "week",
+    };
+    expect(fundingHint(fiveWeeks, 100, 71.43, "2027-01")).toEqual({
+      amount: 88.1,
+    });
+  });
+
+  // $100 a week with its default set aside: $434.82 in 2027, then $435.05.
+  it("gives an on-track weekly Bill one amount, the higher", () => {
+    const weekly: Cadence = { anchorOn: "2027-01-01", every: 1, unit: "week" };
+    const held = defaultSetAside(weekly, 100, "2027-01", 1000);
+    expect(fundingHint(weekly, 100, held, "2027-01")).toEqual({
+      amount: 435.05,
     });
   });
 });
@@ -110,11 +150,36 @@ describe("settledFrom (#1291)", () => {
     expect(settledFrom(months([43637], 43636, 12))).toBe(0);
   });
 
+  it("names no change of under a dollar", () => {
+    expect(settledFrom(months([10099], 10000, 12))).toBe(0);
+  });
+
+  it("names a change of a dollar", () => {
+    expect(settledFrom(months([10100], 10000, 12))).toBe(1);
+  });
+
   it("is where the lasting amount starts", () => {
     expect(settledFrom(months([16000, 16000], 10000, 12))).toBe(2);
   });
 
   it("is -1 when the last amount doesn't hold for a year", () => {
     expect(settledFrom(months([16000], 10000, 11))).toBe(-1);
+  });
+});
+
+describe("monthlyCost (#1349)", () => {
+  const anchorOn = "2027-03-03";
+  it.each([
+    ["monthly", { anchorOn, every: 1, unit: "month" }, 600],
+    ["every 6 months", { anchorOn, every: 6, unit: "month" }, 100],
+    ["yearly", { anchorOn, every: 12, unit: "month" }, 50],
+    [
+      "twice a month",
+      { anchorOn, every: 1, secondDay: 18, unit: "twiceMonthly" },
+      1200,
+    ],
+    ["every 2 weeks", { anchorOn, every: 2, unit: "week" }, 1304.44],
+  ] as const)("spreads a $600 payment %s", (_name, cadence, cost) => {
+    expect(monthlyCost(cadence, 600)).toBe(cost);
   });
 });

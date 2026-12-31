@@ -139,6 +139,8 @@ beforeEach(() => {
   vi.mocked(getLedgerMonthFigures).mockResolvedValue({
     billPayments: [rent],
     ledgers: [],
+    scheduledDeposits: 0,
+    scheduledToInvest: 0,
   });
 });
 
@@ -247,6 +249,8 @@ describe("Rent marked Paid after the balance was entered (#1384)", () => {
           monthlyInvestmentTarget: 0,
         },
       ],
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
     });
   });
 

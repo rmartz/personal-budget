@@ -205,3 +205,57 @@ describe("deriveLiveMonth — paid Bills (#1352)", () => {
     },
   );
 });
+
+describe("deriveLiveMonth — deposits scheduled for Ledgers (#1359)", () => {
+  const novemberEnteredOn = (enteredOn: string) => ({
+    budgetLedgerTransactions: {
+      everyday: {
+        opening: {
+          amount: 1000,
+          createdAt: "2026-10-01T12:00:00.000Z",
+          date: "2026-10-01",
+          description: "Opening",
+          order: "V",
+          type: "deposit",
+        },
+        pay: {
+          amount: 600,
+          createdAt: "2026-10-01T12:00:00.000Z",
+          date: "2026-11-10",
+          description: "Pay",
+          order: "V",
+          type: "deposit",
+        },
+      },
+    },
+    reconciliationAccounts: {
+      savings: { name: "Thrifty Savings", tier: "long-term" },
+    },
+    reconciliations: {
+      [NOVEMBER]: {
+        accountBalances: { savings: 2000 },
+        accountBalancesEnteredOn: { savings: enteredOn },
+      },
+    },
+  });
+
+  it("keeps a posted deposit dated after the stored balances scheduled", async () => {
+    useUser(novemberEnteredOn("2026-11-01"));
+    const { ledgerFigures, outcome, scheduledDeposits } =
+      await deriveNovember();
+    expect(scheduledDeposits).toBe(600);
+    expect(ledgerFigures.map((f) => f.cashBalance)).toEqual([1000]);
+    expect(outcome.result).toMatchObject({
+      scheduledDeposits: { amount: 600, notCovered: 0 },
+      unallocatedCash: 400,
+    });
+  });
+
+  it("counts it once the stored balances are newer", async () => {
+    useUser(novemberEnteredOn("2026-11-12"));
+    const { ledgerFigures, outcome } = await deriveNovember();
+    expect(ledgerFigures.map((f) => f.cashBalance)).toEqual([1600]);
+    expect(outcome.result?.scheduledDeposits).toBeUndefined();
+    expect(outcome.result?.unallocatedCash).toBe(400);
+  });
+});

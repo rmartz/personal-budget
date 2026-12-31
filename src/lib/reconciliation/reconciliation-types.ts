@@ -15,7 +15,6 @@ import type { AllocationResult } from "@/lib/reconciliation/allocation-distribut
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import type { DataCompletenessResult } from "@/lib/reconciliation/data-completeness";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
-import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
 import type {
   RecordedHoldingTrade,
   RecordedTradeCash,
@@ -25,6 +24,7 @@ import type {
   TierCurrentBalances,
   TierTransfer,
 } from "@/lib/reconciliation/tier-transfers";
+import type { TradeBreakdown } from "@/lib/reconciliation/trade-breakdown";
 import type { AccountTrade } from "@/lib/reconciliation/trade-settlements";
 
 /** One ledger's figures for the month, balances as of the month's end. */
@@ -99,10 +99,28 @@ export interface ReconciliationInputs {
   /** The month's recorded trades, as their cash moves. Absent counts as none. */
   recordedTradesThisMonth?: RecordedTradeCash[];
   /**
+   * What is still scheduled for the Ledgers through the month's end, which
+   * `ledgers` don't count yet (`ledgerCounts`, #1359). It lowers a buy
+   * and the unallocated cash. Absent counts as none.
+   */
+  scheduledDeposits?: number;
+  /**
+   * The part of `scheduledDeposits` that is to invest. A Conservative sale
+   * leaves that much of the lead.
+   */
+  scheduledToInvest?: number;
+  /**
    * What the month's recorded trades sold, in all (#1210). Absent counts as
    * the net sale in `alreadyInvestedThisMonth`, if any.
    */
   soldThisMonth?: number;
+}
+
+/** Deposits still scheduled for the Ledgers, against the cash there is. */
+export interface ScheduledDeposits {
+  amount: number;
+  /** The part of `amount` the accounts' cash doesn't cover, 0 when it covers all. */
+  notCovered: number;
 }
 
 export interface ReconciliationResult {
@@ -177,6 +195,12 @@ export interface ReconciliationResult {
    * sale (−) added to it. Absent when none.
    */
   recordedSettlements?: AccountTrade[];
+  /**
+   * What is scheduled for the Ledgers through the month's end (#1359), taken
+   * off `unallocatedCash`, and the part of it (`notCovered`) the accounts'
+   * cash doesn't cover. Absent when nothing is, and from months closed before it.
+   */
+  scheduledDeposits?: ScheduledDeposits;
   /** Each tier's full target, before any cash gap lowers it. */
   tierTargets: TierTargets;
   /**
@@ -200,7 +224,11 @@ export interface ReconciliationResult {
    * trade settles through `tradeAccountId`.
    */
   tradeSettlements?: AccountTrade[];
-  /** Long-term cash beyond its floats and ledger cash; zero when there is a gap. */
+  /**
+   * Long-term cash beyond its floats, ledger cash, what is scheduled for the
+   * Ledgers (`scheduledDeposits`) and their money not invested
+   * (`trade.notInvested`, #1368); zero when there is a gap.
+   */
   unallocatedCash: number;
 }
 

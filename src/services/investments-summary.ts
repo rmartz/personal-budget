@@ -17,7 +17,20 @@ export async function getInvestmentsSummary(
   if (!response.ok) {
     throw new Error(`Investments request failed: ${String(response.status)}`);
   }
-  const { accounts, holdingSnapshot, ledgerFigures, posture, summary } =
-    (await response.json()) as InvestmentsSummaryData;
-  return { accounts, holdingSnapshot, ledgerFigures, posture, summary };
+  const {
+    accounts,
+    holdingSnapshot,
+    ledgerFigures,
+    posture,
+    scheduledDeposits,
+    summary,
+  } = (await response.json()) as InvestmentsSummaryData;
+  return {
+    accounts,
+    holdingSnapshot,
+    ledgerFigures,
+    posture,
+    scheduledDeposits,
+    summary,
+  };
 }

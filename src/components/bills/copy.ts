@@ -1,3 +1,9 @@
+/** What a Bill costs a month (`costText`). */
+export const BILL_COST_COPY = {
+  averages: ({ amount }: { amount: string }) => `Avg. ${amount} a month`,
+} as const;
+
+/** What a Bill collects a month (`fundingText`). */
 export const BILL_FUNDING_COPY = {
   aboutMonthly: ({ amount }: { amount: string }) => `About ${amount} a month`,
   aboutMonthlyUntil: ({
@@ -16,6 +22,6 @@ export const BILL_PAID_FROM_COPY = {
   account: ({ account }: { account: string }) => `Paid from ${account}`,
   card: ({ card }: { card: string }) => `Charged to ${card}`,
   /** A Bill that names no account is paid from the Primary (#1212). */
-  primary: "Paid from your Primary account",
+  primary: "Paid from Primary account",
   unknownCard: "Charged to a card",
 } as const;

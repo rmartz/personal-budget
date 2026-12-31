@@ -10,12 +10,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LEDGER_GOALS_SUMMARY_COPY } from "@/components/ledger-detail/copy";
 import type { LedgerTab } from "@/components/ledger-detail/ledger-tab";
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
+import { MONTHLY_TARGET_LINE_COPY } from "@/components/ledger-detail/MonthlyTargetLine/MonthlyTargetLine.copy";
 import {
   SAVINGS_GOAL_LIST_COPY,
   type SavingsGoalListBills,
 } from "@/components/savings-goals";
 import { buttonVariants } from "@/components/ui/button";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
+import type { MonthlyTargets } from "@/lib/budgets/monthly-targets";
 import type {
   FundedBudget,
   FundedGoal,
@@ -53,6 +55,7 @@ function renderSummary(
   openGoals: FundedGoal[],
   state: {
     budgets?: FundedBudget[];
+    monthlyTargets?: MonthlyTargets;
     facts?: SavingsGoalListBills["facts"];
     hideList?: boolean;
     isLoading?: boolean;
@@ -62,7 +65,13 @@ function renderSummary(
     tab?: LedgerTab;
   } = {},
 ) {
-  const { budgets, facts = new Map(), onAddBudget = vi.fn(), ...rest } = state;
+  const {
+    budgets,
+    monthlyTargets,
+    facts = new Map(),
+    onAddBudget = vi.fn(),
+    ...rest
+  } = state;
   const element = (goals: FundedGoal[]) => (
     <LedgerGoalsSummary
       {...rest}
@@ -78,6 +87,7 @@ function renderSummary(
                 hintMonth: "2027-01",
                 onEdit: vi.fn(),
               },
+              monthlyTargets,
               items: budgets,
               spent: {},
               spentThisMonth: {},
@@ -105,6 +115,39 @@ function shownGoalNames() {
     .slice(1)
     .map((row) => row.querySelector("td:nth-child(3) a")?.textContent);
 }
+
+describe("LedgerGoalsSummary — monthly targets (#1354)", () => {
+  const target = (amount: number) => ({
+    nextMonth: { amount, month: "2027-02" },
+    thisMonth: { amount, month: "2027-01" },
+  });
+  const { bill } = makeBillEntry();
+
+  it.each([
+    ["bills", "$700.00", "$300.00"],
+    ["budgets-goals", "$300.00", "$700.00"],
+  ] as const)("shows the %s tab its own total only", (tab, shown, hidden) => {
+    renderSummary([], {
+      budgets: [bill],
+      monthlyTargets: { bills: target(700), budgets: target(300) },
+      tab,
+    });
+    const panel = screen.getByRole("tabpanel");
+    expect(panel.textContent).toContain(shown);
+    expect(panel.textContent).not.toContain(hidden);
+  });
+
+  it("leaves the line out of a tab with nothing to total", () => {
+    renderSummary([], {
+      budgets: [bill],
+      monthlyTargets: { bills: target(700), budgets: undefined },
+      tab: "budgets-goals",
+    });
+    const { textContent } = screen.getByRole("tabpanel");
+    expect(textContent).not.toContain("$700.00");
+    expect(textContent).not.toContain(MONTHLY_TARGET_LINE_COPY.budgets.label);
+  });
+});
 
 describe("LedgerGoalsSummary — Add bill (#1291)", () => {
   it("offers Add bill when it is given", () => {
