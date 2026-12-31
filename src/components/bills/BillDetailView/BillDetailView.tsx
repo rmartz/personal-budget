@@ -9,7 +9,7 @@ import { BillSummary } from "@/components/bills/BillSummary";
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
 import { ledgerTabHref } from "@/components/ledger-detail/ledger-tab";
 import { Button } from "@/components/ui/button";
-import type { BillHistory } from "@/lib/bills/bill-entry";
+import type { BillHistory, BillPaymentRecord } from "@/lib/bills/bill-entry";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 
@@ -20,21 +20,34 @@ export interface BillDetailViewProps {
   cards: CreditCard[] | undefined;
   /** The Bill failed to load. */
   hasError?: boolean;
+  /** The Bill's Ledger failed to load, so its payments can't be edited. */
+  hasLedgerError?: boolean;
   /** Undefined while loading, after a failed load, or when none has the ID. */
   history: BillHistory | undefined;
   /** The Bill is still loading. */
   isLoading?: boolean;
+  onDelete: () => void;
   onEdit: () => void;
+  /** Absent until the Bill's Ledger is read. */
+  onEditPayment?: (payment: BillPaymentRecord) => void;
+  onSkipPayment: (payment: BillPaymentRecord) => void;
 }
 
-/** One Bill: what its list row shows, then its payments from its Ledger. */
+/**
+ * One Bill: what its list row shows, then its payments from its Ledger, each
+ * of which can be edited or skipped here as on the Ledger's page (#1323).
+ */
 export function BillDetailView({
   accounts,
   cards,
   hasError = false,
+  hasLedgerError = false,
   history,
   isLoading = false,
+  onDelete,
   onEdit,
+  onEditPayment,
+  onSkipPayment,
 }: BillDetailViewProps) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
@@ -63,11 +76,21 @@ export function BillDetailView({
                 entry={history}
               />
             </div>
-            <Button type="button" variant="outline" onClick={onEdit}>
-              {COPY.editButton}
-            </Button>
+            <div className="flex shrink-0 gap-2">
+              <Button type="button" variant="outline" onClick={onDelete}>
+                {COPY.deleteButton}
+              </Button>
+              <Button type="button" variant="outline" onClick={onEdit}>
+                {COPY.editButton}
+              </Button>
+            </div>
           </div>
-          <BillPayments payments={history.payments} />
+          <BillPayments
+            hasLedgerError={hasLedgerError}
+            onEdit={onEditPayment}
+            onSkip={onSkipPayment}
+            payments={history.payments}
+          />
         </>
       )}
 

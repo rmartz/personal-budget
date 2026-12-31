@@ -14,20 +14,11 @@ import { useLedgerTab } from "@/components/ledger-detail/use-ledger-tab";
 import {
   AddExpenseDialog,
   deleteBelowZeroFor,
-  editOutcomeContextFor,
-  EditTransactionDialog,
   expenseSpendContext,
 } from "@/components/ledger-transactions";
-import {
-  EDIT_TRANSACTION_DIALOG_COPY,
-  oneOffChoiceFor,
-} from "@/components/ledger-transactions/EditTransactionDialog";
+import { EditLedgerTransactionDialog } from "@/components/ledger-transactions/EditLedgerTransactionDialog";
 import { goalPickerOptionOf } from "@/components/ledger-transactions/GoalPickerField";
-import {
-  AddDepositDialog,
-  depositDefaultDescriptionFor,
-  depositGoalOptionsOf,
-} from "@/components/ledgers";
+import { AddDepositDialog, depositGoalOptionsOf } from "@/components/ledgers";
 import { InvestmentMoveDialog } from "@/components/ledgers/InvestmentMoveDialog";
 import { NewSavingsGoalDialog } from "@/components/savings-goals";
 import { useAuth } from "@/hooks/use-auth";
@@ -44,9 +35,7 @@ import { useTransactions } from "@/hooks/use-transactions";
 import { useUpdateInvestmentMove } from "@/hooks/use-update-investment-move";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
-import { laterPaymentsFollow } from "@/lib/bills/payment-edit";
-import { budgetChoiceFor, spendTargets } from "@/lib/budgets/budget-choice";
-import { earmarkChoiceFor } from "@/lib/earmarks/earmark-choice";
+import { spendTargets } from "@/lib/budgets/budget-choice";
 import {
   type BudgetLedgerTransaction,
   isInvestmentMove,
@@ -351,40 +340,22 @@ export default function LedgerDetailPage() {
         )}
       {editingTransaction !== undefined &&
         !isInvestmentMove(editingTransaction) && (
-          <EditTransactionDialog
-            open={true}
-            onOpenChange={(open) => {
-              if (!open) setEditingTransaction(undefined);
+          <EditLedgerTransactionDialog
+            transaction={editingTransaction}
+            onClose={() => {
+              setEditingTransaction(undefined);
             }}
             onSubmit={(data) =>
               updateTransaction({ id: editingTransaction.id, data })
             }
             isSubmitting={isUpdatePending}
-            initialDate={editingTransaction.date}
-            initialAmount={editingTransaction.amount}
-            initialDescription={editingTransaction.description}
-            initialNotes={editingTransaction.notes}
             // No picker until the goals are read, so the record a transaction
             // names is never shown as gone while they load or after they fail.
-            {...budgetChoiceFor(
-              goalsRead ? budgetOptions : undefined,
-              editingTransaction,
-            )}
-            {...earmarkChoiceFor(
-              goalsRead ? depositGoalOptions : undefined,
-              editingTransaction,
-              [...savingsGoals, ...budgets],
-              EDIT_TRANSACTION_DIALOG_COPY.goalNotInLedgerOption,
-            )}
+            budgetOptions={goalsRead ? budgetOptions : undefined}
+            depositGoalOptions={goalsRead ? depositGoalOptions : undefined}
             earmarksFrozenThrough={earmarksFrozenThrough}
-            followsBillAmount={laterPaymentsFollow(
-              editingTransaction,
-              budgets.find((b) => b.id === editingTransaction.goalId),
-              transactions,
-            )}
-            {...depositDefaultDescriptionFor(editingTransaction)}
-            {...oneOffChoiceFor(editingTransaction)}
-            {...editOutcomeContextFor(editingTransaction, outcomeInput)}
+            outcomeInput={outcomeInput}
+            shownRecords={[...savingsGoals, ...budgets]}
           />
         )}
     </>
