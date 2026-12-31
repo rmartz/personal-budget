@@ -87,17 +87,6 @@ export const AMOUNT_RULES: Record<string, Rule> = {
       lowersWrongly(history),
     );
   },
-  "lowering only the cap never adds to what is left": (history) => {
-    const { base, changesOn, now } = history;
-    const cap = now.cap === undefined ? 50 : now.cap / 2;
-    return compare(
-      history,
-      base,
-      withChanges(history, [changesOn, { ...now, cap }]),
-      [0],
-      (before, after) => isMore(after.left, before.left),
-    );
-  },
   "lowering and putting back adds nothing in the period it happens in": (
     history,
   ) => {

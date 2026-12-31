@@ -239,12 +239,13 @@ describe("computeLedgerGoalFunding — money past a carryover cap (#1376)", () =
     });
   });
 
-  it("does the same when the cap is lowered", () => {
+  it("does the same once a lower cap applies", () => {
     const lowered: Scenario = {
-      changes: [["2027-02-03", { amount: 400, cap: 50 }]],
+      changes: [["2027-01-20", { amount: 400, cap: 50 }]],
       first: { amount: 400 },
     };
-    expect(figuresOn("2027-02-03", lowered)).toMatchObject({
+    expect(figuresOn("2027-01-31", lowered).held).toBe(400);
+    expect(figuresOn("2027-02-01", lowered)).toMatchObject({
       held: 50,
       rent: 350,
       trip: 0,

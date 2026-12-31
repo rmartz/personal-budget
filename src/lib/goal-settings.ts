@@ -83,20 +83,24 @@ export function goalBeforeChange<T extends GoalWithSettings>(
 
 /**
  * Whether the goal's settings on `day` may ask for less than those before it:
- * a lower amount, target or cap, or any other way to repeat, which can need
- * less even when it costs more. One changed on the day it was created always
- * had its new settings.
+ * a lower amount or target, or any other way to repeat, which can need less
+ * even when it costs more. A lower carryover cap asks for nothing that day: it
+ * waits for the next period (`updateCap`). One changed on the day it was
+ * created always had its new settings.
  */
 export function isLoweredOn(
-  goal: GoalWithSettings & { createdAt?: CalendarDay },
+  goal: GoalWithSettings & { createdAt?: CalendarDay; refills?: true },
   day: CalendarDay,
 ): boolean {
   const before = goal.priorSettings?.[day];
   if (before === undefined || goal.createdAt === day) return false;
   const after = goalSettingsOn(goal, day);
   const isLess = (now = Infinity, then = Infinity) => now < then;
+  const capsCarryOver =
+    goal.refills === true &&
+    (after.monthlyAmount !== undefined || after.cadence !== undefined);
   return (
-    isLess(after.targetAmount, before.targetAmount) ||
+    (!capsCarryOver && isLess(after.targetAmount, before.targetAmount)) ||
     isLess(after.monthlyAmount, before.monthlyAmount) ||
     isLess(after.periodAmount, before.periodAmount) ||
     !sameCadence(after.cadence, before.cadence)

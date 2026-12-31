@@ -141,6 +141,13 @@ what already covered earlier spending ahead.
   The current period's amount, the month's later periods, the buffer and next month's collection
   never count towards it (`periodHeadroomCents`). What is past the cap leaves when a period
   starts, as a monthly Budget's does on the 1st. $0 carries nothing over.
+- **A lower carryover cap applies when the next period starts** (`updateCap`, the owner's choice,
+  #1398). It never takes what the Budget has now, which was carried over under the old cap, and
+  deposits still count against the old cap until then. A $25 monthly Budget with $75 on March 31,
+  whose cap is set to $50 that day, keeps the $75. On April 1 it carries over $50, so with April's
+  $25 it has at most $75. A cap set on a period's first day waits for the period after. A higher cap,
+  or none, counts at once, so lowering a cap and putting it back within a period changes nothing.
+  `lowered-caps.spec.ts` pins it.
 - **A new one** asks for the current period, the month's later ones and the buffer
   (`budgetOpeningCost`), and its opening counts as its first month's collection.
 - **Changing how it repeats** applies from that day and leaves earlier months alone
@@ -225,10 +232,10 @@ More about changes:
   paid by the old amount. What was already spent ahead stays spent ahead, and raising the amount
   again doesn't clear it.
 - **Spending on the day of the change counts as made before it** (`takeSpendingBeforeChange`), for
-  a lower amount, target or cap and for a new repeat, since changes are stored without a time. This
+  a lower amount or target and for a new repeat, since changes are stored without a time. This
   is deliberate: it keeps money already spent from being given back. On the first day of a month or
-  period, money past the carryover cap (the old or the new one, whichever is more) leaves before
-  that. The cost is that overspending later that day, which the old amount covered, shows as $0.00
+  period, money past the carryover cap in force the day before (or a higher one set that day) leaves
+  before that. The cost is that overspending later that day, which the old amount covered, shows as $0.00
   left and not as spent ahead. Spending recorded after a record was created or a Goal moved away
   that day still counts as made after the change, since the freed money may already have gone
   there. For the same reason, lowering a Goal's target by any amount on a day it is overspent holds
@@ -242,8 +249,8 @@ More about changes:
 - **Bills** don't follow this yet: a lower Bill gives back only what is past its cap (#1376,
   #1358).
 
-`goal-ledger-funding-tests/amount-rules.ts`, `amount-rules-deposits.ts` and `amount-rules-moves.ts`
-state most of these rules as properties, which `amount-rules.spec.ts` checks over seeded random
+`goal-ledger-funding-tests/amount-rules.ts`, `amount-rules-caps.ts`, `amount-rules-deposits.ts` and
+`amount-rules-moves.ts` state most of these rules as properties, which `amount-rules.spec.ts` checks over seeded random
 histories. Named examples cover the rest, such as what fills a short period past the cap. Add a
 property there for a new rule.
 
@@ -263,8 +270,7 @@ that:
 - Changes and closings are stored without a time, so records created that day take none of it, nor
   does a Goal closing that day of what comes back as the day starts.
 
-It covers a lower amount, target or carryover cap, unspent money past a carryover cap as a month
-or period begins, everything unspent in a record that closes (its opening too), what a Goal
+It covers a lower amount or target, unspent money past a carryover cap as a month or period begins, everything unspent in a record that closes (its opening too), what a Goal
 arriving from another Ledger can't hold, and what one leaves behind.
 
 These are deliberate and don't break the rule:

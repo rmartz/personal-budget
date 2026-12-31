@@ -75,13 +75,21 @@ function fuelAfter(
 describe("editLedgerRecordIn (#1068)", () => {
   const saved = makeDeposit("2026-03-01", 100);
 
-  it("rewrites a new budget's history when its cap is lowered", () => {
+  it("rewrites a new budget's history when its amount is lowered", () => {
     expect(
-      fuelAfter({ monthlyAmount: 40, targetAmount: 40 }, [saved]).priorSettings,
+      fuelAfter({ monthlyAmount: 40 }, [saved]).priorSettings,
     ).toBeUndefined();
   });
 
-  it("lowers a new budget's opening to its lower cap", () => {
+  it("lowers a new budget's cap only from today", () => {
+    expect(
+      fuelAfter({ monthlyAmount: 40, targetAmount: 40 }, [saved]).priorSettings,
+    ).toEqual({
+      [TODAY]: { monthlyAmount: 40, priority: 2, targetAmount: 300 },
+    });
+  });
+
+  it("lowers a new budget's opening to its lower amount", () => {
     expect(
       fuelAfter({ monthlyAmount: 40, targetAmount: 40 }, [saved]).openingAmount,
     ).toBe(40);

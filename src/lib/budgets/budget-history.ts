@@ -27,8 +27,10 @@ function lowered(value: number, to: number | undefined): number {
 }
 
 /**
- * The settings of `edit` that lower `budget`'s cap, to $0 at the least, or
- * its monthly amount to a positive amount: those a budget still new takes as if it always had them.
+ * The settings of `edit` that lower `budget`'s monthly amount to a positive
+ * amount, or the cap of one with no amount, to $0 at the least: those a budget
+ * still new takes as if it always had them. A carryover cap isn't one: it never
+ * takes what the budget has now, so it applies from its next period.
  */
 export function settingsLowered(
   budget: BudgetLedgerSavingsGoal,
@@ -37,7 +39,8 @@ export function settingsLowered(
   const { monthlyAmount, targetAmount } = edit;
   return {
     // Setting a cap on a budget with none lowers it from no limit.
-    ...(typeof targetAmount === "number" &&
+    ...(amountOf(budget) === undefined &&
+    typeof targetAmount === "number" &&
     targetAmount >= 0 &&
     targetAmount < (budget.targetAmount ?? Infinity)
       ? { targetAmount }

@@ -35,7 +35,7 @@ export const BUDGET_DIALOG_COPY = {
   capInvalid: "Enter zero or more, or leave it blank for no cap.",
   capLabel: "Carryover cap",
   capLowered:
-    "Carried-over money above this cap goes back to the Ledger if this Budget doesn't need it.",
+    "Applies the next time this Budget repeats. Carried-over money above this cap then goes back to the Ledger if this Budget doesn't need it.",
   createButton: "Create budget",
   dayOfMonthInvalid: "Enter a day of the month, 1 to 31.",
   /** The 28th to the 31st are all February's last day. */

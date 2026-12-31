@@ -10,7 +10,11 @@ import {
   type PeriodMoney,
 } from "@/lib/budgets/period-money";
 import { fillPeriods, periodRooms } from "@/lib/budgets/period-money-fill";
-import type { CalendarDay } from "@/lib/dates";
+import {
+  type CalendarDay,
+  calendarDayFromNumber,
+  calendarDayNumber,
+} from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import type { GoalBalances } from "@/lib/goal-ledger-recipients";
 import { goalSettingsOn } from "@/lib/goal-settings";
@@ -24,42 +28,71 @@ export function periodHeadroomCents(money: PeriodMoney, spent: number): number {
   return laterCents(money) + Math.max(0, ownBalanceCents(money, spent));
 }
 
-/** What a Budget's ended periods may still take without passing its cap. */
-export function earlierLimit(
-  goal: BudgetLedgerSavingsGoal,
-  money: PeriodMoney,
-  date: CalendarDay,
-  balances: GoalBalances,
-): number {
+/** The carryover cap `goal` is set to on `date`, or Infinity without one. */
+function capSetOn(goal: BudgetLedgerSavingsGoal, date: CalendarDay): number {
   const { targetAmount } = goalSettingsOn(goal, date);
-  if (targetAmount === undefined) return Infinity;
-  const { held, spent } = holdingOf(goal.id, balances);
-  // What was carried over before this period's spending past its own money,
-  // which filling the period frees again.
-  const carried = held - laterCents(money) - ownBalanceCents(money, spent);
-  return Math.max(0, dollarsToWholeCents(targetAmount) - carried);
+  return targetAmount === undefined
+    ? Infinity
+    : dollarsToWholeCents(targetAmount);
 }
 
 /**
- * Puts what `goal` has left past its carryover cap in its own periods that
+ * Brings the cap in force up to `date`. A higher one counts from the day it is
+ * set. A lower one waits for the next period, `begunOn`, so one set on a
+ * period's first day waits for the period after.
+ */
+export function updateCap(
+  goal: BudgetLedgerSavingsGoal,
+  money: PeriodMoney,
+  date: CalendarDay,
+  begunOn?: CalendarDay,
+) {
+  if (begunOn !== undefined)
+    money.cap = capSetOn(
+      goal,
+      calendarDayFromNumber(calendarDayNumber(begunOn) - 1),
+    );
+  money.cap = Math.max(money.cap, capSetOn(goal, date));
+}
+
+/** What a Budget may still hold past a lower cap that waits. */
+export function waitingCapCents(
+  goal: BudgetLedgerSavingsGoal,
+  money: PeriodMoney,
+  date: CalendarDay,
+): number {
+  const set = capSetOn(goal, date);
+  return set === Infinity ? 0 : money.cap - set;
+}
+
+/** What a Budget's ended periods may still take without passing its cap. */
+export function earlierLimit(
+  goalId: string,
+  money: PeriodMoney,
+  balances: GoalBalances,
+): number {
+  const { held, spent } = holdingOf(goalId, balances);
+  // What was carried over before this period's spending past its own money,
+  // which filling the period frees again.
+  const carried = held - laterCents(money) - ownBalanceCents(money, spent);
+  return Math.max(0, money.cap - carried);
+}
+
+/**
+ * Puts what `goalId` has left past its carryover cap in its own periods that
  * are still short, before the rest leaves. A monthly Budget's all leaves.
  */
 export function keepPastCap(
-  goal: BudgetLedgerSavingsGoal,
+  goalId: string,
   date: CalendarDay,
   { balances, periods }: Pick<PeriodState, "balances" | "periods">,
 ) {
-  const money = periods.get(goal.id);
-  const { targetAmount } = goalSettingsOn(goal, date);
-  if (money === undefined || targetAmount === undefined) return;
-  if (money.cadence === MONTHLY) return;
-  const { held, spent } = holdingOf(goal.id, balances);
+  const money = periods.get(goalId);
+  if (money === undefined || money.cadence === MONTHLY) return;
+  const { held, spent } = holdingOf(goalId, balances);
   // Its own leftover never pays for a raise: only money coming in does.
   const paidFor = { ...money, amount: money.paidAmount };
-  const pastCap = () =>
-    held -
-    periodHeadroomCents(money, spent) -
-    dollarsToWholeCents(targetAmount);
+  const pastCap = () => held - periodHeadroomCents(money, spent) - money.cap;
   const canKeep = () => Math.min(pastCap(), periodRooms(paidFor, date, 0).now);
   // Filling a period that has spent ahead frees money carried over, which can
   // be past the cap in turn.

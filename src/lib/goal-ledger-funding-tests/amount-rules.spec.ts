@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { AMOUNT_RULES } from "@/lib/goal-ledger-funding-tests/amount-rules";
+import { CAP_RULES } from "@/lib/goal-ledger-funding-tests/amount-rules-caps";
 import { DEPOSIT_RULES } from "@/lib/goal-ledger-funding-tests/amount-rules-deposits";
 import { MOVE_RULES } from "@/lib/goal-ledger-funding-tests/amount-rules-moves";
 import {
@@ -15,7 +16,12 @@ const TIMEOUT_MS = 30_000;
 describe("computeLedgerGoalFunding — random histories (#1376)", () => {
   describe.each(REPEATS)("of a Budget that repeats %s", (repeat) => {
     it.each(
-      Object.entries({ ...AMOUNT_RULES, ...DEPOSIT_RULES, ...MOVE_RULES }),
+      Object.entries({
+        ...AMOUNT_RULES,
+        ...CAP_RULES,
+        ...DEPOSIT_RULES,
+        ...MOVE_RULES,
+      }),
     )(
       "%s",
       (_, rule) => {

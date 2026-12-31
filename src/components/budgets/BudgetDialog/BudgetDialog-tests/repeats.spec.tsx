@@ -336,7 +336,7 @@ describe("BudgetDialog — what an edit does to the money (#1376)", () => {
     expect(screen.queryByText(COPY.amountChanged.raised)).toBeNull();
   });
 
-  it("says a lower cap gives back what is above it", () => {
+  it("says when a lower cap applies and what it gives back", () => {
     renderDialog({ budget: weekly });
     fill(optionalLabelText(COPY.capLabel), "50");
     expect(screen.getByText(COPY.capLowered)).toBeDefined();

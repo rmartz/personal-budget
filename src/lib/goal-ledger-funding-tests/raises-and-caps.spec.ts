@@ -72,7 +72,7 @@ describe("computeLedgerGoalFunding — the carryover cap (#1376)", () => {
     },
   );
 
-  it("keeps what a lower cap frees for its own next week", () => {
+  it("keeps what is past a lower cap for its own next week", () => {
     // Its first two weeks were funded, and nothing after them.
     const capped: Scenario = {
       changes: [["2027-01-20", weekly(100, 20)]],
@@ -81,10 +81,13 @@ describe("computeLedgerGoalFunding — the carryover cap (#1376)", () => {
       spending: [["2027-01-19", 80]],
     };
     expect(figuresOn("2027-01-20", capped)).toMatchObject({
-      held: 120,
-      left: 40,
+      carriedOver: 120,
+      left: 120,
     });
-    expect(figuresOn("2027-01-25", capped).left).toBe(120);
+    expect(figuresOn("2027-01-25", capped)).toMatchObject({
+      carriedOver: 20,
+      left: 120,
+    });
   });
 
   it("counts nothing as carried over when it becomes monthly", () => {

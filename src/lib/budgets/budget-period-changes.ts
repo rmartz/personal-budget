@@ -3,6 +3,7 @@
  * ledger's replay reaches it (#1376, `period-money-change.ts`).
  */
 import { centsFor } from "@/lib/budgets/budget-months";
+import { updateCap } from "@/lib/budgets/budget-period-cap";
 import {
   holdingOf,
   MONTHLY,
@@ -41,6 +42,8 @@ function firstPeriods(
 ): PeriodMoney {
   const { held, spent } = holdingOf(goal.id, balances);
   const money = emptyPeriods(cadence, amount, date, spent);
+  // One changed on the day it was created always had the new cap.
+  updateCap(goal, money, date, goal.createdAt === date ? undefined : date);
   // Its opening is part of it (`newCollectedCents`), not taken yet.
   const has =
     goal.createdAt === date
