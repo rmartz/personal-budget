@@ -15,8 +15,13 @@ import { type Cadence, periodStartOn } from "@/lib/schedule";
 /** A period that has begun: its money is left to spend, or already spent. */
 export interface BegunPeriod {
   start: CalendarDay;
-  /** What it was given of its amount. */
+  /** What it was given of its amount, `settled` included. */
   filled: number;
+  /**
+   * What carried-over money past a lowered cap paid of it (#1398), which no
+   * money came in for.
+   */
+  settled?: number;
   /** The amount it had when it ended. The current one has the amount now. */
   amountAtEnd?: number;
 }

@@ -53,6 +53,8 @@ import { goalBeforeChange } from "@/lib/goal-settings";
  * 1. A budget or goal lowered that day (`isLoweredOn`) first settles as it
  *    stood before: money past its cap leaves, then it spends what it spent
  *    that day (`takeSpendingBeforeChange`), which steps 3 and 4 leave out.
+ *    A budget that already spent carried-over money past its cap never gets
+ *    it back (`keepPastCap`, #1398).
  *    Then a goal whose cap came down that day below its funding keeps only its
  *    new cap, and a budget whose amount came down only what the new one needs
  *    (`changeBudgets`; `lowerBill` for a Bill, #1376). The rest, like money

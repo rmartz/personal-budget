@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { weeksCadence } from "@/lib/budgets/budget-repeat";
 import {
+  type Amount,
   CREATED,
   figuresOn,
   type Scenario,
@@ -61,7 +62,7 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
   });
 
   it("holds for a deposit after the amount, the repeat and the cap changed", () => {
-    // What it carried over was $140, and $90 of that was spent: it keeps $50.
+    // Monthly from February 11. It carried $195.15 into March and spent $90.
     const { carriedOver, left } = figuresOn("2027-03-26", {
       changes: [
         ["2027-02-11", { amount: 150 }],
@@ -72,5 +73,34 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
       spending: [["2027-03-03", 90]],
     });
     expect({ carriedOver, left }).toEqual({ carriedOver: 50, left: 150 });
+  });
+
+  // $100 a week from January 4, with nothing for the weeks after the first.
+  const weekly = (amount: number, cap?: number): Amount => ({
+    amount,
+    cadence: weeksCadence(1, CREATED, CREATED),
+    cap,
+  });
+
+  it("holds for a Budget that repeats weekly", () => {
+    // The first week's $100 is carried over, and $80 of it spent.
+    const { carriedOver, left } = figuresOn("2027-01-13", {
+      changes: [["2027-01-13", weekly(100, 30)]],
+      deposits: [["2027-01-13", 1000]],
+      first: weekly(100),
+      opensWith: 100,
+      spending: [["2027-01-12", 80]],
+    });
+    expect({ carriedOver, left }).toEqual({ carriedOver: 30, left: 50 });
+  });
+
+  it("doesn't count as paying for a raise", () => {
+    const figures = figuresOn("2027-01-25", {
+      changes: [["2027-01-13", weekly(140, 0)]],
+      deposits: [["2027-01-14", 1]],
+      first: weekly(100),
+      spending: [["2027-01-12", 140]],
+    });
+    expect(figures.left).toBe(100);
   });
 });

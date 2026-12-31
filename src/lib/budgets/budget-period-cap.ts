@@ -59,12 +59,15 @@ function settleSpentPastCap(money: PeriodMoney, cap: number, holding: Holding) {
   const short = missing(money, current);
   // Spending past the period's whole amount uses carried-over money for good.
   const past = carried - Math.max(0, -own - short) - cap;
-  current.filled += Math.max(0, Math.min(-own, past, short));
+  const settled = Math.max(0, Math.min(-own, past, short));
+  current.filled += settled;
+  current.settled = (current.settled ?? 0) + settled;
 }
 
 /**
- * Puts what `goal` has left past its carryover cap in its own periods that
- * are still short, before the rest leaves. A monthly Budget's all leaves.
+ * Settles what `goal` already spent past its carryover cap, then puts what it
+ * has left past it in its own periods that are still short, before the rest
+ * leaves. All a monthly Budget has left past it leaves.
  */
 export function keepPastCap(
   goal: BudgetLedgerSavingsGoal,
@@ -80,10 +83,7 @@ export function keepPastCap(
   if (money.cadence === MONTHLY) return;
   // Its own leftover never pays for a raise: only money coming in does.
   const paidFor = { ...money, amount: money.paidAmount };
-  const pastCap = () => held - periodHeadroomCents(money, spent) - cap;
-  const canKeep = () => Math.min(pastCap(), periodRooms(paidFor, date, 0).now);
-  // Filling a period that has spent ahead frees money carried over, which can
-  // be past the cap in turn.
-  for (let keep = canKeep(); keep > 0; keep = canKeep())
-    fillPeriods(paidFor, date, keep, 0);
+  const pastCap = held - periodHeadroomCents(money, spent) - cap;
+  const keep = Math.min(pastCap, periodRooms(paidFor, date, 0).now);
+  if (keep > 0) fillPeriods(paidFor, date, keep, 0);
 }

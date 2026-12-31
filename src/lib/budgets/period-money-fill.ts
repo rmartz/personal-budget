@@ -82,9 +82,10 @@ export const nextMonthNeedCents = (money: PeriodMoney, date: CalendarDay) =>
 
 /** Notes how much of a raise money that came in has paid for (`paidAmount`). */
 export function notePaid(money: PeriodMoney) {
+  const { filled, settled = 0 } = currentPeriod(money);
   money.paidAmount = Math.min(
     money.amount,
-    Math.max(money.paidAmount, currentPeriod(money).filled),
+    Math.max(money.paidAmount, filled - settled),
   );
 }
 

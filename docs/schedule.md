@@ -135,7 +135,7 @@ what already covered earlier spending ahead.
 
 - **It collects what its periods are short of.** This month's come first, with the buffer, then
   next month's. Overspending never raises that. Money left over never lowers it, except what is past
-  the carryover cap, which first fills its own short periods. A Budget that isn't behind collects S in a month.
+  the carryover cap: that first fills its own short periods, and what it already spent counts too. A Budget that isn't behind collects S in a month.
 - **It keeps a buffer** for months with more periods (5 weeks, or 3 fortnights): what it must
   still hold after the month's last period. The buffer isn't shown as money to spend, unless a
   move uses it to begin a period early.
@@ -206,10 +206,12 @@ and `lowered-caps.spec.ts` pin them:
   With a $0 cap and no deposits, the $100 unspent on January 31 stays, since February holds only
   $82.16 for its first week. A monthly Budget's covers nothing of its own new month: all of it is
   shared.
-- **A lower cap also counts for carried-over money already spent** (`settleSpentPastCap`, #1398). A $300
-  monthly Budget carries $300 into February, spends $200 and has its cap set to $100. The $200 past
-  the cap paid for that spending, so a deposit adds only the $100 February still needs: $200 left,
-  $100 of it carried over. Spending past the period's whole amount uses carried-over money first.
+- **A lower cap also counts for carried-over money already spent** (`settleSpentPastCap`, #1398).
+  A $300 monthly Budget carries $300 into February, has nothing for February yet and spends $200.
+  Its cap is then set to $100. The $200 past the cap paid for that spending, so a deposit adds only
+  the $100 February still needs: $200 left, $100 of it carried over. Only what it spends beyond the
+  period's whole amount uses up what it carries over: had it spent $350, $50 of the $300 would be
+  gone, and $100 left. Money settled this way pays for none of a raise.
 - **A period spends its own amount before money carried over.** With $100 carried over and $80 spent
   this week, lowering to $60 leaves the $100: the week's own $100 paid for the $80, and the other
   $20 goes back, with what later weeks no longer need.
