@@ -7,6 +7,7 @@ import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
+import { saveInOrder } from "@/lib/save-order";
 import { fetchApi } from "@/services/api-fetch";
 
 /**
@@ -120,8 +121,9 @@ export async function getReconciliationStatus(
 /**
  * Writes the inputs named in `patch` to the month, `null` clearing one, and
  * returns the `updatedAt` stamped on it. With `keepalive`, the request
- * outlives the page, for a write flushed as it is closed. Throws
- * `MonthClosedError` if the month is closed.
+ * outlives the page, for a write flushed as it is closed. A write waits for
+ * the month's earlier ones from any page, so the last made is the one stored
+ * (`saveInOrder`). Throws `MonthClosedError` if the month is closed.
  */
 export async function patchReconciliation(
   month: string,
@@ -136,6 +138,18 @@ export async function patchReconciliation(
     patch.accountBalances === undefined && patch.holdingBalances === undefined
       ? patch
       : { ...patch, valuesDate: patch.valuesDate ?? todayCalendarDay() };
+  return saveInOrder(
+    `reconciliation/${month}`,
+    () => sendPatch(month, body, keepalive),
+    { outlivesPage: keepalive },
+  );
+}
+
+async function sendPatch(
+  month: string,
+  body: ReconciliationPatch,
+  keepalive: boolean,
+): Promise<Date> {
   const response = await fetchApi(reconciliationUrl(month), {
     body: JSON.stringify(body),
     headers: { "Content-Type": "application/json" },

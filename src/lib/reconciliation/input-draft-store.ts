@@ -38,7 +38,6 @@ export class InputDraftStore {
     drafts: {},
     justSaved: {},
     refusedMonths: new Set(),
-    savedMonths: new Set(),
   };
   private readonly listeners = new Set<() => void>();
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -152,12 +151,13 @@ export class InputDraftStore {
     this.markTimers.clear();
   }
 
-  // A page going away can't wait for the request out, so `keepalive` sends at
-  // once. It sends failed edits too, as it is their last chance, and edits
-  // being sent, as the page going away cancels their request; otherwise the edits
-  // wait for the request out to return. That one case can still land out of
-  // order (a field edited again and the page closed before its last save
-  // returns), which is accepted as rare.
+  // `keepalive` hands over everything unsaved as the page is left: failed
+  // edits too, as it is their last chance, and edits being sent, as closing
+  // the page cancels their request; otherwise the edits wait for the request
+  // out to return. `patchReconciliation` still sends them after the month's
+  // earlier requests, except as the page is closed, when nothing can wait
+  // (`saveInOrder`). A field edited again and the page closed before its last
+  // save returns can then land out of order, which is accepted as rare.
   private sendWaiting(month: string, keepalive: boolean): void {
     if (this.sending.has(month) && !keepalive) return;
     const drafts = this.snapshot.drafts[month] ?? {};
@@ -191,11 +191,6 @@ export class InputDraftStore {
     try {
       const storedAt = await this.send(month, patch, { keepalive });
       this.update(month, sent, { status: "stored", storedAt });
-      this.snapshot = {
-        ...this.snapshot,
-        savedMonths: new Set([...this.snapshot.savedMonths, month]),
-      };
-      this.emit();
     } catch (error) {
       if (error instanceof MonthClosedError) {
         // A closed month can't take edits, so they are dropped, not failed,

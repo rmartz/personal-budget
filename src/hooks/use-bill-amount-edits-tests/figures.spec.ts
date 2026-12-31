@@ -117,4 +117,13 @@ describe("useBillAmountEdits — once saved", () => {
     await settle();
     expect(shown()).toEqual({});
   });
+
+  it("never shows that a payment that has gone was saved (#1338)", async () => {
+    vi.mocked(updatePaymentAmount).mockResolvedValueOnce(false);
+    const { blur, state, type } = await renderEdits();
+    type(131.5);
+    blur();
+    await settle();
+    expect(state()).toBeUndefined();
+  });
 });

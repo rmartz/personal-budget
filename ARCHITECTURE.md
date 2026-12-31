@@ -245,6 +245,7 @@ API Route → Service (data access) → Firebase
 - Timestamps converted to `Date` objects at the service boundary
 - Each domain gets its own service file or directory
 - Components never import Firebase directly — all data access goes through services or hooks
+- A value that saves as it is typed is written through `saveInOrder` (`src/lib/save-order.ts`): a save waits for earlier ones of the same thing, from any page or visit, so a slow request can't replace a newer value. `patchReconciliation` and Reconcile's Bill amounts use it
 
 ## State Management
 

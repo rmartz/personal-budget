@@ -45,8 +45,6 @@ export interface InputDraftSnapshot {
   justSaved: Record<string, Record<InputFieldKey, number>>;
   /** Months whose edits the server refused because the month has ended. */
   refusedMonths: ReadonlySet<string>;
-  /** Months with an edit stored since the page opened. */
-  savedMonths: ReadonlySet<string>;
 }
 
 /** A month's drafts with `map` applied to each. */
