@@ -80,13 +80,17 @@ export function aheadCents(money: PeriodMoney, date: CalendarDay): number {
 export const nextMonthNeedCents = (money: PeriodMoney, date: CalendarDay) =>
   periodRooms({ ...money, later: new Map() }, date).ahead;
 
-/** Notes how much of a raise money that came in has paid for (`paidAmount`). */
-export function notePaid(money: PeriodMoney) {
+/**
+ * Notes how much of a raise money that came in has paid for (`paidAmount`).
+ * What was `settled` counts only once this month needs nothing more.
+ */
+export function notePaid(money: PeriodMoney, date: CalendarDay) {
   const { filled, settled = 0 } = currentPeriod(money);
-  money.paidAmount = Math.min(
-    money.amount,
-    Math.max(money.paidAmount, filled - settled),
-  );
+  const paid =
+    settled > 0 && periodRooms(money, date, 0).now > 0
+      ? Math.max(filled - settled, ...money.later.values())
+      : filled;
+  money.paidAmount = Math.min(money.amount, Math.max(money.paidAmount, paid));
 }
 
 /** What this month's earlier periods still need, at most `limit`. */

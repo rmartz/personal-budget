@@ -211,7 +211,11 @@ and `lowered-caps.spec.ts` pin them:
   Its cap is then set to $100. The $200 past the cap paid for that spending, so a deposit adds only
   the $100 February still needs: $200 left, $100 of it carried over. Only what it spends beyond the
   period's whole amount uses up what it carries over: had it spent $350, $50 of the $300 would be
-  gone, and $100 left. Money settled this way pays for none of a raise.
+  gone, and $100 left. Spending after the cap changed finds only the cap carried over. Money settled this way
+  pays for none of a raise, until a deposit leaves the month needing nothing more. Lowering the
+  amount later settles again at the lowest cap that applied (`settleForLess`), as if both had
+  changed at once. When a change of days or repeat ends the period, it is taken back out
+  (`unsettleEnding`), since the cap bounds what ended periods collect.
 - **A period spends its own amount before money carried over.** With $100 carried over and $80 spent
   this week, lowering to $60 leaves the $100: the week's own $100 paid for the $80, and the other
   $20 goes back, with what later weeks no longer need.

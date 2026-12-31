@@ -22,8 +22,17 @@ export interface BegunPeriod {
    * money came in for.
    */
   settled?: number;
+  /** The lowest cap that settled it, which still applies when it is lowered. */
+  settledCap?: number;
   /** The amount it had when it ended. The current one has the amount now. */
   amountAtEnd?: number;
+}
+
+/** What a Budget is changed to. `cap` is what it may carry over, if limited. */
+export interface PeriodSettings {
+  amount: number;
+  cadence: Cadence;
+  cap?: number;
 }
 
 export interface PeriodMoney {
@@ -56,13 +65,6 @@ export function currentPeriod({ begun }: PeriodMoney): BegunPeriod {
   const current = begun.at(-1);
   if (current === undefined) throw new RangeError("No period has begun");
   return current;
-}
-
-/** Takes what was `settled` back out of the current period. */
-export function unsettle(money: PeriodMoney) {
-  const current = currentPeriod(money);
-  current.filled -= current.settled ?? 0;
-  current.settled = 0;
 }
 
 /** A Budget with no money in any period yet, its period of `date` begun. */

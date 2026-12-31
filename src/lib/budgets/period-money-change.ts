@@ -8,6 +8,7 @@ import {
   emptyPeriods,
   laterCents,
   type PeriodMoney,
+  type PeriodSettings,
 } from "@/lib/budgets/period-money";
 import {
   aheadCents,
@@ -20,6 +21,7 @@ import {
   endCurrent,
   type Holding,
   ownMoney,
+  unsettleEnding,
 } from "@/lib/budgets/period-money-own";
 import type { CalendarDay } from "@/lib/dates";
 
@@ -81,7 +83,7 @@ export function lowerAmount(
  */
 export function restartPeriods(
   money: PeriodMoney,
-  { amount, cadence }: Pick<PeriodMoney, "amount" | "cadence">,
+  { amount, cadence, cap }: PeriodSettings,
   date: CalendarDay,
   { held, spent }: Holding,
 ): { money: PeriodMoney; released: number } {
@@ -92,6 +94,7 @@ export function restartPeriods(
   const restarted = emptyPeriods(cadence, amount, date, spent);
   const filled = Math.min(amount, pool);
   const { start } = currentPeriod(restarted);
+  unsettleEnding(money, cap);
   endCurrent(money, date, spent, owed);
   restarted.begun = [...money.begun, { filled, start }];
   const released = settle(restarted, date, pool - filled, aheadBefore, held);

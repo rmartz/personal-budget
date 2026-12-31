@@ -3,6 +3,7 @@ import {
   currentPeriod,
   laterCents,
   type PeriodMoney,
+  type PeriodSettings,
   sum,
 } from "@/lib/budgets/period-money";
 import {
@@ -14,9 +15,10 @@ import {
   endCurrent,
   type Holding,
   ownMoney,
+  unsettleEnding,
 } from "@/lib/budgets/period-money-own";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
-import { type Cadence, periodsStartingIn, periodStartOn } from "@/lib/schedule";
+import { periodsStartingIn, periodStartOn } from "@/lib/schedule";
 
 /**
  * Begins the period from `start`, which a move put before today, with `given`,
@@ -30,12 +32,14 @@ function beginMoved(
   given: number,
   left: number,
   spent: number,
+  cap: number | undefined,
 ): number {
   const [spentBefore = spent] = [...money.spentByDay]
     .filter(([day]) => day >= start)
     .map(([, cents]) => cents);
   const leftBefore = left + spent - spentBefore;
   const { owed } = ownMoney(money, leftBefore, spentBefore);
+  unsettleEnding(money, cap);
   const ending = currentPeriod(money);
   const short = missing(money, ending);
   endCurrent(money, date, spentBefore, owed);
@@ -84,7 +88,7 @@ function addBuffer(
  */
 export function moveDays(
   money: PeriodMoney,
-  cadence: Cadence,
+  { cadence, cap }: Omit<PeriodSettings, "amount">,
   date: CalendarDay,
   { held, spent }: Holding,
 ) {
@@ -107,7 +111,15 @@ export function moveDays(
   money.later = new Map();
   let spare = 0;
   if (start !== undefined && start > currentPeriod(money).start)
-    spare = beginMoved(money, date, start, cents.shift() ?? 0, left, spent);
+    spare = beginMoved(
+      money,
+      date,
+      start,
+      cents.shift() ?? 0,
+      left,
+      spent,
+      cap,
+    );
   for (const day of periodsStartingIn(cadence, month)) {
     const each = day > date ? cents.shift() : undefined;
     if (each !== undefined) money.later.set(day, each);
