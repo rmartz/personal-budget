@@ -3,7 +3,7 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { ReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
+import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 
@@ -24,11 +24,8 @@ export const moneyMarket: ReconciliationAccount = {
   name: "Money market",
   tier: ReconciliationAccountTier.LongTerm,
 };
-export const rent: ReconciliationExpense = {
-  id: "rent",
-  name: "Rent",
-  typicalAmount: 1500,
-};
+/** $1,600, which the ledgers' figures count as paid. */
+export const rent = makeBillPayment();
 
 export function makeInputs(
   overrides: Partial<ReconciliationInputs> = {},
@@ -37,10 +34,9 @@ export function makeInputs(
     accountBalances: { checking: 3000, mm: 5000, savings: 1000 },
     accounts: [checking, savings, moneyMarket],
     alreadyInvestedThisMonth: 0,
+    billPayments: [rent],
     cardBalances: {},
     cards: [],
-    expenseAmounts: { rent: 1600 },
-    expenses: [rent],
     // Holdings match the ledgers' month-start portion of 300 exactly.
     holdingBalances: { bonds: 100, stocks: 200 },
     holdings: [

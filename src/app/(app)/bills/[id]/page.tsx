@@ -1,42 +1,50 @@
 "use client";
 
 import { useParams } from "next/navigation";
+import { useState } from "react";
 
-import { ExpenseDetailView } from "@/components/expenses/ExpenseDetailView";
+import { BillDetailView } from "@/components/bills/BillDetailView";
+import { EditBillDialog } from "@/components/bills/EditBillDialog";
 import { useAuth } from "@/hooks/use-auth";
+import { useBillActions, useBillHistory } from "@/hooks/use-bills";
 import { useCreditCards } from "@/hooks/use-credit-cards";
-import { useExpenseHistory } from "@/hooks/use-expense-history";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
-import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
-import { unlinkMissingCards } from "@/lib/credit-cards/available-cards";
 
-export default function ExpenseDetailPage() {
+export default function BillDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
-  const { reconciliationExpenses, isLoading, error } =
-    useReconciliationExpenses(uid);
-  const { loadedCards } = useCreditCards(uid, reconciliationExpenses);
+  const { error, history, isLoading } = useBillHistory(uid, id);
+  const { editBill } = useBillActions(uid);
+  const { loadedCards } = useCreditCards(uid);
   const { loadedAccounts } = useReconciliationAccounts(uid);
-  const expense = unlinkMissingCards(reconciliationExpenses, loadedCards).find(
-    (candidate) => candidate.id === id,
-  );
-  const { hasError: hasHistoryError, history } = useExpenseHistory(
-    uid,
-    expense?.id,
-  );
+  const [isEditing, setIsEditing] = useState(false);
 
   if (authLoading || !user) return null;
 
   return (
-    <ExpenseDetailView
-      accounts={loadedAccounts}
-      cards={loadedCards}
-      expense={expense}
-      hasError={error !== undefined}
-      hasHistoryError={hasHistoryError}
-      history={history}
-      isLoading={isLoading}
-    />
+    <>
+      <BillDetailView
+        accounts={loadedAccounts}
+        cards={loadedCards}
+        hasError={error !== undefined}
+        history={history}
+        isLoading={isLoading}
+        onEdit={() => {
+          setIsEditing(true);
+        }}
+      />
+      {history !== undefined && isEditing && (
+        <EditBillDialog
+          accounts={loadedAccounts}
+          bill={history.bill}
+          cards={loadedCards}
+          facts={history.facts}
+          onOpenChange={setIsEditing}
+          onSubmit={(input) => editBill(history.bill.ledgerId, id, input)}
+          open
+        />
+      )}
+    </>
   );
 }

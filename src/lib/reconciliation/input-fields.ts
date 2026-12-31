@@ -1,4 +1,5 @@
 import type {
+  BillPaidMark,
   CardBalances,
   Reconciliation,
 } from "@/lib/firebase/schema/reconciliations";
@@ -6,15 +7,15 @@ import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-pa
 
 /**
  * One reconciliation input, named by its path under the month's record:
- * `accountBalances/{id}`, `expenseAmounts/{id}`, `holdingBalances/{id}`,
- * `cardBalances/{id}/{statementBalance|totalBalance}`. Inputs save one field
+ * `accountBalances/{id}`, `holdingBalances/{id}`,
+ * `cardBalances/{id}/{statementBalance|totalBalance}`,
+ * `paidBillPayments/{transactionId}`. Inputs save one field
  * at a time, so each is tracked by this key. "Already invested this month" is
  * no longer an input: recorded trades replace it (#1080).
  */
 export type InputFieldKey = string;
 
-export type AmountGroup =
-  "accountBalances" | "expenseAmounts" | "holdingBalances";
+export type AmountGroup = "accountBalances" | "holdingBalances";
 
 export type CardBalanceField = keyof CardBalances;
 
@@ -29,14 +30,25 @@ export function cardBalanceKey(
   return `cardBalances/${cardId}/${field}`;
 }
 
-/** A value per input; `undefined` is a blank (cleared) input. */
-export type InputValues = Record<InputFieldKey, number | undefined>;
+/** The key of a Bill payment's Paid checkbox (#1352). */
+export function paidBillKey(transactionId: string): InputFieldKey {
+  return `paidBillPayments/${transactionId}`;
+}
+
+/**
+ * An amount, or a correction to whether a Bill payment is paid; `undefined` is
+ * a blank (cleared) input or a payment with no correction.
+ */
+export type InputValue = BillPaidMark | number | undefined;
+
+/** A value per input. */
+export type InputValues = Record<InputFieldKey, InputValue>;
 
 /** The inputs as a PATCH body, a blank input clearing its stored value. */
 export function toPatch(values: InputValues): ReconciliationPatch {
   const patch: ReconciliationPatch = {};
   for (const [key, value] of Object.entries(values)) {
-    const stored = value ?? null;
+    const stored = typeof value === "number" ? value : null;
     const [group, id, field] = key.split("/");
     if (group === "cardBalances" && id && field) {
       patch.cardBalances = {
@@ -44,12 +56,15 @@ export function toPatch(values: InputValues): ReconciliationPatch {
         [id]: { ...patch.cardBalances?.[id], [field]: stored },
       };
     } else if (
-      (group === "accountBalances" ||
-        group === "expenseAmounts" ||
-        group === "holdingBalances") &&
+      (group === "accountBalances" || group === "holdingBalances") &&
       id
     ) {
       patch[group] = { ...patch[group], [id]: stored };
+    } else if (group === "paidBillPayments" && id) {
+      patch.paidBillPayments = {
+        ...patch.paidBillPayments,
+        [id]: typeof value === "number" ? null : (value ?? null),
+      };
     }
   }
   return patch;
@@ -61,8 +76,9 @@ export interface ShownInputs {
   /** As entered before trades were recorded; no longer edited (#1080). */
   alreadyInvested: number | undefined;
   cardBalances: Record<string, CardBalances | undefined>;
-  expenseAmounts: Record<string, number | undefined>;
   holdingBalances: Record<string, number | undefined>;
+  /** Corrections to which Bill payments are paid, by transaction id (#1352). */
+  paidBillPayments: Record<string, BillPaidMark | undefined>;
 }
 
 /**
@@ -77,20 +93,22 @@ export function shownInputs(
     accountBalances: { ...stored?.accountBalances },
     alreadyInvested: stored?.alreadyInvestedThisMonth,
     cardBalances: { ...stored?.cardBalances },
-    expenseAmounts: { ...stored?.expenseAmounts },
     holdingBalances: { ...stored?.holdingBalances },
+    paidBillPayments: { ...stored?.paidBillPayments },
   };
   for (const [key, value] of Object.entries(edits)) {
     const [group, id, field] = key.split("/");
+    const amount = typeof value === "number" ? value : undefined;
     if (group === "cardBalances" && id && field) {
-      shown.cardBalances[id] = { ...shown.cardBalances[id], [field]: value };
+      shown.cardBalances[id] = { ...shown.cardBalances[id], [field]: amount };
     } else if (
-      (group === "accountBalances" ||
-        group === "expenseAmounts" ||
-        group === "holdingBalances") &&
+      (group === "accountBalances" || group === "holdingBalances") &&
       id
     ) {
-      shown[group][id] = value;
+      shown[group][id] = amount;
+    } else if (group === "paidBillPayments" && id) {
+      shown.paidBillPayments[id] =
+        typeof value === "number" ? undefined : value;
     }
   }
   return shown;

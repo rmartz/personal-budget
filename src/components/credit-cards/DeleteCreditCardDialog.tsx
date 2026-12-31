@@ -13,10 +13,10 @@ import {
 export interface DeleteCreditCardDialogProps {
   cardName: string;
   /**
-   * Names of the expenses charged to the card; undefined while they aren't
+   * Names of the Bills charged to the card; undefined while they aren't
    * known, when the dialog warns about them in general.
    */
-  chargedExpenseNames: string[] | undefined;
+  chargedBillNames: string[] | undefined;
   deleteError: string | undefined;
   isDeleting: boolean;
   onConfirm: () => void;
@@ -26,7 +26,7 @@ export interface DeleteCreditCardDialogProps {
 
 export function DeleteCreditCardDialog({
   cardName,
-  chargedExpenseNames,
+  chargedBillNames,
   deleteError,
   isDeleting,
   onConfirm,
@@ -41,20 +41,17 @@ export function DeleteCreditCardDialog({
           <DialogTitle>{COPY.title}</DialogTitle>
           <div className="mt-3 space-y-2 text-sm text-muted-foreground">
             <p>{COPY.message(cardName)}</p>
-            {chargedExpenseNames === undefined && (
-              <p>{COPY.expensesUnavailable}</p>
+            {chargedBillNames === undefined && <p>{COPY.billsUnavailable}</p>}
+            {chargedBillNames !== undefined && chargedBillNames.length > 0 && (
+              <>
+                <p>{COPY.chargedBills({ count: chargedBillNames.length })}</p>
+                <ul className="list-disc pl-5">
+                  {chargedBillNames.map((name, index) => (
+                    <li key={`${String(index)}-${name}`}>{name}</li>
+                  ))}
+                </ul>
+              </>
             )}
-            {chargedExpenseNames !== undefined &&
-              chargedExpenseNames.length > 0 && (
-                <>
-                  <p>{COPY.chargedExpenses(chargedExpenseNames.length)}</p>
-                  <ul className="list-disc pl-5">
-                    {chargedExpenseNames.map((name, index) => (
-                      <li key={`${String(index)}-${name}`}>{name}</li>
-                    ))}
-                  </ul>
-                </>
-              )}
           </div>
 
           {deleteError !== undefined && (

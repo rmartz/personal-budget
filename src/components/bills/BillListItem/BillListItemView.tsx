@@ -3,15 +3,12 @@
 import { Pencil, Receipt } from "lucide-react";
 import { useMemo } from "react";
 
-import { BillDialog } from "@/components/bills/BillDialog";
-import {
-  dueText,
-  monthlyText,
-  repeatText,
-} from "@/components/bills/BillListItem/bill-row-text";
-import { BillDeleteDialog } from "@/components/bills/BillListItem/BillDeleteDialog";
+import { BillDeleteDialog } from "@/components/bills/BillDeleteDialog";
+import { BillDueLine } from "@/components/bills/BillDueLine";
+import { monthlyText } from "@/components/bills/BillListItem/bill-row-text";
 import { BILL_LIST_ITEM_COPY as COPY } from "@/components/bills/BillListItem/BillListItem.copy";
-import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
+import { EditBillDialog } from "@/components/bills/EditBillDialog";
+import { repeatText } from "@/components/bills/repeat-text";
 import {
   HOVER_ROW_ACTIONS_CELL,
   HOVER_ROW_ACTIONS_PANEL,
@@ -34,14 +31,9 @@ import {
 } from "@/components/swipe-reveal/SwipeReveal";
 import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 import { Button } from "@/components/ui/button";
-import { billInputFrom, type NewBillInput } from "@/lib/bills/bill-input";
+import type { NewBillInput } from "@/lib/bills/bill-input";
 import type { BillRowFacts } from "@/lib/bills/bill-row";
-import { projectedFromAfterEdit } from "@/lib/bills/edit-projection";
-import {
-  formatIsoMonthName,
-  shiftIsoMonth,
-  todayCalendarDay,
-} from "@/lib/dates";
+import { formatIsoMonthName, shiftIsoMonth } from "@/lib/dates";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
@@ -71,11 +63,10 @@ export interface BillListItemViewProps {
 }
 
 /**
- * A Bill's row in a Ledger's Budgets & Goals (#1291, design section 6),
- * among the Budgets: what it has set aside, its next payment and how often
- * it repeats, with what it collects a month. Amber only when its next
- * payment would take the Ledger's cash below zero; being behind its pace
- * alone is neutral.
+ * A Bill's row on a Ledger's Bills tab (#1291, #1346): what it has set aside,
+ * its next payment and how often it repeats, with what it collects a month.
+ * Amber only when its next payment would take the Ledger's cash below zero;
+ * being behind its pace alone is neutral.
  */
 export function BillListItemView({
   bill,
@@ -93,25 +84,13 @@ export function BillListItemView({
   onDeleteConfirm,
   onEdit,
 }: BillListItemViewProps) {
-  const due = dueText(facts.nextPayment);
   const repeat = repeatText(bill);
   // A 36-month projection: worked out again only when what it reads changes.
   const monthly = useMemo(
     () => monthlyText(bill, facts.projectedFromAmount, hintMonth),
     [bill, facts.projectedFromAmount, hintMonth],
   );
-  const dueLine = facts.overdraws ? (
-    // A trigger is a button, which centres its text when it wraps.
-    <InfoTooltip
-      variant="warning"
-      label={COPY.overdrawsWarning}
-      className="text-left"
-    >
-      <span className="text-amber-700 dark:text-amber-400">{due}</span>
-    </InfoTooltip>
-  ) : (
-    <span>{due}</span>
-  );
+  const dueLine = <BillDueLine facts={facts} />;
   const schedule = (
     <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
       {repeat !== undefined && <span>{repeat}</span>}
@@ -170,12 +149,9 @@ export function BillListItemView({
       <td className={cn(GOALS_CELL, "text-right text-sm")}>
         <div className="flex flex-col items-end gap-1">
           <span>{formatCurrency(facts.heldAmount)}</span>
-          <span className="text-xs text-muted-foreground">
-            {COPY.setAsideLabel}
-          </span>
           {/* Nothing collected ahead yet says nothing (the owner's UAT). */}
           {facts.collectingAmount > 0 && (
-            <span className="text-xs whitespace-nowrap text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {COPY.collectingLabel({
                 amount: formatCurrency(facts.collectingAmount),
                 month: formatIsoMonthName(shiftIsoMonth(hintMonth, 1)),
@@ -206,19 +182,11 @@ export function BillListItemView({
           >
             <Pencil className="size-4" />
           </Button>
-          <BillDialog
+          <EditBillDialog
             open={editDialogOpen}
             onOpenChange={onEditDialogOpenChange}
-            bill={billInputFrom(bill)}
-            projectedFrom={(edit) =>
-              projectedFromAfterEdit(
-                bill,
-                facts.heldBeforeAmount,
-                edit,
-                todayCalendarDay(),
-              )
-            }
-            editedUpcomingCount={facts.editedUpcomingCount}
+            bill={bill}
+            facts={facts}
             accounts={accounts}
             cards={cards}
             onSubmit={(input) => onEdit(bill.id, input)}

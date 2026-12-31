@@ -24,7 +24,11 @@ import { toCents } from "@/lib/reconciliation/to-cents";
 export interface InvestmentsCardProps {
   data: Pick<
     InvestmentsSummaryData,
-    "accounts" | "holdingSnapshot" | "ledgerFigures" | "summary"
+    | "accounts"
+    | "holdingSnapshot"
+    | "ledgerFigures"
+    | "scheduledDeposits"
+    | "summary"
   >;
   isOutOfDate?: boolean;
   status: DashboardCardStatus;
@@ -42,7 +46,13 @@ function targetText(target: number, share = target) {
 
 /** The month's recommended trade, and each holding against its target. */
 export function InvestmentsCard({
-  data: { accounts, holdingSnapshot, ledgerFigures, summary },
+  data: {
+    accounts,
+    holdingSnapshot,
+    ledgerFigures,
+    scheduledDeposits = 0,
+    summary,
+  },
   isOutOfDate = false,
   status,
 }: InvestmentsCardProps) {
@@ -59,7 +69,13 @@ export function InvestmentsCard({
 
   return (
     <DashboardCard
-      detail={hasLedgers ? undefined : COPY.ledgersUnused}
+      detail={
+        hasLedgers
+          ? undefined
+          : scheduledDeposits > 0
+            ? COPY.ledgersScheduled
+            : COPY.ledgersUnused
+      }
       figure={
         !hasLedgers
           ? undefined

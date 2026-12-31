@@ -1,10 +1,4 @@
-import {
-  act,
-  cleanup,
-  fireEvent,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
@@ -17,60 +11,21 @@ import {
 } from "@/components/savings-goals/copy";
 import { renderWideLayout } from "@/components/savings-goals/goals-table-tests/render-wide-layout";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
-import type {
-  FundedBudget,
-  FundedGoal,
-} from "@/lib/firebase/schema/savings-goals";
+import {
+  dragWithKeys,
+  handle,
+  makeBudget,
+  makeGoal,
+  stubRowPlaces,
+} from "@/components/savings-goals/SavingsGoalList/SavingsGoalList-tests/drag-helpers";
 
-const ROW_HEIGHT = 40;
-
-// The test DOM lays nothing out, so give each table row a place by its
-// index in the table: dragging finds where a row lands from these. Anything
-// else is a tall box holding every row, so nothing needs scrolling.
-beforeEach(() => {
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
-    function (this: Element) {
-      const row = this.closest("tr");
-      const rows = [...(row?.closest("table")?.querySelectorAll("tr") ?? [])];
-      const top = row === null ? 0 : rows.indexOf(row) * ROW_HEIGHT;
-      const height = row === null ? 100 * ROW_HEIGHT : ROW_HEIGHT;
-      return {
-        bottom: top + height,
-        height,
-        left: 0,
-        right: 600,
-        top,
-        width: 600,
-        x: 0,
-        y: top,
-        toJSON: () => ({}),
-      };
-    },
-  );
-});
+beforeEach(stubRowPlaces);
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.resetAllMocks();
 });
-
-const shared = {
-  closedPeriods: [],
-  fundedAmount: 0,
-  ledgerId: "ledger-1",
-  owedAmount: 0,
-  purchases: [],
-  targetAmount: 500,
-};
-
-function makeGoal(id: string, name: string, priority: number): FundedGoal {
-  return { ...shared, id, name, priority };
-}
-
-function makeBudget(id: string, name: string, priority: number): FundedBudget {
-  return { ...shared, id, monthlyAmount: 50, name, priority, refills: true };
-}
 
 const goals = [
   makeGoal("trip", "Trip", 3),
@@ -97,38 +52,6 @@ function renderList(
       onReorder={onReorder}
     />,
   );
-}
-
-function handle(name: string) {
-  return screen.getByRole("button", {
-    name: SAVINGS_GOAL_LIST_COPY.dragHandleLabel({ name }),
-  });
-}
-
-/** Lets the drag measure the rows and render the step. */
-async function settle() {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  });
-}
-
-/** Picks a row up by its handle, moves it `steps` rows, and drops it. */
-async function dragWithKeys(name: string, steps: number) {
-  const button = handle(name);
-  button.focus();
-  fireEvent.keyDown(button, { code: "Space", key: " " });
-  await settle();
-  for (let step = 0; step < Math.abs(steps); step++) {
-    fireEvent.keyDown(document.activeElement ?? document.body, {
-      code: steps > 0 ? "ArrowDown" : "ArrowUp",
-    });
-    await settle();
-  }
-  fireEvent.keyDown(document.activeElement ?? document.body, {
-    code: "Space",
-    key: " ",
-  });
-  await settle();
 }
 
 /** A save the test settles by hand. */

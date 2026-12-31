@@ -31,7 +31,6 @@ describe("getReconciliationSetup", () => {
     expect(await getReconciliationSetup("uid-1")).toEqual({
       accounts: [],
       cards: [],
-      expenses: [],
     });
   });
 
@@ -47,32 +46,5 @@ describe("getReconciliationSetup", () => {
     stored["users/uid-1/creditCards"] = { rewards: { name: "Rewards Card" } };
     const { cards } = await getReconciliationSetup("uid-1");
     expect(cards).toMatchObject([{ id: "rewards", name: "Rewards Card" }]);
-  });
-
-  it("returns a stored expense with the card it is charged to", async () => {
-    stored["users/uid-1/creditCards"] = { rewards: { name: "Rewards Card" } };
-    stored["users/uid-1/reconciliationExpenses"] = {
-      rent: {
-        cardId: "rewards",
-        name: "Rent",
-        typicalAmount: 1500,
-      },
-    };
-    const { expenses } = await getReconciliationSetup("uid-1");
-    expect(expenses).toMatchObject([
-      { cardId: "rewards", id: "rent", typicalAmount: 1500 },
-    ]);
-  });
-
-  it("treats an expense charged to a deleted card as paid from cash", async () => {
-    stored["users/uid-1/reconciliationExpenses"] = {
-      rent: {
-        cardId: "gone",
-        name: "Rent",
-        typicalAmount: 1500,
-      },
-    };
-    const { expenses } = await getReconciliationSetup("uid-1");
-    expect(expenses.map(({ cardId }) => cardId)).toEqual([undefined]);
   });
 });

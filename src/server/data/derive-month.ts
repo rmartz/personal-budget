@@ -33,7 +33,13 @@ export async function deriveMonth(
 ): Promise<DerivedMonth> {
   await closeEndedMonths(uid, now);
   const live = await deriveLiveMonth(uid, month, bounds, postedThrough);
-  const { hasCashAccounts, holdings, inputs, ledgerFigures } = live;
+  const {
+    hasCashAccounts,
+    holdings,
+    inputs,
+    ledgerFigures,
+    scheduledDeposits,
+  } = live;
   const closed = inputs?.closed;
   const isLive = closed === undefined && inputs?.closedUnreadable !== true;
   return closed === undefined
@@ -44,6 +50,7 @@ export async function deriveMonth(
         ledgerFigures,
         outcome: live.outcome,
         posture: live.posture,
+        scheduledDeposits,
         ...(isLive && live.tradeByPosture !== undefined
           ? { tradeByPosture: live.tradeByPosture }
           : {}),
@@ -55,5 +62,6 @@ export async function deriveMonth(
         ledgerFigures,
         outcome: closed.outcome,
         posture: closed.posture,
+        scheduledDeposits,
       };
 }

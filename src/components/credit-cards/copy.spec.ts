@@ -59,18 +59,6 @@ describe("CARD_PAYMENT_COPY.primaryPayment", () => {
   });
 });
 
-describe("CARD_PAYMENT_COPY.statementPayment", () => {
-  it("names the card, what it owes and when", () => {
-    expect(
-      CARD_PAYMENT_COPY.statementPayment({
-        amount: "$640.00",
-        card: "Rewards Card",
-        dueDay: 3,
-      }),
-    ).toBe("Pays Rewards Card $640.00 by the 3rd of each month");
-  });
-});
-
 describe("CARD_PAYMENT_COPY.dueOnly", () => {
   it("gives the due day alone", () => {
     expect(CARD_PAYMENT_COPY.dueOnly({ dueDay: 22 })).toBe(

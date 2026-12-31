@@ -22,6 +22,34 @@ export const Default: Story = {
   args: { closed: makeClosedMonth() },
 };
 
+/** Closed since Bills are paid from Ledgers: each row is one payment. */
+export const BillPayments: Story = {
+  args: {
+    closed: makeClosedMonth({
+      expenses: [
+        {
+          amount: 1900,
+          billId: "rent",
+          dueOn: "2027-01-15",
+          estimated: false,
+          id: "rent_2027-01-15",
+          ledgerId: "home",
+          name: "Rent",
+        },
+        {
+          amount: 120,
+          billId: "electric",
+          dueOn: "2027-01-20",
+          estimated: true,
+          id: "electric_2027-01-20",
+          ledgerId: "home",
+          name: "Electric",
+        },
+      ],
+    }),
+  },
+};
+
 export const NotAllEntered: Story = {
   args: {
     closed: makeClosedMonth({

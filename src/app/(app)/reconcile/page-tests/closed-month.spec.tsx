@@ -6,7 +6,7 @@ import {
   renderPage,
   storedState,
 } from "@/app/(app)/reconcile/page-tests/fixtures";
-import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView.copy";
+import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import { RECONCILE_CLOSED_MONTH_VIEW_COPY } from "@/components/reconcile/ReconcileClosedMonthView.copy";
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
@@ -40,11 +40,6 @@ vi.mock("@/hooks/use-reconciliation", () => ({
 vi.mock("@/hooks/use-stored-reconciliation", () => ({
   useStoredReconciliation: (...args: unknown[]): unknown =>
     mockUseStoredReconciliation(...args),
-}));
-
-vi.mock("@/services/reconciliation-expenses", () => ({
-  createReconciliationExpense: vi.fn(),
-  updateReconciliationExpense: vi.fn(),
 }));
 
 vi.mock("@/services/reconciliations", () => ({
@@ -118,7 +113,9 @@ describe("ReconcilePage — a closed month", () => {
     showNovember();
     expect(
       screen.queryByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Checking",
+        }),
       ),
     ).toBeNull();
   });
@@ -177,7 +174,9 @@ describe("ReconcilePage — an ended month not closed yet", () => {
     showNovember();
     expect(
       await screen.findByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Checking",
+        }),
       ),
     ).toBeDefined();
   });
@@ -213,7 +212,9 @@ describe("ReconcilePage — a month the server refuses edits to", () => {
     showNovember();
     fireEvent.change(
       await screen.findByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Checking",
+        }),
       ),
       { target: { value: "4200" } },
     );
@@ -234,7 +235,9 @@ describe("ReconcilePage — a closed month the browser thinks is open", () => {
     renderPage();
     expect(
       screen.queryByLabelText(
-        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel("Checking"),
+        RECONCILE_BALANCE_INPUTS_COPY.accountBalanceAriaLabel({
+          name: "Checking",
+        }),
       ),
     ).toBeNull();
   });

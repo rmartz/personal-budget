@@ -1,14 +1,11 @@
 /**
- * What a Bill's row in a Ledger's Budgets & Goals shows (#1291, design
- * sections 4a and 6), from its replayed funding and the Ledger's
- * transactions, scheduled ones included.
+ * What a Bill's row on a Ledger's page shows (#1291, design sections 4a and
+ * 6), from its replayed funding and the Ledger's transactions, scheduled ones
+ * included.
  */
 import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
-import {
-  heldBeforeAllowanceCents,
-  passedOverCents,
-} from "@/lib/budgets/cadence-allowance";
+import { passedOverCents } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type {
@@ -41,23 +38,32 @@ export interface BillRowFacts {
    * (`editedUpcomingPayments`), which a new schedule replaces.
    */
   editedUpcomingCount: number;
-  /** What it holds now: everything collected, less its posted payments. */
+  /**
+   * What it has set aside now: everything collected, less its posted
+   * payments, and never below zero (#1340). What it has paid beyond that is
+   * its `owedAmount`, which the Ledger's free money already takes off
+   * (`availableLedgerMoney`) and later deposits repay.
+   */
   heldAmount: number;
   /**
    * What it held when this month began, before this month's allowance
-   * (`heldBeforeAllowanceCents`), which an edit's hint projects from
+   * (`monthStartTracker`), which an edit's hint projects from
    * (`projectedFromAfterEdit`).
    */
   heldBeforeAmount: number;
   /**
-   * What its hint projects from, from this month on, as the replay does
-   * (`cadenceAllowance`): what it held when this month began, before this
-   * month's allowance (everything collected for earlier months, less what
-   * it spent before this month), plus any due days this month passed over.
-   * So an allowance not collected yet counts as coming, not as missing.
+   * What its hint and monthly target project from, from this month on: what
+   * it still has of what it held when this month began
+   * (`monthStartTracker`), plus any due days this month passed over. Below
+   * zero when it owed.
    */
   projectedFromAmount: number;
   nextPayment: BillPayment;
+  /**
+   * What it paid this month before today: an edit made today that lowers its
+   * cap leaves room for that much more (`projectedFromAfterEdit`).
+   */
+  paidThisMonthAmount: number;
   /**
    * Its next payment would take the Ledger's cash below zero on its due
    * day, counting every transaction written up to then (the amber rule,
@@ -140,45 +146,31 @@ export function billRowFacts(
     budgetSpentAmounts(posted)[bill.id] ?? 0,
   );
   const heldCents = dollarsToWholeCents(bill.fundedAmount) - spentCents;
-  const collectedFor = (forMonth: string) =>
-    (bill.collected ?? [])
-      .filter((collection) => collection.month === forMonth)
-      .reduce((sum, c) => sum + dollarsToWholeCents(c.amount), 0);
-  const nextMonth = shiftIsoMonth(month, 1);
-  const spentBeforeCents = dollarsToWholeCents(
-    budgetSpentAmounts(
-      posted.filter((tx) => calendarDayMonth(tx.date) < month),
-    )[bill.id] ?? 0,
+  const collectingCents = (bill.collected ?? [])
+    .filter((collection) => collection.month === shiftIsoMonth(month, 1))
+    .reduce((sum, { amount }) => sum + dollarsToWholeCents(amount), 0);
+  const paidEarlierThisMonth = posted.filter(
+    (tx) => calendarDayMonth(tx.date) === month && tx.date < postedThrough,
   );
-  // What the replay projects from (`cadenceAllowance`), worked out by the
-  // same helper, so the row and the dialog hint never drift from it.
-  const heldBeforeCents = heldBeforeAllowanceCents(
-    bill.id,
-    {
-      funded: new Map([[bill.id, dollarsToWholeCents(bill.fundedAmount)]]),
-      spent: new Map(),
-    },
-    spentBeforeCents,
-    collectedFor(month),
-    collectedFor(nextMonth),
-  );
+  const heldAtMonthStart = dollarsToWholeCents(bill.heldAtMonthStart ?? 0);
   const { writtenId, ...nextPayment } = nextPaymentOf(
     bill,
     transactions,
     postedThrough,
   );
   return {
-    collectingAmount: collectedFor(nextMonth) / 100,
+    collectingAmount: collectingCents / 100,
     editedUpcomingCount: editedUpcomingPayments(
       bill,
       transactions,
       postedThrough,
     ).length,
-    heldAmount: heldCents / 100,
-    heldBeforeAmount: heldBeforeCents / 100,
+    heldAmount: Math.max(0, heldCents) / 100,
+    heldBeforeAmount: heldAtMonthStart / 100,
     projectedFromAmount:
-      (heldBeforeCents + passedOverCents(bill, postedThrough)) / 100,
+      (heldAtMonthStart + passedOverCents(bill, postedThrough)) / 100,
     nextPayment,
+    paidThisMonthAmount: budgetSpentAmounts(paidEarlierThisMonth)[bill.id] ?? 0,
     overdraws:
       writtenId !== undefined &&
       ledger !== undefined &&

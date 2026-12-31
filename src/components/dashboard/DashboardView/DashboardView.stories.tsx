@@ -12,7 +12,10 @@ import {
   makeLedgersCardProps,
   makeOutcome,
 } from "@/components/dashboard/DashboardView/fixtures";
-import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
+import {
+  makeInvestmentsSummaryData,
+  makeReconciliationResult,
+} from "@/lib/reconciliation/fixtures";
 
 const meta: Meta<typeof DashboardView> = {
   component: DashboardView,
@@ -28,7 +31,7 @@ function withStatus(status: "error" | "loading"): DashboardViewProps {
   return {
     accounts: { ...props.accounts, status },
     annuities: { ...props.annuities, status },
-    expenses: { ...props.expenses, status },
+    bills: { ...props.bills, status },
     goals: { ...props.goals, status },
     investments: { ...props.investments, status },
     ledgers: { ...props.ledgers, status },
@@ -154,6 +157,19 @@ export const NoTransactions: Story = {
 export const TransactionsUnavailable: Story = {
   args: makeDashboardProps({
     ledgers: makeLedgersCardProps({ transactions: undefined }),
+  }),
+};
+
+/** The first Ledger deposits are dated after the balances (#1359). */
+export const FirstDepositsScheduled: Story = {
+  args: makeDashboardProps({
+    investments: {
+      data: makeInvestmentsSummaryData({
+        ledgerFigures: [],
+        scheduledDeposits: 600,
+      }),
+      status: "ready",
+    },
   }),
 };
 

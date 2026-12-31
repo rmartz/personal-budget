@@ -72,20 +72,20 @@ export function cardExpenses(
       statementBalance: cardBalances[id]?.statementBalance ?? 0,
       totalBalance: cardTotalBalance(cardBalances[id]) ?? 0,
     });
-    // ":" never appears in a stored expense's id, so these can't clash.
+    // ":" never appears in a Bill payment's id, so these can't clash.
     return [
       {
+        amount: statement,
         id: `card:${id}:statement`,
         name,
         ...(payingAccountId !== undefined ? { payingAccountId } : {}),
-        typicalAmount: statement,
       },
       {
+        amount: pending,
         id: `card:${id}:pending`,
         inReserve: true,
         name,
         ...(reserveAccountId !== undefined ? { reserveAccountId } : {}),
-        typicalAmount: pending,
       },
     ];
   });

@@ -7,6 +7,7 @@ import {
   CurrencyInput,
   textFromAmount,
 } from "@/components/currency-input";
+import { DateInput } from "@/components/date-input/DateInput";
 import { FieldLabel } from "@/components/field-label/FieldLabel";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { Input } from "@/components/ui/input";
@@ -58,6 +59,8 @@ export function GoalFormField({
   ]
     .filter((describer) => describer !== undefined)
     .join(" ");
+  // A date field shows its placeholder too, which the native one ignores.
+  const PlainInput = inputProps.type === "date" ? DateInput : Input;
   const ariaDescribedBy = describedByIds === "" ? undefined : describedByIds;
 
   return (
@@ -79,7 +82,7 @@ export function GoalFormField({
           aria-describedby={ariaDescribedBy}
         />
       ) : (
-        <Input
+        <PlainInput
           {...inputProps}
           id={id}
           value={value}

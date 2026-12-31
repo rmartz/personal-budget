@@ -12,7 +12,7 @@ import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 /**
- * The amounts changed in the dialog, by field key. `null` clears a recorded
+ * The amounts to save from the dialog, by field key. `null` clears a recorded
  * amount, which only a field that may be blank can do.
  */
 export type MonthBalanceChanges = Record<string, number | null>;
@@ -31,13 +31,15 @@ function mayBeBlank(field: MonthBalanceFieldView, amounts: Amounts): boolean {
   );
 }
 
-/** The amount to save for a field, `undefined` when it hasn't changed. */
+/** The amount to save for a field, `undefined` when there is nothing to. */
 function changedAmount(
   field: MonthBalanceFieldView,
   amounts: Amounts,
 ): number | null | undefined {
   const amount = amounts[field.key];
-  if (amount === field.amount) return undefined;
+  if (amount === field.amount && field.savesUnchanged !== true) {
+    return undefined;
+  }
   if (amount !== undefined) return amount;
   return mayBeBlank(field, amounts) ? null : undefined;
 }
@@ -45,7 +47,8 @@ function changedAmount(
 export interface MonthBalanceDialogProps {
   /**
    * The fields, each with the month's stored amount it starts from. Read
-   * once, when the dialog opens.
+   * once, when the dialog opens, but for the amount of a field that
+   * `savesUnchanged`, which is followed until it is edited.
    */
   fields: MonthBalanceFieldView[];
   /**
@@ -69,7 +72,8 @@ export interface MonthBalanceDialogProps {
  * Enters or corrects a month's balances for one account, card or holding.
  * Mount it to open it, so each opening starts from the stored amounts. Only
  * the amounts changed here are saved, compared with those it opened with, so
- * a field left alone never overwrites an edit made meanwhile on Reconcile.
+ * a field left alone never overwrites an edit made meanwhile on Reconcile. A
+ * field that `savesUnchanged` is saved even so, as entering it again counts.
  *
  * A field needs a value unless it is `optional` (a card's statement balance)
  * or names a `fallbackKey` whose field has one (a card's total, which then
@@ -86,9 +90,27 @@ export function MonthBalanceDialog({
 }: MonthBalanceDialogProps) {
   // The props follow the live record; the dialog keeps what it opened with.
   const [opened] = useState(() => ({ fields, month }));
-  const [amounts, setAmounts] = useState<Amounts>(() =>
-    Object.fromEntries(fields.map((field) => [field.key, field.amount])),
+  const [edits, setEdits] = useState<Amounts>({});
+  // A field saved even if unchanged follows the live record until it is edited,
+  // so it never puts back a balance replaced elsewhere since. Once a new month
+  // has begun, the live record is no longer the one being saved.
+  const liveFields = new Map(
+    (month === opened.month ? fields : opened.fields).map((field) => [
+      field.key,
+      field,
+    ]),
   );
+  const amounts: Amounts = {
+    ...Object.fromEntries(
+      opened.fields.map((field) => [
+        field.key,
+        field.savesUnchanged === true
+          ? liveFields.get(field.key)?.amount
+          : field.amount,
+      ]),
+    ),
+    ...edits,
+  };
   // Errors show once Save has been tried, then follow each edit.
   const [hasTriedSave, setHasTriedSave] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -153,7 +175,7 @@ export function MonthBalanceDialog({
       isSubmitting={isSubmitting}
       monthLabel={monthLabel}
       onAmountChange={(key, amount) => {
-        setAmounts((previous) => ({ ...previous, [key]: amount }));
+        setEdits((previous) => ({ ...previous, [key]: amount }));
       }}
       onClose={() => {
         if (!isSubmitting) onClose();

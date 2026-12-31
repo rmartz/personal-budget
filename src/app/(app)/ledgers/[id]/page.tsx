@@ -9,6 +9,8 @@ import { BudgetDialog } from "@/components/budgets/BudgetDialog";
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import { LedgerNotFound } from "@/components/ledger-detail/LedgerNotFound";
 import { toLoadState } from "@/components/ledger-detail/load-state";
+import { useLedgerAdditions } from "@/components/ledger-detail/use-ledger-additions";
+import { useLedgerTab } from "@/components/ledger-detail/use-ledger-tab";
 import {
   AddExpenseDialog,
   deleteBelowZeroFor,
@@ -58,11 +60,10 @@ import {
 } from "@/lib/ledgers/investment-move";
 import { ledgerPageFigures } from "@/lib/ledgers/ledger-page-figures";
 import type { UpdateLedgerInput } from "@/lib/types";
-import { type BudgetInput, createBudget } from "@/services/budgets";
+import type { BudgetInput } from "@/services/budgets";
 import { updateLedgerRecord } from "@/services/goal-lifecycle";
 import { loadGoalOpening } from "@/services/goal-opening";
 import { updateLedger } from "@/services/ledgers";
-import { createNewGoal } from "@/services/savings-goals";
 import { loadEditableStartingParts } from "@/services/starting-balance";
 
 type DepositInput = Omit<NewBudgetLedgerTransaction, "type">;
@@ -72,6 +73,8 @@ export default function LedgerDetailPage() {
   const { user, loading: authLoading } = useAuth();
   const uid = user?.uid ?? "";
   const queryClient = useQueryClient();
+  const { selectTab, tab } = useLedgerTab();
+  const { addBudget, addGoal } = useLedgerAdditions(uid, id, selectTab);
 
   const {
     ledgers,
@@ -166,16 +169,6 @@ export default function LedgerDetailPage() {
     void invalidateLedgers(queryClient, uid);
   };
 
-  const handleAddGoal = (
-    name: string,
-    targetAmount: number,
-    openingAmount?: number,
-  ): Promise<void> => createNewGoal(uid, id, name, targetAmount, openingAmount);
-
-  const handleAddBudget = async (data: BudgetInput): Promise<void> => {
-    await createBudget(uid, id, data);
-  };
-
   const handleEditBudget = async (
     budgetId: string,
     data: BudgetInput,
@@ -219,6 +212,7 @@ export default function LedgerDetailPage() {
     uid,
     id,
     freeMoneyInput,
+    selectTab,
   );
 
   const depositGoalOptions = depositGoalOptionsOf(savingsGoals);
@@ -283,6 +277,8 @@ export default function LedgerDetailPage() {
         onReorderGoal={reorderGoal}
         onEditBudget={handleEditBudget}
         bills={bills}
+        tab={tab}
+        onTabChange={selectTab}
       />
       <BillDialog {...addBillDialog} />
       <AddDepositDialog
@@ -327,14 +323,14 @@ export default function LedgerDetailPage() {
         onOpenChange={(open) => {
           if (!open) setGoalDialogOpenedAt(undefined);
         }}
-        onSubmit={handleAddGoal}
+        onSubmit={addGoal}
       />
       <BudgetDialog
         open={budgetDialogOpenedAt !== undefined}
         onOpenChange={(open) => {
           if (!open) setBudgetDialogOpenedAt(undefined);
         }}
-        onSubmit={handleAddBudget}
+        onSubmit={addBudget}
         freeMoney={budgetFreeMoney}
         ledger={cashCapLedger}
       />

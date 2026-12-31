@@ -5,55 +5,48 @@ import {
   ACCOUNT_REFERENCES_NOTE_COPY as COPY,
   AccountReferencesNote,
 } from "@/components/accounts/AccountReferencesNote";
+import type { AccountReferences } from "@/lib/accounts/account-roles";
 
 afterEach(cleanup);
 
-const references = { cards: ["Rewards Card"], expenses: ["Rent"] };
+function renderNote(references: Partial<AccountReferences>) {
+  render(
+    <AccountReferencesNote
+      references={{ bills: [], cards: [], reserveCards: [], ...references }}
+    />,
+  );
+}
+
+const items = () =>
+  screen.getAllByRole("listitem").map(({ textContent }) => textContent);
 
 describe("AccountReferencesNote", () => {
-  it.each([
-    ["delete", COPY.deleteIntro],
-    ["tierChange", COPY.tierChangeIntro],
-  ] as const)("introduces the list for a %s", (change, intro) => {
-    render(<AccountReferencesNote change={change} references={references} />);
-    expect(screen.getByText(intro)).toBeDefined();
+  it("lists the Bills and cards that move to the Primary account", () => {
+    renderNote({ bills: ["Rent"], cards: ["Rewards Card"] });
+    expect(screen.getByText(COPY.payingIntro)).toBeDefined();
+    expect(items()).toEqual(["Rent", "Rewards Card"]);
+    expect(screen.queryByText(COPY.reserveIntro)).toBeNull();
   });
 
-  it("lists the expenses and cards", () => {
-    render(<AccountReferencesNote change="delete" references={references} />);
-    expect(
-      screen.getAllByRole("listitem").map(({ textContent }) => textContent),
-    ).toEqual(["Rent", "Rewards Card"]);
+  it("says only that a Savings account's pending charges move", () => {
+    renderNote({ reserveCards: ["Travel Card"] });
+    expect(screen.getByText(COPY.reserveIntro)).toBeDefined();
+    expect(items()).toEqual(["Travel Card"]);
+    expect(screen.queryByText(COPY.payingIntro)).toBeNull();
   });
 
   it("leaves out a group with nothing in it", () => {
-    render(
-      <AccountReferencesNote
-        change="delete"
-        references={{ cards: [], expenses: ["Rent"] }}
-      />,
-    );
+    renderNote({ bills: ["Rent"] });
     expect(screen.queryByText(COPY.cardsHeading)).toBeNull();
   });
 
   it("shows nothing when nothing names the account", () => {
-    render(
-      <AccountReferencesNote
-        change="delete"
-        references={{ cards: [], expenses: [] }}
-      />,
-    );
+    renderNote({});
     expect(screen.getByRole("note").textContent).toBe("");
   });
 
-  it.each([
-    ["delete", COPY.deleteNotLoaded],
-    ["tierChange", COPY.tierChangeNotLoaded],
-  ] as const)(
-    "says what a %s clears while the list loads",
-    (change, notLoaded) => {
-      render(<AccountReferencesNote change={change} references={undefined} />);
-      expect(screen.getByText(notLoaded)).toBeDefined();
-    },
-  );
+  it("says what may move while the list loads", () => {
+    render(<AccountReferencesNote references={undefined} />);
+    expect(screen.getByText(COPY.notLoaded)).toBeDefined();
+  });
 });

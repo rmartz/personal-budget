@@ -1,7 +1,7 @@
 import { calendarDayMonth } from "@/lib/calendar-day";
 import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
+import type { BalanceEntryTimes } from "@/lib/reconciliation/balance-entry-times";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
-import type { BalanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
@@ -56,8 +56,9 @@ export function netTradedThisMonth(
  * A month's entries with what was already traded counted from its recorded
  * trades (`netTradedThisMonth`) and what of it was sold, plus the trades
  * themselves and when each balance was entered, so the engine can tell which
- * trades the balances don't include yet (#1210). A month with no recorded
- * trade keeps what was entered, and its sale (if any) as what was sold.
+ * trades the balances don't include yet (#1210) and which Bills they have paid
+ * (#1352). A month with no recorded trade keeps what was entered, and its sale
+ * (if any) as what was sold.
  */
 export function withNetTraded<
   T extends Pick<ReconciliationEntryValues, "alreadyInvestedThisMonth">,
@@ -65,11 +66,12 @@ export function withNetTraded<
   entries: T,
   month: string,
   trades: readonly InvestmentTrade[],
-  enteredAt: BalanceEntryTimes = { cash: {}, holdings: {} },
+  enteredAt: BalanceEntryTimes = { cash: {}, cashDays: {}, holdings: {} },
 ): T &
   Pick<
     ReconciliationInputs,
     | "cashEnteredAt"
+    | "cashEnteredOn"
     | "holdingEnteredAt"
     | "recordedTradesThisMonth"
     | "soldThisMonth"
@@ -83,6 +85,7 @@ export function withNetTraded<
       entries.alreadyInvestedThisMonth,
     ),
     cashEnteredAt: enteredAt.cash,
+    cashEnteredOn: enteredAt.cashDays,
     holdingEnteredAt: enteredAt.holdings,
     recordedTradesThisMonth: inMonth.map(
       ({ amount, createdAt, date, holdingId, kind, settlementAccountId }) => ({

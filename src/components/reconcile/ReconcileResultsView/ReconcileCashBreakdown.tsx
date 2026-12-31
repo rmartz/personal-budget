@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { InfoTooltip } from "@/components/info-tooltip";
 import { RECONCILE_RESULTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { remainderTerm } from "@/components/reconcile/ReconcileResultsView/remainder-term";
 import { WorkedFigureRow } from "@/components/reconcile/WorkedFigureRow";
 import { formatCurrency } from "@/lib/formatters";
 import type { CashBreakdown } from "@/lib/reconciliation/cash-breakdown";
@@ -33,10 +34,12 @@ export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
  * The cash in the accounts, less the trade, the expenses and the reserves (one
  * combined row for a month closed before accounts had targets), down to the
  * free cash, which is then compared with the ledger cash: what is left is the
- * unallocated cash, or the cash gap when the ledgers hold more. A gap's amount
- * is negative and amber, a warning; its label keeps the normal colour, with an
- * info tooltip saying what it is. Red stays for the "bad" state, a negative
- * ledger balance.
+ * unallocated cash, or the cash gap when the ledgers hold more. With deposits
+ * scheduled (#1359) or Ledger money not invested (#1368) it is the cash left
+ * before them, which the card above takes them off. A gap's amount is negative
+ * and amber, a warning; its label keeps the normal colour, with an info
+ * tooltip saying what it is. Red stays for
+ * the "bad" state, a negative ledger balance.
  *
  * A buy, the expenses and the reserves show their own sign: positive in the
  * normal case, with a "−" before the label saying they are taken away. A
@@ -47,6 +50,7 @@ export function ReconcileCashBreakdown({
   breakdown,
 }: ReconcileCashBreakdownProps) {
   const { expensesSplit, remainder, trade } = breakdown;
+  const left = remainderTerm(breakdown);
   const rows: CashRow[] = [
     {
       key: "accounts",
@@ -149,9 +153,7 @@ export function ReconcileCashBreakdown({
             {COPY.cashGap}
           </InfoTooltip>
         ) : (
-          <InfoTooltip label={COPY.unallocatedCashHint}>
-            {COPY.unallocatedCash}
-          </InfoTooltip>
+          <InfoTooltip label={left.hint}>{left.label}</InfoTooltip>
         ),
       // A gap is negative, since it is cash the accounts are short, and
       // amber: a warning, not the red of a negative balance.

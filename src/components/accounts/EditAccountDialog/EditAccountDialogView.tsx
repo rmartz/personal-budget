@@ -35,7 +35,7 @@ export interface EditAccountDialogViewProps {
   tier: ReconciliationAccountTier;
   /**
    * Set when the chosen type gives up a role the account fills: what names it
-   * for that role, undefined until the expenses and cards load.
+   * for that role, undefined until the Bills and cards load.
    */
   tierChange?: { references: AccountReferences | undefined };
 }
@@ -119,10 +119,7 @@ export function EditAccountDialogView({
                   ))}
                 </Select>
                 {tierChange !== undefined && (
-                  <AccountReferencesNote
-                    change="tierChange"
-                    references={tierChange.references}
-                  />
+                  <AccountReferencesNote references={tierChange.references} />
                 )}
               </div>
 

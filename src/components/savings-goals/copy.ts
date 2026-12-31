@@ -45,16 +45,21 @@ export const SAVINGS_GOAL_LIST_COPY = {
   columnAvailableWithBudgets: "Available",
   columnFunded: "Funded",
   columnName: "Goal",
+  columnNameBill: "Bill",
   columnNameWithBudgets: "Budget or Goal",
+  columnNextPayment: "Next payment",
   columnPriority: "Priority",
   columnProgress: "Progress",
   columnReorder: "Reorder",
+  columnRepeats: "Repeats",
+  columnSetAside: "Set aside",
   columnTarget: "Target",
   columnTargetWithBudgets: "Amount",
   dragHandleLabel: ({ name }: { name: string }) => `Reorder ${name}`,
   dragInstructions:
     "To reorder, press Space or Enter to pick it up, the up and down arrow keys to move it, and Space or Enter again to drop it. Press Escape to cancel.",
-  emptyStateMessage: "No Goals yet.",
+  emptyBillsMessage: "No Bills yet.",
+  emptyStateMessage: "No Budgets or Goals yet.",
   // A place in a group, as the announcements read it: "2 of 5".
   place: ({ count, position }: { count: number; position: number }) =>
     `${String(position)} of ${String(count)}`,

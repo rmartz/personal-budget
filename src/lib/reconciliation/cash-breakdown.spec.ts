@@ -9,6 +9,7 @@ import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
 import {
   checking,
   moneyMarket,
+  rent,
   resultOf,
   savings,
 } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
@@ -23,14 +24,13 @@ function withCash(
   longTermFloat?: number,
 ): Partial<ReconciliationInputs> {
   return {
+    billPayments: [],
     accountBalances: { checking: 2000, mm: longTerm, savings: 4010 },
     accounts: [
       { ...checking, targetFloat: 2000 },
       { ...savings, targetFloat: 4010 },
       { ...moneyMarket, targetFloat: longTermFloat },
     ],
-    expenseAmounts: {},
-    expenses: [],
     holdingBalances: {},
     holdings: [],
     ledgers: [],
@@ -180,8 +180,7 @@ describe("cashBreakdown", () => {
     const breakdown = cashBreakdown(
       resultOf({
         ...withCash(1000, 700),
-        expenseAmounts: { rent: 150 },
-        expenses: [{ id: "rent", name: "Rent", typicalAmount: 150 }],
+        billPayments: [{ ...rent, amount: 150 }],
       }),
     );
     expect(breakdown.expensesSplit).toEqual({
@@ -283,6 +282,18 @@ describe("cashBreakdown", () => {
     expect(signedRemainder(cashBreakdown(result))).toBe(
       dollarsToWholeCents(result.unallocatedCash - result.cashGap),
     );
+  });
+
+  it("takes the Ledger money not invested out of the remainder (#1368)", () => {
+    // $200 of the holdings' $300 is gone, and the Ledgers buy $200 more.
+    const breakdown = cashBreakdown(
+      resultOf({ holdingBalances: { bonds: 50, stocks: 50 } }),
+    );
+    expect(breakdown).toMatchObject({
+      notInvested: 200,
+      remainder: { amount: 4100 },
+      unallocated: 3900,
+    });
   });
 
   it("matches the result's own figures when they carry float dust", () => {

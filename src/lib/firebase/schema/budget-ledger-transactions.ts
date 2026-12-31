@@ -109,7 +109,7 @@ export interface BudgetLedgerTransaction {
   billDueOn?: CalendarDay;
   /**
    * On a varying Bill's payment (#1291): its amount is the Bill's estimate,
-   * until the user edits it. Only a Bill's payment carries it.
+   * until the user edits or confirms it. Only a Bill's payment carries it.
    */
   estimated?: true;
 }

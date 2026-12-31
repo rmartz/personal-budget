@@ -26,7 +26,7 @@ function renderToasts(failures: Record<string, number[]>) {
   const retry = vi.fn();
   const hook = renderHook(
     ({ current }: { current: Record<string, number[]> }) => {
-      useSaveFailureToasts(current, retry);
+      useSaveFailureToasts(current, retry, (key) => key);
     },
     { initialProps: { current: failures } },
   );
