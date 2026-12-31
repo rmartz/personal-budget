@@ -1,5 +1,7 @@
+import { BILLS_NAME_COPY } from "@/components/bills/copy";
+
 export const ACCOUNT_REFERENCES_NOTE_COPY = {
-  billsHeading: "Bills",
+  billsHeading: BILLS_NAME_COPY.full,
   cardsHeading: "Credit cards",
   notLoaded:
     "Anything paid from this Account or held in it will move to another Account.",

@@ -21,7 +21,7 @@ describe("ReconcileClosedBills", () => {
   it("names a Bill once over its payments", () => {
     render(
       <ReconcileClosedBills
-        heading="Bills"
+        heading="Bills and Subscriptions"
         rows={[phone("2027-01-05"), phone("2027-01-19")]}
       />,
     );
@@ -36,7 +36,7 @@ describe("ReconcileClosedBills", () => {
   it("shows which payments counted as paid, read-only (#1352)", () => {
     render(
       <ReconcileClosedBills
-        heading="Bills"
+        heading="Bills and Subscriptions"
         rows={[{ ...phone("2027-01-05"), paid: true }, phone("2027-01-19")]}
       />,
     );
