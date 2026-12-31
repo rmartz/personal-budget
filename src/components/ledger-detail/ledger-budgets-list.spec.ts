@@ -30,11 +30,12 @@ const food: FundedBudget = {
   priority: 2,
 };
 
-function listOf(withBills: boolean) {
+function listOf(withBills: boolean, isFundingKnown = true) {
   return ledgerBudgetsList({
     bills: withBills
       ? { accounts: [], cards: [], onAdd: vi.fn(), onEdit: vi.fn() }
       : undefined,
+    isFundingKnown,
     ledger: {},
     onEdit: vi.fn(),
     openBudgets: [phone, food],
@@ -51,6 +52,19 @@ describe("ledgerBudgetsList (#1291)", () => {
 
   it("works out the hint for the month being shown", () => {
     expect(listOf(true).bills?.hintMonth).toBe("2026-12");
+  });
+
+  it("totals the Bills' and the budgets' targets for the month being shown", () => {
+    const { monthlyTargets } = listOf(true);
+    expect(monthlyTargets?.bills?.thisMonth.month).toBe("2026-12");
+    expect(monthlyTargets?.budgets).toEqual({
+      nextMonth: { amount: 60, month: "2027-01" },
+      thisMonth: { amount: 60, month: "2026-12" },
+    });
+  });
+
+  it("leaves out the monthly targets when a record couldn't be read", () => {
+    expect(listOf(true, false).monthlyTargets).toBeUndefined();
   });
 
   it("has no Bills part when the page passes none", () => {

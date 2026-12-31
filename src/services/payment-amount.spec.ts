@@ -39,7 +39,12 @@ describe("updatePaymentAmount", () => {
       "uid-1",
       "home",
       stored.id,
-      { amount: 131.5, date: "2027-01-22", description: "Electric, moved" },
+      {
+        amount: 131.5,
+        date: "2027-01-22",
+        description: "Electric, moved",
+        isActualAmount: true,
+      },
     );
   });
 

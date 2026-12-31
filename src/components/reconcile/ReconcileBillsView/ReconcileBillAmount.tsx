@@ -56,7 +56,7 @@ export function ReconcileBillAmount({
       ) : (
         <CurrencyInput
           aria-label={COPY.amountAriaLabel({ day, name })}
-          aria-describedby={`${id}-save`}
+          aria-describedby={`${id}-save ${id}-cost`}
           className={cn(
             AMOUNT_WIDTH_CLASS,
             "text-right",
