@@ -310,7 +310,8 @@ its due day and the day of the change (`paymentChanges`,
 before a change keep their figures:
 
 - **At a higher amount**, nothing moves. Later deposits collect the rest, and the Bill may hold that
-  much past its cap. The amount stays its own when the Bill itself is lowered.
+  much past its cap. As with a raised Bill, a raise or move on the 1st keeps money past the old cap that
+  would have left that day. The amount stays its own when the Bill itself is lowered.
 - **At a lower amount, or skipped**, the Bill gives back that day what it no longer needs, at most
   what the change saves, and it is [shared](#sharing-money-a-record-gives-back). A skipped payment
   counts in no month. When a later payment still needs the money, the Bill keeps it: skipping the

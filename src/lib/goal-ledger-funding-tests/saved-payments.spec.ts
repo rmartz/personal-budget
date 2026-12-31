@@ -23,6 +23,10 @@ const TIMEOUT_MS = 30_000;
 const holds = ({ day }: SavedChange, saved: SavedChange["after"]) =>
   billOn(day, saved.bill, saved.transactions).holds;
 
+/** A varying Bill's payment gives the Bill its amount, a change of its own. */
+const changesBill = ({ after, before }: SavedChange) =>
+  after.bill.periodAmount !== before.bill.periodAmount;
+
 type Rule = (change: SavedChange) => string | undefined;
 
 const RULES: Record<string, Rule> = {
@@ -68,8 +72,13 @@ const RULES: Record<string, Rule> = {
     return hinted === shown ? undefined : `hint ${hinted}, row ${shown}`;
   },
 
-  "moves nothing for a payment that only moved": (change) => {
-    if (change.what !== "move") return undefined;
+  "moves nothing for a payment raised or moved": (change) => {
+    if (!("payment" in change.edited) || changesBill(change)) return undefined;
+    const { amount, id } = change.edited.payment;
+    const now = change.after.transactions.find((tx) => tx.id === id);
+    // On the 1st it may keep what an old cap would have released that day.
+    if (now === undefined || now.amount < amount || change.day.endsWith("-01"))
+      return undefined;
     const [was, is] = [
       holds(change, change.before),
       holds(change, change.after),
@@ -79,15 +88,16 @@ const RULES: Record<string, Rule> = {
       : `held ${String(was)}, holds ${String(is)}`;
   },
 
-  "gives back at most what a skipped payment cost": (change) => {
-    if (change.what !== "skip" || !("payment" in change.edited))
-      return undefined;
-    const { amount, date } = change.edited.payment;
+  "gives back at most what a skipped or lowered payment saves": (change) => {
+    if (!("payment" in change.edited) || changesBill(change)) return undefined;
+    const { amount, date, id } = change.edited.payment;
+    const now = change.after.transactions.find((tx) => tx.id === id);
+    const saves = Math.max(0, amount - (now?.amount ?? 0));
     // Removing one already made changes past days too, as for any transaction.
     if (date <= change.day) return undefined;
     const was = holds(change, change.before);
     const is = holds(change, change.after);
-    return is >= was - amount - CENT
+    return is >= was - saves - CENT
       ? undefined
       : `held ${String(was)}, holds ${String(is)}`;
   },

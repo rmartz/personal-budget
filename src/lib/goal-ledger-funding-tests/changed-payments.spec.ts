@@ -220,6 +220,45 @@ describe("a moved payment of a Bill (#1404)", () => {
     expect(holdsOn("2027-01-30", putOff, next)).toBe(800);
   });
 
+  // January's payment was made early, then put off once the schedule was new.
+  it("is saved for ahead though a new schedule has no such day", () => {
+    const early = makeBill({
+      cadence: everyMonths("2027-01-09"),
+      periodAmount: 600,
+    });
+    const rescheduled = editBill(early, "2026-12-28", {
+      cadence: everyMonths("2027-01-31"),
+    });
+    const putOff = changePayment(rescheduled, "2027-01-09", "2026-12-30", {
+      amount: 600,
+      date: "2027-01-07",
+    });
+    const deposits = [makeDeposit("2026-12-30", 9000)];
+    expect(holdsOn("2026-12-30", putOff, deposits)).toBe(1200);
+  });
+
+  // Raised, the Bill needs less than January's $300 and February's $1,200.
+  it("keeps what it has past a raised Bill's need", () => {
+    const own = changePayment(
+      makeBill({ cadence: everyMonths("2027-01-07"), periodAmount: 400 }),
+      "2027-01-07",
+      "2026-12-12",
+      { amount: 700, date: "2027-01-07" },
+    );
+    const raised = editBill(own, "2026-12-26", { periodAmount: 1200 });
+    const moved = changePayment(raised, "2027-01-07", "2026-12-29", {
+      amount: 700,
+      date: "2027-01-09",
+    });
+    const deposits = [
+      makeDeposit("2026-12-13", 5000),
+      makeDeposit("2026-12-27", 5000),
+    ];
+    expect(holdsOn("2026-12-29", moved, deposits)).toBe(
+      holdsOn("2026-12-28", raised, deposits),
+    );
+  });
+
   // Two months after the one it was due in, with both months' own payments.
   it("keeps its money however late it is moved", () => {
     const moved = movedTo("2027-01-28", "2027-03-05");

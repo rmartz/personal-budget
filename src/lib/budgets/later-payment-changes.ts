@@ -19,6 +19,11 @@ import {
 interface ChangedPayment extends OwnPayment {
   dueOn: CalendarDay;
   isPaid: boolean;
+  /**
+   * The schedule in force has its due day. One made early, then put off after
+   * a new schedule began, is still to pay but costs beyond that schedule.
+   */
+  isScheduled: boolean;
 }
 
 // Shared, since most Bills have no changed payment.
@@ -49,7 +54,7 @@ export function laterChanges(
     changes[offset] = (changes[offset] ?? 0) + cents;
   };
   for (const payment of later) {
-    add(calendarDayMonth(payment.dueOn), -periodCents);
+    if (payment.isScheduled) add(calendarDayMonth(payment.dueOn), -periodCents);
     const savedFor = monthSavedFor(payment);
     if (!payment.isSkipped && !payment.isPaid && savedFor > month)
       add(savedFor, payment.cents);
@@ -70,12 +75,12 @@ export function nextPaymentCount(
       dueDays.includes(payment.dueOn) &&
       (payment.isPaid || payment.isSkipped || monthSavedFor(payment) < next),
   );
-  const movedUp = payments.filter(
+  const added = payments.filter(
     (payment) =>
-      calendarDayMonth(payment.dueOn) > next &&
+      !dueDays.includes(payment.dueOn) &&
       !payment.isPaid &&
       !payment.isSkipped &&
       monthSavedFor(payment) === next,
   );
-  return dueDays.length - gone.length + movedUp.length;
+  return dueDays.length - gone.length + added.length;
 }

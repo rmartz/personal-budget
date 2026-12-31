@@ -129,6 +129,7 @@ export function monthNeed(
       : writtenDueDays(goal, last.cadence, lastMonth).filter(isUnpaid);
   const own = ownPaymentsOn(goal, date).map((payment) => ({
     ...payment,
+    isScheduled: isWritten(goal, cadence, payment.dueOn),
     isPaid: paid.some(
       (each) =>
         each.dueOn === payment.dueOn &&
@@ -145,8 +146,7 @@ export function monthNeed(
         !isSkipped &&
         !known.has(dueOn) &&
         (calendarDayMonth(dueOn) > month
-          ? calendarDayMonth(paidOn) === month &&
-            isWritten(goal, cadence, dueOn)
+          ? calendarDayMonth(paidOn) === month
           : calendarDayMonth(paidOn) >= month),
     )
     .map(({ dueOn }) => dueOn);
@@ -168,11 +168,7 @@ export function monthNeed(
   const cents =
     inMonth.reduce((sum, payment) => sum + payment.cents, 0) +
     [...late, ...moved, ...toPay].reduce((sum, day) => sum + costOn(day), 0);
-  const changes = laterChanges(
-    own.filter(({ dueOn }) => isWritten(goal, cadence, dueOn)),
-    periodCents,
-    month,
-  );
+  const changes = laterChanges(own, periodCents, month);
   const beyondCapCents =
     [...late, ...moved].reduce((sum, day) => sum + costOn(day), 0) +
     capChangeCents(changes) +

@@ -166,7 +166,10 @@ export function settleBillChange(
   const allowance = allowanceFrom(kept) ?? once;
   const left = hasNow - givenBack;
   const now = Math.min(allowance.now, Math.max(0, left - kept));
-  const ahead = Math.min(allowance.ahead, Math.max(0, left - kept - now));
+  const rest = Math.max(0, left - kept - now);
+  // Anything over that it may not give back is booked ahead too: its cap
+  // leaves room for what is, and would release the rest (`releasePastCaps`).
+  const ahead = mostCents === Infinity ? Math.min(allowance.ahead, rest) : rest;
   held.set(goal.id, left - now - ahead);
   for (const [forMonth, cents] of [
     [month, now],
