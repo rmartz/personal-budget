@@ -89,7 +89,8 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
   once it has. `monthlyTargets` works out both months, Bills apart from Budgets. A Bill adds its
   allowances, projected from what it held when the month began. A Budget adds its monthly amount,
   or its steady one with a cadence, even at its carryover cap; one saved with neither is left
-  out. Deposits never move a target. Next month's keeps its value when the month turns, unless a
+  out. So the Budgets line leaves out what a Budget with a cadence collects beyond that: its
+  buffer in its first month, and its catch-up after a month that ended short. Deposits never move a target. Next month's keeps its value when the month turns, unless a
   Bill's month ended short (the next one then makes up what is missing) or its amount changed
   after a payment (#1321). Neither line shows while a record of the Ledger can't be read.
 - **What a Bill held when the month began** (`monthStartTracker`) is recorded by the replay,
