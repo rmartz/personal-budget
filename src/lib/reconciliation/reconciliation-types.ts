@@ -144,7 +144,7 @@ export interface ScheduledDeposits {
 
 /** The Bill payments due just outside the month, and the cash there is. */
 export interface NearbyBills {
-  /** What Everyday holds for each payment that doesn't count as paid. */
+  /** What Everyday holds for each payment it still holds (`isHeld`). */
   held: NearbyHold[];
   /**
    * What their Ledgers have invested of the rest, which this month doesn't
@@ -217,8 +217,8 @@ export interface ReconciliationResult {
    */
   ledgerInvestedTotal?: number;
   /**
-   * The Bill payments due just outside the month that aren't paid (#1360).
-   * Absent when there are none, and from months closed before it.
+   * The Bill payments due just outside the month that Everyday still holds
+   * (`isHeld`, #1360). Absent when there are none, and from months closed before it.
    */
   nearbyBills?: NearbyBills;
   /** The account every account transfer goes to or from. */

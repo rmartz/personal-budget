@@ -263,9 +263,12 @@ describe("ReconcileBillsView — Bills just outside the month (#1360)", () => {
   });
 
   /** What the row says under Rent, $1,900, with `hold` held for it. */
-  function rentNote(hold: { amount: number; invested?: number }) {
+  function rentNote(
+    hold: { amount: number; invested?: number },
+    payment = nextRent,
+  ) {
     renderView({
-      nearbyBills: [billOf(nextRent)],
+      nearbyBills: [billOf(payment)],
       nearbyHeld: { [nextRent.id]: { id: nextRent.id, ...hold } },
     });
     return screen.getByText(/^Everyday holds \$/).textContent;
@@ -310,11 +313,9 @@ describe("ReconcileBillsView — Bills just outside the month (#1360)", () => {
 
   it("says what isn't covered of one paid but still held (#1384)", () => {
     const paid = { ...nextRent, isPaid: true, outdatedAccountId: "a" };
-    renderView({
-      nearbyBills: [billOf(paid)],
-      nearbyHeld: { [paid.id]: { amount: 700, id: paid.id } },
-    });
-    expect(screen.getByText(/^Everyday holds \$/)).toBeDefined();
+    expect(rentNote({ amount: 700 }, paid)).toBe(
+      COPY.partlyHeld.notCovered({ held: "$700.00", notCovered: "$1,200.00" }),
+    );
   });
 
   it("says nothing more for one held in full", () => {

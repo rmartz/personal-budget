@@ -42,7 +42,8 @@ Ledgers' money not invested. What is left is **unallocated cash**, never "free"
 ([Copy style](ux/guidelines.md#copy-style)).
 
 How Bills are held and when they count as paid is in the
-[database schema](database-schema.md) ("Holding cash for Bills" and "Which Bills count as paid").
+[database schema](database-schema.md) ("Holding cash for Bills", "Which Bills count as paid" and
+"When a paid Bill's cash is freed").
 
 ## Bills just outside the month
 
@@ -75,7 +76,8 @@ smaller or a payment has already left, since those change the cash itself.
   (`notCovered`, `nearbyBillsResult`).
 - A payment that counts as paid takes its Ledger's cash first, since that money has already left,
   but never what covers an early Bill. One still held after it was marked paid (`isHeld`) goes
-  first too, so entering its account's balance without that money changes no other Bill's part.
+  first too, so entering its account's balance without that money takes no other Bill's Ledger cash
+  while the accounts cover them all.
 - A month short of cash takes the gap from the Ledgers' cash first, what they hold for these
   payments included, so Savings is never drawn on for a Bill of the next month (`leaveInLedgers`).
 - It can lower or remove a buy. **It never causes a sale or a shortfall.** So the Ledgers' figures

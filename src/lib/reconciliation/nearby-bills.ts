@@ -49,7 +49,8 @@ export interface NearbyClaimsInput {
   /**
    * By date: an earlier payment takes its Ledger's cash first, after the paid
    * ones, whose money has already left. That includes those paid but still held
-   * (`isHeld`), so entering the balance later changes no other payment's part.
+   * (`isHeld`), so entering the balance later takes no other payment's Ledger
+   * cash while the accounts cover them all.
    */
   nearby: readonly PlacedNearbyPayment[];
   /** What scheduled deposits add to each Ledger's cash (`LedgerCounts`). */
@@ -162,10 +163,10 @@ export function leaveInLedgers(
 }
 
 /**
- * What Everyday holds for each nearby payment still held, besides what was covered
- * on its due day (`coveredExpenses`): its Ledger's part, then as much of the
- * rest as `spare`, the cash no Ledger holds, covers. Nothing is sold for the
- * rest.
+ * What Everyday holds for each nearby payment still held, besides what was
+ * covered on its due day (`coveredExpenses`): its Ledger's part, then as much of
+ * the rest as `spare`, the cash no Ledger holds, covers. Nothing is sold for
+ * the rest.
  */
 export function holdNearbyBills(
   { claims }: Pick<NearbyClaims, "claims">,

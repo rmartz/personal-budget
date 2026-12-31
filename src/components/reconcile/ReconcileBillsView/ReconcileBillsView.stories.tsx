@@ -213,3 +213,22 @@ export const JustOutsideTheMonth: Story = {
     },
   },
 };
+
+/** One marked Paid since its account's balance was entered, held in part (#1384). */
+export const JustOutsidePaidButStillHeld: Story = {
+  args: {
+    nearbyBills: [
+      sampleBill({
+        accountName: "Thrift Checking",
+        amount: 1800,
+        balanceEnteredOn: "2027-01-02",
+        dates: ["2027-01-01"],
+        isFixed: true,
+        name: "Rent",
+      }),
+    ],
+    nearbyHeld: {
+      "Rent_2027-01-01": { amount: 700, id: "Rent_2027-01-01" },
+    },
+  },
+};
