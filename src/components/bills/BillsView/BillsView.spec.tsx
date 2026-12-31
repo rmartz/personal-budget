@@ -14,7 +14,7 @@ import {
   BillsView,
   type BillsViewProps,
 } from "@/components/bills/BillsView";
-import { BILL_PAID_FROM_COPY } from "@/components/bills/copy";
+import { BILL_COST_COPY, BILL_PAID_FROM_COPY } from "@/components/bills/copy";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 
@@ -64,14 +64,47 @@ describe("BillsView", () => {
   });
 
   it.each([
-    ["Ledger", COPY.ledger({ name: "Pets" })],
+    [
+      "Ledger and period",
+      COPY.ledgerAndRepeat({
+        name: "Pets",
+        repeat: BILL_DIALOG_COPY.repeatOptions.halfYear,
+      }),
+    ],
     ["next due date", COPY.due({ day: "Feb 10" })],
     ["amount", "$600.00"],
     ["paid from", BILL_PAID_FROM_COPY.primary],
-    ["period", BILL_DIALOG_COPY.repeatOptions.halfYear],
+    ["monthly cost", BILL_COST_COPY.averages({ amount: "$100" })],
   ])("gives a Bill's %s", (_name, text) => {
     renderView();
     expect(rowOf("Vet Plan")).toContain(text);
+  });
+
+  it("gives a monthly Bill's usual cost beside an edited next payment", () => {
+    const edited = makeBillEntry({
+      bill: {
+        cadence: { anchorOn: "2027-02-01", every: 1, unit: "month" },
+        name: "Electric",
+        periodAmount: 100,
+      },
+      facts: {
+        nextPayment: { amount: 180, dueOn: "2027-02-01", estimated: false },
+      },
+    });
+    renderView({ bills: [edited] });
+    expect(rowOf("Electric")).toContain(
+      BILL_COST_COPY.averages({ amount: "$100" }),
+    );
+  });
+
+  it("rounds a monthly cost under a dollar up to $1, never to $0", () => {
+    const small = makeBillEntry({
+      bill: { name: "Domain", periodAmount: 1.5 },
+    });
+    renderView({ bills: [small] });
+    expect(rowOf("Domain")).toContain(
+      BILL_COST_COPY.averages({ amount: "$1" }),
+    );
   });
 
   it("gives the year of a payment that could be taken for this year's", () => {

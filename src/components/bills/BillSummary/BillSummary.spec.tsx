@@ -7,7 +7,7 @@ import {
   BillSummary,
   type BillSummaryProps,
 } from "@/components/bills/BillSummary";
-import { BILL_PAID_FROM_COPY } from "@/components/bills/copy";
+import { BILL_COST_COPY, BILL_PAID_FROM_COPY } from "@/components/bills/copy";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { SavingsGoalBill } from "@/lib/firebase/schema/savings-goals";
@@ -63,6 +63,13 @@ describe("BillSummary", () => {
       }),
     });
     expect(screen.getByText(/\$600\.00$/)).toBeDefined();
+  });
+
+  it("shows what it costs a month on average", () => {
+    renderSummary();
+    expect(
+      screen.getByText(BILL_COST_COPY.averages({ amount: "$100" })),
+    ).toBeDefined();
   });
 
   it("shows what is set aside", () => {
