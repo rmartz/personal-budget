@@ -161,16 +161,17 @@ export const DEPOSIT_RULES: Record<string, Rule> = {
         return undefined;
       const capped = { ...now, cap: Math.min(now.cap ?? Infinity, 20) };
       const both = { ...capped, amount: lower };
-      const deposits = [
-        ...base.deposits,
-        [addDays(changesOn, 2), 5000] as const,
-      ];
+      const money = {
+        deposits: [...base.deposits, [addDays(changesOn, 2), 5000] as const],
+        // What it carried over pays for some of this.
+        spending: [...base.spending, [changesOn, now.amount * 1.2] as const],
+      };
       return compare(
         history,
-        { ...withChanges(history, [next, both]), deposits },
+        { ...withChanges(history, [next, both]), ...money },
         {
           ...withChanges(history, [changesOn, capped], [next, both]),
-          deposits,
+          ...money,
         },
         [2],
         (before, after) => !isSame(before.left, after.left),
