@@ -168,7 +168,7 @@ export function BudgetDialog({
             isChanged={
               isEdit && form.repeat !== (budgetRepeatOf(budget.cadence) ?? "")
             }
-            amountChange={amountChange(budget, form)}
+            amountChange={amountChange(budget, form, today)}
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
               change({ amount: amountForRepeat(budget, repeat), repeat });

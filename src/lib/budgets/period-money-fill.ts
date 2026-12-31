@@ -80,18 +80,12 @@ export function aheadCents(money: PeriodMoney, date: CalendarDay): number {
 export const nextMonthNeedCents = (money: PeriodMoney, date: CalendarDay) =>
   periodRooms({ ...money, later: new Map() }, date).ahead;
 
-/**
- * Notes how much of a raise money that came in has paid for: as far as it
- * filled the current period, or all of it once the month needs nothing more.
- */
-export function notePaid(money: PeriodMoney, date: CalendarDay) {
-  money.paidAmount =
-    periodRooms(money, date, 0).now === 0
-      ? money.amount
-      : Math.min(
-          money.amount,
-          Math.max(money.paidAmount, currentPeriod(money).filled),
-        );
+/** Notes how much of a raise money that came in has paid for (`paidAmount`). */
+export function notePaid(money: PeriodMoney) {
+  money.paidAmount = Math.min(
+    money.amount,
+    Math.max(money.paidAmount, currentPeriod(money).filled),
+  );
 }
 
 /** What this month's earlier periods still need, at most `limit`. */
@@ -125,24 +119,51 @@ export function periodRooms(
   };
 }
 
-/** Puts `cents` in later periods, each up to the amount, soonest first. */
+/**
+ * How many months ahead money is spread over periods. Only what this month and
+ * the next have shows in any figure, so what is past this waits in the last
+ * period until its month is close (`spreadLater`). Without a limit, a
+ * large sum kept at a few cents a period would fill thousands of them.
+ */
+const MONTHS_AHEAD = 12;
+
+/**
+ * Puts `cents` in later periods, each up to the amount, soonest first, and
+ * whatever `MONTHS_AHEAD` can't hold in the last one.
+ */
 export function fillLater(
   money: PeriodMoney,
   date: CalendarDay,
   cents: number,
 ) {
+  if (money.amount <= 0) return;
+  const month = calendarDayMonth(date);
   let left = cents;
-  for (
-    let month = calendarDayMonth(date);
-    left > 0 && money.amount > 0;
-    month = shiftIsoMonth(month, 1)
-  )
-    for (const start of startsAfter(money, date, month)) {
+  let last: CalendarDay | undefined;
+  for (let ahead = 0; left > 0 && ahead <= MONTHS_AHEAD; ahead += 1)
+    for (const start of startsAfter(money, date, shiftIsoMonth(month, ahead))) {
       const has = money.later.get(start) ?? 0;
       const add = Math.min(left, Math.max(0, money.amount - has));
       if (add > 0) money.later.set(start, has + add);
       left -= add;
+      last = start;
     }
+  if (left > 0 && last !== undefined)
+    money.later.set(last, (money.later.get(last) ?? 0) + left);
+}
+
+/**
+ * Spreads what waits past a period's amount (`fillLater`) over the periods
+ * after it, once its month is close. Those before it keep what they have, so
+ * a raise in between still moves nothing.
+ */
+export function spreadLater(money: PeriodMoney, date: CalendarDay) {
+  const close = shiftIsoMonth(calendarDayMonth(date), 2);
+  for (const [start, cents] of [...money.later]) {
+    if (cents <= money.amount || calendarDayMonth(start) > close) continue;
+    money.later.set(start, money.amount);
+    fillLater(money, start, cents - money.amount);
+  }
 }
 
 /** Puts `cents` in the periods, each up to its amount, soonest first. */

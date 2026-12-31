@@ -23,6 +23,7 @@ import {
   nextMonthNeedCents,
   notePaid,
   periodRooms,
+  spreadLater,
   takeFromLater,
 } from "@/lib/budgets/period-money-fill";
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
@@ -36,6 +37,7 @@ import { periodContaining } from "@/lib/schedule";
 export function startPeriods(date: CalendarDay, state: PeriodState) {
   for (const [goalId, money] of state.periods) {
     beginPeriods(money, date, state.balances.spent.get(goalId) ?? 0);
+    spreadLater(money, date);
     noteMonths(goalId, date, state);
   }
 }
@@ -73,7 +75,7 @@ export function collectInPeriods(
   const collected = centsFor(state.forMonth, goal.id, month);
   replaceCents(state.forMonth, goal.id, month, collected + now);
   fillPeriods(money, date, cents, limit);
-  notePaid(money, date);
+  notePaid(money);
   noteMonths(goal.id, date, state);
 }
 

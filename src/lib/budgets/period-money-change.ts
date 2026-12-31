@@ -93,7 +93,6 @@ export function restartPeriods(
   const filled = Math.min(amount, pool);
   const { start } = currentPeriod(restarted);
   endCurrent(money, date, spent, owed);
-  restarted.spentByDay = money.spentByDay;
   restarted.begun = [...money.begun, { filled, start }];
   const released = settle(restarted, date, pool - filled, aheadBefore, held);
   return { money: restarted, released };

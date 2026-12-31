@@ -183,12 +183,13 @@ them is stored:
    for in later ones too, so what is left over past the cap may fill those.
 5. **Spending ahead stays** until a period's own money or a deposit covers it.
 
-Six cases need a rule of their own. Each example is a $100 weekly Budget from Monday, January 4,
+Seven cases need a rule of their own. Each example is a $100 weekly Budget from Monday, January 4,
 which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pins them:
 
 - **A late deposit also covers this month's earlier periods, up to the carryover cap.** Raised to
   $140 on January 5, it has $300 left on January 19. A deposit on the 20th adds $40 for each of the
-  three weeks, so $420. With a $50 cap, already full, only the current week gets its $40.
+  three weeks, so $420. With a $50 cap, already full, only the current week gets its $40. Lowered, it
+  fills those weeks only up to the lower amount.
 - **Money past the cap first fills the Budget's own short periods** (`keepPastCap`), never a raise.
   With a $0 cap and no deposits, the $100 unspent on January 31 stays, since February holds only
   $82.16 for its first week. A monthly Budget's covers nothing of its own new month: all of it is
@@ -197,7 +198,13 @@ which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pi
   this week, lowering to $60 leaves the $100: the week's own $100 paid for the $80, and the other
   $20 goes back, with what later weeks no longer need.
 - **It never gives back more than it holds.** After spending $480 in the first week it holds $2.16.
-  Lowering to $60 frees more than that in later weeks, but gives back only the $2.16.
+  Lowering to $60 frees more than that in later weeks, but gives back only the $2.16. The rest is
+  kept for periods further on, so the Budget can take months to catch up. A $400 monthly one that
+  holds $800, spends $900 and is lowered to $100 is $500 spent ahead, with $400 kept for the next four
+  months. Deposits go to other records until those months have used it.
+- **Money is spread over the next 12 months at most** (`fillLater`), and the last period holds the rest
+  until its month is close. Otherwise a large sum kept at a few cents a month would fill thousands of
+  periods.
 - **A period that a move begins counts what was spent since its first day.** $100 is spent on
   January 5, $90 on Tuesday the 12th and $30 on the 13th, so $20 is spent ahead. Moved on the 14th
   to weeks from Wednesday, the new week has $100 less the $30: $70.
@@ -210,7 +217,8 @@ which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pi
 More about changes:
 
 - **Spending past a lowered amount leaves $0.00,** not money spent ahead, as far as the old amount
-  paid for it. What was already spent ahead stays spent ahead, and raising the amount again doesn't
+  paid for it. A deposit on the day it is lowered comes after the change, so it doesn't count
+  as paid by the old amount. What was already spent ahead stays spent ahead, and raising the amount again doesn't
   clear it.
 - **Spending on the day of the change counts as made before it** (`takeSpendingBeforeChange`), for
   a lower amount, target or cap and for a new repeat, since changes are stored without a time. This

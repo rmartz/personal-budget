@@ -31,10 +31,9 @@ function beginMoved(
   left: number,
   spent: number,
 ): number {
-  const [spentAtStart = spent] = [...money.spentByDay]
+  const [spentBefore = spent] = [...money.spentByDay]
     .filter(([day]) => day >= start)
     .map(([, cents]) => cents);
-  const spentBefore = Math.max(money.spentBefore, spentAtStart);
   const leftBefore = left + spent - spentBefore;
   const { owed } = ownMoney(money, leftBefore, spentBefore);
   const ending = currentPeriod(money);
@@ -43,7 +42,7 @@ function beginMoved(
   const kept = Math.max(0, leftBefore);
   // A later deposit brings it to what the same deposit before the move would
   // have: what the period now ending was short of counts on top of `kept`.
-  const dropped = kept > 0 ? short - missing(money, ending) : 0;
+  const dropped = short - missing(money, ending);
   const filled =
     Math.max(kept, given) - Math.max(0, kept + dropped - money.amount);
   money.begun.push({ filled, start });
@@ -63,10 +62,13 @@ function addBuffer(
   amount: number,
 ): number {
   let buffer = most;
-  for (let last = next.length - 1; last >= 0 && buffer > 0; last -= 1) {
-    const part = Math.min(buffer, next[last] ?? 0);
+  let last = next.length - 1;
+  while (last >= 0 && buffer > 0) {
+    // The last may hold more than a period's amount (`fillLater`).
+    const part = Math.min(buffer, amount, next[last] ?? 0);
     next[last] = (next[last] ?? 0) - part;
     buffer -= part;
+    if ((next[last] ?? 0) <= 0) last -= 1;
     const short = cents.at(-1);
     const top = Math.min(part, short === undefined ? 0 : amount - short);
     if (short !== undefined) cents[cents.length - 1] = short + top;

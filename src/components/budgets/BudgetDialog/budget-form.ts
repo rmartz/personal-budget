@@ -32,7 +32,13 @@ import type { BudgetInput } from "@/services/budgets";
  */
 export type EditedBudget = Pick<
   BudgetLedgerSavingsGoal,
-  "cadence" | "monthlyAmount" | "name" | "periodAmount" | "targetAmount"
+  | "cadence"
+  | "createdAt"
+  | "monthlyAmount"
+  | "name"
+  | "periodAmount"
+  | "priorSettings"
+  | "targetAmount"
 >;
 
 /** What the dialog's fields hold. */

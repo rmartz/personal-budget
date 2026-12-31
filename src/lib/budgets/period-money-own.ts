@@ -50,6 +50,5 @@ export function endCurrent(
   const used = Math.max(0, spent - money.spentBefore) + owed;
   const monthStart = firstCalendarDayOfMonth(calendarDayMonth(date));
   if (current.start < monthStart) current.start = monthStart;
-  current.filled = Math.min(current.filled, used);
   current.amountAtEnd = Math.min(money.amount, used);
 }
