@@ -156,6 +156,7 @@ describe("billRowFacts (#1291)", () => {
       makeFundedBill({
         collected: [{ amount: 500, month: "2027-01" }],
         fundedAmount: 800,
+        heldAtMonthStart: 300,
       }),
       LEDGER,
       [payment("2027-01-05")],
@@ -170,6 +171,7 @@ describe("billRowFacts (#1291)", () => {
       bill: { nextDueOn: "2027-03-03" },
       cadence: { anchorOn: "2027-03-03", every: 6, unit: "month" },
       fundedAmount: 300,
+      heldAtMonthStart: 300,
       periodAmount: 600,
     });
     const facts = billRowFacts(insurance, LEDGER, [], TODAY);
@@ -181,5 +183,19 @@ describe("billRowFacts (#1291)", () => {
         calendarDayMonth(TODAY),
       ),
     ).toEqual({ amount: 100 });
+  });
+
+  it("counts what it paid earlier this month, not today or last month", () => {
+    const { paidThisMonthAmount } = billRowFacts(
+      makeFundedBill(),
+      LEDGER,
+      [
+        payment("2026-12-20", 100),
+        payment("2027-01-05", 30),
+        payment(TODAY, 7),
+      ],
+      TODAY,
+    );
+    expect(paidThisMonthAmount).toBe(30);
   });
 });

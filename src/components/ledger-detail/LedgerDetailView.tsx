@@ -335,6 +335,7 @@ export function LedgerDetailView({
               ledger,
               transactions,
               postedThrough,
+              isFundingKnown: available !== undefined,
               unused: unusedBudgetIds,
               onEdit: onEditBudget,
               bills,

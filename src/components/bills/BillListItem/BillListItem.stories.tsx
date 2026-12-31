@@ -49,6 +49,7 @@ const meta = {
       projectedFromAmount: 400,
       nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
       overdraws: false,
+      paidThisMonthAmount: 0,
     },
     hintMonth: "2027-02",
     rank: 1,
@@ -80,6 +81,7 @@ export const CatchingUp: Story = {
       projectedFromAmount: 120,
       nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
       overdraws: false,
+      paidThisMonthAmount: 0,
     },
   },
 };
@@ -102,6 +104,7 @@ export const EveryTwoWeeks: Story = {
       projectedFromAmount: 0,
       nextPayment: { amount: 60, dueOn: "2027-01-22", estimated: true },
       overdraws: false,
+      paidThisMonthAmount: 0,
     },
   },
 };
@@ -117,6 +120,7 @@ export const WouldOverdraw: Story = {
       projectedFromAmount: 400,
       nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
       overdraws: true,
+      paidThisMonthAmount: 0,
     },
   },
 };
