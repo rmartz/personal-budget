@@ -19,7 +19,7 @@ Personal Budget is for people who plan by purpose, spread their money over sever
 ## How it works
 
 - **Ledgers** each keep the money for one area of your life apart. A Ledger can have a cash cap, and deposits above it count as money to invest.
-- **Bills** are recurring costs, such as rent or a quarterly water bill. Added to a Ledger, a Bill sets money aside ahead of each due date and records its own payments.
+- **Bills** are recurring costs, such as rent or a quarterly water bill. Each one belongs to a Ledger, where it sets money aside ahead of each due date and records its own payments.
 - **Budgets** set an amount for regular spending, such as groceries. What you don't spend carries over, up to a cap if you set one.
 - **Goals** are things you're saving up for. Each has a target, a priority that decides its share of new deposits and, once there are regular deposits to go by, an estimated date.
 - **Reconcile** is the monthly check: where the money is, and where it should go. It compares the balances you enter with the cash your Ledgers and upcoming payments need, then lists the transfers to make and what to buy or sell. Your Posture sets what it advises when investments run ahead of your plan or behind it.
@@ -28,7 +28,7 @@ Personal Budget is for people who plan by purpose, spread their money over sever
 
 ![The Investments page recommending a $450 buy, with the reason in words](docs/images/investments.png)
 
-An early [MCP server](src/app/api/mcp/route.ts) also lets AI assistants work with Ledgers and read Goals, transactions and Reconcile. It has no sign-in flow for outside clients yet.
+An early [MCP server](src/app/api/mcp/route.ts) also lets AI assistants work with Ledgers and read Bills, Goals, transactions and Reconcile. It has no sign-in flow for outside clients yet.
 
 ## Engineering worth a look
 
