@@ -18,7 +18,11 @@ const MONTH = "2026-12";
 // the last one answered is the one that stays.
 let stored: number | null | undefined;
 let requestCount: number;
-let requests: { answer: () => void; balance: number | null | undefined }[];
+let requests: {
+  answer: () => void;
+  balance: number | null | undefined;
+  fail: () => void;
+}[];
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -29,7 +33,7 @@ beforeEach(() => {
     const { accountBalances } = JSON.parse(init.body) as ReconciliationPatch;
     const balance = accountBalances?.["checking"];
     requestCount += 1;
-    return new Promise<Response>((resolve) => {
+    return new Promise<Response>((resolve, reject) => {
       requests.push({
         answer: () => {
           stored = balance;
@@ -40,6 +44,9 @@ beforeEach(() => {
           );
         },
         balance,
+        fail: () => {
+          reject(new Error("offline"));
+        },
       });
     });
   });
@@ -98,6 +105,28 @@ describe("useReconciliationInputs — coming back while a save is under way (#13
     page.leave();
     await answerNewestFirst();
     expect(requestCount).toBe(1);
+  });
+
+  it("sends a balance again when left mid-save and its request fails", async () => {
+    const page = openPage();
+    page.enter(100);
+    page.leave();
+    requests.pop()?.fail();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(requests.map(({ balance }) => balance)).toEqual([100]);
+    await answerNewestFirst();
+    expect(stored).toBe(100);
+  });
+
+  it("stores the later balance after an earlier one is sent again", async () => {
+    const first = openPage();
+    first.enter(100);
+    first.leave();
+    openPage().enter(200);
+    requests.pop()?.fail();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    await answerNewestFirst();
+    expect(stored).toBe(200);
   });
 
   it("sends the balances waiting as the page closes", async () => {

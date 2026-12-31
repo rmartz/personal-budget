@@ -357,7 +357,10 @@ export default function LedgerDetailPage() {
               if (!open) setEditingTransaction(undefined);
             }}
             onSubmit={(data) =>
-              updateTransaction({ id: editingTransaction.id, data })
+              updateTransaction({
+                id: editingTransaction.id,
+                data: { ...data, shownAmount: editingTransaction.amount },
+              })
             }
             isSubmitting={isUpdatePending}
             initialDate={editingTransaction.date}

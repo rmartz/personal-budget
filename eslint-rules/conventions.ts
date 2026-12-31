@@ -151,7 +151,8 @@ export const conventionConfigs: TSESLint.FlatConfig.ConfigArray = [
   {
     // An `/api` response can name records the server couldn't read; fetchApi
     // counts them for the app shell's notice, so client code never calls fetch
-    // itself. The server, and fetchApi itself, are exempt.
+    // itself. The server, and fetchApi itself, are exempt. The properties also
+    // cover an API that older Safari versions lack.
     files: ["src/**/*.{ts,tsx}"],
     ignores: [
       "src/app/api/**",

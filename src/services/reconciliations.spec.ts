@@ -135,7 +135,9 @@ describe("patchReconciliation", () => {
 
   it("fails one that goes unanswered, so the next is sent (#1337)", async () => {
     const timeout = new AbortController();
-    vi.spyOn(AbortSignal, "timeout").mockReturnValueOnce(timeout.signal);
+    const limit = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValueOnce(timeout.signal);
     fetchMock.mockImplementationOnce(
       (_url: string, { signal }: { signal: AbortSignal }) =>
         new Promise((_resolve, reject) => {
@@ -147,6 +149,7 @@ describe("patchReconciliation", () => {
     fetchMock.mockResolvedValue(jsonResponse({ updatedAt }));
     const unanswered = patchReconciliation("2026-10", {});
     const next = patchReconciliation("2026-10", {});
+    expect(limit).toHaveBeenCalledWith(30_000);
     timeout.abort();
     await expect(unanswered).rejects.toThrow("timed out");
     expect(await next).toEqual(new Date(updatedAt));

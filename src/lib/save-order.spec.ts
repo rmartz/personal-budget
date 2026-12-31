@@ -103,7 +103,47 @@ describe("saveInOrder — the page going away", () => {
   });
 });
 
+describe("saveInOrder — a save sent first as the page goes away", () => {
+  it("fails an earlier one still waiting, so it can't land last", async () => {
+    const first = startSave("overtaken");
+    const older = vi.fn(() => Promise.resolve());
+    const waiting = saveInOrder("overtaken", older);
+    window.dispatchEvent(new Event("pagehide"));
+    void saveInOrder("overtaken", () => Promise.resolve(), {
+      outlivesPage: true,
+    });
+    window.dispatchEvent(new Event("pageshow"));
+    await expect(waiting).rejects.toThrow("later save");
+    first.resolve("stored");
+    await settle();
+    expect(older).not.toHaveBeenCalled();
+  });
+
+  it("still sends one that nothing overtook once the browser comes back", async () => {
+    const first = startSave("resumed");
+    const save = vi.fn(() => Promise.resolve());
+    const waiting = saveInOrder("resumed", save);
+    window.dispatchEvent(new Event("pagehide"));
+    window.dispatchEvent(new Event("pageshow"));
+    first.resolve("stored");
+    await waiting;
+    expect(save).toHaveBeenCalledOnce();
+  });
+});
+
 describe("setSaveOrderUser", () => {
+  it("never sends a waiting save once the user signs out, even back in", async () => {
+    setSaveOrderUser("user-a");
+    const earlier = startSave("again");
+    const save = vi.fn(() => Promise.resolve());
+    const later = saveInOrder("again", save);
+    setSaveOrderUser(undefined);
+    setSaveOrderUser("user-a");
+    earlier.resolve("stored");
+    await expect(later).rejects.toThrow("user changed");
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it("never sends a waiting save as another user", async () => {
     setSaveOrderUser("user-a");
     const earlier = startSave("users");

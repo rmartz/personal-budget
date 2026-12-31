@@ -121,6 +121,36 @@ describe("updateTransaction on a Bill's payment (#1291)", () => {
     });
   });
 
+  // The stored amount is one entered on Reconcile after the edit began.
+  it("keeps the amount stored now when the edit left it as shown (#1337)", async () => {
+    await updateTransaction("uid", "ledger", "phone_2027-01-15", {
+      ...edit,
+      amount: storedPayment.amount - 10,
+      notes: "Autopay",
+      shownAmount: storedPayment.amount - 10,
+    });
+    expect(runTransaction).not.toHaveBeenCalled();
+    expect(update).toHaveBeenCalledExactlyOnceWith(
+      undefined,
+      expect.objectContaining({
+        amount: storedPayment.amount,
+        notes: "Autopay",
+      }),
+    );
+  });
+
+  it("saves the shown amount when it is confirmed as the actual one", async () => {
+    const amount = storedPayment.amount - 10;
+    const written = await saveInTransaction({
+      amount,
+      isActualAmount: true,
+      shownAmount: amount,
+    });
+    expect(written.budgetLedgerTransactions.ledger).toMatchObject({
+      "phone_2027-01-15": { amount },
+    });
+  });
+
   describe("its estimate mark on a save at the same amount", () => {
     afterEach(() => {
       vi.useRealTimers();

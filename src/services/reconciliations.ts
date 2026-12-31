@@ -146,6 +146,7 @@ export async function patchReconciliation(
     patch.accountBalances === undefined && patch.holdingBalances === undefined
       ? patch
       : { ...patch, valuesDate: patch.valuesDate ?? todayCalendarDay() };
+  // No uid in the key: a change of user clears the order (`setSaveOrderUser`).
   return saveInOrder(
     `reconciliation/${month}`,
     async () => storedAt?.() ?? (await sendPatch(month, body, keepalive)),

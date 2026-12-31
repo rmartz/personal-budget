@@ -76,14 +76,14 @@ export function useBillAmountEdits(uid: string, month: string) {
 
   /**
    * Saves the amount typed. While one is being saved it goes after it, which
-   * is once that returns, or if `isPageLeft` in line behind it now: ahead of
-   * what the user enters on coming back.
+   * is once that returns, or if the page or month `isLeft` in line behind it
+   * now: ahead of what the user enters on coming back.
    */
-  const save = async (id: string, isPageLeft = false): Promise<void> => {
+  const save = async (id: string, isLeft = false): Promise<void> => {
     stopTimer(id);
     const own = latest.current[id];
     if (own === undefined) return;
-    if (own.sent?.state === "saving" && !isPageLeft) return;
+    if (own.sent?.state === "saving" && !isLeft) return;
     const amount = amountToSave(own);
     if (amount === undefined) return;
     const { payment } = own;
@@ -116,10 +116,18 @@ export function useBillAmountEdits(uid: string, month: string) {
     }
     if (state === "failed") return;
     if (isSaved) markSaved(id, sent.edit);
+    else clearMark(id);
     await invalidateBills(queryClient, uid);
     await ledgerFiguresRead(queryClient, uid);
     const now = latest.current[id];
     if (now?.sent?.edit === sent.edit) change(id, { ...now, sent: undefined });
+  };
+
+  // Also for a payment that went just after an earlier amount was saved.
+  const clearMark = (id: string) => {
+    setMarks((current) =>
+      Object.fromEntries(Object.entries(current).filter(([key]) => key !== id)),
+    );
   };
 
   const markSaved = (id: string, edit: number) => {
@@ -134,13 +142,13 @@ export function useBillAmountEdits(uid: string, month: string) {
   };
 
   /** Focus left the payment's input. */
-  const leave = (id: string, isPageLeft = false) => {
+  const leave = (id: string, isLeft = false) => {
     const own = latest.current[id];
     if (own !== undefined && amountToSave(own) === undefined) {
       stopTimer(id);
       change(id, { ...own, typed: undefined });
     }
-    void save(id, isPageLeft);
+    void save(id, isLeft);
   };
 
   const retry = (id: string) => {

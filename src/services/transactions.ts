@@ -166,6 +166,12 @@ export type TransactionEdit = Pick<
    * never earmarked for a goal.
    */
   kind?: EnteredDepositKind | null;
+  /**
+   * The amount the user was shown when the edit began. A Bill's payment left at
+   * it keeps the amount stored now, which one entered on Reconcile may have
+   * changed since (#1337).
+   */
+  shownAmount?: number;
 };
 
 /**
@@ -179,13 +185,21 @@ export async function updateTransaction(
   uid: string,
   ledgerId: string,
   id: string,
-  data: TransactionEdit,
+  edit: TransactionEdit,
 ): Promise<void> {
+  const data = { ...edit };
   const date = calendarDaySchema.parse(data.date);
   const existing = await getTransactions(uid, ledgerId);
   const current = existing.find((tx) => tx.id === id);
   if (!current) {
     throw new Error(`Transaction ${id} not found`);
+  }
+  if (
+    current.billDueOn !== undefined &&
+    data.amount === data.shownAmount &&
+    data.isActualAmount !== true
+  ) {
+    data.amount = current.amount;
   }
   if (data.budgetId !== undefined && data.earmarkGoalId !== undefined) {
     throw new Error("An edit can't name both a budget and an earmark");
