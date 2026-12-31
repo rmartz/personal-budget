@@ -9,6 +9,7 @@ import {
   ReconcileBillAmount,
   type ReconcileBillAmountProps,
 } from "@/components/reconcile/ReconcileBillsView/ReconcileBillAmount";
+import { ReconcileBillCostNote } from "@/components/reconcile/ReconcileBillsView/ReconcileBillCostNote";
 import { ReconcileBillDetail } from "@/components/reconcile/ReconcileBillsView/ReconcileBillDetail";
 import { ReconcileBillName } from "@/components/reconcile/ReconcileBillsView/ReconcileBillName";
 import { ReconcileBillPaid } from "@/components/reconcile/ReconcileBillsView/ReconcileBillPaid";
@@ -28,11 +29,13 @@ export interface ReconcileBillRowProps {
 }
 
 /**
- * A Bill and what it pays in the month: its name and amount, then its details,
- * when it is due once, else a heading with a line for each due date. The
- * details run under the amount on a phone, where the name's column is narrow.
+ * A Bill and what it pays in the month: its name and amount on one line, then
+ * its details, when it is due once, else a heading with a line for each due
+ * date. The details run under the amount on a phone, where the name's column is
+ * narrow.
  * Each payment has its own Paid checkbox (#1352): beside its amount, or before
- * the details on a phone, so it adds no line to the row.
+ * the details on a phone, so it adds no line to the row. A varying Bill's can
+ * have a line under it that asks for its actual cost (#1375).
  */
 export function ReconcileBillRow({
   amountProps,
@@ -59,22 +62,39 @@ export function ReconcileBillRow({
       }}
     />
   );
+  const costNoteOf = (payment: PlacedBillPayment) => {
+    if (payment.isFixed) return null;
+    const { isEdited, onAmountChange, onLeave } = amountProps(payment);
+    return (
+      <ReconcileBillCostNote
+        // Another month's payment starts without the space this one's kept.
+        key={payment.id}
+        day={formatCalendarDayNoYear(payment.date)}
+        isEdited={isEdited}
+        payment={payment}
+        onConfirm={() => {
+          // Saved at once, as entering the same figure and leaving would be.
+          onAmountChange(payment.amount);
+          onLeave();
+        }}
+      />
+    );
+  };
   return payments.length === 1 ? (
     <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-      <div className="col-span-2 min-w-0 sm:col-span-1 sm:self-end">
+      <div className="col-span-2 min-w-0 sm:col-span-1">
         <ReconcileBillName bill={bill} />
       </div>
-      <div className="flex items-center gap-3 sm:col-start-3 sm:row-span-2 sm:row-start-1">
+      <div className="flex items-center gap-3 sm:col-start-3 sm:row-start-1">
         {amountOf(first)}
       </div>
-      <div className="sm:col-start-2 sm:row-start-1 sm:self-end">
-        {paidBoxOf(first)}
-      </div>
-      <div className="col-span-2 min-w-0 sm:col-start-1 sm:self-start">
+      <div className="sm:col-start-2 sm:row-start-1">{paidBoxOf(first)}</div>
+      <div className="col-span-2 min-w-0 sm:col-start-1">
         <ReconcileBillDetail
           parts={[formatCalendarDayNoYear(first.date), ledgerName, accountName]}
         />
       </div>
+      <div className="col-span-full">{costNoteOf(first)}</div>
     </li>
   ) : (
     <li>
@@ -93,14 +113,17 @@ export function ReconcileBillRow({
       </div>
       <ul aria-label={bill.name} className="mt-1 space-y-1">
         {payments.map((payment) => (
-          <li key={payment.id} className="flex items-center gap-3">
-            <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:pl-4">
-              <ReconcileBillDetail
-                parts={[formatCalendarDayNoYear(payment.date)]}
-              />
-              {paidBoxOf(payment, true)}
+          <li key={payment.id}>
+            <div className="flex items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:pl-4">
+                <ReconcileBillDetail
+                  parts={[formatCalendarDayNoYear(payment.date)]}
+                />
+                {paidBoxOf(payment, true)}
+              </div>
+              {amountOf(payment)}
             </div>
-            {amountOf(payment)}
+            {costNoteOf(payment)}
           </li>
         ))}
       </ul>

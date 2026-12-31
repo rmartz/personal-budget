@@ -106,6 +106,12 @@ Good to know:
   `/reconcile` open across it. To enter the same amount again, press its digits as
   separate keys: a browser tool that types the whole number at once changes
   nothing.
+- **To see Reconcile ask for a paid Bill's actual amount,** reset and press
+  **Still correct today** beside Pursue Checking: Electric Bill, dated the 20th,
+  then counts as Paid at its estimate once the 20th has passed. Before that, check
+  its Paid box. For several estimated payments of one Bill, add a weekly varying
+  Bill due tomorrow and open next month. Changing Phone to vary doesn't do it: its
+  past payments stay entered amounts.
 - **To see deposits scheduled for Ledgers on Reconcile,** add a Ledger deposit dated after
   the sample balances' entry day, the 1st: `/reconcile` lists it as "Scheduled for Ledgers"
   even once its date has passed. Entering every account's balance again counts the ones
