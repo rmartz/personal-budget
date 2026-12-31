@@ -84,4 +84,21 @@ describe("SpendOutcomeNote", () => {
     );
     expect(container.querySelector("#amount-note")).not.toBeNull();
   });
+
+  it("says when the next period of a faster Budget pays for it (#1307)", () => {
+    render(
+      <SpendOutcomeNote
+        budgetName="Supermarket"
+        budgetNextOn="2027-01-11"
+        outcome={{ ...NONE, budgetOver: 36 }}
+      />,
+    );
+    expect(screen.getByRole("status").textContent).toBe(
+      SPEND_OUTCOME_NOTE_COPY.budgetOverPeriod({
+        amount: "$36.00",
+        budget: "Supermarket",
+        day: "Jan 11",
+      }),
+    );
+  });
 });

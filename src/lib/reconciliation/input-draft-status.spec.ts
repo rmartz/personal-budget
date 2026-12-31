@@ -29,15 +29,9 @@ function makeDraft(
 
 function makeSnapshot(
   drafts: MonthDrafts,
-  savedMonths: string[] = [],
   justSaved: InputDraftSnapshot["justSaved"] = {},
 ): InputDraftSnapshot {
-  return {
-    drafts,
-    justSaved,
-    refusedMonths: new Set(),
-    savedMonths: new Set(savedMonths),
-  };
+  return { drafts, justSaved, refusedMonths: new Set() };
 }
 
 describe("fieldSaves", () => {
@@ -64,7 +58,7 @@ describe("fieldSaves", () => {
   });
 
   it("marks a field just caught up with as saved", () => {
-    const snapshot = makeSnapshot({}, [MONTH], { [MONTH]: { [CHECKING]: 4 } });
+    const snapshot = makeSnapshot({}, { [MONTH]: { [CHECKING]: 4 } });
     expect(fieldSaves(snapshot, MONTH)).toEqual({
       [CHECKING]: { edit: 4, state: "saved" },
     });
@@ -73,7 +67,6 @@ describe("fieldSaves", () => {
   it("marks a field edited again after its save by its new edit", () => {
     const snapshot = makeSnapshot(
       { [MONTH]: { [CHECKING]: makeDraft(1600) } },
-      [MONTH],
       { [MONTH]: { [CHECKING]: 4 } },
     );
     expect(fieldSaves(snapshot, MONTH)[CHECKING]?.state).toBe("pending");
@@ -104,18 +97,20 @@ describe("saveStatus", () => {
     expect(saveStatus(snapshot, MONTH)).toBe("saving");
   });
 
-  it("is saved once the month has had an edit stored", () => {
-    expect(saveStatus(makeSnapshot({}, [MONTH]), MONTH)).toBe("saved");
+  it("is saved while a field shows its edit was", () => {
+    const snapshot = makeSnapshot({}, { [MONTH]: { [CHECKING]: 4 } });
+    expect(saveStatus(snapshot, MONTH)).toBe("saved");
   });
 
   it("is idle for a month with nothing saved here", () => {
-    expect(saveStatus(makeSnapshot({}, [EARLIER]), MONTH)).toBe("idle");
+    const snapshot = makeSnapshot({}, { [EARLIER]: { [CHECKING]: 4 } });
+    expect(saveStatus(snapshot, MONTH)).toBe("idle");
   });
 
   it("is idle, not saved, while an edit of the month couldn't be stored", () => {
     const snapshot = makeSnapshot(
       { [MONTH]: { [CHECKING]: makeDraft(1500, { status: "failed" }) } },
-      [MONTH],
+      { [MONTH]: { [SAVINGS]: 4 } },
     );
     expect(saveStatus(snapshot, MONTH)).toBe("idle");
   });

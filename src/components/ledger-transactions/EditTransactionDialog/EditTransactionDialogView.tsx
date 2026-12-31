@@ -56,7 +56,7 @@ export interface EditTransactionDialogViewProps {
    * What an edited expense does past its Ledger and Budget (#1250), or an
    * edited deposit to its Ledger's cash (#1264).
    */
-  spend?: Pick<ExpenseSpend, "budgetName" | "outcome">;
+  spend?: Pick<ExpenseSpend, "budgetName" | "budgetNextOn" | "outcome">;
   /** A Bill's later payments take the amount entered (`laterPaymentsFollow`). */
   billFollows?: boolean;
 }
@@ -229,6 +229,7 @@ export function EditTransactionDialogView({
                   id={spendNoteId}
                   outcome={spend.outcome}
                   budgetName={spend.budgetName}
+                  budgetNextOn={spend.budgetNextOn}
                 />
               )}
               {submitError !== undefined && (

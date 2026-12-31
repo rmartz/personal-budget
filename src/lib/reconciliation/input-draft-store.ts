@@ -38,13 +38,12 @@ export class InputDraftStore {
     drafts: {},
     justSaved: {},
     refusedMonths: new Set(),
-    savedMonths: new Set(),
   };
   private readonly listeners = new Set<() => void>();
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly markTimers = new Set<ReturnType<typeof setTimeout>>();
-  // Months with a request out. A month sends one request at a time, so its
-  // writes are stored in the order they were made.
+  // Months with a request out. A month sends one request at a time, so what is
+  // edited meanwhile goes together in the next. `saveInOrder` keeps the order.
   private readonly sending = new Set<string>();
   private edits = 0;
 
@@ -152,50 +151,78 @@ export class InputDraftStore {
     this.markTimers.clear();
   }
 
-  // A page going away can't wait for the request out, so `keepalive` sends at
-  // once. It sends failed edits too, as it is their last chance, and edits
-  // being sent, as the page going away cancels their request; otherwise the edits
-  // wait for the request out to return. That one case can still land out of
-  // order (a field edited again and the page closed before its last save
-  // returns), which is accepted as rare.
+  // `keepalive` hands over everything unsaved as the page is left: failed
+  // edits too, as it is their last chance, and edits being sent, as closing
+  // the page cancels their request. Those go on their own, and only if that
+  // request didn't store them: a second write would count the balance as
+  // entered later than it was (#1210). Otherwise the edits wait for the request
+  // out to return. `patchReconciliation` still sends them after the month's
+  // earlier requests, except as the page is closed, when nothing can wait
+  // (`saveInOrder`). A field edited again and the page closed before its last
+  // save returns can then land out of order, which is accepted as rare.
   private sendWaiting(month: string, keepalive: boolean): void {
     if (this.sending.has(month) && !keepalive) return;
     const drafts = this.snapshot.drafts[month] ?? {};
     const waiting = Object.entries(drafts).filter(
       ([, draft]) =>
-        draft.status === "pending" ||
-        (keepalive && (draft.status === "failed" || draft.status === "saving")),
+        draft.status === "pending" || (keepalive && draft.status === "failed"),
     );
+    if (keepalive) {
+      const resent = Object.entries(drafts).filter(
+        ([, draft]) => draft.status === "saving",
+      );
+      for (const batch of batchesByDay(resent)) {
+        this.sendBatch(month, batch, { keepalive, isResent: true });
+      }
+    }
     const batches = batchesByDay(waiting);
     // A page-leaving send is never waited on, so it doesn't hold the month.
     // Otherwise the later days' edits wait for the first request to return.
-    for (const { day, drafts: batch } of keepalive
-      ? batches
-      : batches.slice(0, 1)) {
-      const sent = new Map(batch.map(([key, draft]) => [key, draft.edit]));
-      const values: InputValues = Object.fromEntries(
-        batch.map(([key, draft]) => [key, draft.value]),
-      );
-      this.update(month, sent, { status: "saving" });
-      if (!keepalive) this.sending.add(month);
-      void this.deliver(month, patchMadeOn(values, day), sent, keepalive);
+    for (const batch of keepalive ? batches : batches.slice(0, 1)) {
+      this.sendBatch(month, batch, { keepalive });
     }
+  }
+
+  private sendBatch(
+    month: string,
+    { day, drafts }: ReturnType<typeof batchesByDay>[number],
+    { isResent = false, keepalive }: { isResent?: boolean; keepalive: boolean },
+  ): void {
+    const sent = new Map(drafts.map(([key, draft]) => [key, draft.edit]));
+    const values: InputValues = Object.fromEntries(
+      drafts.map(([key, draft]) => [key, draft.value]),
+    );
+    this.update(month, sent, { status: "saving" });
+    if (!keepalive) this.sending.add(month);
+    void this.deliver(month, patchMadeOn(values, day), sent, {
+      keepalive,
+      ...(isResent ? { storedAt: () => this.storedAt(month, sent) } : {}),
+    });
+  }
+
+  /** When the edits `sent` were stored, or undefined if any wasn't. */
+  private storedAt(
+    month: string,
+    sent: Map<InputFieldKey, number>,
+  ): Date | undefined {
+    let last: Date | undefined;
+    for (const [key, edit] of sent) {
+      const draft = this.snapshot.drafts[month]?.[key];
+      if (draft?.edit !== edit || draft.status !== "stored") return undefined;
+      if (last === undefined || draft.storedAt > last) last = draft.storedAt;
+    }
+    return last;
   }
 
   private async deliver(
     month: string,
     patch: ReconciliationPatch,
     sent: Map<InputFieldKey, number>,
-    keepalive: boolean,
+    options: Parameters<SendPatch>[2],
   ): Promise<void> {
     try {
-      const storedAt = await this.send(month, patch, { keepalive });
+      const storedAt = await this.send(month, patch, options);
       this.update(month, sent, { status: "stored", storedAt });
-      this.snapshot = {
-        ...this.snapshot,
-        savedMonths: new Set([...this.snapshot.savedMonths, month]),
-      };
-      this.emit();
     } catch (error) {
       if (error instanceof MonthClosedError) {
         // A closed month can't take edits, so they are dropped, not failed,
@@ -210,7 +237,7 @@ export class InputDraftStore {
         this.update(month, sent, { status: "failed" });
       }
     }
-    if (keepalive) return;
+    if (options.keepalive) return;
     this.sending.delete(month);
     // Send what was edited meanwhile, unless typing is still going on.
     if (!this.timers.has(month)) this.sendWaiting(month, false);

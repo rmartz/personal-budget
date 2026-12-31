@@ -59,6 +59,7 @@ export function useFundedSavingsGoals(uid: string, ledgerId: string) {
         posted,
         undefined,
         calendarDayMonth(postedThrough),
+        postedThrough,
       ),
     [goals.savingsGoals, posted, postedThrough],
   );

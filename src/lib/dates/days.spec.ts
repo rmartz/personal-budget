@@ -5,6 +5,8 @@ import {
   calendarDayInIsoMonth,
   calendarDayNumber,
   calendarDayOfMonth,
+  calendarDayWeekday,
+  dayAfter,
   daysInIsoMonth,
   formatCalendarDayNear,
 } from "@/lib/dates";
@@ -72,5 +74,22 @@ describe("formatCalendarDayNear (#1346)", () => {
     ["a day a year ago", "2026-01-03", "2027-01-10", "Jan 3, 2026"],
   ])("formats %s", (_name, day, today, expected) => {
     expect(formatCalendarDayNear(day, today)).toBe(expected);
+  });
+});
+
+describe("calendarDayWeekday", () => {
+  it.each([
+    ["1969-12-28", 0],
+    ["1970-01-01", 4],
+    ["2027-01-04", 1],
+    ["2027-01-09", 6],
+  ])("gives %s as %i", (day, weekday) => {
+    expect(calendarDayWeekday(day)).toBe(weekday);
+  });
+});
+
+describe("dayAfter", () => {
+  it("crosses a year", () => {
+    expect(dayAfter("2026-12-31")).toBe("2027-01-01");
   });
 });

@@ -1,10 +1,6 @@
 import { type BillInput, billPartOf } from "@/lib/bills/bill-input";
 import { isPaymentOf } from "@/lib/bills/bill-row";
-import {
-  type CalendarDay,
-  calendarDayFromNumber,
-  calendarDayNumber,
-} from "@/lib/dates";
+import type { CalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
@@ -14,34 +10,9 @@ import {
   isGoalDeleted,
 } from "@/lib/firebase/schema/savings-goals";
 import { rewriteLedgerGoals } from "@/lib/goal-ledger-rewrite";
-import { type Cadence, dueDaysBetween, nextDueDay } from "@/lib/schedule";
+import { nextDueDay, sameSchedule } from "@/lib/schedule";
 import type { StoredUserData } from "@/lib/user-data";
 import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
-
-// Far enough ahead to see a yearly cadence's due days twice.
-const SAME_SCHEDULE_DAYS = 800;
-
-/**
- * Whether two cadences are the same schedule from `today` on: the same due
- * days, so an anchor moved by whole periods (the 15th of January to the
- * 15th of February) changes nothing and brings no skipped payment back.
- */
-export function sameSchedule(
-  a: Cadence | undefined,
-  b: Cadence,
-  today: CalendarDay,
-): boolean {
-  if (a === undefined) return false;
-  const through = calendarDayFromNumber(
-    calendarDayNumber(today) + SAME_SCHEDULE_DAYS,
-  );
-  const before = dueDaysBetween(a, today, through);
-  const after = dueDaysBetween(b, today, through);
-  return (
-    before.length === after.length &&
-    before.every((day, index) => day === after[index])
-  );
-}
 
 /**
  * Whether `tx` is a payment of `bill` that hasn't posted by `today` and

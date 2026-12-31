@@ -11,6 +11,11 @@ export type EditTransactionInput = Pick<
   /** The expense's notes; blank removes them. */
   notes: string;
   /**
+   * The amount the dialog opened with, so an edit that leaves it alone can't
+   * undo one saved meanwhile (`TransactionEdit`, #1337).
+   */
+  shownAmount: number;
+  /**
    * The budget it was spent from, `null` for none; absent when the dialog
    * offered no budget field.
    */
