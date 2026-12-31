@@ -4,6 +4,7 @@
  * counts from the day it is made. Every write that changes, removes or takes
  * back a payment of its own goes through here.
  */
+import { isWritten } from "@/lib/budgets/bill-schedule";
 import { lastPaymentChange } from "@/lib/budgets/payment-changes";
 import type { CalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
@@ -38,8 +39,20 @@ function storedBillOf(
 }
 
 /**
- * Whether `tx` still reads as `bill` wrote it: on its due day, at the Bill's
- * amount, and, on a varying Bill, still estimated.
+ * Whether the schedule of `bill` in force has a payment due on `dueOn`. One
+ * made early, then put off after a new schedule began, may have no such day.
+ */
+export function isOnSchedule(
+  bill: BudgetLedgerSavingsGoal,
+  dueOn: CalendarDay,
+): boolean {
+  return bill.cadence !== undefined && isWritten(bill, bill.cadence, dueOn);
+}
+
+/**
+ * Whether `tx` still reads as `bill` writes it: due on a day of its schedule
+ * and dated then, at the Bill's amount, and, on a varying Bill, still
+ * estimated.
  */
 export function readsAsWritten(
   tx: BudgetLedgerTransaction,
@@ -47,6 +60,7 @@ export function readsAsWritten(
 ): boolean {
   return (
     tx.date === tx.billDueOn &&
+    isOnSchedule(bill, tx.date) &&
     tx.amount === bill.periodAmount &&
     (bill.bill?.isFixed === true || tx.estimated === true)
   );

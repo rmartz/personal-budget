@@ -156,6 +156,12 @@ describe("editing a Bill with changed payments (#1404)", () => {
     cadence: { anchorOn: "2027-01-15", every: 1, unit: "month" },
   };
 
+  const monthlyFrom20 = {
+    anchorOn: "2027-01-20",
+    every: 1,
+    unit: "month",
+  } as const;
+
   it("leaves a skipped payment skipped at a new amount", () => {
     const skipped = skip(makeSavedBillData(rent));
     const edited = editBill(skipped, { ...rent, periodAmount: 90 });
@@ -177,6 +183,27 @@ describe("editing a Bill with changed payments (#1404)", () => {
         "2027-01-18": { date: "2027-02-10", skipped: { isEdited: true } },
       },
     });
+  });
+
+  // Made early, then put back on January 15 once the schedule is monthly on
+  // the 20th: only its own record says it is still to pay.
+  it("keeps a payment put back on a due day a new schedule doesn't have", () => {
+    const early = edit(makeSavedBillData(rent), { date: LATER });
+    const rescheduled = editBill(
+      early,
+      { ...rent, cadence: monthlyFrom20 },
+      "2026-12-31",
+    );
+    const back = edit(rescheduled, { date: "2027-01-15" }, "2027-01-02");
+    const renamed = editBill(
+      back,
+      { ...rent, cadence: monthlyFrom20, name: "Mobile" },
+      "2027-01-03",
+    );
+    const kept = {
+      "2027-01-15": { "2027-01-02": { amount: 60, date: "2027-01-15" } },
+    };
+    expect([changes(back), changes(renamed)]).toMatchObject([kept, kept]);
   });
 
   // The Bill's amount becomes January 29's $30, and January 15's stays $60.

@@ -118,7 +118,15 @@ function change(
       edited: { payment },
       what: "skip",
     };
-  // Only a payment still to come: one made already changes past days.
+  // One made early can be put back on its due day.
+  if (payment.date <= day && (payment.billDueOn ?? day) > day)
+    return {
+      data:
+        paymentEditIn(data, payment, { date: payment.billDueOn }, day) ?? data,
+      edited: { payment },
+      what: "put back",
+    };
+  // Any other one made already changes past days.
   if (payment.date <= day) return { data, edited: { payment }, what: "none" };
   const isMoved = random.chance(0.4);
   return {
@@ -127,7 +135,7 @@ function change(
         data,
         payment,
         isMoved
-          ? { date: addDays(day, random.int(1, 60)) }
+          ? { date: addDays(day, random.chance(0.3) ? 1 : random.int(1, 60)) }
           : { amount, estimated: null },
         day,
       ) ?? data,

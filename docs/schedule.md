@@ -318,7 +318,8 @@ before a change keep their figures:
   first one leaves what a Bill first due a month later would hold.
 - **Moved**, nothing moves. One moved to an earlier month is saved for in that month, not in its own.
   One moved later counts from its own month through the one it is moved to, however far.
-- **Back at the Bill's amount and day**, it follows the Bill again (`followsBill`). So does each
+- **Back at the Bill's amount and day**, it follows the Bill again (`followsBill`), unless the schedule
+  no longer has that day: then it keeps its own record, since nothing else says it is to be paid. So does each
   payment a new schedule writes again. One moved past a new schedule is deleted, and counts as
   skipped.
 

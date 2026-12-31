@@ -74,10 +74,15 @@ const RULES: Record<string, Rule> = {
 
   "moves nothing for a payment raised or moved": (change) => {
     if (!("payment" in change.edited) || changesBill(change)) return undefined;
-    const { amount, id } = change.edited.payment;
+    const { amount, date, id } = change.edited.payment;
     const now = change.after.transactions.find((tx) => tx.id === id);
     // On the 1st it may keep what an old cap would have released that day.
-    if (now === undefined || now.amount < amount || change.day.endsWith("-01"))
+    if (
+      now === undefined ||
+      now.amount < amount ||
+      date <= change.day ||
+      change.day.endsWith("-01")
+    )
       return undefined;
     const [was, is] = [
       holds(change, change.before),
