@@ -14,7 +14,6 @@ export default tseslint.config(
       "**/dist/**",
       "**/node_modules/**",
       "**/.next/**",
-      "**/.dev-uat/**",
       "**/next-env.d.ts",
       ".claude/**",
       ".git-worktrees/**",

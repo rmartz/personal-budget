@@ -9,4 +9,4 @@ export function clearOwnCache(
     root?: string;
     timeoutMs?: number;
   },
-): Promise<void>;
+): Promise<boolean>;

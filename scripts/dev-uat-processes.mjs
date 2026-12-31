@@ -23,6 +23,7 @@ const HARMLESS_PROGRAMS = new Set([
   "claude",
   "disclaimer",
   "fish",
+  "gh",
   "git",
   "grep",
   "head",

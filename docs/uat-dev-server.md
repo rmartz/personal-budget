@@ -72,8 +72,8 @@ sessions and a few basic tools don't count. If the commands can't tell, they kee
 the cache.
 
 `dev:uat:stop` waits up to 5 seconds for such a program to end, then says which one
-it was. It clears nothing when no server was recorded for the port. To clear a cache
-it kept, delete the worktree's `.next` folder yourself once nothing runs there.
+it was. Run it again once that has ended to clear the cache. It clears nothing when no
+server was recorded for the port.
 
 "Used" means written to: the newest change to the files Next.js writes at every
 start and compile, or to the server's record and log. How a cache is cleared

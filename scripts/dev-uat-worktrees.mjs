@@ -5,8 +5,8 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { lstatSync, readdirSync, realpathSync } from "node:fs";
-import { join } from "node:path";
+import { lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 
 export const stateDirOf = (worktree) => join(worktree, ".dev-uat");
 
@@ -21,37 +21,62 @@ export const listEntries = (dir) =>
 // ignored, a busy worktree could look idle.
 export const canonicalPath = (path) => realpathSync.native(path);
 
-// { main, linked }: this repository's root checkout, and its other worktrees
-// that are still where git recorded them, as canonical paths. `git worktree list` puts the root
-// checkout first.
-export function listWorktrees(root) {
+function runGit(root, ...args) {
   // A git hook's GIT_DIR would point the command at another checkout.
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
   );
-  const { status, stdout } = spawnSync(
-    "git",
-    ["-C", root, "worktree", "list", "--porcelain", "-z"],
-    { encoding: "utf8", env },
-  );
-  if (status !== 0) throw new Error("git worktree list failed");
-  const [main, ...others] = stdout
+  const { status, stdout } = spawnSync("git", ["-C", root, ...args], {
+    encoding: "utf8",
+    env,
+  });
+  if (status !== 0) throw new Error(`git ${args[0]} failed`);
+  return stdout;
+}
+
+// { main, linked }: this repository's root checkout, and its other worktrees
+// that are still where git recorded them, each as { gitDir, path }. `gitDir` is
+// the folder in the root checkout's `.git` where git keeps that worktree's own
+// files. `git worktree list` puts the root checkout first.
+export function listWorktrees(root) {
+  const [main, ...others] = runGit(
+    root,
+    ...["worktree", "list", "--porcelain", "-z"],
+  )
     .split("\0")
     .filter((line) => line.startsWith("worktree "))
     .map((line) => line.slice("worktree ".length));
-  return {
-    linked: others.filter(isLinkedWorktree).map(canonicalPath),
-    main: canonicalPath(main),
-  };
+  const commonDir = canonicalPath(
+    runGit(
+      root,
+      ...["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    ).trimEnd(),
+  );
+  const linked = others.flatMap((path) => {
+    const gitDir = findGitDir(path, join(commonDir, "worktrees"));
+    return gitDir === undefined ? [] : [{ gitDir, path: canonicalPath(path) }];
+  });
+  return { linked, main: canonicalPath(main) };
 }
 
-// `.git` is a file in a linked worktree and a folder in a root checkout.
-function isLinkedWorktree(path) {
-  return (
-    isRealDirectory(path) &&
-    realpathSync(path) === path &&
-    lstat(join(path, ".git"))?.isFile() === true
-  );
+// undefined unless `path` is a linked worktree whose folder is in `gitDirs`. Git
+// lists a worktree until it is pruned, even once another repository's worktree
+// has taken its place. `.git` is a file in a linked worktree, and a folder in a
+// root checkout.
+function findGitDir(path, gitDirs) {
+  const dotGit = join(path, ".git");
+  if (
+    !isRealDirectory(path) ||
+    realpathSync(path) !== path ||
+    lstat(dotGit)?.isFile() !== true
+  ) {
+    return undefined;
+  }
+  const target = /^gitdir: (.+)$/m.exec(readFileSync(dotGit, "utf8"))?.[1];
+  const gitDir = target && resolve(path, target);
+  if (!gitDir || !isRealDirectory(gitDir)) return undefined;
+  const real = canonicalPath(gitDir);
+  return dirname(real) === gitDirs ? real : undefined;
 }
 
 // When a cache was last used: the newest modification time among the cache's

@@ -7,7 +7,8 @@ Node scripts that run in CI, in hooks or by hand (`check-*`, `validate-config`, 
 - The `dev-uat*` scripts delete build caches in other worktrees, and allow rules match their
   commands. Before changing one, read [what may be deleted](../docs/uat-dev-server.md#clearing-build-caches),
   and never run `pnpm dev:uat` to try a change: it clears caches in the real worktrees. Use a
-  separate clone.
+  worktree of a separate clone. Run their specs on a Mac before pushing: the ones that need `lsof`
+  or a file system that ignores letter case can be skipped in CI, which runs Linux.
 - A check for something ESLint can't see (file layout, config files, cross-file invariants) is
   rung 4 of [Preventing Recurrence](../AGENTS.md#preventing-recurrence) and lives here, with a
   spec. Wire it into the Lint CI job (`.github/workflows/ci-actions.yml`) or the pre-commit hook

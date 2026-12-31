@@ -27,7 +27,7 @@ describe("listWorktrees", () => {
   it("separates the root checkout from the linked worktrees", () => {
     const linked = repository.makeWorktree("pawnee");
     expect(listWorktrees(linked)).toEqual({
-      linked: [linked],
+      linked: [{ gitDir: repository.gitDirOf("pawnee"), path: linked }],
       main: repository.main,
     });
   });
@@ -42,6 +42,20 @@ describe("listWorktrees", () => {
     renameSync(linked, join(repository.base, "moved"));
     symlinkSync(join(repository.base, "moved"), linked);
     expect(listWorktrees(repository.main).linked).toEqual([]);
+  });
+});
+
+describe("listWorktrees with two repositories", () => {
+  it("leaves out another repository's worktree at a path this one had", () => {
+    const linked = repository.makeWorktree("pawnee");
+    rmSync(linked, { recursive: true });
+    const other = makeRepository();
+    try {
+      other.makeWorktree(linked);
+      expect(listWorktrees(repository.main).linked).toEqual([]);
+    } finally {
+      other.remove();
+    }
   });
 });
 

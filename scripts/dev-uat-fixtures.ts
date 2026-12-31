@@ -13,7 +13,13 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+
+import { listProcesses } from "./dev-uat-processes.mjs";
+
+// macOS always has lsof, so there a failure must show. A Linux machine may not.
+export const cannotListProcesses =
+  process.platform !== "darwin" && listProcesses() === undefined;
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -35,9 +41,14 @@ export function makeRepository() {
     base,
     main,
     makeWorktree: (name: string) => {
-      const path = join(base, name);
+      const path = resolve(base, name);
       git(base, main, "worktree", "add", "-q", "--detach", path);
       return path;
+    },
+    // Where git keeps a worktree's own files.
+    gitDirOf: (name: string) => join(main, ".git", "worktrees", name),
+    removeWorktree: (path: string) => {
+      git(base, main, "worktree", "remove", "--force", path);
     },
     remove: () => {
       rmSync(base, { force: true, recursive: true });

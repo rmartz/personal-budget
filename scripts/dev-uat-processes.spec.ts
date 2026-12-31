@@ -13,7 +13,11 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { clearCache } from "./dev-uat-cache.mjs";
-import { makeCache, makeRepository } from "./dev-uat-fixtures";
+import {
+  cannotListProcesses,
+  makeCache,
+  makeRepository,
+} from "./dev-uat-fixtures";
 import {
   describeUse,
   listProcesses,
@@ -98,8 +102,7 @@ describe("ownProcessIds", () => {
   });
 });
 
-// Needs lsof, which macOS always has and a Linux machine may not.
-describe.skipIf(process.platform !== "darwin")("listProcesses", SLOW, () => {
+describe.skipIf(cannotListProcesses)("listProcesses", SLOW, () => {
   let dir: string;
 
   beforeEach(() => {
@@ -138,7 +141,7 @@ describe.skipIf(process.platform !== "darwin")("listProcesses", SLOW, () => {
 });
 
 // With the real process list, so that its paths and git's must match.
-describe.skipIf(process.platform !== "darwin")(
+describe.skipIf(cannotListProcesses)(
   "clearing a worktree with a running process",
   SLOW,
   () => {
@@ -175,12 +178,16 @@ describe.skipIf(process.platform !== "darwin")(
       expect(hasCache(worktree)).toBe(true);
     });
 
-    it("keeps the cache when git recorded the path in another letter case", async () => {
-      mkdirSync(join(repository.base, "Parks"));
-      const worktree = repository.makeWorktree("parks/pawnee");
-      await clearWhileRunning(worktree);
-      expect(hasCache(worktree)).toBe(true);
-    });
+    // Only macOS ignores letter case.
+    it.skipIf(process.platform !== "darwin")(
+      "keeps the cache when git recorded the path in another letter case",
+      async () => {
+        mkdirSync(join(repository.base, "Parks"));
+        const worktree = repository.makeWorktree("parks/pawnee");
+        await clearWhileRunning(worktree);
+        expect(hasCache(worktree)).toBe(true);
+      },
+    );
 
     it("doesn't keep an idle worktree's cache", () => {
       const worktree = repository.makeWorktree("pawnee");

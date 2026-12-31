@@ -109,14 +109,6 @@ describe("clearCache", () => {
     expect(existsSync(join(worktree, ".next", "file"))).toBe(true);
   });
 
-  it("keeps the cache when .dev-uat is a symlink", () => {
-    const worktree = repository.makeWorktree("pawnee");
-    makeCache(worktree);
-    symlinkSync(repository.base, join(worktree, ".dev-uat"));
-    clearCache(worktree, noProcesses);
-    expect(hasCache(worktree)).toBe(true);
-  });
-
   it("keeps the cache while a process runs there", () => {
     const worktree = repository.makeWorktree("pawnee");
     makeCache(worktree);
@@ -212,15 +204,15 @@ describe("clearCache", () => {
   it("deletes what a clean-up that was cut off left behind", () => {
     const worktree = repository.makeWorktree("pawnee");
     const moved = `cleared-next-${String(DEAD_PID)}`;
-    makeFile(join(worktree, ".dev-uat", moved, "file"));
+    const file = makeFile(join(repository.gitDirOf("pawnee"), moved, "file"));
     clearCache(worktree, noProcesses);
-    expect(readdirSync(join(worktree, ".dev-uat"))).toEqual([]);
+    expect(existsSync(dirname(file))).toBe(false);
   });
 
   it("leaves a clean-up that is still running alone", () => {
     const worktree = repository.makeWorktree("pawnee");
     const moved = `cleared-next-${String(process.ppid)}`;
-    const file = makeFile(join(worktree, ".dev-uat", moved, "file"));
+    const file = makeFile(join(repository.gitDirOf("pawnee"), moved, "file"));
     clearCache(worktree, noProcesses);
     expect(existsSync(file)).toBe(true);
   });
@@ -231,9 +223,20 @@ describe("clearCache", () => {
     const startServer = () => {
       makeCache(worktree);
     };
+    const gitFiles = readdirSync(repository.gitDirOf("pawnee"));
     clearCache(worktree, startsMeanwhile(worktree, startServer));
     clearCache(worktree, noProcesses);
-    expect(readdirSync(worktree)).toEqual([".git"]);
+    expect(readdirSync(repository.gitDirOf("pawnee"))).toEqual(gitFiles);
+  });
+
+  it("doesn't recreate a worktree removed while it is being cleared", () => {
+    const worktree = repository.makeWorktree("pawnee");
+    makeCache(worktree);
+    clearCache(worktree, () => {
+      if (existsSync(worktree)) repository.removeWorktree(worktree);
+      return [];
+    });
+    expect(existsSync(worktree)).toBe(false);
   });
 
   it("keeps the cache when checking the processes fails", () => {

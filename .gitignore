@@ -2,8 +2,7 @@
 node_modules/
 dist/
 .next/
-# Records and logs of servers started by `pnpm dev:uat` (scripts/dev-uat.mjs), and
-# build caches being deleted.
+# Records and logs of servers started by `pnpm dev:uat` (scripts/dev-uat.mjs).
 .dev-uat/
 package-lock.json
 tsconfig.tsbuildinfo

@@ -195,6 +195,13 @@ async function start(name, port) {
   }
 }
 
+// The record of a stopped server stays while its cache can't be cleared yet, so
+// the same stop command can be run again to clear it.
+async function clearStopped(port, keepCache) {
+  const canRetry = await clearOwnCache(keepCache);
+  if (!canRetry) rmSync(statePath(port), { force: true });
+}
+
 async function stop(port, keepCache) {
   const read = readState(port);
   if (read.kind === "corrupt") {
@@ -222,11 +229,10 @@ async function stop(port, keepCache) {
       );
       return 1;
     }
-    rmSync(statePath(port), { force: true });
     console.log(
       `Stopped the dev:uat server on port ${String(port)} (PID ${String(pid)}).`,
     );
-    await clearOwnCache(keepCache);
+    await clearStopped(port, keepCache);
     return 0;
   }
 
@@ -240,8 +246,7 @@ async function stop(port, keepCache) {
   }
   if (read.kind === "ok") {
     // The server crashed or was stopped another way.
-    rmSync(statePath(port), { force: true });
-    await clearOwnCache(keepCache);
+    await clearStopped(port, keepCache);
   }
   return 0;
 }

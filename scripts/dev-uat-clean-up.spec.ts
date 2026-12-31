@@ -1,5 +1,5 @@
-import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, readdirSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +11,7 @@ import {
 } from "./dev-uat-clean-up.mjs";
 import {
   ageCache,
+  cannotListProcesses,
   makeCache,
   makeFile,
   makeRepository,
@@ -18,6 +19,7 @@ import {
 
 // Starting real processes takes seconds on a busy machine.
 const SLOW = { timeout: 20_000 };
+const WAIT = { interval: 50, timeout: 15_000 };
 
 let repository: ReturnType<typeof makeRepository>;
 let worktree: string;
@@ -59,6 +61,24 @@ describe("clearOwnCache", () => {
     expect(hasCache(worktree)).toBe(false);
   });
 
+  it("says that it cleared the cache", async () => {
+    await clearOwnCache(false, { processLister: () => [], root: worktree });
+    expect(console.log).toHaveBeenCalledWith(
+      expect.stringContaining("Cleared this worktree's build cache"),
+    );
+  });
+
+  it("says what kept the cache", async () => {
+    await clearOwnCache(false, {
+      processLister: busy,
+      root: worktree,
+      timeoutMs: 0,
+    });
+    expect(console.log).toHaveBeenCalledWith(
+      expect.stringContaining("node (PID 4321) is running there"),
+    );
+  });
+
   it("gives up on a process that keeps running", async () => {
     await clearOwnCache(false, {
       processLister: busy,
@@ -78,23 +98,32 @@ describe("startCleanUp", () => {
     );
   });
 
-  it.skipIf(process.platform !== "darwin")(
-    "clears another worktree's old cache in the background",
-    SLOW,
-    async () => {
-      const other = repository.makeWorktree("eagleton");
+  describe.skipIf(cannotListProcesses)("in the background", SLOW, () => {
+    let other: string;
+
+    beforeEach(() => {
+      other = repository.makeWorktree("eagleton");
       makeCache(other);
       ageCache(other, 9);
       makeFile(join(worktree, ".dev-uat", "3021.log"));
       startCleanUp(worktree);
-      await vi.waitFor(
-        () => {
-          expect(hasCache(other)).toBe(false);
-        },
-        { interval: 50, timeout: 15_000 },
-      );
-    },
-  );
+    });
+
+    it("clears another worktree's old cache", async () => {
+      await vi.waitFor(() => {
+        expect(hasCache(other)).toBe(false);
+      }, WAIT);
+    });
+
+    it("logs what it cleared", async () => {
+      const log = join(worktree, ".dev-uat", "clean-up.log");
+      await vi.waitFor(() => {
+        expect(readFileSync(log, "utf8")).toContain(
+          "Cleared the unused build cache of worktree ../eagleton",
+        );
+      }, WAIT);
+    });
+  });
 });
 
 // Runs a copy of the command in a temporary worktree, which is the only one it
@@ -144,6 +173,25 @@ describe.skipIf(process.platform !== "darwin")(
       makeCrashedServer();
       stop("--keep-cache");
       expect(hasCache(worktree)).toBe(true);
+    });
+
+    it("clears it on a second stop, once what kept it has ended", () => {
+      makeCrashedServer();
+      const child = spawn(
+        process.execPath,
+        ["-e", "setInterval(() => {}, 1000)"],
+        {
+          cwd: worktree,
+          stdio: "ignore",
+        },
+      );
+      try {
+        stop();
+      } finally {
+        child.kill("SIGKILL");
+      }
+      stop();
+      expect(hasCache(worktree)).toBe(false);
     });
 
     it("keeps it when no server was recorded for the port", () => {

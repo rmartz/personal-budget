@@ -7,19 +7,15 @@
  * worktree. When that can't be told, the cache is kept.
  *
  * A server can start at any moment, by any command, so no lock of ours could
- * keep one out. Instead the cache is first renamed into the worktree's
- * `.dev-uat/` folder, in one step, and the processes are checked again: a server
- * that started in between gets its cache back, and a later one makes a new
- * cache. The slow delete never touches a `.next` a server could be reading.
+ * keep one out. Instead the cache is first renamed into the folder git keeps for
+ * that worktree (`.git/worktrees/<name>/`), in one step, and the processes are
+ * checked again: a server that started in between gets its cache back, and a
+ * later one makes a new cache. The slow delete never touches a `.next` a server
+ * could be reading. In git's folder a half-deleted cache is never an untracked
+ * file, and removing the worktree removes it too.
  */
 
-import {
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmdirSync,
-  rmSync,
-} from "node:fs";
+import { readFileSync, renameSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import {
@@ -91,47 +87,42 @@ function deleteMoved(path) {
 
 // Caches moved aside but not deleted: the clean-up was cut off, or a new server
 // had already made its own cache.
-function clearLeftovers(worktree, findUse) {
-  const leftovers = listEntries(stateDirOf(worktree)).filter((entry) => {
+function clearLeftovers({ gitDir, path }, findUse) {
+  const leftovers = listEntries(gitDir).filter((entry) => {
     const pid = LEFTOVER_PATTERN.exec(entry)?.[1];
     return (
       pid !== undefined &&
-      isRealDirectory(join(stateDirOf(worktree), entry)) &&
+      isRealDirectory(join(gitDir, entry)) &&
       (Number(pid) === process.pid || !isAlive(Number(pid)))
     );
   });
-  if (leftovers.length === 0 || findUse(worktree) !== undefined) return 0;
+  if (leftovers.length === 0 || findUse(path) !== undefined) return 0;
   return leftovers.reduce(
-    (total, entry) => total + deleteMoved(join(stateDirOf(worktree), entry)),
+    (total, entry) => total + deleteMoved(join(gitDir, entry)),
     0,
   );
 }
 
-// Moves the cache aside and deletes it. `worktree` must come from listWorktrees.
-function clearWorktree(worktree, findUse) {
-  const cache = join(worktree, ".next");
+// Moves the cache of a worktree from listWorktrees aside, and deletes it.
+function clearWorktree({ gitDir, path }, findUse) {
+  const cache = join(path, ".next");
   const stats = lstat(cache);
   if (stats === undefined) return { kind: "none" };
   if (!stats.isDirectory()) {
     return { kind: "kept", reason: ".next isn't a real folder" };
   }
-  const use = findUse(worktree);
+  const use = findUse(path);
   if (use !== undefined) return { kind: "in-use", reason: use };
 
-  const stateDir = stateDirOf(worktree);
-  mkdirSync(stateDir, { recursive: true });
-  if (!isRealDirectory(stateDir)) {
-    return { kind: "kept", reason: ".dev-uat isn't a real folder" };
-  }
-  const moved = join(stateDir, `cleared-next-${String(process.pid)}`);
+  const moved = join(gitDir, `cleared-next-${String(process.pid)}`);
   try {
     renameSync(cache, moved);
   } catch (error) {
-    // Another clean-up took it first.
+    // Another clean-up took it first, or the worktree was just removed.
     if (error.code === "ENOENT") return { kind: "none" };
     throw error;
   }
-  const newUse = findUse(worktree);
+  const newUse = findUse(path);
   if (newUse !== undefined) {
     try {
       renameSync(moved, cache);
@@ -141,9 +132,8 @@ function clearWorktree(worktree, findUse) {
     }
     return { kind: "in-use", reason: newUse };
   }
-  let bytes;
   try {
-    bytes = deleteMoved(moved);
+    return { bytes: deleteMoved(moved), kind: "cleared" };
   } catch (error) {
     // A later clean-up deletes the rest.
     return {
@@ -151,13 +141,6 @@ function clearWorktree(worktree, findUse) {
       reason: `only part of it could be deleted (${error.message})`,
     };
   }
-  try {
-    // Only succeeds if it is empty.
-    rmdirSync(stateDir);
-  } catch {
-    // It holds this worktree's records and logs.
-  }
-  return { bytes, kind: "cleared" };
 }
 
 const addLeftover = (result, leftover) =>
@@ -181,8 +164,9 @@ const attempt = (clear) => {
  */
 export function clearCache(root, processLister = listProcesses) {
   return attempt(() => {
-    const worktree = canonicalPath(root);
-    if (!listWorktrees(worktree).linked.includes(worktree)) {
+    const own = canonicalPath(root);
+    const worktree = listWorktrees(own).linked.find(({ path }) => path === own);
+    if (worktree === undefined) {
       return { kind: "kept", reason: "this isn't a linked worktree" };
     }
     const findUse = makeUseCheck(processLister);
@@ -201,15 +185,15 @@ export function clearUnusedCaches(root, report, processLister = listProcesses) {
   const { linked, main } = listWorktrees(root);
   const own = canonicalPath(root);
   const findUse = makeUseCheck(processLister);
-  for (const worktree of linked.filter((path) => path !== own)) {
+  for (const worktree of linked.filter(({ path }) => path !== own)) {
     const result = attempt(() => {
       const leftover = clearLeftovers(worktree, findUse);
       const cleared =
-        Date.now() - lastUsed(worktree) > UNUSED_MS
+        Date.now() - lastUsed(worktree.path) > UNUSED_MS
           ? clearWorktree(worktree, findUse)
           : { kind: "none" };
       return addLeftover(cleared, leftover);
     });
-    if (result.kind !== "none") report(relative(main, worktree), result);
+    if (result.kind !== "none") report(relative(main, worktree.path), result);
   }
 }

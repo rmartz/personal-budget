@@ -74,7 +74,8 @@ export function startCleanUp(root = ROOT) {
 // runs in the worktree for a moment, as the server's own workers can.
 const STRAGGLER_TIMEOUT_MS = 5_000;
 
-// Once the server is down. A failure is only reported: the server did stop.
+// Once the server is down. Returns whether a later stop could still clear the
+// cache. A failure is only reported: the server did stop.
 export async function clearOwnCache(
   keepCache,
   {
@@ -85,7 +86,7 @@ export async function clearOwnCache(
 ) {
   if (keepCache) {
     console.log("Kept this worktree's build cache (.next).");
-    return;
+    return false;
   }
   const deadline = Date.now() + timeoutMs;
   let result = clearCache(root, processLister);
@@ -97,9 +98,14 @@ export async function clearOwnCache(
     console.log(
       `Cleared this worktree's build cache (.next, ${formatSize(result.bytes)}). To keep it when only restarting, add --keep-cache.`,
     );
-  } else if (result.kind !== "none") {
+  } else if (result.kind === "in-use") {
+    console.log(
+      `Kept this worktree's build cache (.next): ${result.reason}. To clear it, run this command again once that has ended.`,
+    );
+  } else if (result.kind === "kept") {
     console.log(`Kept this worktree's build cache (.next): ${result.reason}.`);
   }
+  return result.kind === "in-use";
 }
 
 function runCleanUp(root) {
