@@ -4,7 +4,7 @@ import { APP_NAME } from "@/lib/app-name";
 // Each claim here describes what the app does today. src/AGENTS.md says which
 // changes must update it.
 export const PRIVACY_POLICY_COPY = {
-  lastUpdated: "Last updated December 29, 2026",
+  lastUpdated: "Last updated December 30, 2026",
   metaTitle: `Privacy Policy | ${APP_NAME}`,
   sections: [
     {
@@ -27,7 +27,7 @@ export const PRIVACY_POLICY_COPY = {
       items: [
         "Your sign-in details: your email address and the times you signed up and last signed in. If you use a password, Google's sign-in service handles it and the app doesn't store it. If you sign in with Google, Google also shares your name and profile picture.",
         "What you or a program you authorize enters: Accounts, balances, credit cards, Bills, Ledgers, Expenses, deposits, Budgets, Goals, Investments, Annuities, monthly Reconciliations and your settings. This includes any names and descriptions typed in.",
-        "What the app works out and saves from those entries, such as the results of a closed month.",
+        "What the app works out and saves from those entries, such as the results of a closed month. It also saves when you made some entries, such as the day you entered a balance.",
       ],
       paragraphs: ["The app has no connection to your bank. It holds:"],
     },
