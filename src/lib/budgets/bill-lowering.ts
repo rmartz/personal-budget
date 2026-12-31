@@ -2,12 +2,9 @@
  * What a lowered Bill gives back (#1376): everything beyond what the same
  * Bill would need if it had always had the new amount.
  */
-import {
-  type CadenceInForce,
-  cadenceOn,
-  monthNeed,
-} from "@/lib/budgets/bill-need";
+import { monthNeed } from "@/lib/budgets/bill-need";
 import { NO_PAYMENTS, type PaidDueDay } from "@/lib/budgets/bill-payments";
+import { type CadenceInForce, cadenceOn } from "@/lib/budgets/bill-schedule";
 import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import { centsFor, replaceCents } from "@/lib/budgets/budget-months";
 import { cadenceAllowance } from "@/lib/budgets/cadence-allowance";
@@ -94,7 +91,8 @@ function heldIfAlways(
  * it keeps once lowered on `date` (#1376), in cents: at most what it would
  * have held if it had always had the settings in force (`heldIfAlways`).
  * What this month's payments cost beyond the new schedule stays too, since
- * money spent is never given back. What it opened with counts as it was
+ * money spent is never given back, and so does what later months' changed
+ * payments cost beyond it (#1404). What it opened with counts as it was
  * entered.
  */
 export function heldOnceLowered(
@@ -114,57 +112,65 @@ export function heldOnceLowered(
   const need = monthNeed(goal, inForce, paid, date);
   return Math.min(
     heldBefore,
-    Math.max(0, always + need.passedOverCents - need.offScheduleCents),
+    Math.max(
+      0,
+      always +
+        need.passedOverCents -
+        need.offScheduleCents +
+        need.changes.reduce((sum, cents) => sum + cents, 0),
+    ),
   );
 }
 
 /**
- * Lowers a Bill on `date`, whose spending that day already counts. Its need is
- * what it would have held as the month began (`heldOnceLowered`) and both
- * months' allowances from there. `release` takes off what it has beyond that
- * and hasn't spent. The rest is booked in that order, so a later raise or
- * deposit starts from what it really holds (#1358).
+ * Settles a change of a Bill or its payments on `date`, whose spending that
+ * day already counts. Once lowered, its need is what it would have held as the
+ * month began (`heldOnceLowered`) and both months' allowances from there.
+ * `release` takes off what it has beyond that and hasn't spent, `mostCents` at
+ * most: what a skipped or lowered payment no longer costs (#1404), and 0 when
+ * a payment only moved or went up. What it has left is booked in that order,
+ * so a later raise or deposit starts from what it really holds (#1358).
  */
-export function lowerBill(
+export function settleBillChange(
   collected: CollectedCents,
   goal: BudgetLedgerSavingsGoal,
   date: CalendarDay,
   { funded, spent }: GoalBalances,
   release: (goalId: string, cents: number) => void,
+  mostCents = Infinity,
 ) {
   const { held, paid } = collected.bills;
   const month = calendarDayMonth(date);
-  const nextMonth = shiftIsoMonth(month, 1);
-  const kept = heldOnceLowered(
-    goal,
-    date,
-    paid.get(goal.id) ?? NO_PAYMENTS,
-    held.get(goal.id) ?? 0,
-  );
-  const allowance = cadenceAllowance(
-    collected.cadence,
-    goal,
-    date,
-    paid.get(goal.id) ?? NO_PAYMENTS,
-    kept,
-  );
-  if (allowance === undefined) return;
+  const payments = paid.get(goal.id) ?? NO_PAYMENTS;
+  const heldBefore = held.get(goal.id) ?? 0;
+  const allowanceFrom = (from: number) =>
+    cadenceAllowance(collected.cadence, goal, date, payments, from);
+  const needed = heldOnceLowered(goal, date, payments, heldBefore);
+  const once = allowanceFrom(needed);
+  if (once === undefined) return;
   const fundedCents = funded.get(goal.id) ?? 0;
   const spentBefore = collected.spentAtMonthStart.get(goal.id) ?? 0;
   const hasNow = fundedCents - spentBefore;
   const unspent = Math.max(0, fundedCents - (spent.get(goal.id) ?? 0));
-  const givenBack = Math.min(
+  const unneeded = Math.min(
     unspent,
-    Math.max(0, hasNow - kept - allowance.now - allowance.ahead),
+    Math.max(0, hasNow - needed - once.now - once.ahead),
   );
+  const givenBack = Math.min(unneeded, mostCents);
   release(goal.id, givenBack);
+  // What it may not give back, it still holds.
+  const kept =
+    mostCents === 0
+      ? heldBefore
+      : Math.min(heldBefore, needed + unneeded - givenBack);
+  const allowance = allowanceFrom(kept) ?? once;
   const left = hasNow - givenBack;
   const now = Math.min(allowance.now, Math.max(0, left - kept));
   const ahead = Math.min(allowance.ahead, Math.max(0, left - kept - now));
   held.set(goal.id, left - now - ahead);
   for (const [forMonth, cents] of [
     [month, now],
-    [nextMonth, ahead],
+    [shiftIsoMonth(month, 1), ahead],
   ] as const)
     replaceCents(collected.forMonth, goal.id, forMonth, cents);
 }

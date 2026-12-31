@@ -1,4 +1,4 @@
-import { bookBill, lowerBill } from "@/lib/budgets/bill-lowering";
+import { bookBill, settleBillChange } from "@/lib/budgets/bill-lowering";
 import { paidDueDays } from "@/lib/budgets/bill-payments";
 import {
   budgetHeadroomCents,
@@ -33,6 +33,7 @@ import { fixedOpenings, ledgerOpenings } from "@/lib/goal-ledger-opening";
 import { unassignedPool } from "@/lib/goal-ledger-pool";
 import { fundUpTo, goalCapCents } from "@/lib/goal-ledger-recipients";
 import {
+  changedBills,
   dayReleases,
   heldPastCaps,
   loweredGoals,
@@ -57,7 +58,9 @@ import { goalBeforeChange } from "@/lib/goal-settings";
  *    it back (`keepPastCap`, #1398).
  *    Then a goal whose cap came down that day below its funding keeps only its
  *    new cap, and a budget whose amount came down only what the new one needs
- *    (`changeBudgets`; `lowerBill` for a Bill, #1376). The rest, like money
+ *    (`changeBudgets`; `settleBillChange` for a Bill, #1376). A Bill whose
+ *    payment was skipped or lowered that day gives back at most what that
+ *    payment no longer costs (#1404). The rest, like money
  *    past a carryover cap as a month or period begins, comes back to the
  *    ledger as a deposit would (step 3), except that the record it came from
  *    takes none.
@@ -218,8 +221,8 @@ export function computeLedgerGoalFunding(
         spend(day.date, goal.id, cents);
     }
     changeBudgets(collected, goals, day.date, balances, release);
-    for (const goal of lowered)
-      if (isBill(goal)) lowerBill(collected, goal, day.date, balances, release);
+    for (const { goal, mostCents } of changedBills(goals, day.date))
+      settleBillChange(collected, goal, day.date, balances, release, mostCents);
     monthStart.applyCaps(day.date);
     releasePastCaps(goals);
     // The goals created later than part `part` of the day take no share of it.

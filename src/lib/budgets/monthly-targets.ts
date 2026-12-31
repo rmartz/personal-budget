@@ -62,6 +62,7 @@ function billTarget(
     dollarsToWholeCents(facts.projectedFromAmount),
     month,
     2,
+    facts.projectedChanges,
   );
   return [now?.allowanceCents ?? 0, ahead?.allowanceCents ?? 0];
 }

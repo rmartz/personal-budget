@@ -28,6 +28,7 @@ vi.mock("@/services/budget-spending", () => ({
 import { get, runTransaction, update } from "firebase/database";
 
 import {
+  deleteTransaction,
   type TransactionEdit,
   updateTransaction,
 } from "@/services/transactions";
@@ -167,13 +168,10 @@ describe("updateTransaction on a Bill's payment (#1291)", () => {
     // A future payment moved to a day already gone is confirmed there.
     it("clears when the save moves it to a posted day", async () => {
       vi.useFakeTimers({ now: new Date("2026-12-28T12:00:00") });
-      await updateTransaction("uid", "ledger", "phone_2027-01-15", {
-        ...edit,
-        date: "2026-12-20",
-      });
-      expect(vi.mocked(update).mock.calls[0]?.[1]).toMatchObject({
-        estimated: null,
-      });
+      const written = await saveInTransaction({ date: "2026-12-20" });
+      expect(
+        written.budgetLedgerTransactions.ledger["phone_2027-01-15"],
+      ).not.toHaveProperty("estimated");
     });
 
     // Saving a posted payment at its estimate confirms that amount.
@@ -197,5 +195,31 @@ describe("updateTransaction on a Bill's payment (#1291)", () => {
       }),
     ).rejects.toThrow("stays on its Bill");
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleteTransaction on a Bill's payment (#1404)", () => {
+  it("records the skip on its Bill in the same write", async () => {
+    vi.mocked(get).mockResolvedValue({
+      exists: () => true,
+      val: () => storedPayment,
+    } as never);
+    let written: unknown;
+    vi.mocked(runTransaction).mockImplementation((_ref, apply) => {
+      written = apply({
+        budgetLedgerSavingsGoals: { ledger: { phone: storedBill } },
+        budgetLedgerTransactions: {
+          ledger: { "phone_2027-01-15": storedPayment },
+        },
+      });
+      return Promise.resolve({ committed: true } as never);
+    });
+    await deleteTransaction("uid", "ledger", "phone_2027-01-15");
+    expect(written).toMatchObject({
+      budgetLedgerSavingsGoals: {
+        ledger: { phone: { paymentChanges: { "2027-01-15": {} } } },
+      },
+      budgetLedgerTransactions: { ledger: {} },
+    });
   });
 });

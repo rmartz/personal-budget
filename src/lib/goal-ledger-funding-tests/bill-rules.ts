@@ -15,17 +15,17 @@ import {
 } from "@/lib/goal-ledger-funding-tests/random-bills";
 import { addDays } from "@/lib/goal-ledger-funding-tests/random-histories";
 
-type BillRule = (history: BillHistory) => string | undefined;
+export type BillRule = (history: BillHistory) => string | undefined;
 
 const CENT = 0.011;
-const AMPLE = 50_000;
+export const AMPLE = 50_000;
 
-const differs = (actual: number, expected: number, what: string) =>
+export const differs = (actual: number, expected: number, what: string) =>
   Math.abs(actual - expected) < CENT
     ? undefined
     : `${what}: ${String(actual)}, not ${String(expected)}`;
 
-const atLeast = (actual: number, least: number, what: string) =>
+export const atLeast = (actual: number, least: number, what: string) =>
   actual > least - CENT
     ? undefined
     : `${what}: ${String(actual)}, below ${String(least)}`;
@@ -33,7 +33,7 @@ const atLeast = (actual: number, least: number, what: string) =>
 const lowered = ({ bill, lower, today }: BillHistory) =>
   editBill(bill, today, { periodAmount: lower });
 
-const dollars = (transactions: BillHistory["transactions"]) =>
+export const dollars = (transactions: BillHistory["transactions"]) =>
   transactions.reduce((sum, { amount }) => sum + amount, 0);
 
 /** The history with an ample deposit on its last day. */
@@ -244,7 +244,7 @@ export const BILL_RULES: Record<string, BillRule> = {
         before.facts,
         { cadence: bill.cadence, periodAmount: lower },
         today,
-      ),
+      ).projectedFromAmount,
       billOn(today, lowered(history), transactions).facts.projectedFromAmount,
       "projects from",
     );

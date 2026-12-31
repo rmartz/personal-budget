@@ -2,6 +2,7 @@
  * Which Bill payments to write, ahead of their due days (#1291, design
  * section 2). Pure: `writeDueBills` reads the records and applies the writes.
  */
+import { paymentChangeOn } from "@/lib/budgets/payment-changes";
 import {
   type CalendarDay,
   calendarDayMonth,
@@ -112,6 +113,9 @@ export function duePaymentWrites(
       const id = billPaymentId(goal.id, dueOn);
       if (isDueDayPassedOver(goal, dueOn)) continue;
       if (storedIds.get(goal.ledgerId)?.has(id) === true) continue;
+      // A skipped payment is never written, wherever `nextDueOn` is.
+      if (paymentChangeOn(goal, dueOn, "9999-12-31")?.isSkipped === true)
+        continue;
       const stored: Omit<BudgetLedgerTransaction, "id" | "ledgerId"> = {
         amount: periodAmount,
         billDueOn: dueOn,

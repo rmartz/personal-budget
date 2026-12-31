@@ -3,7 +3,7 @@
  * payments written ahead (design section 2) go with it, so none posts once
  * it is gone. Payments already posted stay, as a Budget's spending does.
  */
-import { isPaymentOf } from "@/lib/bills/bill-row";
+import { isPaymentOf } from "@/lib/bills/payment-of";
 import type { CalendarDay } from "@/lib/dates";
 import type { StoredUserData } from "@/lib/user-data";
 import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";

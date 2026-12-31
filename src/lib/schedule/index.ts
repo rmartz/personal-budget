@@ -6,6 +6,7 @@ export {
 export {
   allowanceCents,
   capCents,
+  type MonthChanges,
   proratedSetAsideCents,
   steadyMonthlyCents,
 } from "@/lib/schedule/funding";
@@ -18,6 +19,10 @@ export {
   periodStartOn,
   type SchedulePeriod,
 } from "@/lib/schedule/periods";
-export { type FundingMonth, projectFunding } from "@/lib/schedule/projection";
+export {
+  capChangeCents,
+  type FundingMonth,
+  projectFunding,
+} from "@/lib/schedule/projection";
 export { sameSchedule } from "@/lib/schedule/same-schedule";
 export { cadenceSince } from "@/lib/schedule/since";

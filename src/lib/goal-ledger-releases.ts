@@ -1,7 +1,16 @@
+import { paymentChangeDays } from "@/lib/budgets/payment-changes";
 import type { CalendarDay } from "@/lib/dates";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  isBill,
+} from "@/lib/firebase/schema/savings-goals";
 import type { LedgerEventDay } from "@/lib/goal-ledger-events";
-import { goalSettingsOn, isLoweredOn } from "@/lib/goal-settings";
+import {
+  goalSettingsOn,
+  isLoweredOn,
+  mayGiveBackOn,
+  paymentsLoweredBy,
+} from "@/lib/goal-settings";
 
 /**
  * Gathers what records give back as a day of the replay starts, in cents by
@@ -54,7 +63,27 @@ export function loweredGoals(
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
 ): BudgetLedgerSavingsGoal[] {
-  return goals.filter((goal) => isLoweredOn(goal, date));
+  return goals.filter((goal) => mayGiveBackOn(goal, date));
+}
+
+/**
+ * The Bills to settle anew on `date` (`settleBillChange`), each with the most
+ * it may give back, in cents: any amount once the Bill itself is lowered, and
+ * what the change saves when only its payments changed (#1404).
+ */
+export function changedBills(
+  goals: readonly BudgetLedgerSavingsGoal[],
+  date: CalendarDay,
+): { goal: BudgetLedgerSavingsGoal; mostCents: number }[] {
+  return goals
+    .filter(isBill)
+    .flatMap((goal) =>
+      isLoweredOn(goal, date)
+        ? [{ goal, mostCents: Infinity }]
+        : goal.createdAt !== date && paymentChangeDays(goal).includes(date)
+          ? [{ goal, mostCents: paymentsLoweredBy(goal, date) }]
+          : [],
+    );
 }
 
 /**

@@ -69,7 +69,7 @@ function renderEdit(isFixed: boolean) {
       name: "Rent",
       periodAmount: 1800,
     },
-    projectedFrom: () => 0,
+    projectedFrom: () => ({ projectedFromAmount: 0 }),
   });
 }
 

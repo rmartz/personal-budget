@@ -194,10 +194,16 @@ export function formFigures(
     isEdit || setAsideTouched || freeMoney === undefined
       ? form.setAside
       : textFromAmount(defaultSetAside(cadence, amount, month, freeMoney));
+  const edited = isEdit
+    ? projectedFrom?.({ cadence, periodAmount: amount })
+    : undefined;
   const held = isEdit
-    ? (projectedFrom?.({ cadence, periodAmount: amount }) ?? 0)
+    ? (edited?.projectedFromAmount ?? 0)
     : (amountFromText(setAside) ?? 0);
-  return { hint: fundingHint(cadence, amount, held, month), setAside };
+  return {
+    hint: fundingHint(cadence, amount, held, month, edited?.projectedChanges),
+    setAside,
+  };
 }
 
 /**

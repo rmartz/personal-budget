@@ -16,6 +16,28 @@ export interface SavingsGoalBill {
   cardId?: string;
 }
 
+/** What a skipped payment was beyond its amount and day, to restore it from. */
+export interface SkippedPayment {
+  description: string;
+  /** Its amount was the Bill's estimate. */
+  estimated?: true;
+  /** The user had changed it, so restored it wouldn't follow the Bill. */
+  isEdited?: true;
+  notes?: string;
+}
+
+/**
+ * One payment of a Bill as the user left it on some day (#1404): at its own
+ * amount and day, `skipped` when it won't be made, or back to what the Bill
+ * says for it.
+ */
+export type BillPaymentChange =
+  | { followsBill: true }
+  | { amount: number; date: CalendarDay; skipped?: SkippedPayment };
+
+/** One payment's changes, by the day each was made. */
+export type BillPaymentHistory = Record<CalendarDay, BillPaymentChange>;
+
 /** Money spent on a goal: one piece of paying for it. */
 export interface SavingsGoalPurchase {
   id: string;
@@ -118,6 +140,13 @@ export interface BudgetLedgerSavingsGoal {
   periodAmount?: number;
   /** Present only on a Bill (#1291), which is a budget with a cadence. */
   bill?: SavingsGoalBill;
+  /**
+   * On a Bill: the changes the user made to its payments still to come
+   * (#1404), by due day. Each counts only from the day it was made
+   * (`paymentChangeOn`), so money already deposited stays where it went. A
+   * due day that isn't here follows the Bill.
+   */
+  paymentChanges?: Record<CalendarDay, BillPaymentHistory>;
   /**
    * What it takes when it is created, at most (#1068): a new budget starts
    * funded for its first month from the ledger's free money, never below zero

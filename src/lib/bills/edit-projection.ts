@@ -6,13 +6,14 @@
  * as the edit would store it, or it disagrees with the row after saving.
  */
 import type { BillRowFacts } from "@/lib/bills/bill-row";
+import { replannedChanges } from "@/lib/bills/payment-records";
 import { heldOnceLowered } from "@/lib/budgets/bill-lowering";
-import { projectedFromCents } from "@/lib/budgets/cadence-allowance";
+import { changesOf, projectionStart } from "@/lib/budgets/cadence-allowance";
 import type { CalendarDay } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { isLoweredOn, withSettingsRecorded } from "@/lib/goal-settings";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
-import type { Cadence } from "@/lib/schedule";
+import { type Cadence, sameSchedule } from "@/lib/schedule";
 
 /** The schedule and amount an edit would give a Bill. */
 export interface BillScheduleEdit {
@@ -20,8 +21,14 @@ export interface BillScheduleEdit {
   periodAmount: number;
 }
 
+/** What a hint projects from: `BillRowFacts`' two projected figures. */
+export type HintProjection = Pick<
+  BillRowFacts,
+  "projectedChanges" | "projectedFromAmount"
+>;
+
 /** What an edited Bill projects from, for a schedule and amount. */
-export type ProjectedFrom = (edit: BillScheduleEdit) => number;
+export type ProjectedFrom = (edit: BillScheduleEdit) => HintProjection;
 
 /**
  * What the hint projects from once `edit` is saved on `day`: what the Bill
@@ -38,11 +45,25 @@ export function projectedFromAfterEdit(
   }: Pick<BillRowFacts, "heldBeforeAmount" | "recentPayments">,
   edit: BillScheduleEdit,
   day: CalendarDay,
-): number {
-  const edited = withSettingsRecorded(bill, { ...bill, ...edit }, day);
+): HintProjection {
+  const edited = withSettingsRecorded(
+    bill,
+    {
+      ...bill,
+      ...edit,
+      ...(sameSchedule(bill.cadence, edit.cadence, day)
+        ? {}
+        : { paymentChanges: replannedChanges(bill, recentPayments, day) }),
+    },
+    day,
+  );
   const before = dollarsToWholeCents(heldBeforeAmount);
   const held = isLoweredOn(edited, day)
     ? heldOnceLowered(edited, day, recentPayments, before)
     : before;
-  return projectedFromCents(edited, day, recentPayments, held) / 100;
+  const projected = projectionStart(edited, day, recentPayments, held);
+  return {
+    ...changesOf(projected),
+    projectedFromAmount: projected.held / 100,
+  };
 }

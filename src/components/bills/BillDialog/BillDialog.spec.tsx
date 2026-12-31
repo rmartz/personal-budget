@@ -210,7 +210,7 @@ describe("BillDialog (#1291)", () => {
         name: "Rent",
         periodAmount: 1800,
       },
-      projectedFrom: () => 0,
+      projectedFrom: () => ({ projectedFromAmount: 0 }),
     });
     openAdvanced();
     expect(screen.queryByLabelText(SET_ASIDE_LABEL)).toBeNull();
@@ -236,7 +236,7 @@ describe("BillDialog (#1291)", () => {
       vi.setSystemTime(new Date("2027-02-10T12:00:00"));
       return renderDialog({
         bill: { cadence, isFixed: true, name: "Rent", periodAmount: 1800 },
-        projectedFrom: () => 0,
+        projectedFrom: () => ({ projectedFromAmount: 0 }),
       });
     }
 
@@ -290,7 +290,7 @@ describe("BillDialog (#1291)", () => {
       renderDialog({
         bill: rent,
         editedUpcomingCount: 1,
-        projectedFrom: () => 0,
+        projectedFrom: () => ({ projectedFromAmount: 0 }),
       });
       openAdvanced();
       fill(BILL_DIALOG_COPY.nextDueLabel, "2027-02-03");
@@ -303,7 +303,7 @@ describe("BillDialog (#1291)", () => {
       renderDialog({
         bill: rent,
         editedUpcomingCount: 0,
-        projectedFrom: () => 0,
+        projectedFrom: () => ({ projectedFromAmount: 0 }),
       });
       openAdvanced();
       fill(BILL_DIALOG_COPY.nextDueLabel, "2027-02-03");
@@ -316,7 +316,7 @@ describe("BillDialog (#1291)", () => {
       renderDialog({
         bill: rent,
         editedUpcomingCount: 1,
-        projectedFrom: () => 0,
+        projectedFrom: () => ({ projectedFromAmount: 0 }),
       });
       fill(BILL_DIALOG_COPY.estimatedAmountLabel, "1850");
       expect(

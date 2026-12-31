@@ -1,5 +1,10 @@
 import { type BillInput, billPartOf } from "@/lib/bills/bill-input";
-import { isPaymentOf } from "@/lib/bills/bill-row";
+import { isPaymentOf } from "@/lib/bills/payment-of";
+import {
+  followWrites,
+  readsAsWritten,
+  replanWrites,
+} from "@/lib/bills/payment-records";
 import type { CalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -16,8 +21,8 @@ import { ledgerTransactionsIn, withPathWrites } from "@/lib/user-data-paths";
 
 /**
  * Whether `tx` is a payment of `bill` that hasn't posted by `today` and
- * still reads as the Bill wrote it: on its due day, at the Bill's amount,
- * and, on a varying Bill, still estimated. Only these follow an edit.
+ * still reads as the Bill wrote it (`readsAsWritten`). Only these follow an
+ * edit.
  */
 function isRewritable(
   tx: BudgetLedgerTransaction,
@@ -25,11 +30,7 @@ function isRewritable(
   today: CalendarDay,
 ): boolean {
   return (
-    isPaymentOf(tx, bill.id) &&
-    tx.date > today &&
-    tx.date === tx.billDueOn &&
-    tx.amount === bill.periodAmount &&
-    (bill.bill?.isFixed === true || tx.estimated === true)
+    isPaymentOf(tx, bill.id) && tx.date > today && readsAsWritten(tx, bill)
   );
 }
 
@@ -74,7 +75,8 @@ function withBillEdit(
  * payment stays skipped; on a new schedule all of them are removed, edited
  * ones too, and its `nextDueOn` moves to the new schedule's first due day
  * from today, for the server to write them from (`writeDueBills`, the one
- * writer of payments).
+ * writer of payments). Either way the record of what the user changed says so
+ * from today (`followWrites`, `replanWrites`).
  * Posted payments never change. `undefined` when the Bill is gone.
  */
 export function editBillIn(
@@ -141,6 +143,11 @@ export function editBillIn(
     withPathWrites(data, {
       [`budgetLedgerSavingsGoals/${ledgerId}`]: goals,
     }),
-    paymentWrites,
+    {
+      ...paymentWrites,
+      ...(rescheduled
+        ? replanWrites(before, transactions, today)
+        : followWrites(before, followers, today)),
+    },
   );
 }

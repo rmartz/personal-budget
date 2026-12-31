@@ -1,0 +1,201 @@
+import { describe, expect, it } from "vitest";
+
+import { editBillIn } from "@/lib/bills/bill-edit";
+import type { BillInput } from "@/lib/bills/bill-input";
+import {
+  LEDGER,
+  makeSavedBillData,
+  NOW,
+  payments,
+  phone,
+  record,
+  TODAY,
+} from "@/lib/bills/bill-tests/fixtures";
+import { duePaymentWrites } from "@/lib/bills/due-payments";
+import { paymentEditIn } from "@/lib/bills/payment-edit";
+import { skipPaymentIn } from "@/lib/bills/payment-records";
+import { firebaseToBudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import type { StoredUserData } from "@/lib/user-data";
+
+const JAN_15 = "phone_2027-01-15";
+const LATER = "2026-12-30";
+const rent: BillInput = { ...phone, isFixed: true };
+
+const changes = (data: StoredUserData) => record(data)["paymentChanges"];
+
+const skip = (data: StoredUserData, today = TODAY) =>
+  skipPaymentIn(data, { id: JAN_15, ledgerId: LEDGER }, today);
+
+function edit(
+  data: StoredUserData,
+  fields: Record<string, unknown>,
+  today = TODAY,
+): StoredUserData {
+  const tx = firebaseToBudgetLedgerTransaction(
+    JAN_15,
+    LEDGER,
+    payments(data)[JAN_15],
+  );
+  return paymentEditIn(data, tx, fields, today) ?? {};
+}
+
+const editBill = (data: StoredUserData, input: BillInput, today = LATER) =>
+  editBillIn(data, LEDGER, "phone", input, today) ?? {};
+
+describe("a change to one payment of a Bill, as stored (#1404)", () => {
+  it("keeps a new amount under the day it was entered", () => {
+    expect(changes(edit(makeSavedBillData(rent), { amount: 72 }))).toEqual({
+      "2027-01-15": { [TODAY]: { amount: 72, date: "2027-01-15" } },
+    });
+  });
+
+  it("keeps a new day under its due day", () => {
+    const moved = edit(makeSavedBillData(rent), { date: "2027-01-20" });
+    expect(changes(moved)).toEqual({
+      "2027-01-15": { [TODAY]: { amount: 60, date: "2027-01-20" } },
+    });
+  });
+
+  it("keeps each day's change", () => {
+    const once = edit(makeSavedBillData(rent), { amount: 72 });
+    expect(changes(edit(once, { amount: 80 }, LATER))).toEqual({
+      "2027-01-15": {
+        [LATER]: { amount: 80, date: "2027-01-15" },
+        [TODAY]: { amount: 72, date: "2027-01-15" },
+      },
+    });
+  });
+
+  it("says a payment put back follows the Bill", () => {
+    const once = edit(makeSavedBillData(rent), { amount: 72 });
+    expect(changes(edit(once, { amount: 60 }, LATER))).toMatchObject({
+      "2027-01-15": { [LATER]: { followsBill: true } },
+    });
+  });
+
+  it("keeps nothing for a note", () => {
+    const noted = edit(makeSavedBillData(rent), { notes: "Autopay" });
+    expect(changes(noted)).toBeUndefined();
+  });
+
+  it("keeps nothing for a payment already made", () => {
+    const paid = edit(
+      makeSavedBillData(rent),
+      { amount: 72, date: "2027-01-16" },
+      "2027-01-20",
+    );
+    expect(changes(paid)).toBeUndefined();
+  });
+
+  // Confirmed at its estimate, it stays there when the Bill's amount changes.
+  it("keeps an estimate confirmed before its day", () => {
+    const actual = edit(makeSavedBillData(), { amount: 60, estimated: null });
+    expect(changes(actual)).toEqual({
+      "2027-01-15": { [TODAY]: { amount: 60, date: "2027-01-15" } },
+    });
+  });
+});
+
+describe("skipPaymentIn (#1404)", () => {
+  it("removes the payment", () => {
+    expect(payments(skip(makeSavedBillData()))[JAN_15]).toBeUndefined();
+  });
+
+  it("keeps what the payment was", () => {
+    expect(changes(skip(makeSavedBillData()))).toEqual({
+      "2027-01-15": {
+        [TODAY]: {
+          amount: 60,
+          date: "2027-01-15",
+          skipped: { description: "Phone", estimated: true },
+        },
+      },
+    });
+  });
+
+  it("keeps the user's own amount and note, and says they edited it", () => {
+    const edited = edit(makeSavedBillData(rent), {
+      amount: 72,
+      notes: "Autopay",
+    });
+    expect(changes(skip(edited))).toEqual({
+      "2027-01-15": {
+        [TODAY]: {
+          amount: 72,
+          date: "2027-01-15",
+          skipped: { description: "Phone", isEdited: true, notes: "Autopay" },
+        },
+      },
+    });
+  });
+
+  it("changes nothing for a payment that has gone", () => {
+    const once = skip(makeSavedBillData());
+    expect(skip(once, LATER)).toBe(once);
+  });
+
+  it("is never written again", () => {
+    const data = skip(makeSavedBillData());
+    const stored = firebaseToBudgetLedgerSavingsGoal(
+      "phone",
+      LEDGER,
+      record(data),
+    );
+    const again = { ...stored, bill: { nextDueOn: "2027-01-01" } };
+    const writes = duePaymentWrites([again], new Map(), new Map(), TODAY, NOW);
+    expect(Object.keys(writes)).not.toContain(
+      `budgetLedgerTransactions/${LEDGER}/${JAN_15}`,
+    );
+  });
+});
+
+describe("editing a Bill with changed payments (#1404)", () => {
+  const monthly: BillInput = {
+    ...rent,
+    cadence: { anchorOn: "2027-01-15", every: 1, unit: "month" },
+  };
+
+  it("leaves a skipped payment skipped at a new amount", () => {
+    const skipped = skip(makeSavedBillData(rent));
+    const edited = editBill(skipped, { ...rent, periodAmount: 90 });
+    expect(changes(edited)).toEqual(changes(skipped));
+  });
+
+  it("writes a skipped payment again on a new schedule that has its day", () => {
+    const edited = editBill(skip(makeSavedBillData(rent)), monthly);
+    expect(changes(edited)).toMatchObject({
+      "2027-01-15": { [LATER]: { followsBill: true } },
+    });
+  });
+
+  it("skips a payment moved past a new schedule", () => {
+    const moved = edit(makeSavedBillData(rent), { date: "2027-02-10" });
+    const edited = editBill(moved, monthly, "2027-01-18");
+    expect(changes(edited)).toMatchObject({
+      "2027-01-15": {
+        "2027-01-18": { date: "2027-02-10", skipped: { isEdited: true } },
+      },
+    });
+  });
+
+  // $72 is the Bill's amount now, so the payment moves on with it.
+  it("says a payment the Bill's amount caught up with follows it", () => {
+    const edited = edit(makeSavedBillData(rent), { amount: 72 });
+    const caughtUp = editBill(edited, { ...rent, periodAmount: 72 });
+    const raised = editBill(
+      caughtUp,
+      { ...rent, periodAmount: 90 },
+      "2026-12-31",
+    );
+    expect(changes(raised)).toMatchObject({
+      "2027-01-15": { "2026-12-31": { followsBill: true } },
+    });
+  });
+
+  it("survives a save of the Bill's record", () => {
+    const edited = edit(makeSavedBillData(rent), { amount: 72 });
+    const renamed = editBill(edited, { ...rent, name: "Mobile" });
+    expect(changes(renamed)).toEqual(changes(edited));
+  });
+});

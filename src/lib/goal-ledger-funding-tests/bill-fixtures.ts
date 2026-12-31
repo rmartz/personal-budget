@@ -3,6 +3,7 @@ import { monthlyTargets } from "@/lib/budgets/monthly-targets";
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import {
+  type BillPaymentChange,
   type BudgetLedgerSavingsGoal,
   type FundedBudget,
   splitBudgets,
@@ -49,6 +50,32 @@ export const editBill = (
   edit: { cadence?: Cadence; periodAmount?: number },
 ): BudgetLedgerSavingsGoal =>
   withSettingsRecorded(bill, { ...bill, ...edit }, day);
+
+/** `bill` with its payment due on `dueOn` changed on `day` (#1404). */
+export const changePayment = (
+  bill: BudgetLedgerSavingsGoal,
+  dueOn: CalendarDay,
+  day: CalendarDay,
+  change: BillPaymentChange,
+): BudgetLedgerSavingsGoal => ({
+  ...bill,
+  paymentChanges: {
+    ...bill.paymentChanges,
+    [dueOn]: { ...bill.paymentChanges?.[dueOn], [day]: change },
+  },
+});
+
+/** `bill` with its payment due on `dueOn` skipped on `day`. */
+export const skipPayment = (
+  bill: BudgetLedgerSavingsGoal,
+  dueOn: CalendarDay,
+  day: CalendarDay,
+): BudgetLedgerSavingsGoal =>
+  changePayment(bill, dueOn, day, {
+    amount: bill.periodAmount ?? 0,
+    date: dueOn,
+    skipped: { description: bill.name },
+  });
 
 export interface BillOnDay {
   facts: BillRowFacts;

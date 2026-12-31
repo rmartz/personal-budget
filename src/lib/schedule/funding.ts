@@ -52,6 +52,13 @@ export function steadyMonthlyCents(
   }
 }
 
+/**
+ * What each month costs beyond its schedule, in cents, from the month asked
+ * about on: a payment changed to cost more, or below zero for one skipped
+ * (#1404). Empty when every payment follows the schedule.
+ */
+export type MonthChanges = readonly number[];
+
 /** How many months ahead the rule looks: H in section 4a. */
 function horizonMonths(cadence: Cadence): number {
   switch (cadence.unit) {
@@ -72,11 +79,14 @@ function cumulativeNeedCents(
   cadence: Cadence,
   periodCents: number,
   month: string,
+  changes: MonthChanges = [],
 ): number[] {
   const needs: number[] = [];
   let total = 0;
   for (let offset = 0; offset < horizonMonths(cadence); offset += 1) {
-    total += periodCountIn(cadence, shiftIsoMonth(month, offset)) * periodCents;
+    total +=
+      periodCountIn(cadence, shiftIsoMonth(month, offset)) * periodCents +
+      (changes[offset] ?? 0);
     needs.push(total);
   }
   return needs;
@@ -95,8 +105,9 @@ export function allowanceCents(
   periodCents: number,
   heldCents: number,
   month: string,
+  changes: MonthChanges = [],
 ): number {
-  const needs = cumulativeNeedCents(cadence, periodCents, month);
+  const needs = cumulativeNeedCents(cadence, periodCents, month, changes);
   return needs.reduce(
     (largest, need, index) =>
       Math.max(largest, ceilDiv(need - heldCents, index + 1)),

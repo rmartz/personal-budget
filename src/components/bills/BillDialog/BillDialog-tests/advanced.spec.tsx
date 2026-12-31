@@ -56,7 +56,7 @@ function dialog(props: Partial<Parameters<typeof BillDialog>[0]> = {}) {
       accounts={accounts}
       cards={[]}
       freeMoney={1000}
-      projectedFrom={() => 0}
+      projectedFrom={() => ({ projectedFromAmount: 0 })}
       {...props}
     />
   );

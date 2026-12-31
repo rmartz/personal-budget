@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { goalSettingsOn, withSettingsRecorded } from "@/lib/goal-settings";
+import {
+  goalBeforeChange,
+  goalSettingsOn,
+  withSettingsRecorded,
+} from "@/lib/goal-settings";
 
 const goal = {
   priority: 1,
@@ -126,5 +130,23 @@ describe("withSettingsRecorded — two changes on one day", () => {
       "2026-02-01",
     );
     expect(goalSettingsOn(reordered, "2026-01-31")).toEqual(original);
+  });
+});
+
+describe("goalBeforeChange on a Bill's payments (#1404)", () => {
+  it("leaves out the changes made that day", () => {
+    const earlier = { "2027-01-10": { amount: 70, date: "2027-02-01" } };
+    const bill = {
+      paymentChanges: {
+        "2027-02-01": {
+          ...earlier,
+          "2027-01-15": { amount: 90, date: "2027-02-01" },
+        },
+      },
+      priority: 1,
+    };
+    expect(goalBeforeChange(bill, "2027-01-15").paymentChanges).toEqual({
+      "2027-02-01": earlier,
+    });
   });
 });

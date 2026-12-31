@@ -53,7 +53,7 @@ describe("projectedFromAfterEdit (#1291)", () => {
         { heldBeforeAmount: 0, recentPayments: [PAID_NOV_1, PAID_DEC_1] },
         { cadence: monthlyOn("2026-10-20"), periodAmount: 100 },
         "2026-12-15",
-      ),
+      ).projectedFromAmount,
     ).toBe(-100);
   });
 
@@ -64,7 +64,7 @@ describe("projectedFromAfterEdit (#1291)", () => {
         { heldBeforeAmount: 40, recentPayments: [PAID_NOV_1, PAID_DEC_1] },
         { cadence: monthlyOn("2026-10-01"), periodAmount: 100 },
         "2026-12-15",
-      ),
+      ).projectedFromAmount,
     ).toBe(40);
   });
 
@@ -84,7 +84,7 @@ describe("projectedFromAfterEdit (#1291)", () => {
         { heldBeforeAmount: 20, recentPayments },
         { cadence: monthlyOn("2026-10-01"), periodAmount: 50 },
         "2026-12-15",
-      ),
+      ).projectedFromAmount,
     ).toBe(expected);
   });
 });
@@ -124,7 +124,7 @@ describe("projectedFromAfterEdit against the saved Bill's replay", () => {
         factsOf(rent(), transactions),
         edit,
         TODAY,
-      );
+      ).projectedFromAmount;
       const saved = withSettingsRecorded(rent(), { ...rent(), ...edit }, TODAY);
       expect(hint).toBe(factsOf(saved, transactions).projectedFromAmount);
     }

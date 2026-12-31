@@ -5,15 +5,16 @@
  * module only feeds it what the replay holds. A Budget with a cadence follows
  * its periods instead (`period-money.ts`).
  */
-import { cadenceOn, monthNeed } from "@/lib/budgets/bill-need";
+import { monthNeed } from "@/lib/budgets/bill-need";
 import { NO_PAYMENTS, type PaidDueDay } from "@/lib/budgets/bill-payments";
+import { cadenceOn } from "@/lib/budgets/bill-schedule";
 import type { CollectedCents } from "@/lib/budgets/budget-allowance";
-import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
+import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
   isBill,
 } from "@/lib/firebase/schema/savings-goals";
-import { capCents, periodCountIn, projectFunding } from "@/lib/schedule";
+import { capCents, type MonthChanges, projectFunding } from "@/lib/schedule";
 
 /** What a Bill collects for one month and the next. */
 export interface CadenceAllowance {
@@ -63,21 +64,35 @@ export function beyondCapCents(
   return monthNeed(goal, inForce, payments, date, isDaySettled).beyondCapCents;
 }
 
-/**
- * What a Bill's projection for the month of `date` starts from, in cents:
- * what it held when the month began, plus what the month costs less than its
- * schedule says (`monthNeed`).
- */
-export function projectedFromCents(
+/** What a Bill's projection starts from (`projectFunding`), in cents. */
+export interface ProjectionStart {
+  /** What each month costs beyond the schedule (`MonthNeed.changes`). */
+  changes: MonthChanges;
+  /**
+   * What it held when the month began, plus what the month costs less than
+   * its schedule says.
+   */
+  held: number;
+}
+
+/** `changes` as the row facts carry them: absent when there are none. */
+export function changesOf({ changes }: ProjectionStart): {
+  projectedChanges?: MonthChanges;
+} {
+  return changes.length === 0 ? {} : { projectedChanges: changes };
+}
+
+/** Where a Bill's projection for the month of `date` starts (`monthNeed`). */
+export function projectionStart(
   goal: BudgetLedgerSavingsGoal,
   date: CalendarDay,
   paid: readonly PaidDueDay[],
   heldBefore: number,
-): number {
+): ProjectionStart {
   const inForce = cadenceOn(goal, date);
-  return inForce === undefined
-    ? heldBefore
-    : heldBefore + monthNeed(goal, inForce, paid, date).offScheduleCents;
+  if (inForce === undefined) return { changes: [], held: heldBefore };
+  const { changes, offScheduleCents } = monthNeed(goal, inForce, paid, date);
+  return { changes, held: heldBefore + offScheduleCents };
 }
 
 /**
@@ -97,8 +112,8 @@ export function cadenceAllowance(
   const inForce = isBill(goal) ? cadenceOn(goal, date) : undefined;
   if (inForce === undefined) return undefined;
   const month = calendarDayMonth(date);
-  const held = projectedFromCents(goal, date, paid, heldBefore);
-  const from = JSON.stringify([month, held, inForce]);
+  const { changes, held } = projectionStart(goal, date, paid, heldBefore);
+  const from = JSON.stringify([month, held, inForce, changes]);
   const kept = memo.get(goal.id);
   if (kept?.from === from) return kept.allowance;
   const [thisMonth, nextMonth] = projectFunding(
@@ -107,6 +122,7 @@ export function cadenceAllowance(
     held,
     month,
     2,
+    changes,
   );
   const allowance = {
     ahead: nextMonth?.allowanceCents ?? 0,
@@ -130,12 +146,6 @@ export function fundingTier(
 ): number {
   const inForce = isBill(goal) ? cadenceOn(goal, date) : undefined;
   if (inForce === undefined) return 1;
-  const due =
-    pass === "now"
-      ? monthNeed(goal, inForce, paid, date).count
-      : periodCountIn(
-          inForce.cadence,
-          shiftIsoMonth(calendarDayMonth(date), 1),
-        );
-  return due > 0 ? 0 : 2;
+  const need = monthNeed(goal, inForce, paid, date);
+  return (pass === "now" ? need.count : need.nextCount) > 0 ? 0 : 2;
 }

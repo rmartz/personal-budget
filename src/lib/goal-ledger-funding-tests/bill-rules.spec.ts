@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BILL_RULES } from "@/lib/goal-ledger-funding-tests/bill-rules";
+import { PAYMENT_RULES } from "@/lib/goal-ledger-funding-tests/payment-rules";
 import {
   BILL_REPEATS,
   randomBillHistory,
@@ -12,7 +13,7 @@ const TIMEOUT_MS = 30_000;
 
 describe("computeLedgerGoalFunding — random Bill histories (#1376)", () => {
   describe.each(BILL_REPEATS)("of a Bill that repeats in %s", (repeats) => {
-    it.each(Object.entries(BILL_RULES))(
+    it.each(Object.entries({ ...BILL_RULES, ...PAYMENT_RULES }))(
       "%s",
       (_, rule) => {
         const broken = Array.from({ length: HISTORIES }, (__, index) =>

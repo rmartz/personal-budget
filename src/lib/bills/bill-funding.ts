@@ -9,6 +9,7 @@ import {
   type Cadence,
   capCents,
   type FundingMonth,
+  type MonthChanges,
   projectFunding,
   proratedSetAsideCents,
   steadyMonthlyCents,
@@ -78,6 +79,7 @@ export function fundingProjection(
   periodAmount: number,
   held: number,
   month: string,
+  changes: MonthChanges = [],
 ): FundingMonth[] {
   return projectFunding(
     cadence,
@@ -85,6 +87,7 @@ export function fundingProjection(
     dollarsToWholeCents(held),
     month,
     HINT_MONTHS,
+    changes,
   );
 }
 
@@ -123,15 +126,17 @@ export function settledFrom(rows: readonly FundingMonth[]): number {
  * payment, and never "until" this month or over months at another
  * amount, when the lasting amount alone says it. Each amount is the most
  * collected in its months, since a cost rounds up. When no amount lasts, it is
- * this month's allowance alone, which can be far off (#1388).
+ * this month's allowance alone, which can be far off (#1388). `changes` is
+ * what the payments the user changed cost beyond the schedule (#1404).
  */
 export function fundingHint(
   cadence: Cadence,
   periodAmount: number,
   held: number,
   month: string,
+  changes: MonthChanges = [],
 ): FundingHint | undefined {
-  const rows = fundingProjection(cadence, periodAmount, held, month);
+  const rows = fundingProjection(cadence, periodAmount, held, month, changes);
   const [first] = rows;
   if (first === undefined) return undefined;
   const settleAt = settledFrom(rows);

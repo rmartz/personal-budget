@@ -9,6 +9,7 @@ import {
 } from "firebase/database";
 
 import { paymentEditIn } from "@/lib/bills/payment-edit";
+import { skipPaymentIn } from "@/lib/bills/payment-records";
 import { type CalendarDay, calendarDaySchema } from "@/lib/calendar-day";
 import { todayCalendarDay } from "@/lib/dates";
 import { getClientApp } from "@/lib/firebase/client";
@@ -235,15 +236,17 @@ export async function updateTransaction(
   };
   if (
     current.billDueOn === undefined ||
-    (data.amount === current.amount && data.isActualAmount !== true)
+    (data.amount === current.amount &&
+      date === current.date &&
+      data.isActualAmount !== true)
   ) {
     await update(transactionRef(uid, ledgerId, id), fields);
     return;
   }
-  // A Bill's payment whose amount changes may change its Bill too, in the
-  // same write (`paymentEditIn`). One confirmed at its amount changes only
-  // itself, but goes the same way: a plain update would abort another
-  // payment's transaction still being saved.
+  // A Bill's payment whose amount changes may change its Bill too, and the
+  // Bill records a payment to come given a new amount or day, in the same
+  // write (`paymentEditIn`). One confirmed at its amount goes the same way: a
+  // plain update would abort another payment's transaction still being saved.
   const today = todayCalendarDay();
   const result = await runUserDataTransaction(uid, (stored) =>
     paymentEditIn(stored, current, fields, today),
@@ -291,7 +294,11 @@ async function checkBudgetSpending(
   });
 }
 
-/** Removes the transaction; a starting balance stays: it changes only through Edit ledger (#849). */
+/**
+ * Removes the transaction; a starting balance stays: it changes only through
+ * Edit ledger (#849). A Bill's payment is skipped: its Bill records it in the
+ * same write (`skipPaymentIn`, #1404).
+ */
 export async function deleteTransaction(
   uid: string,
   ledgerId: string,
@@ -306,5 +313,13 @@ export async function deleteTransaction(
       )
     : undefined;
   if (current !== undefined) assertNotStartingBalance(current);
+  if (current?.billDueOn !== undefined) {
+    const today = todayCalendarDay();
+    const result = await runUserDataTransaction(uid, (stored) =>
+      skipPaymentIn(stored, current, today),
+    );
+    if (!result.committed) throw new Error("Failed to skip the payment");
+    return;
+  }
   await remove(transactionRef(uid, ledgerId, id));
 }

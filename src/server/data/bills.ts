@@ -1,5 +1,6 @@
 import type { BillEntry, BillHistory } from "@/lib/bills/bill-entry";
-import { billRowFacts, isPaymentOf } from "@/lib/bills/bill-row";
+import { billRowFacts } from "@/lib/bills/bill-row";
+import { isPaymentOf } from "@/lib/bills/payment-of";
 import type { CalendarDay } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { isGoalOpen, splitBudgets } from "@/lib/firebase/schema/savings-goals";
