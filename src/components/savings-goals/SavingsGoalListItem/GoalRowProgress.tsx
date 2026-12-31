@@ -63,6 +63,7 @@ export function GoalRowProgress({
         value={segments.funded}
         spent={segments.spent}
         owed={segments.owed}
+        owedTone="amber"
         overspent={segments.owedPastTarget}
         aria-valuetext={valueText}
         className="min-w-12 max-w-24"

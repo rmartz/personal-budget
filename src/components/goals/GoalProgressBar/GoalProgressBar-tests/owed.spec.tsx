@@ -111,7 +111,7 @@ describe("GoalProgressBar — owed", () => {
     );
   });
 
-  it("draws spending ahead of funding grey to the target, then red", () => {
+  it("draws spending ahead of funding to the target, then past it", () => {
     renderOwed(1500);
     expect([
       screen.getByTestId("bar-owed").style.width,
@@ -119,12 +119,19 @@ describe("GoalProgressBar — owed", () => {
     ]).toEqual(["40%", "33.33333333333333%"]);
   });
 
-  it("runs funding past the target and draws only the rest in red", () => {
+  it("runs funding past the target and draws only the rest as over target", () => {
     // Funded $1,200 of $1,500 spent on a $1,000 target.
     renderOwed(1500, 1200);
     expect([
       screen.queryByTestId("bar-owed"),
       screen.getByTestId("bar-overspent").style.width,
     ]).toEqual([null, "20%"]);
+  });
+
+  it("draws spending ahead of funding in light amber", () => {
+    renderOwed();
+    expect(
+      screen.getByTestId("bar-owed").classList.contains("bg-amber-400"),
+    ).toBe(true);
   });
 });
