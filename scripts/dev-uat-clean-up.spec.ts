@@ -1,4 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { cpSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -109,19 +110,19 @@ describe("startCleanUp", () => {
       startCleanUp(worktree);
     });
 
-    it("clears another worktree's old cache", async () => {
-      await vi.waitFor(() => {
-        expect(hasCache(other)).toBe(false);
-      }, WAIT);
-    });
-
-    it("logs what it cleared", async () => {
+    // The log line comes last, so nothing is left running after it.
+    const waitForLog = async () => {
       const log = join(worktree, ".dev-uat", "clean-up.log");
       await vi.waitFor(() => {
         expect(readFileSync(log, "utf8")).toContain(
           "Cleared the unused build cache of worktree ../eagleton",
         );
       }, WAIT);
+    };
+
+    it("clears another worktree's old cache", async () => {
+      await waitForLog();
+      expect(hasCache(other)).toBe(false);
     });
   });
 });
@@ -132,31 +133,36 @@ describe.skipIf(process.platform !== "darwin")(
   "pnpm dev:uat:stop",
   SLOW,
   () => {
-    const stop = (...args: string[]) => {
+    const PORT = "3999";
+
+    const copyCommand = () => {
       const scripts = join(worktree, "scripts");
       for (const file of readdirSync(import.meta.dirname)) {
         if (/^dev-uat.*\.mjs$/.test(file)) {
           cpSync(join(import.meta.dirname, file), join(scripts, file));
         }
       }
-      spawnSync(process.execPath, [
-        join(scripts, "dev-uat.mjs"),
-        "stop",
-        "3999",
-        ...args,
-      ]);
+      return join(scripts, "dev-uat.mjs");
     };
 
-    const makeCrashedServer = () => {
+    const stop = (...args: string[]) => {
+      spawnSync(process.execPath, [copyCommand(), "stop", PORT, ...args]);
+    };
+
+    const startBusyProcess = () =>
+      spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
+        cwd: worktree,
+        stdio: "ignore",
+      });
+
+    const recordPath = () => join(worktree, ".dev-uat", `${PORT}.json`);
+
+    const makeCrashedServer = (startedAt = "2015-02-24") => {
       const next = join(worktree, "node_modules/next/dist/bin/next");
-      makeFile(
-        join(worktree, ".dev-uat", "3999.json"),
-        JSON.stringify({
-          command: `node ${next} dev -p 3999 -H 127.0.0.1`,
-          // Above any PID macOS gives out, so never alive.
-          pid: 2 ** 30,
-        }),
-      );
+      const command = `node ${next} dev -p ${PORT} -H 127.0.0.1`;
+      // Above any PID macOS or Linux gives out, so never alive.
+      const record = { command, pid: 2 ** 30, startedAt };
+      makeFile(recordPath(), JSON.stringify(record));
     };
 
     beforeEach(() => {
@@ -177,21 +183,30 @@ describe.skipIf(process.platform !== "darwin")(
 
     it("clears it on a second stop, once what kept it has ended", () => {
       makeCrashedServer();
-      const child = spawn(
-        process.execPath,
-        ["-e", "setInterval(() => {}, 1000)"],
-        {
-          cwd: worktree,
-          stdio: "ignore",
-        },
-      );
+      const busy = startBusyProcess();
       try {
         stop();
       } finally {
-        child.kill("SIGKILL");
+        busy.kill("SIGKILL");
       }
+      const keptAtFirst = hasCache(worktree);
       stop();
-      expect(hasCache(worktree)).toBe(false);
+      expect([keptAtFirst, hasCache(worktree)]).toEqual([true, false]);
+    });
+
+    it("leaves the record of a server that starts while it is clearing", async () => {
+      makeCrashedServer("2009-04-09");
+      const busy = startBusyProcess();
+      const command = spawn(process.execPath, [copyCommand(), "stop", PORT]);
+      try {
+        // It has read the old record, and waits for the busy process.
+        await once(command.stdout, "data");
+        makeCrashedServer("2015-02-24");
+      } finally {
+        busy.kill("SIGKILL");
+      }
+      await once(command, "exit");
+      expect(readFileSync(recordPath(), "utf8")).toContain("2015-02-24");
     });
 
     it("keeps it when no server was recorded for the port", () => {

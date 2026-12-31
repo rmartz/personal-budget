@@ -188,6 +188,16 @@ describe("clearCache", () => {
     expect(hasCache(worktree)).toBe(true);
   });
 
+  it("puts the cache back when only its moved files are open", () => {
+    const worktree = repository.makeWorktree("pawnee");
+    makeCache(worktree);
+    const moved = `cleared-next-${String(process.pid)}`;
+    const openFile = join(repository.gitDirOf("pawnee"), moved, "dev", "lock");
+    const lists = [[], [nodeIn(openFile)]];
+    clearCache(worktree, () => lists.shift());
+    expect(hasCache(worktree)).toBe(true);
+  });
+
   it("leaves the new cache of a server that starts while it is being cleared", () => {
     const worktree = repository.makeWorktree("pawnee");
     makeCache(worktree);

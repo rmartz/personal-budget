@@ -59,10 +59,11 @@ what they cleared:
   from. The next start there compiles from scratch, so when you are only
   restarting the server, such as on a new version of the PR, keep the cache with
   `pnpm dev:uat:stop <port> --keep-cache`.
-- **`pnpm dev:uat <name> <port>`** clears the caches in the repository's other
-  worktrees that nothing has used for 3 days, for servers that crashed or were
-  ended without `dev:uat:stop`. It does this in the background, so the server
-  doesn't wait for it. The result is in `.dev-uat/clean-up.log`.
+- **`pnpm dev:uat <name> <port>`**, when it starts a server, clears the caches in
+  the repository's other worktrees that nothing has used for 3 days, for servers
+  that crashed or were ended without `dev:uat:stop`. It does this in the
+  background, so the server doesn't wait for it. The result is in
+  `.dev-uat/clean-up.log`.
 
 The root checkout's cache is never deleted, nor is a `.next` that is a symlink. A
 worktree's cache is also kept while any program is running there, however it was

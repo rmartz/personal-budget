@@ -37,7 +37,7 @@ const makeProcess = (paths: string[], name = "node", pid = 4321) => ({
 });
 
 const useOf = (process: ReturnType<typeof makeProcess>) =>
-  describeUse(WORKTREE, [process], new Set());
+  describeUse([WORKTREE], [process], new Set());
 
 describe("parseLsof", () => {
   it("collects each process's name and file paths", () => {
@@ -80,17 +80,17 @@ describe("describeUse", () => {
 
   it("doesn't count an ignored process", () => {
     const processes = [makeProcess([WORKTREE], "node", 77)];
-    expect(describeUse(WORKTREE, processes, new Set([77]))).toBeUndefined();
+    expect(describeUse([WORKTREE], processes, new Set([77]))).toBeUndefined();
   });
 
   it("counts a worktree as in use when the processes are unknown", () => {
-    expect(describeUse(WORKTREE, undefined, new Set())).toBeDefined();
+    expect(describeUse([WORKTREE], undefined, new Set())).toBeDefined();
   });
 
   it.each(["/repo/café", "/repo/back\\slash", "/repo/new\nline"])(
     "counts %j as in use, since lsof may write it another way",
     (worktree) => {
-      expect(describeUse(worktree, [], new Set())).toBeDefined();
+      expect(describeUse([worktree], [], new Set())).toBeDefined();
     },
   );
 });
@@ -121,7 +121,7 @@ describe.skipIf(cannotListProcesses)("listProcesses", SLOW, () => {
     );
     try {
       await once(child.stdout, "data");
-      return describeUse(dir, listProcesses(), new Set());
+      return describeUse([dir], listProcesses(), new Set());
     } finally {
       child.kill("SIGKILL");
     }

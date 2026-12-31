@@ -93,14 +93,20 @@ export function ownProcessIds() {
 }
 
 // Why a worktree counts as in use, or undefined if nothing is using it.
-// `processes` is what listProcesses returned.
-export function describeUse(worktree, processes, ignoredPids) {
+// `folders` are the worktree and the folder git keeps for it, where a cache is
+// moved to: lsof reports an open file where it is now, so a server that opened
+// the cache just before it was moved shows only there. `processes` is what
+// listProcesses returned.
+export function describeUse(folders, processes, ignoredPids) {
   // lsof escapes other characters, so a path with them might never match.
-  if (processes === undefined || !/^[ -[\]-~]+$/.test(worktree)) {
+  const matchable = folders.every((folder) => /^[ -[\]-~]+$/.test(folder));
+  if (processes === undefined || !matchable) {
     return "couldn't check which processes are running there";
   }
   const inside = (path) =>
-    path === worktree || path.startsWith(`${worktree}${sep}`);
+    folders.some(
+      (folder) => path === folder || path.startsWith(`${folder}${sep}`),
+    );
   const user = processes.find(
     ({ name, paths, pid }) =>
       !ignoredPids.has(pid) &&

@@ -8,7 +8,7 @@ export function parseLsof(output: string): RunningProcess[];
 export function listProcesses(): RunningProcess[] | undefined;
 export function ownProcessIds(): Set<number>;
 export function describeUse(
-  worktree: string,
+  folders: readonly string[],
   processes: readonly RunningProcess[] | undefined,
   ignoredPids: ReadonlySet<number>,
 ): string | undefined;

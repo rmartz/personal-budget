@@ -65,11 +65,11 @@ function describeRecord(worktree) {
 
 function makeUseCheck(processLister) {
   const ownPids = ownProcessIds();
-  return (worktree) => {
+  return ({ gitDir, path }) => {
     try {
       return (
-        describeRecord(worktree) ??
-        describeUse(worktree, processLister(), ownPids)
+        describeRecord(path) ??
+        describeUse([path, gitDir], processLister(), ownPids)
       );
     } catch (error) {
       return `couldn't check what is running there (${error.message})`;
@@ -87,7 +87,8 @@ function deleteMoved(path) {
 
 // Caches moved aside but not deleted: the clean-up was cut off, or a new server
 // had already made its own cache.
-function clearLeftovers({ gitDir, path }, findUse) {
+function clearLeftovers(worktree, findUse) {
+  const { gitDir } = worktree;
   const leftovers = listEntries(gitDir).filter((entry) => {
     const pid = LEFTOVER_PATTERN.exec(entry)?.[1];
     return (
@@ -96,7 +97,7 @@ function clearLeftovers({ gitDir, path }, findUse) {
       (Number(pid) === process.pid || !isAlive(Number(pid)))
     );
   });
-  if (leftovers.length === 0 || findUse(path) !== undefined) return 0;
+  if (leftovers.length === 0 || findUse(worktree) !== undefined) return 0;
   return leftovers.reduce(
     (total, entry) => total + deleteMoved(join(gitDir, entry)),
     0,
@@ -104,17 +105,17 @@ function clearLeftovers({ gitDir, path }, findUse) {
 }
 
 // Moves the cache of a worktree from listWorktrees aside, and deletes it.
-function clearWorktree({ gitDir, path }, findUse) {
-  const cache = join(path, ".next");
+function clearWorktree(worktree, findUse) {
+  const cache = join(worktree.path, ".next");
   const stats = lstat(cache);
   if (stats === undefined) return { kind: "none" };
   if (!stats.isDirectory()) {
     return { kind: "kept", reason: ".next isn't a real folder" };
   }
-  const use = findUse(path);
+  const use = findUse(worktree);
   if (use !== undefined) return { kind: "in-use", reason: use };
 
-  const moved = join(gitDir, `cleared-next-${String(process.pid)}`);
+  const moved = join(worktree.gitDir, `cleared-next-${String(process.pid)}`);
   try {
     renameSync(cache, moved);
   } catch (error) {
@@ -122,7 +123,7 @@ function clearWorktree({ gitDir, path }, findUse) {
     if (error.code === "ENOENT") return { kind: "none" };
     throw error;
   }
-  const newUse = findUse(path);
+  const newUse = findUse(worktree);
   if (newUse !== undefined) {
     try {
       renameSync(moved, cache);

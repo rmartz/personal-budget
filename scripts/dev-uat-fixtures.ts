@@ -51,7 +51,7 @@ export function makeRepository() {
       git(base, main, "worktree", "remove", "--force", path);
     },
     remove: () => {
-      rmSync(base, { force: true, recursive: true });
+      rmSync(base, { force: true, maxRetries: 5, recursive: true });
     },
   };
 }
