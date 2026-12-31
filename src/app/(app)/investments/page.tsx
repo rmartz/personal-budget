@@ -46,6 +46,7 @@ export default function InvestmentsPage() {
     loadFailed,
     posture,
     refreshFailed,
+    scheduledDeposits,
     summary,
   } = useInvestmentsSummary(uid);
   const newHolding = useCreateInvestmentAccount(uid);
@@ -132,6 +133,7 @@ export default function InvestmentsPage() {
         posture={posture}
         postureError={postureError}
         refreshFailed={refreshFailed}
+        scheduledDeposits={scheduledDeposits}
         summary={summary}
         tradeDeleteError={tradeDeleteError}
         tradesThisMonth={tradesInMonth(currentReconciliationMonth(), trades)}

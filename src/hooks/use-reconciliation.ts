@@ -15,13 +15,17 @@ import {
   estimateHoldingValues,
   monthEstimateWindow,
 } from "@/lib/investment-trades/holding-estimate";
+import type { BalanceEntryTimes } from "@/lib/reconciliation/balance-entry-times";
 import { cardPayments } from "@/lib/reconciliation/card-payments";
 import { countedBills } from "@/lib/reconciliation/counted-bills";
+import {
+  countsOnEntryDay,
+  oldestEntryDay,
+} from "@/lib/reconciliation/ledgers-in-month";
 import { monthBills } from "@/lib/reconciliation/month-bills";
 import { setupForMonth } from "@/lib/reconciliation/month-setup";
 import { withNetTraded } from "@/lib/reconciliation/net-traded";
 import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
-import type { BalanceEntryTimes } from "@/lib/reconciliation/recorded-trade-cash";
 import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entries";
 
 /**
@@ -49,7 +53,8 @@ export function useReconciliation(
   const postureQuery = useReconciliationPosture(uid);
   const primaryQuery = usePrimaryAccountSetting(uid);
   // The month's figures count the transactions dated by the browser's today
-  // (#1157), and the month's held Bill payments whatever their day (#1291).
+  // (#1157), and the month's Bill payments, held or paid, whatever their day
+  // (#1291).
   const postedThrough = usePostedThroughDay();
   const figuresQuery = useLedgersInMonth(uid, month, postedThrough);
 
@@ -71,7 +76,18 @@ export function useReconciliation(
   );
   const { posture } = postureQuery;
   const { chosenPrimaryAccountId } = primaryQuery;
-  const { billPayments, ledgers } = figuresQuery;
+  const { billPayments, inMonth } = figuresQuery;
+  // A deposit dated after the balances stays scheduled until they are newer
+  // (#1359).
+  const enteredOn = oldestEntryDay({
+    accountBalances: entries.accountBalances,
+    accounts: monthSetup.accounts,
+    cashEnteredOn: enteredAt?.cashDays,
+  });
+  const counts = useMemo(
+    () => inMonth && countsOnEntryDay(inMonth, enteredOn),
+    [enteredOn, inMonth],
+  );
 
   // A holding with no balance entered counts at its last entered value plus
   // the trades since (#1080), through the browser's today.
@@ -108,16 +124,16 @@ export function useReconciliation(
           amount,
         ]),
       ),
-      ledgers: ledgers ?? [],
+      ...(counts ?? { ledgers: [] }),
       posture,
     }),
     [
       billPayments,
       chosenPrimaryAccountId,
+      counts,
       enteredAt,
       entries,
       holdingEstimates,
-      ledgers,
       month,
       monthSetup,
       posture,
@@ -171,7 +187,7 @@ export function useReconciliation(
 
   return {
     accounts,
-    /** The month's Bills, all held in Everyday (#1291). */
+    /** The month's Bills, held in Everyday until paid (#1291). */
     bills,
     /** Each card's statement owed, on the Everyday account that pays it. */
     cardPayments: payments,
@@ -186,8 +202,9 @@ export function useReconciliation(
       primaryQuery.error ??
       figuresQuery.error ??
       undefined,
-    /** The ledgers have loaded and there are none. */
-    hasNoLedgers: ledgers?.length === 0,
+    /** The ledgers have loaded, and no money is in them or scheduled (#1359). */
+    hasNoLedgers:
+      counts?.ledgers.length === 0 && counts.scheduledDeposits === 0,
     /**
      * A holding, recorded trade or holding value couldn't be read, so
      * `outcome` has no result.

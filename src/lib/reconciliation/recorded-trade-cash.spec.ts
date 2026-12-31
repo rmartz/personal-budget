@@ -4,9 +4,8 @@ import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
+import { enteredWithEdits } from "@/lib/reconciliation/balance-entry-times";
 import {
-  balanceEntryTimes,
-  enteredWithEdits,
   holdingsAfterRecorded,
   recordedSettlementsOf,
   type RecordedTradeCash,
@@ -157,41 +156,11 @@ describe("recordedSettlementsOf", () => {
   });
 });
 
-describe("enteredWithEdits", () => {
-  it("keeps the entry times when nothing is edited", () => {
-    expect(
-      enteredWithEdits(cashEnteredAt, { checking: 5 }, { checking: 5 }),
-    ).toBe(cashEnteredAt);
-  });
-
-  it("counts an unsaved balance as entered after every trade", () => {
-    const entered = enteredWithEdits(
-      cashEnteredAt,
-      { checking: 5 },
-      { checking: 7 },
-    );
-    expect(entered["checking"]?.getTime()).toBeGreaterThan(
-      new Date("9999-01-01T00:00:00.000Z").getTime(),
-    );
-  });
-
+describe("tradesSinceCashEntered — an unsaved balance", () => {
   it("includes a future-dated trade in an unsaved balance", () => {
-    const entered = enteredWithEdits(
-      cashEnteredAt,
-      { checking: 5 },
-      { checking: 7 },
-    );
+    const entered = enteredWithEdits(cashEnteredAt, ["checking"]);
     const trade = sale({ date: "2026-12-28", settlementAccountId: "checking" });
     expect(since([trade], entered)).toEqual([]);
-  });
-
-  it("keeps an unedited balance's entry time beside an edited one", () => {
-    const entered = enteredWithEdits(
-      cashEnteredAt,
-      { checking: 5, savings: 9 },
-      { checking: 7, savings: 9 },
-    );
-    expect(entered["savings"]).toBe(enteredAt);
   });
 });
 
@@ -231,34 +200,5 @@ describe("holdingsAfterRecorded", () => {
       holdingsAfterRecorded({ bonds: 100 }, holdingEnteredAt, [sale()])
         .balances,
     ).toEqual({ bonds: 0 });
-  });
-});
-
-describe("balanceEntryTimes", () => {
-  const updatedAt = new Date("2026-12-12T08:00:00.000Z");
-
-  it("keeps each stored entry time", () => {
-    expect(
-      balanceEntryTimes({
-        accountBalances: { checking: 5 },
-        accountBalancesUpdatedAt: { checking: enteredAt },
-        holdingBalances: {},
-        updatedAt,
-      }).cash,
-    ).toEqual({ checking: enteredAt });
-  });
-
-  it("counts a balance saved before entry times from the month's last write", () => {
-    expect(
-      balanceEntryTimes({
-        accountBalances: {},
-        holdingBalances: { bonds: 900 },
-        updatedAt,
-      }).holdings,
-    ).toEqual({ bonds: updatedAt });
-  });
-
-  it("gives no times for a month with none stored", () => {
-    expect(balanceEntryTimes(undefined)).toEqual({ cash: {}, holdings: {} });
   });
 });

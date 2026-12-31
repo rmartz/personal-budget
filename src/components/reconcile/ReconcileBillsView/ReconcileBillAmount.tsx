@@ -5,7 +5,6 @@ import { InfoTooltip } from "@/components/info-tooltip";
 import {
   AMOUNT_ASIDE_CLASS,
   AMOUNT_WIDTH_CLASS,
-  SAVE_MARK_CLASS,
 } from "@/components/reconcile/amount-row-columns";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
@@ -24,10 +23,14 @@ export interface ReconcileBillAmountProps {
   onLeave: () => void;
   onRetry: () => void;
   payment: PlacedBillPayment;
+  /** How the row's latest edit is saving: its amount's, or its Paid mark's. */
   save?: FieldSave;
 }
 
-/** A payment's amount: an input for a varying Bill, else plain. */
+/**
+ * A payment's amount: an input for a varying Bill, else plain. It is muted
+ * once it counts as paid, and a varying one can still be corrected.
+ */
 export function ReconcileBillAmount({
   amount,
   day,
@@ -35,20 +38,30 @@ export function ReconcileBillAmount({
   onAmountChange,
   onLeave,
   onRetry,
-  payment: { amount: storedAmount, estimated, id, isFixed, name },
+  payment: { amount: storedAmount, estimated, id, isFixed, isPaid, name },
   save,
 }: ReconcileBillAmountProps) {
   return (
     <>
       {isFixed ? (
-        <span className={cn(AMOUNT_TEXT_CLASS, AMOUNT_WIDTH_CLASS)}>
+        <span
+          className={cn(
+            AMOUNT_TEXT_CLASS,
+            AMOUNT_WIDTH_CLASS,
+            isPaid && "text-muted-foreground",
+          )}
+        >
           {formatCurrency(storedAmount)}
         </span>
       ) : (
         <CurrencyInput
           aria-label={COPY.amountAriaLabel({ day, name })}
           aria-describedby={`${id}-save`}
-          className={cn(AMOUNT_WIDTH_CLASS, "text-right")}
+          className={cn(
+            AMOUNT_WIDTH_CLASS,
+            "text-right",
+            isPaid && "text-muted-foreground",
+          )}
           nonNegative
           amount={amount}
           onAmountChange={onAmountChange}
@@ -67,16 +80,12 @@ export function ReconcileBillAmount({
           </InfoTooltip>
         )}
       </span>
-      {isFixed ? (
-        <span aria-hidden="true" className={SAVE_MARK_CLASS} />
-      ) : (
-        <ReconcileFieldSaveView
-          id={`${id}-save`}
-          label={name}
-          onRetry={onRetry}
-          save={save}
-        />
-      )}
+      <ReconcileFieldSaveView
+        id={`${id}-save`}
+        label={name}
+        onRetry={onRetry}
+        save={save}
+      />
     </>
   );
 }

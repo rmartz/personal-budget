@@ -54,6 +54,14 @@ export function payingAccounts(
   return accounts.filter((a) => a.tier === ReconciliationAccountTier.ShortTerm);
 }
 
+/** Whether a Bill has anything to be paid from but the Primary account. */
+export function hasPaidFromChoice(
+  accounts: ReconciliationAccount[],
+  cards: CreditCard[],
+): boolean {
+  return payingAccounts(accounts).length > 0 || cards.length > 0;
+}
+
 /**
  * The choice, unless what it names has loaded and is gone: a deleted card, or
  * an account deleted or moved out of Everyday, reads as the Primary account.

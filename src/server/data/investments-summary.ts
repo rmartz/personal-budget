@@ -30,6 +30,7 @@ export async function getInvestmentsSummary(
     ledgerFigures,
     outcome,
     posture,
+    scheduledDeposits,
     tradeByPosture,
   } = derived;
   return {
@@ -37,6 +38,7 @@ export async function getInvestmentsSummary(
     holdingSnapshot: pickHoldingSnapshot(holdingSnapshots, accounts),
     ledgerFigures,
     posture,
+    scheduledDeposits,
     summary: computeInvestmentsSummary({
       accounts,
       hasCashAccounts,

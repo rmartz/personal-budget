@@ -1,6 +1,6 @@
 import { TRADE_EXPLANATION_COPY as COPY } from "@/components/investments/copy";
 import { formatCurrency } from "@/lib/formatters";
-import type { TradeBreakdown } from "@/lib/reconciliation/posture-recommendation";
+import type { TradeBreakdown } from "@/lib/reconciliation/trade-breakdown";
 
 const money = (amount: number) => formatCurrency(Math.abs(amount));
 
@@ -37,6 +37,20 @@ function aheadSentence({ ahead, alreadyInvestedThisMonth }: TradeBreakdown) {
     : COPY.notAheadAfterLedgers;
 }
 
+/** What Conservative leaves unsold because it is scheduled to invest (#1359). */
+function leadScheduledSentences({ scheduledToInvest }: TradeBreakdown) {
+  return scheduledToInvest === undefined
+    ? []
+    : [COPY.leadScheduled({ amount: money(scheduledToInvest) })];
+}
+
+/** The Ledgers' money a posture that doesn't buy it back leaves in cash (#1368). */
+function notInvestedSentences({ notInvested }: TradeBreakdown) {
+  return notInvested === undefined
+    ? []
+    : [COPY.notInvested({ amount: money(notInvested) })];
+}
+
 /**
  * The figures the rule that decided the trade turns on, then the rule and what
  * it leads to.
@@ -56,12 +70,27 @@ function ruleSentences(trade: TradeBreakdown): string[] {
         freeCash < 0
           ? COPY.cashShort(money(freeCash))
           : COPY.cashLeft(money(freeCash)),
+        ...(trade.scheduledDeposits === undefined
+          ? []
+          : [
+              COPY.scheduledDeposits({
+                amount: money(trade.scheduledDeposits),
+              }),
+            ]),
         COPY.rule.cashShortfall(result),
       ];
     case "conservativeAhead":
-      return [aheadSentence(trade), COPY.rule.conservativeAhead(result)];
+      return [
+        ...leadScheduledSentences(trade),
+        aheadSentence(trade),
+        COPY.rule.conservativeAhead(result),
+      ];
     case "ledgersOnly":
-      return [COPY.rule.ledgersOnly[trade.posture](result)];
+      return [
+        ...leadScheduledSentences(trade),
+        ...notInvestedSentences(trade),
+        COPY.rule.ledgersOnly[trade.posture](result),
+      ];
     // Rules before #709, still explained for the months closed under them.
     case "aggressiveBuy":
       return [COPY.rule.aggressiveBuy(result)];
@@ -93,7 +122,11 @@ function ruleSentences(trade: TradeBreakdown): string[] {
 export function explainTradeRule(trade: TradeBreakdown): string[] {
   return trade.ledgerTarget === undefined
     ? [COPY.noLedgers]
-    : [...alreadyTradedSentences(trade), ...ruleSentences(trade)];
+    : [
+        ...alreadyTradedSentences(trade),
+        ...saleInCashSentences(trade),
+        ...ruleSentences(trade),
+      ];
 }
 
 function alreadyTradedSentences({
@@ -104,6 +137,13 @@ function alreadyTradedSentences({
   if (alreadyInvestedThisMonth < 0)
     return [COPY.alreadySold(money(-alreadyInvestedThisMonth))];
   return [];
+}
+
+/** Why the sale is smaller than the one the Ledgers call for (#1368). */
+function saleInCashSentences({ saleAlreadyInCash }: TradeBreakdown): string[] {
+  return saleAlreadyInCash === undefined
+    ? []
+    : [COPY.saleAlreadyInCash({ amount: money(saleAlreadyInCash) })];
 }
 
 /**
@@ -117,6 +157,7 @@ export function explainTrade(trade: TradeBreakdown): string[] {
     ledgersSentence(ledgerTarget),
     marginSentence(margin),
     ...alreadyTradedSentences(trade),
+    ...saleInCashSentences(trade),
     ...ruleSentences(trade),
   ];
 }

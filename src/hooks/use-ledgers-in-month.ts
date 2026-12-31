@@ -10,7 +10,11 @@ import { getLedgerMonthFigures } from "@/services/ledger-figures";
 
 const NO_PAYMENTS: LedgerBillPayment[] = [];
 
-/** A month's ledger figures and the Bill payments Everyday holds (#1291). */
+/**
+ * A month's ledger figures and its Bill payments (#1291). `inMonth` has the
+ * figures for every day the balances could have been entered on
+ * (`countsOnEntryDay`, #1359).
+ */
 export function useLedgersInMonth(
   uid: string,
   month: string,
@@ -31,7 +35,7 @@ export function useLedgersInMonth(
     // waits for the network and would make "not loaded" look like "no ledgers".
     isLoading: uid.length > 0 && isPending,
     isRefreshing: fetchStatus !== "idle",
-    ledgers: data?.ledgers,
+    inMonth: data,
     refreshFailed: isRefetchError,
   };
 }

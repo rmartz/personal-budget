@@ -1,3 +1,8 @@
+import { todayCalendarDay } from "@/lib/calendar-day";
+import {
+  batchesByDay,
+  patchMadeOn,
+} from "@/lib/reconciliation/input-draft-batches";
 import {
   type Draft,
   type DraftState,
@@ -5,12 +10,13 @@ import {
   mapDrafts,
   type SendPatch,
 } from "@/lib/reconciliation/input-drafts";
-import {
-  type InputFieldKey,
-  type InputValues,
-  toPatch,
+import type {
+  InputFieldKey,
+  InputValue,
+  InputValues,
 } from "@/lib/reconciliation/input-fields";
 import { MonthClosedError } from "@/lib/reconciliation/month-closed-error";
+import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
 
 /** How long typing must pause before the month's edits are sent. */
 export const SAVE_DEBOUNCE_MS = 800;
@@ -22,7 +28,8 @@ export const SAVED_MARK_MS = 2000;
  * The edits made on /reconcile that the month's stored inputs don't show yet.
  * Each edit is held as a draft over the stored value and sent after typing
  * pauses, or at once on `flush` (blur, month change, page hide). One request
- * carries every waiting field of a month. A draft stays shown until the stored
+ * carries every waiting field of a month, apart from balances typed on
+ * different days (`batchesByDay`). A draft stays shown until the stored
  * inputs catch up with it (`settle`), so nothing flickers back to the old
  * value, and a newer edit of the same field always wins over a late response.
  */
@@ -56,13 +63,18 @@ export class InputDraftStore {
   getSnapshot = (): InputDraftSnapshot => this.snapshot;
 
   /** Records an edit of one field and sends it once typing pauses. */
-  edit(month: string, key: InputFieldKey, value: number | undefined): void {
+  edit(month: string, key: InputFieldKey, value: InputValue): void {
     // An amount too large to store would be sent as `null` and clear the field.
-    if (value !== undefined && !Number.isFinite(value)) return;
+    if (typeof value === "number" && !Number.isFinite(value)) return;
     this.edits += 1;
     this.setDrafts(month, {
       ...this.snapshot.drafts[month],
-      [key]: { edit: this.edits, status: "pending", value },
+      [key]: {
+        day: todayCalendarDay(),
+        edit: this.edits,
+        status: "pending",
+        value,
+      },
     });
     this.clearTimer(month);
     this.timers.set(
@@ -154,25 +166,30 @@ export class InputDraftStore {
         draft.status === "pending" ||
         (keepalive && (draft.status === "failed" || draft.status === "saving")),
     );
-    if (waiting.length === 0) return;
-    const sent = new Map(waiting.map(([key, draft]) => [key, draft.edit]));
-    const values: InputValues = Object.fromEntries(
-      waiting.map(([key, draft]) => [key, draft.value]),
-    );
-    this.update(month, sent, { status: "saving" });
+    const batches = batchesByDay(waiting);
     // A page-leaving send is never waited on, so it doesn't hold the month.
-    if (!keepalive) this.sending.add(month);
-    void this.deliver(month, values, sent, keepalive);
+    // Otherwise the later days' edits wait for the first request to return.
+    for (const { day, drafts: batch } of keepalive
+      ? batches
+      : batches.slice(0, 1)) {
+      const sent = new Map(batch.map(([key, draft]) => [key, draft.edit]));
+      const values: InputValues = Object.fromEntries(
+        batch.map(([key, draft]) => [key, draft.value]),
+      );
+      this.update(month, sent, { status: "saving" });
+      if (!keepalive) this.sending.add(month);
+      void this.deliver(month, patchMadeOn(values, day), sent, keepalive);
+    }
   }
 
   private async deliver(
     month: string,
-    values: InputValues,
+    patch: ReconciliationPatch,
     sent: Map<InputFieldKey, number>,
     keepalive: boolean,
   ): Promise<void> {
     try {
-      const storedAt = await this.send(month, toPatch(values), { keepalive });
+      const storedAt = await this.send(month, patch, { keepalive });
       this.update(month, sent, { status: "stored", storedAt });
       this.snapshot = {
         ...this.snapshot,

@@ -8,7 +8,10 @@ export type ReconciliationEntryValues = Pick<
   | "alreadyInvestedThisMonth"
   | "cardBalances"
   | "holdingBalances"
->;
+> &
+  // Required here, so no reader of a month can leave out the corrections
+  // (#1352).
+  Required<Pick<ReconciliationInputs, "paidBillPayments">>;
 
 /** A month's stored inputs as the engine takes them; blank if none. */
 export function storedEntries(
@@ -19,5 +22,6 @@ export function storedEntries(
     alreadyInvestedThisMonth: stored?.alreadyInvestedThisMonth ?? 0,
     cardBalances: stored?.cardBalances ?? {},
     holdingBalances: stored?.holdingBalances ?? {},
+    paidBillPayments: stored?.paidBillPayments ?? {},
   };
 }

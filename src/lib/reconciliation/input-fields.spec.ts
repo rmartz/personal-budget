@@ -4,6 +4,7 @@ import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import {
   amountKey,
   cardBalanceKey,
+  paidBillKey,
   shownInputs,
   toPatch,
 } from "@/lib/reconciliation/input-fields";
@@ -29,6 +30,32 @@ describe("toPatch", () => {
       }),
     ).toEqual({
       cardBalances: { c1: { statementBalance: 310, totalBalance: null } },
+    });
+  });
+});
+
+describe("toPatch — Bills marked paid (#1352)", () => {
+  it("marks a checked payment", () => {
+    expect(toPatch({ [paidBillKey("rent_2026-12-01")]: true })).toEqual({
+      paidBillPayments: { "rent_2026-12-01": true },
+    });
+  });
+
+  it("clears an unchecked one", () => {
+    expect(toPatch({ [paidBillKey("rent_2026-12-01")]: undefined })).toEqual({
+      paidBillPayments: { "rent_2026-12-01": null },
+    });
+  });
+
+  it("carries a balance edited at the same time", () => {
+    expect(
+      toPatch({
+        [amountKey("accountBalances", "a1")]: 3200,
+        [paidBillKey("rent_2026-12-01")]: true,
+      }),
+    ).toEqual({
+      accountBalances: { a1: 3200 },
+      paidBillPayments: { "rent_2026-12-01": true },
     });
   });
 });
@@ -74,6 +101,33 @@ describe("shownInputs", () => {
       alreadyInvested: undefined,
       cardBalances: {},
       holdingBalances: {},
+      paidBillPayments: {},
     });
+  });
+
+  it("shows a payment unchecked before that is stored", () => {
+    expect(
+      shownInputs(makeReconciliation({ paidBillPayments: { rent: true } }), {
+        [paidBillKey("rent")]: undefined,
+      }).paidBillPayments,
+    ).toEqual({ rent: undefined });
+  });
+});
+
+describe("a payment marked not paid (#1352)", () => {
+  const notPaid = { accountId: "checking", enteredOn: "2026-12-06" };
+  const edits = { [paidBillKey("rent")]: notPaid };
+
+  it("is sent with the balance it is about", () => {
+    expect(toPatch(edits)).toEqual({ paidBillPayments: { rent: notPaid } });
+  });
+
+  it("shows over a stored mark", () => {
+    expect(
+      shownInputs(
+        makeReconciliation({ paidBillPayments: { rent: true } }),
+        edits,
+      ).paidBillPayments,
+    ).toEqual({ rent: notPaid });
   });
 });

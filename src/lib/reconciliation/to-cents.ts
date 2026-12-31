@@ -1,6 +1,9 @@
-/** Rounds to whole cents, so leftover float dust never shows as an amount. */
+/**
+ * Rounds to whole cents, so leftover float dust never shows as an amount. Dust
+ * below zero rounds to −0, which would show as "−$0.00": `+ 0` makes it 0.
+ */
 export function toCents(amount: number): number {
-  return Math.round(amount * 100) / 100;
+  return Math.round(amount * 100) / 100 + 0;
 }
 
 /**

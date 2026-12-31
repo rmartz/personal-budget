@@ -28,6 +28,7 @@ export function buildReconciliations(now: Date) {
   return {
     [thisMonth]: {
       accountBalances: { "pursue-checking": 3200 },
+      accountBalancesEnteredOn: { "pursue-checking": `${thisMonth}-01` },
       cardBalances: {
         "pursue-rewards": { statementBalance: 410, totalBalance: 520 },
       },
@@ -38,6 +39,11 @@ export function buildReconciliations(now: Date) {
         "alley-savings": 12000,
         "pursue-checking": 3000,
         "thrift-checking": 200,
+      },
+      accountBalancesEnteredOn: {
+        "alley-savings": `${lastMonth}-28`,
+        "pursue-checking": `${lastMonth}-28`,
+        "thrift-checking": `${lastMonth}-28`,
       },
       cardBalances: {
         "pursue-rewards": { statementBalance: 400, totalBalance: 480 },

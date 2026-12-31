@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Monthly target" lines total; and how a payment the Ledger couldn't cover is owed and repaid.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -51,11 +51,18 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   costs nothing extra.
 - **Projection** (`projectFunding`): the rule replayed month by month, collecting each
   allowance and spending each period. Row hints and projected warnings read it rather than
-  assuming S. A Bill's hint names a later amount only when the projection settles at it for at
-  least a year (`settledFrom`), so a dip around a payment, or a change from next month, isn't
-  one: a change from next month shows the lasting amount alone. It says "until" a month only
-  when every month before the lasting amount is at this month's amount; otherwise it shows the
-  lasting amount alone.
+  assuming S. The exception is a Bill's average cost (`costText`), which is S: the Bills page
+  and the Bill's own page show it as "Avg. $100 a month", and leave it out for a monthly Bill
+  at its usual amount. While a Bill catches up it collects more than that, since the allowance
+  spreads what is missing over the months left. The average and the hint are costs, so both
+  round up to the dollar ([Figures and states](ux/guidelines.md#figures-and-states)).
+- **A Bill's hint** (`fundingHint`): names a later amount only when the projection settles at
+  it for at least a year (`settledFrom`), so a dip around a payment, or a change from next
+  month, isn't one: a change from next month shows the lasting amount alone. Nor is a drift of
+  less than $1, which the steady amount has from month to month: the hint shows the most
+  collected in those months. It says "until" a
+  month only when every month before the lasting amount is at this month's amount; otherwise it
+  shows the lasting amount alone.
 
 The worst cases behind the buffer and the 36-month horizon are checked over a 400-year calendar
 in `schedule-tests/worst-cases.spec.ts`.
@@ -76,13 +83,15 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
   deposits may collect ahead, is the second row of the same `projectFunding` call. An opening
   ("Already set aside") is money the record holds, not an allowance, so it lowers what its
   months collect.
-- **The Ledger page's "Monthly target" lines** (`monthlyTargets`) total this month and the next,
-  Bills apart from Budgets. A Bill adds its allowances, projected from what it held when the month
-  began. A Budget adds its monthly amount, or its steady one with a cadence, even at its carryover
-  cap; one saved with neither is left out. Deposits never move a target. Next month's keeps its
-  value when the month turns, unless a Bill's month ended short (the next one then makes up what is
-  missing) or its amount changed after a payment (#1321). Neither line shows while a record of the
-  Ledger can't be read.
+- **The Ledger page's "Estimated set-aside for Bills" and "for Budgets" lines** show one amount a
+  month: the larger of this month's total and next month's (`largerTarget`). It compares the
+  totals, not each Bill's own larger month, so it is higher while a Bill catches up and drops
+  once it has. `monthlyTargets` works out both months, Bills apart from Budgets. A Bill adds its
+  allowances, projected from what it held when the month began. A Budget adds its monthly amount,
+  or its steady one with a cadence, even at its carryover cap; one saved with neither is left
+  out. Deposits never move a target. Next month's keeps its value when the month turns, unless a
+  Bill's month ended short (the next one then makes up what is missing) or its amount changed
+  after a payment (#1321). Neither line shows while a record of the Ledger can't be read.
 - **What a Bill held when the month began** (`monthStartTracker`) is recorded by the replay,
   plus an opening taken since and less what a lowered cap gave back, and a Bill's row, its Edit dialog and its target
   project from it. `cadenceAllowance` still works it back from the collections
@@ -154,7 +163,8 @@ period-by-period count, and `monthly-and-bills-pinned.spec.ts` pins what monthly
 Bills replayed to before Budgets had periods.
 
 Which of a Bill's payments Reconcile holds cash for is in
-[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills").
+[the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills" and
+"Which Bills count as paid").
 
 Each Bill's payments are written ahead, through the end of next month
 (`billHorizon`, the latest month Reconcile opens), by `writeDueBills`

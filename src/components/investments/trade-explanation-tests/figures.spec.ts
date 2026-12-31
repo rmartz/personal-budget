@@ -128,6 +128,20 @@ describe("explainTradeRule — what the card shows", () => {
     ).toBe(COPY.alreadySold("$90.00"));
   });
 
+  it("says what of the sale is already in cash (#1368)", () => {
+    expect(
+      explainTradeRule(
+        makeTradeBreakdown({
+          alreadyInvestedThisMonth: 0,
+          amount: -300,
+          ledgerTarget: -500,
+          rule: "ledgersOnly",
+          saleAlreadyInCash: 200,
+        }),
+      )[0],
+    ).toBe(COPY.saleAlreadyInCash({ amount: "$200.00" }));
+  });
+
   it("leaves out the Ledgers' and margin figures", () => {
     expect(
       explainTradeRule(

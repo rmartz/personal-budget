@@ -64,7 +64,7 @@ Page notes give outcomes and next actions ("Sell before you make the transfers b
 
 ### Collapsed sections
 
-Collapsed sections ("Worked figures", "Advanced") hold calculations and power settings. They are collapsed by default and open automatically when something inside them is set.
+Collapsed sections ("Worked figures", "Advanced") hold calculations and power settings. They are collapsed by default and open automatically when something inside them is set, unless a line under the heading says what is set: the Bill dialog's stays collapsed over "Due Jan 1 · Paid from Thrift Checking" (`AdvancedSection`'s `summary`, #1349). An error inside always opens them.
 
 ## Page layout
 
@@ -77,7 +77,9 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 
 - **Avoid unnecessary commas.** Commas break the reader's flow, so leave out any that grammar doesn't require. Rewrite a sentence that needs several commas so it flows directly.
 - **Capitalise primary app concepts:** Accounts, Ledgers, Bills, Expenses, Investments, Budgets, Goals, Holdings, Primary account and the like. Use lower case only for the general meaning of the word, not the app concept.
+- **Cash is never "free".** Cash no Ledger holds is "Not yet in a Ledger". When some of the cash left is [Ledger money not invested](../reconcile.md#ledger-money-not-invested), that line is "Left after Ledger cash" instead, since a Ledger counts that money already. What the deposits scheduled for Ledgers and that money leave of it is "Unallocated cash". Older copy that says "free" is [#1311](https://github.com/rmartz/personal-budget/issues/1311).
 - **Mechanics first, details after (if at all).** "Every transfer goes to or from Alley Checking, your primary account." becomes "Every transfer goes to or from your Primary account (Alley Checking)". It may also drop the account name from the copy and show it only in a tooltip.
+- **Never assume income or tell the user what to do.** The app doesn't know whether any income is on its way: the user may have just lost their job. State what the figures show, as in "$740 of the scheduled deposits isn't covered by your cash", not that the rest is still to come. The one exception is a conditional direction, which says what an action would do: "Deposit more to the Ledger to bring it back above $0".
 
 ## Level of detail
 
@@ -89,10 +91,12 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 
 - **A figure reads positive in its normal case.** A subtracted amount shows a "−" before its label (screen readers hear "Less"), keeps its real sign and is never clamped. A negative amount means the abnormal direction, for example a card refund leaving a credit balance. Use `WorkedFigureRow`'s `subtracted` prop (`src/components/reconcile/WorkedFigureRow/`).
 - **Amounts look the same on every page.** A negative amount has a true minus sign (−), never a hyphen; [Code Conventions](../../src/AGENTS.md#code-conventions) says how to format one. Every figure is in the normal font with tabular numerals, so the digits of a column line up: `body` sets them for the whole app (`src/app/globals.css`), and a figure takes no font or numeral class of its own.
-- **A Bill's next due date shows its year only when it could be taken for one this year,** on the Bills page, its Ledger's page and its own. A day in the same year, or within 6 months, goes without ("Mar 3"); one further off has it ("Dec 3, 2027"). `formatCalendarDayNear` in `@/lib/dates` decides (#1346). Reconcile leaves the year out, since its page names the month, and payments and transactions always show it.
+- **Round an approximate amount against the user.** Debts and expenses round up, and funds and income round down, so a rounded figure never makes them look better off than they are: Car Insurance at $650 every 6 months is "Avg. $109 a month". A whole amount stays as it is. `formatWholeCurrency` in `@/lib/formatters` takes `"cost"` or `"funds"` and rounds that way. A figure shown to the cent is exact and isn't rounded this way.
+- **A Bill's next due date shows its year only when it could be taken for one this year,** on the Bills page, its Ledger's page, its own and the Bill dialog's Advanced line. A day in the same year, or within 6 months, goes without ("Mar 3"); one further off has it ("Dec 3, 2027"). `formatCalendarDayNear` in `@/lib/dates` decides (#1346). Reconcile leaves the year out, since its page names the month, and payments and transactions always show it.
 - **Colour:**
   - Red only for a negative Ledger balance.
   - Amber for warnings: an over-target Goal, a spend or a deposit's edit or delete that would take a Ledger's cash below zero, a Bill's next payment that would take its Ledger's cash below zero, or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
+  - On a Goal's bar, light amber for the part spent ahead of its funding and the warning amber for what is also past its target. Funded spending stays pale blue, past the target too. The "spent ahead" label beside it stays neutral, and a Budget's bar shows spending ahead in grey (`Bar`'s `owedTone`).
   - Muted grey, never amber, for a spend that goes over a Budget or draws on a Ledger's Investments: a neutral note that gives the next step (`SpendOutcomeNote`). A Bill behind its pace stays neutral too.
   - No green yet. A positive signal is planned in [#1182](https://github.com/rmartz/personal-budget/issues/1182).
 - **Warn rather than refuse.**
@@ -110,6 +114,7 @@ Following the [recurrence ladder](../../AGENTS.md#preventing-recurrence):
 - `local/max-tooltip-length` caps an `InfoTooltip`'s text at 120 characters (#1218).
 - `Button`'s `link` variant highlights on hover, and `no-restricted-syntax` blocks `hover:underline` in a button's `className` (#1212).
 - `no-restricted-syntax` blocks a number formatter made outside `src/lib/formatters.ts`, and any monospace or numeral class, since `body` sets the one numeral style (#1256).
+- `formatWholeCurrency` doesn't compile without `"cost"` or `"funds"`, so an approximate amount always has a rounding direction (#1349).
 - A check that flags lower-case primary-concept words in copy files is planned for a later PR.
 
 When it lands, this page will name it, as it does for the rules already enforced. The comma and mechanics-first rules need judgment, so they stay prose here and are checked by the [persona audit](persona-audit.md).

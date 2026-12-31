@@ -24,7 +24,7 @@ function makeDraft(
   value: number | undefined,
   state: DraftState = { status: "pending" },
 ): Draft {
-  return { ...state, edit: 1, value };
+  return { ...state, day: "2026-12-10", edit: 1, value };
 }
 
 function makeSnapshot(

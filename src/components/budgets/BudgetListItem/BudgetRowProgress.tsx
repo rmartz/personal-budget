@@ -66,8 +66,8 @@ export function BudgetRowProgress({
       data-budget-left={narrow ? undefined : ""}
       data-budget-left-narrow={narrow ? "" : undefined}
     >
-      {/* Spending ahead is taken out of next month's collection, in the
-          goals' neutral grey, never a warning (#1037 UAT). */}
+      {/* Spending ahead is taken out of next month's collection, in a
+          neutral grey, not a goal's amber (#1037 UAT). */}
       <Bar
         value={figures.fundedPercent - figures.spentAheadPercent}
         owed={figures.spentAheadPercent}
