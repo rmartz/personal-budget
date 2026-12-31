@@ -42,17 +42,13 @@ export function scheduledAfterBuys({
 }
 
 /**
- * The most a trade can buy: the cash left over less what is scheduled for the
- * Ledgers (#1359), down to nothing. Cash already short stays short by as much,
- * so what is scheduled never adds to a sale.
+ * The most a trade can buy: the cash left over less what is set aside for the
+ * scheduled deposits (#1359) and the Bills due just outside the month (#1360),
+ * down to nothing. Cash already short stays short by as much, so what is set
+ * aside never adds to a sale.
  */
-export function affordableBuy(
-  freeCash: number,
-  scheduledDeposits: number,
-): number {
-  return freeCash <= 0
-    ? freeCash
-    : Math.max(0, toCents(freeCash - scheduledDeposits));
+export function affordableBuy(freeCash: number, setAside: number): number {
+  return freeCash <= 0 ? freeCash : Math.max(0, toCents(freeCash - setAside));
 }
 
 /**
@@ -83,10 +79,5 @@ export function unallocatedAfterDeposits({
           toCents(outsideLedgers - amount - notInvested),
         ),
       }
-    : {
-        unallocatedCash:
-          notInvested > 0
-            ? toCents(outsideLedgers - notInvested)
-            : outsideLedgers,
-      };
+    : { unallocatedCash: toCents(outsideLedgers - notInvested) };
 }

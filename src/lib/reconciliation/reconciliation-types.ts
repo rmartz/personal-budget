@@ -151,7 +151,7 @@ export interface NearbyBills {
    * sell. Absent when none is.
    */
   invested?: number;
-  /** What nothing covers yet: not cash, nor what the Ledgers have invested. */
+  /** What nothing covers: not cash, nor what the Ledgers have invested. */
   notCovered: number;
 }
 

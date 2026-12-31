@@ -95,8 +95,8 @@ smaller or a payment has already left, since those change the cash itself.
   account's again can drop that mark too.
 - With one of the balances' entry days unknown, a Bill due before the month is held only until its
   due day.
-  - The part of a scheduled deposit over the cap stays scheduled beside the Bill, so what is
-    unallocated can be understated.
+- When a scheduled deposit takes its Ledger over its cash cap, the part over the cap stays
+  scheduled beside the Bill, so what is unallocated can be understated.
 
 ## Deposits scheduled for Ledgers
 
@@ -146,8 +146,8 @@ decided by the owner). That money belongs to the Ledgers, so it is never unalloc
 - **A sale the Ledgers call for is smaller by the shortfall**, down to no sale, as far as
   that money is in cash (`saleAlreadyInCash`).
 - **What is still short after the trade is its own line** on the Cash card (`notInvested`), as far
-  as the cash goes once the Bills just outside the month and the scheduled deposits have theirs. It never causes a sale, a transfer or a
-  cash gap.
+  as the cash goes once the Bills just outside the month and the scheduled deposits have theirs. It
+  never causes a sale, a transfer or a cash gap.
 - **Aggressive recommends buying it** with the cash left after everything Reconcile needs, or as
   much of it as that cash covers, so it never shows the line. **Balanced and Conservative show the
   line and recommend nothing**, so a user who chose not to buy isn't pressed.

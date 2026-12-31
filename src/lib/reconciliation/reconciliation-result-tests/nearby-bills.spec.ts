@@ -55,6 +55,25 @@ describe("calculateReconciliation — a nearby Bill paid early (#1360)", () => {
   });
 });
 
+describe("calculateReconciliation — a nearby Bill that takes all the cash left (#1360)", () => {
+  it("leaves exactly $0 unallocated, with no rounding error", () => {
+    const result = resultOf({
+      accountBalances: { checking: 412.6, mm: 1018.89, mm2: 74.35 },
+      accounts: [
+        everyday,
+        { ...moneyMarket, targetFloat: 1.61 },
+        { ...moneyMarket, id: "mm2", targetFloat: 339.91 },
+      ],
+      billPayments: [],
+      holdingBalances: {},
+      holdings: [],
+      ledgers: homeWith(496.61),
+      nearbyBillPayments: [makeNearby("rent", 1624.5, "2027-01-01")],
+    });
+    expect(result.unallocatedCash).toBe(0);
+  });
+});
+
 describe("calculateReconciliation — a nearby Bill in a month short of cash (#1360)", () => {
   // $3,000 in the accounts for $1,000 of Bills, $500 of Savings and $2,000 of
   // Ledger cash: $500 short.

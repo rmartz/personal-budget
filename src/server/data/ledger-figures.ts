@@ -46,7 +46,8 @@ import { listAllTransactions } from "@/server/data/transactions";
  * A deposit dated after the balances were entered stays scheduled until newer
  * ones are (#1359). Only the caller knows when that was, and it changes as a
  * balance is typed, so `enteredEarlier` has the counts for balances entered
- * before each deposit since the month before, the earliest a month's balances
+ * before each deposit, and before the day after each Bill payment from before
+ * the month (#1360), since the month before, the earliest a month's balances
  * can be entered. `countsOnEntryDay` picks from them.
  *
  * `nearbyBillPayments` are the ones due around the month, which it may hold too
