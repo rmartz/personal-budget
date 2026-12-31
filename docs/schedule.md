@@ -183,7 +183,7 @@ them is stored:
    for in later ones too, so what is left over past the cap may fill those.
 5. **Spending ahead stays** until a period's own money or a deposit covers it.
 
-Seven cases need a rule of their own. Each example is a $100 weekly Budget from Monday, January 4,
+Six cases need a rule of their own. Each example is a $100 weekly Budget from Monday, January 4,
 which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pins them:
 
 - **A late deposit also covers this month's earlier periods, up to the carryover cap.** Raised to
@@ -202,9 +202,6 @@ which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pi
   kept for periods further on, so the Budget can take months to catch up. A $400 monthly one that
   holds $800, spends $900 and is lowered to $100 is $500 spent ahead, with $400 kept for the next four
   months. Deposits go to other records until those months have used it.
-- **Money is spread over the next 12 months at most** (`fillLater`), and the last period holds the rest
-  until its month is close. Otherwise a large sum kept at a few cents a month would fill thousands of
-  periods.
 - **A period that a move begins counts what was spent since its first day.** $100 is spent on
   January 5, $90 on Tuesday the 12th and $30 on the 13th, so $20 is spent ahead. Moved on the 14th
   to weeks from Wednesday, the new week has $100 less the $30: $70.
@@ -216,6 +213,9 @@ which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pi
 
 More about changes:
 
+- **Money is spread over the next 12 months at most** (`fillLater`), and the last period holds the rest
+  until its month is close. Otherwise a large sum kept at a few cents a month would fill thousands of
+  periods. `kept-for-later.spec.ts` pins it.
 - **Spending past a lowered amount leaves $0.00,** not money spent ahead, as far as the old amount
   paid for it. A deposit on the day it is lowered comes after the change, so it doesn't count
   as paid by the old amount. What was already spent ahead stays spent ahead, and raising the amount again doesn't
