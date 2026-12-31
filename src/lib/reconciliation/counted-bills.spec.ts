@@ -295,3 +295,41 @@ describe("countedBills — the entry day (#1352)", () => {
     ).toMatchObject([{ accountId: "late", isPaid: false }]);
   });
 });
+
+describe("countedBills — where a mark leaves the cash (#1384)", () => {
+  const rent = payment("rent", "2027-01-01", 1800);
+  const cashEnteredOn = { early: "2027-01-05", late: "2027-01-03" };
+  const placed = (overrides: Partial<CountedBillsInputs>) =>
+    counted({ billPayments: [rent], cashEnteredOn, ...overrides }).payments;
+
+  it("holds one paid from another account's older balance on that account", () => {
+    expect(
+      placed({
+        paidBillPayments: { rent: { accountId: "late", paidOn: "2027-01-10" } },
+      }),
+    ).toMatchObject([
+      { accountId: "early", heldOnAccountId: "late", stillInAccountId: "late" },
+    ]);
+  });
+
+  it("holds it on its payer once that account has left Everyday", () => {
+    const [held] = placed({
+      accounts: [account("early"), account("late", LongTerm)],
+      paidBillPayments: { rent: { accountId: "late", paidOn: "2027-01-10" } },
+    });
+    expect([held?.outdatedAccountId, held?.heldOnAccountId]).toEqual([
+      "late",
+      undefined,
+    ]);
+  });
+
+  it("leaves one marked not paid with no account once that one is deleted", () => {
+    const [held] = placed({
+      accounts: [account("early")],
+      paidBillPayments: {
+        rent: { accountId: "late", enteredOn: "2027-01-03" },
+      },
+    });
+    expect([held?.isPaid, held?.stillInAccountId]).toEqual([false, undefined]);
+  });
+});
