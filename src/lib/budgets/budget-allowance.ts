@@ -164,9 +164,9 @@ export function capsCarryOverOnly(
  * (#1156): what is left of this month's allowance after this month's
  * spending, and what it has collected for next month. Neither counts towards
  * the cap. 0 for a record whose cap limits all it holds
- * (`capsCarryOverOnly`). `spentCents` is everything it has spent. With a
- * cadence (#1307), what its periods still need is beyond the cap too
- * (`periodHeadroomCents`); a Bill's derived cap bounds all it holds but next
+ * (`capsCarryOverOnly`). `spentCents` is everything it has spent. For one
+ * with periods (#1307), that is what its current period has left of its own
+ * money and what is in later ones (`periodHeadroomCents`); a Bill's derived cap bounds all it holds but next
  * month's collection.
  */
 export function budgetHeadroomCents(

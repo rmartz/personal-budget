@@ -10,13 +10,10 @@ import {
   type PeriodState,
 } from "@/lib/budgets/budget-period-state";
 import { emptyPeriods, type PeriodMoney } from "@/lib/budgets/period-money";
-import {
-  type Holding,
-  lowerAmount,
-  moveDays,
-  restartPeriods,
-} from "@/lib/budgets/period-money-change";
+import { lowerAmount, restartPeriods } from "@/lib/budgets/period-money-change";
 import { fillPeriods } from "@/lib/budgets/period-money-fill";
+import { moveDays } from "@/lib/budgets/period-money-move";
+import type { Holding } from "@/lib/budgets/period-money-own";
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,

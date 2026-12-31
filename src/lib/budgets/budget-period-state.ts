@@ -4,8 +4,8 @@ import {
   replaceCents,
 } from "@/lib/budgets/budget-months";
 import { currentPeriod, type PeriodMoney } from "@/lib/budgets/period-money";
-import type { Holding } from "@/lib/budgets/period-money-change";
 import { aheadCents } from "@/lib/budgets/period-money-fill";
+import type { Holding } from "@/lib/budgets/period-money-own";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { GoalBalances } from "@/lib/goal-ledger-recipients";
 import type { Cadence } from "@/lib/schedule";
@@ -17,8 +17,9 @@ export type BudgetPeriods = Map<string, PeriodMoney>;
 export interface PeriodState {
   balances: GoalBalances;
   /**
-   * What each collected by month, for the figures: the current month's total
-   * leaves out what a lower amount gave back only for a monthly Budget.
+   * What each collected by month, for the figures. A lower amount brings the
+   * current month's total down for a monthly Budget; for a faster one it still
+   * counts what was given back.
    */
   forMonth: BudgetMonthCollections;
   periods: BudgetPeriods;

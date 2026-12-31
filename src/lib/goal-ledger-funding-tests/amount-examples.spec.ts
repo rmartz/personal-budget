@@ -137,6 +137,19 @@ describe("computeLedgerGoalFunding — the documented examples (#1376)", () => {
     ]);
   });
 
+  it("treats a change on the day it is created as always there", () => {
+    const changedOn = (day: "2027-01-04" | "2027-01-05", amount: number) =>
+      figuresOn(day, {
+        changes: [[day, weekly(amount)]],
+        first: weekly(100),
+        spending: amount < 100 ? [[CREATED, 90]] : [],
+      });
+    expect(changedOn("2027-01-04", 60)).toMatchObject({ left: -30, rent: 0 });
+    expect(changedOn("2027-01-05", 60).left).toBe(0);
+    expect(changedOn("2027-01-04", 140).left).toBe(140);
+    expect(changedOn("2027-01-05", 140).left).toBe(100);
+  });
+
   it("uses what it holds at once for a dearer repeat", () => {
     const cadence = twiceMonthlyCadence(4, 18, "2027-01-05");
     const dearer: Scenario = {

@@ -16,7 +16,7 @@ export const BUDGET_DIALOG_COPY = {
   amountChanged: {
     lowered: "What this Budget no longer needs goes back to the Ledger.",
     raised:
-      "What is left to spend stays the same until new money covers the raise.",
+      "What is left to spend stays the same until more money comes in.",
   },
   amountInvalid: "Enter an amount above zero.",
   /** The amount, by how often the Budget repeats. */

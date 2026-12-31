@@ -117,14 +117,17 @@ A Budget repeats weekly, every 2 weeks, twice a month or monthly (#1307). A mont
 `monthlyAmount` and no cadence, as before. A faster one stores a cadence and a `periodAmount`. For
 each of them the replay keeps one record of how much money is in each period (`PeriodMoney`, in
 `src/lib/budgets/period-money.ts`), and a monthly one's period is its month. The record is filled in
-`period-money-fill.ts`, changed in `period-money-change.ts`, and run through the replay by
-`budget-periods.ts` and the `budget-period-*.ts` files beside it.
+`period-money-fill.ts`, changed in `period-money-change.ts` and `period-money-move.ts`, and run
+through the replay by `budget-periods.ts` and the `budget-period-*.ts` files beside it. Every change
+starts from `ownMoney` (`period-money-own.ts`): what the current period has of its own money, less
+what already covered earlier spending ahead.
 
 - **It collects what its periods are short of.** This month's come first, with the buffer, then
-  next month's. Overspending never raises that, and money left over never lowers it. A Budget that
-  isn't behind collects S in a month.
+  next month's. Overspending never raises that. Money left over never lowers it, except what is past
+  the carryover cap, which first fills its own short periods. A Budget that isn't behind collects S in a month.
 - **It keeps a buffer** for months with more periods (5 weeks, or 3 fortnights): what it must
-  still hold after the month's last period. The buffer is never shown as money to spend.
+  still hold after the month's last period. The buffer isn't shown as money to spend, unless a
+  move uses it to begin a period early.
   The row shows what the Budget holds for later as "kept for later periods" (`keptAmount`): the
   buffer and the month's later periods, less any spending ahead. That, what
   is left and what is set aside for next month add up to what the Budget holds, unless it has
@@ -196,8 +199,8 @@ which opens with $482.16. `goal-ledger-funding-tests/amount-examples.spec.ts` pi
 - **It never gives back more than it holds.** After spending $480 in the first week it holds $2.16.
   Lowering to $60 frees more than that in later weeks, but gives back only the $2.16.
 - **A period that a move begins counts what was spent since its first day.** $100 is spent on
-  January 5, $90 on Tuesday the 12th and $30 on the 13th, so $20 is spent ahead. Moved on the 14th to weeks from Wednesday, the
-  new week has $100 less the $30: $70.
+  January 5, $90 on Tuesday the 12th and $30 on the 13th, so $20 is spent ahead. Moved on the 14th
+  to weeks from Wednesday, the new week has $100 less the $30: $70.
 - **A move can start a new week early while the Budget is spent ahead,** with money already set aside
   for the same month. $100 is spent on January 5 and $150 on the 12th, so $50 is spent ahead. Moved
   on the 13th to weeks from that day, it has $50 left on the 13th, not from the 18th. The weeks after
@@ -218,6 +221,9 @@ More about changes:
   that day still counts as made after the change, since the freed money may already have gone
   there. For the same reason, lowering a Goal's target by any amount on a day it is overspent holds
   that day's deposit for it, as if the spending came first, until a later deposit is shared.
+- **A change on the day a Budget is created** isn't a change: it always had the new settings. So a raise
+  counts at once, and with $90 spent, lowering $100 a week to $60 that day leaves $30 spent ahead and
+  gives nothing back. A day later it would leave $0.00.
 - **A new Budget nothing was spent from** is the exception to rule 3: lowering it rewrites it as if it
   was created that way, when that asks for no more to start with, and the opening money it no longer
   takes stays free (`editLedgerRecordIn`, `withRepeatRewritten`).
@@ -226,7 +232,8 @@ More about changes:
 
 `goal-ledger-funding-tests/amount-rules.ts`, `amount-rules-deposits.ts` and `amount-rules-moves.ts`
 state most of these rules as properties, which `amount-rules.spec.ts` checks over seeded random
-histories. Named examples cover the rest, such as what fills a short period past the cap. Add a property there for a new rule.
+histories. Named examples cover the rest, such as what fills a short period past the cap. Add a
+property there for a new rule.
 
 ### Sharing money a record gives back
 

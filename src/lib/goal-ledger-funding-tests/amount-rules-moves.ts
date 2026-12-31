@@ -1,4 +1,7 @@
-/** Rules like those in `amount-rules.ts` for moving a Budget's days (#1376). */
+/**
+ * Rules like those in `amount-rules.ts` for moving a Budget's days or changing
+ * how it repeats (#1376).
+ */
 import { twiceMonthlyCadence, weeksCadence } from "@/lib/budgets/budget-repeat";
 import type { CalendarDay } from "@/lib/dates";
 import {
@@ -119,4 +122,35 @@ export const MOVE_RULES: Record<string, Rule> = {
           (a, b) => !isSame(a.left, b.left),
         );
       }),
+  "changing how it repeats gives the current period what the Budget holds, up to its new amount, and never adds to spending ahead":
+    (history) => {
+      const { base, changesOn, now } = history;
+      for (const cadence of [
+        undefined,
+        weeksCadence(1, addDays(changesOn, -3), changesOn),
+        weeksCadence(2, addDays(changesOn, -3), changesOn),
+        twiceMonthlyCadence(4, 19, changesOn),
+      ]) {
+        const isMove =
+          cadence?.unit === now.cadence?.unit &&
+          cadence?.every === now.cadence?.every;
+        if (isMove) continue;
+        for (const amount of [now.amount / 2, now.amount, now.amount * 2]) {
+          const change = { ...now, amount, cadence };
+          const broken = compare(
+            history,
+            base,
+            withChanges(history, [changesOn, change]),
+            [0],
+            (before, after) =>
+              isMore(
+                before.left < 0 ? before.left : Math.min(amount, before.held),
+                after.left,
+              ),
+          );
+          if (broken !== undefined) return broken;
+        }
+      }
+      return undefined;
+    },
 };
