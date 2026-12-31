@@ -120,10 +120,9 @@ export function periodRooms(
 }
 
 /**
- * How many months ahead money is spread over periods. Only what this month and
- * the next have shows in any figure, so what is past this waits in the last
- * period until its month is close (`spreadLater`). Without a limit, a
- * large sum kept at a few cents a period would fill thousands of them.
+ * How many months ahead money is spread over periods. No figure depends on how
+ * money past next month is spread, so what is past this waits in the last
+ * period until its month is close (`spreadLater`). Without a limit, a large sum kept at a few cents a period would fill thousands of them.
  */
 const MONTHS_AHEAD = 12;
 
@@ -138,9 +137,11 @@ export function fillLater(
 ) {
   if (money.amount <= 0) return;
   const month = calendarDayMonth(date);
+  // Far enough to reach a period of a stored Budget that repeats less often.
+  const months = Math.max(MONTHS_AHEAD, money.cadence.every);
   let left = cents;
   let last: CalendarDay | undefined;
-  for (let ahead = 0; left > 0 && ahead <= MONTHS_AHEAD; ahead += 1)
+  for (let ahead = 0; left > 0 && ahead <= months; ahead += 1)
     for (const start of startsAfter(money, date, shiftIsoMonth(month, ahead))) {
       const has = money.later.get(start) ?? 0;
       const add = Math.min(left, Math.max(0, money.amount - has));
@@ -154,8 +155,7 @@ export function fillLater(
 
 /**
  * Spreads what waits past a period's amount (`fillLater`) over the periods
- * after it, once its month is close. Those before it keep what they have, so
- * a raise in between still moves nothing.
+ * after it, once its month is close. Those before it keep what they have.
  */
 export function spreadLater(money: PeriodMoney, date: CalendarDay) {
   const close = shiftIsoMonth(calendarDayMonth(date), 2);

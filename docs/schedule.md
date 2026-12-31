@@ -217,9 +217,9 @@ More about changes:
   until its month is close. Otherwise a large sum kept at a few cents a month would fill thousands of
   periods. `kept-for-later.spec.ts` pins it.
 - **Spending past a lowered amount leaves $0.00,** not money spent ahead, as far as the old amount
-  paid for it. A deposit on the day it is lowered comes after the change, so it doesn't count
-  as paid by the old amount. What was already spent ahead stays spent ahead, and raising the amount again doesn't
-  clear it.
+  paid for it. A deposit on the day it is lowered comes after the change, so it doesn't count as
+  paid by the old amount. What was already spent ahead stays spent ahead, and raising the amount
+  again doesn't clear it.
 - **Spending on the day of the change counts as made before it** (`takeSpendingBeforeChange`), for
   a lower amount, target or cap and for a new repeat, since changes are stored without a time. This
   is deliberate: it keeps money already spent from being given back. On the first day of a month or

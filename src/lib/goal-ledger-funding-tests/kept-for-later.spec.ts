@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { twiceMonthlyCadence, weeksCadence } from "@/lib/budgets/budget-repeat";
+import { weeksCadence } from "@/lib/budgets/budget-repeat";
 import { emptyPeriods, laterCents } from "@/lib/budgets/period-money";
 import { fillLater } from "@/lib/budgets/period-money-fill";
 import type { CalendarDay } from "@/lib/dates";
@@ -11,6 +11,8 @@ import {
 } from "@/lib/goal-ledger-funding-tests/lowered-amounts-fixtures";
 
 describe("computeLedgerGoalFunding — lowered to a few cents (#1376)", () => {
+  const THURSDAYS = weeksCadence(1, "2026-12-31", CREATED);
+
   /** Overspent past what it holds, so it can give nothing back. */
   const paused: Scenario = {
     changes: [["2027-01-12", { amount: 0.01 }]],
@@ -48,6 +50,13 @@ describe("computeLedgerGoalFunding — lowered to a few cents (#1376)", () => {
     expect(laterCents(money)).toBe(96_000);
   });
 
+  it("reaches the next period of one that repeats less than yearly", () => {
+    const rare = { anchorOn: "2027-01-01", every: 24, unit: "month" } as const;
+    const money = emptyPeriods(rare, 120_000, CREATED, 0);
+    fillLater(money, CREATED, 20_000);
+    expect([...money.later]).toEqual([["2029-01-01", 20_000]]);
+  });
+
   it("catches up month by month, while deposits go to other records", () => {
     const lowered: Scenario = {
       changes: [["2027-01-12", { amount: 100 }]],
@@ -61,71 +70,23 @@ describe("computeLedgerGoalFunding — lowered to a few cents (#1376)", () => {
     expect(figuresOn("2027-01-12", lowered).left).toBe(-500);
     expect(figuresOn("2027-05-01", lowered).left).toBe(-100);
   });
-});
 
-describe("computeLedgerGoalFunding — a deposit after a change (#1376)", () => {
-  it("pays what earlier spending took before a new repeat", () => {
-    const { left } = figuresOn("2027-03-20", {
+  it("moves no more than a week's amount at a time to other days", () => {
+    const { left } = figuresOn("2027-03-28", {
       changes: [
-        ["2027-02-01", { amount: 70, cap: 0 }],
+        ["2027-01-22", { amount: 4.5, cadence: THURSDAYS, cap: 0 }],
         [
-          "2027-03-01",
+          "2027-03-27",
           {
-            amount: 110,
-            cadence: twiceMonthlyCadence(10, 24, "2027-03-01"),
+            amount: 4.5,
+            cadence: weeksCadence(1, "2027-03-21", "2027-03-27"),
             cap: 0,
           },
         ],
       ],
-      deposits: [
-        ["2027-01-18", 450],
-        ["2027-02-15", 50],
-        ["2027-03-20", 850],
-      ],
-      first: { amount: 120, cap: 0 },
-      spending: [["2027-02-06", 230]],
+      first: { amount: 320, cadence: THURSDAYS, cap: 0 },
+      spending: [["2027-01-06", 1600]],
     });
-    expect(left).toBe(0);
-  });
-
-  it("fills weeks that ended only up to a lower amount", () => {
-    const { left } = figuresOn("2027-02-27", {
-      changes: [
-        [
-          "2027-02-15",
-          { amount: 50, cadence: weeksCadence(1, CREATED, CREATED) },
-        ],
-        [
-          "2027-02-22",
-          { amount: 50, cadence: weeksCadence(1, "2027-02-17", "2027-02-22") },
-        ],
-      ],
-      deposits: [["2027-02-27", 400]],
-      first: { amount: 90, cadence: weeksCadence(1, CREATED, CREATED) },
-    });
-    expect(left).toBe(633.92);
-  });
-
-  it("counts no money as carried over in a week that a move begins full", () => {
-    const { carriedOver, left } = figuresOn("2027-02-01", {
-      changes: [
-        [
-          "2027-02-01",
-          {
-            amount: 140,
-            cadence: weeksCadence(1, "2027-02-01", "2027-02-01"),
-            cap: 50,
-          },
-        ],
-      ],
-      deposits: [["2027-01-29", 750]],
-      first: {
-        amount: 140,
-        cadence: weeksCadence(1, "2026-12-30", CREATED),
-        cap: 50,
-      },
-      spending: [["2027-01-29", 170]],
-    });
-    expect({ carriedOver, left }).toEqual({ carriedOver: 0, left: 140 });
+    expect(left).toBe(-275);
   });
 });
