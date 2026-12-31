@@ -117,6 +117,25 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
     expect(figures).toMatchObject({ carriedOver, left });
   });
 
+  it.each<[string, Amount, number]>([
+    ["on the same day", { amount: 100, cap: 100 }, 0],
+    ["a day later", { amount: 300, cap: 100 }, -100],
+  ])(
+    "settles at the amount of the day, when it is lowered %s",
+    (_, cappedAt, left) => {
+      const figures = figuresOn("2027-02-14", {
+        ...monthly,
+        changes: [
+          ["2027-02-10", cappedAt],
+          ["2027-02-11", { amount: 100, cap: 100 }],
+        ],
+        deposits: [["2027-02-14", 1000]],
+        spending: [["2027-02-03", 400]],
+      });
+      expect(figures.left).toBe(left);
+    },
+  );
+
   it("doesn't bring back spending from after the cap when the amount is lowered", () => {
     // The cap's $100 and February's $300 cover all but $1 of the $400.
     const figures = figuresOn("2027-02-14", {
@@ -195,8 +214,8 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
     },
   );
 
-  // Carried-over money paid for the $150 the period spent, and its own other
-  // $150 comes in the same day.
+  // Carried-over money paid for the $150 the period spent, and the $150 left
+  // over fills the rest of it.
   it.each([
     ["it turns monthly", { amount: 300, cap: 0 }, 150],
     ["its amount is lowered to $200", twiceMonthly(200), 50],
@@ -206,7 +225,6 @@ describe("computeLedgerGoalFunding — a cap lowered after carried-over money wa
         ["2027-01-27", twiceMonthly(300)],
         ["2027-01-28", next],
       ],
-      deposits: [["2027-01-27", 150]],
       first: { ...twiceMonthly(300), cap: undefined },
       opensWith: 300,
       spending: [["2027-01-26", 150]],

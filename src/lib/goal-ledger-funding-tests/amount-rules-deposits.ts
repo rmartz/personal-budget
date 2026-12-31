@@ -190,4 +190,26 @@ export const DEPOSIT_RULES: Record<string, Rule> = {
         isMore(before.left - cut, after.left),
     );
   },
+  "lowering its amount after its cap never leaves more than both at once": (
+    history,
+  ) => {
+    const { base, changesOn, lower, now } = history;
+    const next = addDays(changesOn, 1);
+    // A period that begins between the two would tell them apart.
+    if (beginsOn(now, next) || beginsOn(now, addDays(changesOn, 2)))
+      return undefined;
+    const capped = { ...now, cap: Math.min(now.cap ?? Infinity, 20) };
+    const both = { ...capped, amount: lower };
+    const money = {
+      deposits: [...base.deposits, [addDays(changesOn, 2), 5000] as const],
+      spending: [...base.spending, [changesOn, now.amount * 1.2] as const],
+    };
+    return compare(
+      history,
+      { ...withChanges(history, [next, both]), ...money },
+      { ...withChanges(history, [changesOn, capped], [next, both]), ...money },
+      [2],
+      (before, after) => isMore(after.left, before.left),
+    );
+  },
 };
