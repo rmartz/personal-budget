@@ -1,3 +1,4 @@
+import type { PaidDueDay } from "@/lib/budgets/bill-need";
 import {
   type BudgetMonthCollections,
   centsFor,
@@ -11,7 +12,7 @@ import {
   periodFigures,
   startPeriods,
 } from "@/lib/budgets/budget-periods";
-import type { CadenceAllowance } from "@/lib/budgets/cadence-allowance";
+import type { AllowanceMemo } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
@@ -37,11 +38,17 @@ export interface CollectedCents {
   spentAtMonthStart: Map<string, number>;
   /** The month the replay last reached. */
   month?: string;
+  /** Each Bill's last allowance (#1291, `cadenceAllowance`). */
+  cadence: AllowanceMemo;
   /**
-   * By id, each Bill's allowance (#1291), fixed once a month
-   * (`cadenceAllowance`).
+   * By Bill id, what each held when this month began, in cents
+   * (`monthStartTracker`), and its payments (`paidDueDays`): what its
+   * allowances are worked out from.
    */
-  cadence: Map<string, CadenceAllowance>;
+  bills: {
+    held: Map<string, number>;
+    paid: ReadonlyMap<string, readonly PaidDueDay[]>;
+  };
   /** What is in each period of a Budget (#1307), never a Bill. */
   periods: BudgetPeriods;
 }
@@ -53,8 +60,10 @@ export interface CollectedCents {
 export function newCollectedCents(
   goals: readonly BudgetLedgerSavingsGoal[],
   opened: ReadonlyMap<string, number>,
+  paid: ReadonlyMap<string, readonly PaidDueDay[]>,
 ): CollectedCents {
   const collected: CollectedCents = {
+    bills: { held: new Map(), paid },
     cadence: new Map(),
     forMonth: new Map(),
     periods: new Map(),

@@ -58,7 +58,7 @@ function renderList(lists: "bills" | "budgets-goals") {
                   estimated: false,
                 },
                 overdraws: false,
-                paidThisMonthAmount: 0,
+                paidThisMonth: [],
                 projectedFromAmount: 100,
               },
             ],

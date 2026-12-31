@@ -36,13 +36,19 @@ function rent() {
   return bill;
 }
 
+const PAID_DEC_1 = {
+  cents: 10_000,
+  date: "2026-12-01",
+  dueOn: "2026-12-01",
+};
+
 describe("projectedFromAfterEdit (#1291)", () => {
   // Moved on Dec 15 to the 20th: December pays Dec 1 and Dec 20.
   it("takes off the old schedule's payment this month", () => {
     expect(
       projectedFromAfterEdit(
         rent(),
-        { heldBeforeAmount: 0, paidThisMonthAmount: 100 },
+        { heldBeforeAmount: 0, paidThisMonth: [PAID_DEC_1] },
         { cadence: monthlyOn("2026-10-20"), periodAmount: 100 },
         "2026-12-15",
       ),
@@ -53,21 +59,23 @@ describe("projectedFromAfterEdit (#1291)", () => {
     expect(
       projectedFromAfterEdit(
         rent(),
-        { heldBeforeAmount: 40, paidThisMonthAmount: 100 },
+        { heldBeforeAmount: 40, paidThisMonth: [PAID_DEC_1] },
         { cadence: monthlyOn("2026-10-01"), periodAmount: 100 },
         "2026-12-15",
       ),
     ).toBe(40);
   });
 
+  // At $50 a month it would have held nothing over from November. A $100
+  // payment made keeps the $100 that paid it, $50 more than the new amount.
   it.each([
-    ["gives back what a lower amount leaves over", 0, 50],
-    ["leaves room for what it paid this month", 30, 80],
-  ])("%s", (_, paidThisMonthAmount, expected) => {
+    ["gives back what a lower amount leaves over", [], 0],
+    ["counts what it paid at the old amount", [PAID_DEC_1], 0],
+  ])("%s", (_, paidThisMonth, expected) => {
     expect(
       projectedFromAfterEdit(
         rent(),
-        { heldBeforeAmount: 100, paidThisMonthAmount },
+        { heldBeforeAmount: 100, paidThisMonth },
         { cadence: monthlyOn("2026-10-01"), periodAmount: 50 },
         "2026-12-15",
       ),

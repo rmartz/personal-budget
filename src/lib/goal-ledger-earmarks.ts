@@ -32,22 +32,25 @@ export function fundEarmarks(
     spentToday.set(goalId, (spentToday.get(goalId) ?? 0) + cents);
   const earmarkedRest = day.netParts.map(() => 0);
   for (const { goalId, cents, part } of day.earmarks) {
-    earmarkedRest[part] =
-      (earmarkedRest[part] ?? 0) +
-      fundUpTo(funded, goals, goalId, cents, (goal) =>
-        goalRoomCents(
+    const rest = fundUpTo(funded, goals, goalId, cents, (goal) =>
+      goalRoomCents(
+        goal,
+        day.date,
+        day.closingGoalIds,
+        { funded, spent: spentToday },
+        budgetHeadroomCents(
+          collected,
           goal,
           day.date,
-          day.closingGoalIds,
-          { funded, spent: spentToday },
-          budgetHeadroomCents(
-            collected,
-            goal,
-            day.date,
-            spentToday.get(goal.id) ?? 0,
-          ),
+          spentToday.get(goal.id) ?? 0,
         ),
-      );
+      ),
+    );
+    earmarkedRest[part] = (earmarkedRest[part] ?? 0) + rest;
+    // A Bill's allowance counts it as money it already holds.
+    const held = collected.bills.held.get(goalId);
+    if (held !== undefined)
+      collected.bills.held.set(goalId, held + cents - rest);
   }
   return earmarkedRest;
 }

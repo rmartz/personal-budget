@@ -4,8 +4,9 @@
  * included.
  */
 import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
+import { type PaidDueDay, paidDueDays } from "@/lib/budgets/bill-need";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
-import { passedOverCents } from "@/lib/budgets/cadence-allowance";
+import { projectedFromCents } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type {
@@ -60,10 +61,10 @@ export interface BillRowFacts {
   projectedFromAmount: number;
   nextPayment: BillPayment;
   /**
-   * What it paid this month before today: an edit made today that lowers its
-   * cap leaves room for that much more (`projectedFromAfterEdit`).
+   * Its payments made this month or for this month's due days, which an
+   * edit's hint counts at their own amounts (`projectedFromAfterEdit`).
    */
-  paidThisMonthAmount: number;
+  paidThisMonth: PaidDueDay[];
   /**
    * Its next payment would take the Ledger's cash below zero on its due
    * day, counting every transaction written up to then (the amber rule,
@@ -149,9 +150,6 @@ export function billRowFacts(
   const collectingCents = (bill.collected ?? [])
     .filter((collection) => collection.month === shiftIsoMonth(month, 1))
     .reduce((sum, { amount }) => sum + dollarsToWholeCents(amount), 0);
-  const paidEarlierThisMonth = posted.filter(
-    (tx) => calendarDayMonth(tx.date) === month && tx.date < postedThrough,
-  );
   const heldAtMonthStart = dollarsToWholeCents(bill.heldAtMonthStart ?? 0);
   const { writtenId, ...nextPayment } = nextPaymentOf(
     bill,
@@ -168,9 +166,17 @@ export function billRowFacts(
     heldAmount: Math.max(0, heldCents) / 100,
     heldBeforeAmount: heldAtMonthStart / 100,
     projectedFromAmount:
-      (heldAtMonthStart + passedOverCents(bill, postedThrough)) / 100,
+      projectedFromCents(
+        bill,
+        postedThrough,
+        paidDueDays(posted).get(bill.id) ?? [],
+        heldAtMonthStart,
+      ) / 100,
     nextPayment,
-    paidThisMonthAmount: budgetSpentAmounts(paidEarlierThisMonth)[bill.id] ?? 0,
+    paidThisMonth: (paidDueDays(posted).get(bill.id) ?? []).filter(
+      ({ date, dueOn }) =>
+        calendarDayMonth(date) === month || calendarDayMonth(dueOn) === month,
+    ),
     overdraws:
       writtenId !== undefined &&
       ledger !== undefined &&

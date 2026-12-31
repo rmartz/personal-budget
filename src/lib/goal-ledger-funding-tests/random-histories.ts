@@ -40,7 +40,7 @@ export function makeRandom(seed: number) {
   return () => (state = (state * 48_271) % 2_147_483_647) / 2_147_483_647;
 }
 
-function randomFrom(seed: number) {
+export function randomFrom(seed: number) {
   const next = makeRandom(seed * 7919 + 101);
   next();
   next();
@@ -54,7 +54,7 @@ function randomFrom(seed: number) {
   };
 }
 
-type Random = ReturnType<typeof randomFrom>;
+export type Random = ReturnType<typeof randomFrom>;
 
 /** `repeat` from a random day on or before `day`. */
 function cadenceFrom(repeat: Repeat, day: CalendarDay, random: Random) {

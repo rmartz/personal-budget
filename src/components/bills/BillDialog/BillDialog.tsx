@@ -85,6 +85,7 @@ export function BillDialog({
     handleOpenChange,
     handleSubmit,
     hint,
+    isLowered,
     isSubmitting,
     replans,
     setAside,
@@ -211,6 +212,11 @@ export function BillDialog({
             {hint !== undefined && (
               <p role="status" className="text-xs text-muted-foreground">
                 {fundingText(hint)}
+              </p>
+            )}
+            {isLowered && (
+              <p role="status" className="text-xs text-muted-foreground">
+                {COPY.lowerAmountNote}
               </p>
             )}
             {replans !== undefined && (

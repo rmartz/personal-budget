@@ -46,6 +46,7 @@ export const BILL_DIALOG_COPY = {
   fixedLabel: "Same every time",
   ledgerLabel: "Ledger",
   ledgerPlaceholder: "Choose a Ledger",
+  lowerAmountNote: "Money it no longer needs goes back to the Ledger.",
   monthEndKept: ({ day }: { day: number }) =>
     `Due on the ${formatOrdinal(day)} or the last day of a shorter month.`,
   monthEndMoved: ({ day, from }: { day: number; from: number }) =>

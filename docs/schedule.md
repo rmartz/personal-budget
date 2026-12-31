@@ -77,12 +77,17 @@ A Budget with a cadence, and every Bill, collects through the same replay as a m
 (`computeLedgerGoalFunding`). A Bill's rules are in `src/lib/budgets/cadence-allowance.ts`, and a
 Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
 
-- **A Bill's allowance for each month is fixed once**, the first time the replay needs it in that month,
-  from what the record held when the month began before any of its allowance
-  (`heldBeforeAllowanceCents`). Spending during the month never changes it. Next month's, which
-  deposits may collect ahead, is the second row of the same `projectFunding` call. An opening
-  ("Already set aside") is money the record holds, not an allowance, so it lowers what its
-  months collect.
+- **What a Bill's month costs** (`monthNeed` in `bill-need.ts`, #1321): the payments made so far
+  that month at the amounts stored on them, plus its due days not paid yet at the amount in force.
+  So a new amount never changes what a payment already made cost. Two kinds of due day never
+  count, since no payment is written for them: one before the Bill was created, and one of a new
+  schedule before the day it took over. A payment the user skipped still counts, because the
+  replay can't tell it from one moved to a later date, and a month is never understated.
+- **A Bill's allowance for each month** (`cadenceAllowance`) comes from what the record held when
+  the month began, before any of its allowance, and what the month costs. Deposits never change
+  it. Next month's, which deposits may collect ahead, is the second row of the same
+  `projectFunding` call. An opening ("Already set aside") is money the record holds, not an
+  allowance, so it lowers what its months collect.
 - **The Ledger page's "Estimated set-aside for Bills" and "for Budgets" lines** show one amount a
   month: the larger of this month's total and next month's (`largerTarget`). It compares the
   totals, not each Bill's own larger month, so it is higher while a Bill catches up and drops
@@ -91,17 +96,15 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
   or its steady one with a cadence, even at its carryover cap; one saved with neither is left
   out. So the Budgets line leaves out what a Budget with a cadence collects beyond that: its
   buffer in its first month, and its catch-up after a month that ended short. Deposits never move a target. Next month's keeps its value when the month turns, unless a
-  Bill's month ended short (the next one then makes up what is missing) or its amount changed
-  after a payment (#1321). Neither line shows while a record of the Ledger can't be read.
-- **What a Bill held when the month began** (`monthStartTracker`) is recorded by the replay,
-  plus an opening taken since and less what a lowered cap gave back, and a Bill's row, its Edit dialog and its target
-  project from it. `cadenceAllowance` still works it back from the collections
-  (`heldBeforeAllowanceCents`), so the two can differ when an amount is lowered after money
-  was collected for that month, even by a deposit in the month before (#1358).
+  Bill's month ended short (the next one then makes up what is missing) or its amount, or a
+  payment's, changed. Neither line shows while a record of the Ledger can't be read.
+- **What a Bill held when the month began** (`monthStartTracker`) is followed by the replay month by
+  month, plus an opening or earmark taken since and less what a lower amount gave back. The Bill's
+  allowance, its row, its Edit dialog and its target all start from it. Don't work it back from
+  what the Bill holds now: that can't tell money given back from money never held (#1358).
 - **The funding order** (`fundingTier`) sorts each collection pass: Bills due in the month the
   pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
-  A Bill whose old schedule had a payment written in the month, on or before a mid-month
-  schedule change, counts as due.
+  A Bill that made a payment in the month counts as due, whatever its schedule is now.
 - **The cap**: a Bill's is `capCents`, plus what it has spent and what it has collected for
   next month. The allowance is capped the same way. A Budget's is its own carryover cap, never
   `capCents`.
@@ -235,13 +238,38 @@ More about changes:
 - **A new Budget nothing was spent from** is the exception to rule 3: lowering it rewrites it as if it
   was created that way, when that asks for no more to start with, and the opening money it no longer
   takes stays free (`editLedgerRecordIn`, `withRepeatRewritten`).
-- **Bills** don't follow this yet: a lower Bill gives back only what is past its cap (#1376,
-  #1358).
+- **Bills** have their own rule, [below](#a-bill-with-a-lower-amount).
 
 `goal-ledger-funding-tests/amount-rules.ts`, `amount-rules-deposits.ts` and `amount-rules-moves.ts`
 state most of these rules as properties, which `amount-rules.spec.ts` checks over seeded random
 histories. Named examples cover the rest, such as what fills a short period past the cap. Add a
 property there for a new rule.
+
+### A Bill with a lower amount
+
+A lowered Bill keeps what the same Bill would need if it had always had the new amount (#1376),
+in `lowerBill` (`bill-lowering.ts`):
+
+- **From before this month** (`heldOnceLowered`), the smaller of what it held and what it would
+  have held by now at the new amount, with every month's allowance collected. That is projected
+  from the day it was created, with the amount it opened with as it was entered.
+- **What this month's payments cost beyond the new schedule** stays too: money already spent is
+  never given back.
+- **This month's and next month's allowances** from there.
+
+The rest that is unspent is [shared](#sharing-money-a-record-gives-back). What is left is recorded
+again as held before, for this month and for next month, so raising the amount later collects what
+was given back. Raising moves nothing by itself, though a Bill raised on the 1st keeps money past
+its old cap that would have left that day. A new schedule goes through the same steps, since
+it can need less even at a higher amount. The day's payments count as made before the change, so a
+Bill lowered on the 1st begins that month with its old cap.
+
+After a payment at the old amount, a weekly Bill can hold a few dollars less than one always at the
+new amount, because the larger payment used part of its buffer. It still covers this month and
+next, and later months rebuild the buffer.
+
+`goal-ledger-funding-tests/bill-rules.ts` states these rules as properties over seeded random
+histories, and `lowered-bills.spec.ts` has the examples.
 
 ### Sharing money a record gives back
 

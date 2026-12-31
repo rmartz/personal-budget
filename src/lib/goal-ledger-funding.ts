@@ -1,3 +1,5 @@
+import { bookBill, lowerBill } from "@/lib/budgets/bill-lowering";
+import { paidDueDays } from "@/lib/budgets/bill-need";
 import {
   budgetHeadroomCents,
   budgetPeriods,
@@ -11,7 +13,10 @@ import { centsFor } from "@/lib/budgets/budget-months";
 import { keepPastCap } from "@/lib/budgets/budget-period-cap";
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
-import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  isBill,
+} from "@/lib/firebase/schema/savings-goals";
 import { fundEarmarks } from "@/lib/goal-ledger-earmarks";
 import {
   type LedgerEventDay,
@@ -137,7 +142,7 @@ export function computeLedgerGoalFunding(
   const spent = new Map(goals.map((goal) => [goal.id, 0]));
   // The goal-ETA deposit rate's inflows, and each goal's funding history.
   const rate = goalInflowTracker(funded);
-  const collected = newCollectedCents(goals, fixed);
+  const collected = newCollectedCents(goals, fixed, paidDueDays(transactions));
   const balances = { funded, spent };
   const openings = ledgerOpenings(goals, balances, fixed);
   // A budget's cap limits only what it carries over (#1156).
@@ -176,6 +181,7 @@ export function computeLedgerGoalFunding(
   const monthStart = monthStartTracker(
     goals,
     balances,
+    collected.bills.held,
     (goalId, month) => centsFor(collected.forMonth, goalId, month),
     throughMonth,
   );
@@ -194,18 +200,23 @@ export function computeLedgerGoalFunding(
         if (!capsCarryOverOnly(goal, day.date))
           trimCollected(collected, goal.id, day.date, excess, balances);
         release(goal.id, excess);
+        if (isBill(goal)) bookBill(collected, goal.id, day.date, balances);
       }
     };
     startBudgetDay(collected, goals, day.date, balances);
+    monthStart.startMonth(day.date);
     // A record lowered today starts the day, and spends, as it stood before.
-    for (const goal of loweredGoals(goals, day.date)) {
+    const lowered = loweredGoals(goals, day.date);
+    for (const goal of lowered) {
       const before = goalBeforeChange(goal, day.date);
       releasePastCaps([before]);
       for (const { cents } of takeSpendingBeforeChange(day, goal.id))
         spend(day.date, goal.id, cents);
     }
     changeBudgets(collected, goals, day.date, balances, release);
-    monthStart.startDay(day.date);
+    for (const goal of lowered)
+      if (isBill(goal)) lowerBill(collected, goal, day.date, balances, release);
+    monthStart.applyCaps(day.date);
     releasePastCaps(goals);
     // The goals created later than part `part` of the day take no share of it.
     const notYetCreated = (part: number) => day.timedCreations.slice(part);
@@ -240,6 +251,7 @@ export function computeLedgerGoalFunding(
     let toGoalsToday = 0;
     parts.forEach((netCents, part) => {
       pool.add(-openings.open(day, part, pool.unassigned(), pool.held()));
+      monthStart.addOpenings(day.date, openings.opened);
       if (netCents > 0) {
         // A goal closing today still takes today's deposits (step 5).
         toGoalsToday += fundGoals(day, netCents, {
@@ -258,7 +270,6 @@ export function computeLedgerGoalFunding(
           });
       }
     });
-    monthStart.addOpenings(day.date, openings.opened);
     rate.countDeposits(day, {
       dayCents: Math.max(
         0,

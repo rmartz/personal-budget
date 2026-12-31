@@ -7,6 +7,7 @@ import {
   billFormErrors,
   billFormOf,
   billInputOf,
+  formAmount,
   formFigures,
   replannedEdited,
 } from "@/components/bills/BillDialog/bill-form";
@@ -130,6 +131,8 @@ export function useBillForm({
     handleOpenChange,
     handleSubmit,
     hint,
+    isLowered:
+      bill !== undefined && (formAmount(form) ?? Infinity) < bill.periodAmount,
     isSubmitting,
     replans: replannedEdited(form, bill?.cadence, editedUpcomingCount, today),
     setAside,

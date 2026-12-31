@@ -2,17 +2,17 @@
  * What an edited Bill's funding hint projects from (#1291): an edit that
  * changes its schedule part way through a month changes which of the
  * month's due days count as passed over and which old payments count as
- * written (`passedOverCents`), so the Edit dialog's hint must read the Bill
+ * written (`monthNeed`), so the Edit dialog's hint must read the Bill
  * as the edit would store it, or it disagrees with the row after saving.
  */
 import type { BillRowFacts } from "@/lib/bills/bill-row";
 import {
-  cadenceCapCents,
-  passedOverCents,
+  heldOnceLowered,
+  projectedFromCents,
 } from "@/lib/budgets/cadence-allowance";
 import type { CalendarDay } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import { withSettingsRecorded } from "@/lib/goal-settings";
+import { isLoweredOn, withSettingsRecorded } from "@/lib/goal-settings";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import type { Cadence } from "@/lib/schedule";
 
@@ -36,15 +36,15 @@ export function projectedFromAfterEdit(
   bill: BudgetLedgerSavingsGoal,
   {
     heldBeforeAmount,
-    paidThisMonthAmount,
-  }: Pick<BillRowFacts, "heldBeforeAmount" | "paidThisMonthAmount">,
+    paidThisMonth,
+  }: Pick<BillRowFacts, "heldBeforeAmount" | "paidThisMonth">,
   edit: BillScheduleEdit,
   day: CalendarDay,
 ): number {
   const edited = withSettingsRecorded(bill, { ...bill, ...edit }, day);
-  const cap =
-    (cadenceCapCents(edited, day) ?? Infinity) +
-    dollarsToWholeCents(paidThisMonthAmount);
-  const held = Math.min(dollarsToWholeCents(heldBeforeAmount), cap);
-  return (held + passedOverCents(edited, day)) / 100;
+  const before = dollarsToWholeCents(heldBeforeAmount);
+  const held = isLoweredOn(edited, day)
+    ? heldOnceLowered(edited, day, paidThisMonth, before)
+    : before;
+  return projectedFromCents(edited, day, paidThisMonth, held) / 100;
 }

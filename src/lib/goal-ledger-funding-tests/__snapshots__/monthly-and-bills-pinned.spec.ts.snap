@@ -66,10 +66,6 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "amount": 44.95,
         "month": "2027-01",
       },
-      {
-        "amount": 25,
-        "month": "2027-03",
-      },
     ],
     "water": [
       {
@@ -138,7 +134,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-01",
       },
       {
-        "amount": 80,
+        "amount": 64.5,
         "month": "2027-02",
       },
     ],
@@ -186,7 +182,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-01",
       },
       {
-        "amount": 130.45,
+        "amount": 120,
         "month": "2027-02",
       },
     ],
@@ -268,10 +264,6 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "amount": 86,
         "month": "2027-03",
       },
-      {
-        "amount": 11.06,
-        "month": "2027-04",
-      },
     ],
     "eating-out": [
       {
@@ -345,16 +337,8 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-02",
       },
       {
-        "amount": 130.45,
+        "amount": 109.55,
         "month": "2027-03",
-      },
-      {
-        "amount": 79.5,
-        "month": "2027-04",
-      },
-      {
-        "amount": 27.67,
-        "month": "2027-05",
       },
       {
         "amount": 5.9,
@@ -456,12 +440,8 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-03",
       },
       {
-        "amount": 86.97,
+        "amount": 86,
         "month": "2027-04",
-      },
-      {
-        "amount": 31.35,
-        "month": "2027-05",
       },
     ],
     "eating-out": [
@@ -544,12 +524,8 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-03",
       },
       {
-        "amount": 130.45,
+        "amount": 99.1,
         "month": "2027-04",
-      },
-      {
-        "amount": 75.97,
-        "month": "2027-05",
       },
       {
         "amount": 40,
@@ -663,7 +639,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-04",
       },
       {
-        "amount": 86.97,
+        "amount": 85.03,
         "month": "2027-05",
       },
     ],
@@ -1663,7 +1639,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-07",
       },
       {
-        "amount": 104.95,
+        "amount": 90.95,
         "month": "2027-08",
       },
       {
@@ -1978,11 +1954,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-07",
       },
       {
-        "amount": 104.95,
+        "amount": 90.95,
         "month": "2027-08",
       },
       {
-        "amount": 100,
+        "amount": 86,
         "month": "2027-09",
       },
       {

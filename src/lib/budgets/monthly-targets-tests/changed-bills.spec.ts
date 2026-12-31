@@ -39,7 +39,7 @@ describe("monthlyTargets of a Bill changed during the month (#1354)", () => {
     );
 
     it.each([1000, 1200, 3000])(
-      "carries what its payment left into January with $%d deposited",
+      "gives back what its payment left with $%d deposited",
       (amount) => {
         const transactions = [
           ...november,
@@ -52,7 +52,7 @@ describe("monthlyTargets of a Bill changed during the month (#1354)", () => {
         expect(
           targetsOn("2027-01-01", [lowered("2026-12-22", 900)], transactions)
             .bills,
-        ).toEqual([800, 900]);
+        ).toEqual([900, 900]);
       },
     );
   });

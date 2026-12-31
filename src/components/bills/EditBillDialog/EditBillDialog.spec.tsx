@@ -43,4 +43,29 @@ describe("EditBillDialog", () => {
       );
     });
   });
+
+  it.each([
+    ["shows for a lower amount", -1, true],
+    ["stays away for the same amount", 0, false],
+    ["stays away for a higher amount", 1, false],
+  ])("the note on money going back %s", (_, change, isShown) => {
+    const { bill, facts } = makeBillEntry();
+    render(
+      <EditBillDialog
+        accounts={[]}
+        bill={bill}
+        cards={[]}
+        facts={facts}
+        onOpenChange={vi.fn()}
+        onSubmit={vi.fn()}
+        open
+      />,
+    );
+    fireEvent.change(screen.getByLabelText(BILL_DIALOG_COPY.amountLabel), {
+      target: { value: String((bill.periodAmount ?? 0) + change) },
+    });
+    expect(screen.queryByText(BILL_DIALOG_COPY.lowerAmountNote) !== null).toBe(
+      isShown,
+    );
+  });
 });

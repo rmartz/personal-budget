@@ -154,6 +154,7 @@ describe("billRowFacts (#1291)", () => {
   it("starts the month from what it held before this month's allowance", () => {
     const facts = billRowFacts(
       makeFundedBill({
+        cadence: { anchorOn: "2027-01-05", every: 1, unit: "month" },
         collected: [{ amount: 500, month: "2027-01" }],
         fundedAmount: 800,
         heldAtMonthStart: 300,
@@ -185,8 +186,8 @@ describe("billRowFacts (#1291)", () => {
     ).toEqual({ amount: 100 });
   });
 
-  it("counts what it paid earlier this month, not today or last month", () => {
-    const { paidThisMonthAmount } = billRowFacts(
+  it("lists what it has paid this month, today included", () => {
+    const { paidThisMonth } = billRowFacts(
       makeFundedBill(),
       LEDGER,
       [
@@ -196,6 +197,6 @@ describe("billRowFacts (#1291)", () => {
       ],
       TODAY,
     );
-    expect(paidThisMonthAmount).toBe(30);
+    expect(paidThisMonth.map(({ cents }) => cents)).toEqual([3000, 700]);
   });
 });
