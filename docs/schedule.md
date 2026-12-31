@@ -143,12 +143,14 @@ Editing one payment's amount on a varying Bill (`paymentEditIn`, in `updateTrans
 it the Bill's amount from today on, unless a later payment already holds an actual (no estimate
 mark, posted or not), and the Bill's unedited payments after it follow, in the same write; a
 save clears its estimate mark when the amount changes or once the payment has posted, so a note
-on a future payment confirms nothing. An amount entered on Reconcile always clears it, at the
+on a future payment confirms nothing. In the Ledger's Edit Transaction dialog, the below-zero
+warning counts the later payments that follow at the new amount (`transactionsAfterPaymentEdit`).
+Skipping a payment never warns, since it only raises cash.
+
+An amount entered on Reconcile always clears the estimate mark, at the
 same figure too (`isActualAmount`, #1375): that is how its "It was $120.00" button confirms a paid
 payment's estimate. Confirming changes only that payment, like any save at an unchanged amount: the
 Bill keeps its own amount even when that differs.
-The Edit dialog's below-zero warning counts the same payments at the new amount
-(`transactionsAfterPaymentEdit`), and skipping one never warns, since it only raises cash.
 
 Runs at once are safe. Each payment is created only if its key holds nothing, and each
 `nextDueOn` moves only after the payments, only from the value the run read, and never onto a

@@ -97,7 +97,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
   - Red only for a negative Ledger balance.
   - Amber for warnings:
     - an over-target Goal;
-    - a change that would take a Ledger's cash below zero, today or on a later day a scheduled transaction settles on: a new or edited expense, a new Goal purchase, a deposit's edit or delete, or a deleted move back to cash. An expense, or an edit to one, doesn't warn of a day after its own (or after today, when it is back-dated) that was already below zero before the change (`spendOutcome`);
+    - a change that would take a Ledger's cash below zero, today or on a later day a scheduled transaction settles on: an expense added or edited on its Ledger's page, a new Goal purchase, a deposit's edit or delete, or a deleted move back to cash. An expense, or an edit to one, doesn't warn of a day after its own (or after today, when it is back-dated) that was already below zero before the change (`spendOutcome`);
     - a move between cash and Investments of more than is available (`InvestmentMoveDialog`);
     - a Bill's next payment that would take its Ledger's cash below zero;
     - a paid Bill still at its estimate on Reconcile ("Enter the actual amount", #1375);
