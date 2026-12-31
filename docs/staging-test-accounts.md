@@ -47,7 +47,7 @@ Good to know:
 - **Different PRs need different dev servers.** An address picks the user, not the
   code. To test two PRs at once, run one dev server per PR, in its own worktree on
   its own port (`pnpm dev:uat <name> 3021`, see
-  [Starting a server for UAT](#starting-a-server-for-uat)).
+  [Starting a server for UAT](uat-dev-server.md)).
 - **The port isn't part of the user.** `a.localhost:3000` and `a.localhost:3021`
   are the same user, and share cookies. Choose a name that is yours, not only a
   port.
@@ -110,6 +110,12 @@ Good to know:
   of the next, from Thrift Checking, and Home holds enough for it. Raise Rent past what Home
   holds and lower the balances to see part of it not covered. For one due before a month
   starts, open next month, enter its balances today and add a Bill due today or tomorrow.
+- **To see Reconcile ask for a paid Bill's actual amount,** reset and press
+  **Still correct today** beside Pursue Checking: Electric Bill, dated the 20th,
+  then counts as Paid at its estimate once the 20th has passed. Before that, check
+  its Paid box. For several estimated payments of one Bill, add a weekly varying
+  Bill due tomorrow and open next month. Changing Phone to vary doesn't do it: its
+  past payments stay entered amounts.
 - **To see deposits scheduled for Ledgers on Reconcile,** add a Ledger deposit dated after
   the sample balances' entry day, the 1st: `/reconcile` lists it as "Scheduled for Ledgers"
   even once its date has passed. Entering every account's balance again counts the ones
@@ -178,6 +184,10 @@ Good to know:
   The test-user page offers only the sample data, not the seeded `edge` profile.
 - **To fill both tabs on a Ledger,** add a Budget and a Goal to Home, which has
   only Bills. For the warning mark on its Bills tab, add a $5,000 monthly Bill.
+- **To edit a Budget on Household,** add one first: the sample data's weekly
+  Groceries can't be saved with a monthly amount.
+- **To see a yearly Bill partly paid for by earlier months,** add one on Home
+  due next month with "Already set aside" filled in.
 - **To reorder rows with the keyboard,** focus a "Reorder <name>" button, press
   Space, the arrow keys, then Space, and wait a second after each key.
 - **To test a record that can't be read,** use **Export my data** on `/profile`,
@@ -217,47 +227,8 @@ under `next dev`, so a production build doesn't contain them.
 
 `next dev` also listens on the local network, where a caller can fake the host and
 origin. All that gains them is a `local-test:` user in staging. To close it off,
-run `pnpm dev -H 127.0.0.1`. [`pnpm dev:uat`](#starting-a-server-for-uat) does
+run `pnpm dev -H 127.0.0.1`. [`pnpm dev:uat`](uat-dev-server.md) does
 this already.
-
-### Starting a server for UAT
-
-Agents start and stop a dev server for someone to test on with only these two
-commands, run in the worktree:
-
-```bash
-pnpm dev:uat <name> <port>   # e.g. pnpm dev:uat pr-700-review 3021
-pnpm dev:uat:stop <port>
-```
-
-`dev:uat` starts `next dev` in the background and prints
-`http://<name>.localhost:<port>` once the server answers. The name follows the
-[address rule](#local-test-users) above. The port is 3000–3999. Neither command
-takes any other argument.
-
-The server's record and log go in the gitignored `.dev-uat/` folder, as
-`<port>.json` and `<port>.log`. The server listens on `127.0.0.1` only.
-
-If this worktree's server already runs on the port, `dev:uat` waits for it and
-starts no other. It refuses a port that any other process holds. `dev:uat:stop`
-stops only the server that `dev:uat` recorded for the port, and leaves any other
-process alone.
-
-Next.js runs one dev server per folder, so a worktree has one `dev:uat` server
-at a time, and `pnpm dev` can't run beside it. To test another PR, start its
-server from that PR's worktree.
-
-Fixed commands let the owner allow them once, in `.claude/settings.json` or
-`.claude/settings.local.json`, instead of approving every start:
-
-```json
-"Bash(pnpm dev:uat *)",
-"Bash(pnpm dev:uat:stop *)"
-```
-
-The rules allow nothing passed in, but they do run this worktree's own code:
-`next dev` runs the app, its config and `node_modules`, and pnpm runs the
-`package.json` of the folder it is called in.
 
 ## Seeded accounts
 

@@ -36,12 +36,7 @@ export function EditBillDialog({
       onOpenChange={onOpenChange}
       bill={billInputFrom(bill)}
       projectedFrom={(edit) =>
-        projectedFromAfterEdit(
-          bill,
-          facts.heldBeforeAmount,
-          edit,
-          todayCalendarDay(),
-        )
+        projectedFromAfterEdit(bill, facts, edit, todayCalendarDay())
       }
       editedUpcomingCount={facts.editedUpcomingCount}
       accounts={accounts}

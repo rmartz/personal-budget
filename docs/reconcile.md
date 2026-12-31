@@ -97,6 +97,10 @@ smaller or a payment has already left, since those change the cash itself.
   due day.
 - When a scheduled deposit takes its Ledger over its cash cap, the part over the cap stays
   scheduled beside the Bill, so what is unallocated can be understated.
+- After a market drop, the money a Bill due just after the month will take from its Ledger's
+  Investments still counts as [not invested](#ledger-money-not-invested) (#1394). So Aggressive can
+  buy what the next month sells again for that Bill, and what is unallocated is understated, never
+  overstated.
 
 ## Deposits scheduled for Ledgers
 

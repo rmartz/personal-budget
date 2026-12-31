@@ -155,6 +155,12 @@ export type TransactionEdit = Pick<
    */
   earmarkGoalId?: string | null;
   /**
+   * The amount is what a Bill's payment cost, so it is no estimate even when
+   * the figure and a day still to come stay as they are (#1375). Absent, an
+   * edit of another field leaves such a payment estimated.
+   */
+  isActualAmount?: true;
+  /**
    * Whether a deposit is one-off (#849): `"oneOff"` to mark it, `null` to
    * clear the mark, absent to leave it as it is. Only for a plain deposit,
    * never earmarked for a goal.
@@ -217,19 +223,27 @@ export async function updateTransaction(
     // `null` removes the mark.
     ...(data.kind !== undefined ? { kind: data.kind } : {}),
     // A saved payment is no longer the Bill's estimate when the user typed
-    // a new amount, or confirmed it at its amount once it posted; a future
-    // payment saved at its estimate (a note, say) keeps it (#1291).
+    // a new amount or said it is the actual one, or confirmed it at its amount
+    // once it posted; a future payment saved at its estimate (a note, say)
+    // keeps it (#1291).
     ...(current.estimated === true &&
-    (data.amount !== current.amount || date <= todayCalendarDay())
+    (data.isActualAmount === true ||
+      data.amount !== current.amount ||
+      date <= todayCalendarDay())
       ? { estimated: null }
       : {}),
   };
-  if (current.billDueOn === undefined || data.amount === current.amount) {
+  if (
+    current.billDueOn === undefined ||
+    (data.amount === current.amount && data.isActualAmount !== true)
+  ) {
     await update(transactionRef(uid, ledgerId, id), fields);
     return;
   }
   // A Bill's payment whose amount changes may change its Bill too, in the
-  // same write (`paymentEditIn`).
+  // same write (`paymentEditIn`). One confirmed at its amount changes only
+  // itself, but goes the same way: a plain update would abort another
+  // payment's transaction still being saved.
   const today = todayCalendarDay();
   const result = await runUserDataTransaction(uid, (stored) =>
     paymentEditIn(stored, current, fields, today),
