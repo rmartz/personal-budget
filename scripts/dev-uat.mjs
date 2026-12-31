@@ -38,7 +38,6 @@ import { clearOwnCache, startCleanUp } from "./dev-uat-clean-up.mjs";
 import {
   HOST,
   isAlive,
-  isGroupAlive,
   isOurServer,
   lockPath,
   logPath,
@@ -227,10 +226,7 @@ async function stop(port, keepCache) {
     console.log(
       `Stopped the dev:uat server on port ${String(port)} (PID ${String(pid)}).`,
     );
-    // Its workers can outlive it for a moment, and would count as using the cache.
-    deadline = Date.now() + 5_000;
-    while (isGroupAlive(pid) && Date.now() < deadline) await delay(100);
-    clearOwnCache(port, keepCache);
+    await clearOwnCache(port, keepCache);
     return 0;
   }
 
@@ -245,7 +241,7 @@ async function stop(port, keepCache) {
   if (read.kind === "ok") {
     // The server crashed or was stopped another way.
     rmSync(statePath(port), { force: true });
-    clearOwnCache(port, keepCache);
+    await clearOwnCache(port, keepCache);
   }
   return 0;
 }

@@ -8,6 +8,7 @@
 import { spawn } from "node:child_process";
 import { closeSync, openSync, readFileSync } from "node:fs";
 import { constants, setPriority } from "node:os";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 import { clearCache, clearUnusedCaches } from "./dev-uat-cache.mjs";
@@ -61,19 +62,28 @@ export function startCleanUp() {
   };
 }
 
+// Next.js starts a separate process as its server exits, to send telemetry. It
+// runs in the worktree for a moment, as the server's own workers can.
+const STRAGGLER_TIMEOUT_MS = 5_000;
+
 // Once the server on `port` is down. Its failure is only reported: the server
 // did stop.
-export function clearOwnCache(port, keepCache) {
+export async function clearOwnCache(port, keepCache) {
   if (keepCache) {
     console.log("Kept this worktree's build cache (.next).");
     return;
   }
-  const result = clearCache(ROOT);
+  const deadline = Date.now() + STRAGGLER_TIMEOUT_MS;
+  let result = clearCache(ROOT);
+  while (result.kind === "in-use" && Date.now() < deadline) {
+    await delay(250);
+    result = clearCache(ROOT);
+  }
   if (result.kind === "cleared") {
     console.log(
       `Cleared this worktree's build cache (.next, ${formatSize(result.bytes)}). To keep it next time: pnpm dev:uat:stop ${String(port)} --keep-cache`,
     );
-  } else if (result.kind === "kept") {
+  } else if (result.kind !== "none") {
     console.log(`Kept this worktree's build cache (.next): ${result.reason}.`);
   }
 }

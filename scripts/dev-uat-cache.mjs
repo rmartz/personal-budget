@@ -107,7 +107,7 @@ function clearWorktree(worktree, findUse) {
     return { kind: "kept", reason: ".next isn't a real folder" };
   }
   const use = findUse(worktree);
-  if (use !== undefined) return { kind: "kept", reason: use };
+  if (use !== undefined) return { kind: "in-use", reason: use };
 
   const stateDir = stateDirOf(worktree);
   mkdirSync(stateDir, { recursive: true });
@@ -124,7 +124,7 @@ function clearWorktree(worktree, findUse) {
       // The new server already made its own cache. A later clean-up deletes
       // this one, once nothing runs here.
     }
-    return { kind: "kept", reason: newUse };
+    return { kind: "in-use", reason: newUse };
   }
   const bytes = deleteMoved(moved);
   try {
@@ -136,6 +136,11 @@ function clearWorktree(worktree, findUse) {
   return { bytes, kind: "cleared" };
 }
 
+const addLeftover = (result, leftover) =>
+  leftover > 0 && (result.kind === "cleared" || result.kind === "none")
+    ? { bytes: leftover + (result.bytes ?? 0), kind: "cleared" }
+    : result;
+
 const attempt = (clear) => {
   try {
     return clear();
@@ -146,7 +151,9 @@ const attempt = (clear) => {
 
 /**
  * Clears one worktree's cache, whatever its age. Never throws. Returns
- * { kind: "cleared", bytes } | { kind: "kept", reason } | { kind: "none" }.
+ * { kind: "cleared", bytes }, { kind: "none" } if there was no cache, or a kept
+ * cache's { kind, reason }: "in-use" while something runs in the worktree, else
+ * "kept".
  */
 export function clearCache(root, processLister = listProcesses) {
   return attempt(() => {
@@ -157,8 +164,7 @@ export function clearCache(root, processLister = listProcesses) {
     const findUse = makeUseCheck(processLister);
     const leftover = clearLeftovers(worktree, findUse);
     const result = clearWorktree(worktree, findUse);
-    if (leftover === 0 || result.kind === "kept") return result;
-    return { bytes: leftover + (result.bytes ?? 0), kind: "cleared" };
+    return addLeftover(result, leftover);
   });
 }
 
@@ -178,8 +184,7 @@ export function clearUnusedCaches(root, report, processLister = listProcesses) {
         Date.now() - lastUsed(worktree) > UNUSED_MS
           ? clearWorktree(worktree, findUse)
           : { kind: "none" };
-      if (leftover === 0 || cleared.kind === "kept") return cleared;
-      return { bytes: leftover + (cleared.bytes ?? 0), kind: "cleared" };
+      return addLeftover(cleared, leftover);
     });
     if (result.kind !== "none") report(relative(main, worktree), result);
   }

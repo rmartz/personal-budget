@@ -2,7 +2,7 @@ import type { RunningProcess } from "./dev-uat-processes.mjs";
 
 export type ClearResult =
   | { bytes: number; kind: "cleared" }
-  | { kind: "kept"; reason: string }
+  | { kind: "in-use" | "kept"; reason: string }
   | { kind: "none" };
 
 type ProcessLister = () => readonly RunningProcess[] | undefined;

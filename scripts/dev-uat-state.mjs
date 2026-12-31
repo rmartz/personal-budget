@@ -84,9 +84,6 @@ export function isAlive(pid) {
   }
 }
 
-// Whether any process in the group `pid` leads or led is left.
-export const isGroupAlive = (pid) => isAlive(-pid);
-
 // The command line a server started now runs as. The record keeps the one its
 // server was started with, so a later run under another Node binary still
 // recognises it.

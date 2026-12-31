@@ -131,6 +131,15 @@ describe("clearCache", () => {
     expect(hasCache(worktree)).toBe(true);
   });
 
+  it("says a cache it kept is in use while a process runs there", () => {
+    const worktree = repository.makeWorktree("pawnee");
+    makeCache(worktree);
+    expect(clearCache(worktree, () => [nodeIn(worktree)])).toEqual({
+      kind: "in-use",
+      reason: "node (PID 4321) is running there",
+    });
+  });
+
   it("keeps the cache when the processes can't be listed", () => {
     const worktree = repository.makeWorktree("pawnee");
     makeCache(worktree);
