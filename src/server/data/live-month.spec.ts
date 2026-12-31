@@ -140,10 +140,22 @@ describe("deriveLiveMonth — paid Bills (#1352)", () => {
     [
       "the month has marked paid",
       { paidBillPayments: { "rent_2026-11-05": true } },
+      0,
+    ],
+    [
+      "marked paid since its balance was entered (#1384)",
+      {
+        accountBalancesEnteredOn: { checking: "2026-11-01" },
+        paidBillPayments: {
+          "rent_2026-11-05": { accountId: "checking", paidOn: "2026-11-06" },
+        },
+      },
+      1800,
     ],
     [
       "dated before its balance's entry day",
       { accountBalancesEnteredOn: { checking: "2026-11-06" } },
+      0,
     ],
     [
       "marked not paid against an earlier balance",
@@ -153,41 +165,45 @@ describe("deriveLiveMonth — paid Bills (#1352)", () => {
           "rent_2026-11-05": { accountId: "checking", enteredOn: "2026-11-06" },
         },
       },
+      0,
     ],
-  ])("holds nothing for a Bill payment %s", async (_name, inputs) => {
-    useUser({
-      budgetLedgerTransactions: {
-        everyday: {
-          "rent_2026-11-05": {
-            amount: 1800,
-            billDueOn: "2026-11-05",
-            createdAt: "2026-11-01T12:00:00.000Z",
-            date: "2026-11-05",
-            description: "Rent",
-            goalId: "rent",
-            order: "V",
-            type: "expense",
+  ])(
+    "holds the cash of a Bill payment only until its balance is without it: %s",
+    async (_name, inputs, held) => {
+      useUser({
+        budgetLedgerTransactions: {
+          everyday: {
+            "rent_2026-11-05": {
+              amount: 1800,
+              billDueOn: "2026-11-05",
+              createdAt: "2026-11-01T12:00:00.000Z",
+              date: "2026-11-05",
+              description: "Rent",
+              goalId: "rent",
+              order: "V",
+              type: "expense",
+            },
           },
         },
-      },
-      reconciliationAccounts: {
-        checking: { name: "Pursue Checking", tier: "short-term" },
-      },
-      reconciliations: {
-        [NOVEMBER]: {
-          accountBalances: { checking: 2500 },
-          ...inputs,
+        reconciliationAccounts: {
+          checking: { name: "Pursue Checking", tier: "short-term" },
         },
-      },
-    });
+        reconciliations: {
+          [NOVEMBER]: {
+            accountBalances: { checking: 2500 },
+            ...inputs,
+          },
+        },
+      });
 
-    const { bills, outcome } = await deriveNovember();
+      const { bills, outcome } = await deriveNovember();
 
-    expect(bills.payments.map(({ id, isPaid }) => [id, isPaid])).toEqual([
-      ["rent_2026-11-05", true],
-    ]);
-    expect(outcome.result?.tierTargets.shortTerm).toBe(0);
-  });
+      expect(bills.payments.map(({ id, isPaid }) => [id, isPaid])).toEqual([
+        ["rent_2026-11-05", true],
+      ]);
+      expect(outcome.result?.tierTargets.shortTerm).toBe(held);
+    },
+  );
 });
 
 describe("deriveLiveMonth — a Bill due just after the month (#1360)", () => {

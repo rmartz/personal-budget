@@ -193,7 +193,7 @@ export function useReconciliation(
 
   return {
     accounts,
-    /** The month's Bills, held in Everyday until paid (#1291). */
+    /** The month's Bills, which Everyday holds (`heldPayments`, #1291). */
     bills,
     /** Each card's statement owed, on the Everyday account that pays it. */
     cardPayments: payments,

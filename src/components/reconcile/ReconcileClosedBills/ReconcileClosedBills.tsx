@@ -39,7 +39,7 @@ function PaymentFigures({ held, row }: PaymentFiguresProps) {
       {row.paid === true && (
         <InfoTooltip
           className="text-xs text-muted-foreground"
-          label={COPY.paidHint}
+          label={row.held === true ? COPY.paidHeldHint : COPY.paidHint}
         >
           {COPY.paidMarker}
         </InfoTooltip>

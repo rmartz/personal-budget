@@ -49,7 +49,7 @@ import { toCents } from "@/lib/reconciliation/to-cents";
  *
  * Runs a month's reconciliation from the entered balances and the Bills'
  * payments. Every Bill payment of the month (`countedBills`, #1291) counts in
- * Everyday's target until it counts as paid (#1352), and the ledgers'
+ * Everyday's target while it is held (`heldPayments`), and the ledgers'
  * figures count it as paid either way, so the two never keep the same dollar.
  * A held one still at its Bill's estimate is listed in `estimatedExpenseIds`.
  * Those due just outside the month are held too (#1360). What its Ledger covered

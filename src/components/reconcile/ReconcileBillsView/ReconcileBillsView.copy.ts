@@ -18,7 +18,7 @@ export const RECONCILE_BILLS_VIEW_COPY = {
   estimatedMarker: "est.",
   heading: "Bills",
   holdsUntilPaid:
-    "Everyday holds Bills until they're Paid. One due before the day you entered its Account's balance counts as Paid.",
+    "Everyday holds Bills until they're Paid and out of their Account's balance. One due before the day you entered that balance counts as Paid.",
   nearbyHeading: "Bills just outside the month",
   nearbyHint:
     "Everyday also holds these because they may be due before you next reconcile.",

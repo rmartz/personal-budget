@@ -1,15 +1,19 @@
-import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type ReconciliationAccount,
   ReconciliationAccountTier,
 } from "@/lib/firebase/schema/reconciliation-accounts";
-import type { BillPaidMark } from "@/lib/firebase/schema/reconciliations";
 import {
   highestTarget,
   tierAnchor,
   tierBillAccountId,
   tierSlots,
 } from "@/lib/reconciliation/account-slots";
+import {
+  accountStillWith,
+  isMarkedPaid,
+  outdatedAccountOf,
+  standsAsNotPaid,
+} from "@/lib/reconciliation/bill-paid-marks";
 import type {
   LedgerBillPayment,
   NearbyBillPayment,
@@ -25,8 +29,14 @@ import {
 interface Placement {
   accountId: string;
   /**
-   * It counts as paid (#1352): the balance entered is already without it, so
-   * no cash is held for it. The user's correction, else `isPaidByEntryDay`.
+   * The Everyday account that holds its cash, when that isn't its payer: the
+   * `outdatedAccountId`, or a transfer could move money that has left (#1384).
+   */
+  heldOnAccountId?: string;
+  /**
+   * It counts as paid (#1352): the user's correction, else
+   * `isPaidByEntryDay`. No cash is held for it unless there is an
+   * `outdatedAccountId`.
    */
   isPaid: boolean;
   /**
@@ -34,6 +44,13 @@ interface Placement {
    * balance is taken to be without it.
    */
   isPaidByEntryDay: boolean;
+  /**
+   * The account whose balance is from before the user marked the payment paid
+   * (#1384) and may still have the money in it, so its cash stays held.
+   */
+  outdatedAccountId?: string;
+  /** Where the user's mark says the money may still be (`accountStillWith`). */
+  stillInAccountId?: string;
 }
 
 /** A payment on the account that keeps the cash for it. */
@@ -78,21 +95,24 @@ export type CountedBillsInputs = {
  * the Everyday account its Bill names, or else on the Primary account. Everyday
  * holds each in full (`heldPayments`) until it counts as paid (#1352): when it
  * is dated before the day its account's balance was entered, or when the user
- * says so. A payment marked paid stays paid. One marked not paid is held until
- * that account's balance is entered on a later day (`standsAsNotPaid`). One
- * dated on the entry day is held, since holding too much is safer than showing
- * cash that isn't spare. The month's Ledger figures already count them all as
- * paid (`isInMonthFigures`), so Long-term never holds the same money. The day
- * the month is viewed never changes the result.
+ * says so. A payment marked paid stays paid, but its cash is held until the
+ * balance it was marked against is entered on that day or later (#1384). One
+ * marked not paid is held until that account's balance is entered on a later
+ * day (`standsAsNotPaid`). One dated on the entry day is held, since holding
+ * too much is safer than showing cash that isn't spare. The month's Ledger
+ * figures already count them all as paid (`isInMonthFigures`), so Long-term
+ * never holds the same money. The day the month is viewed never changes the
+ * result.
  *
  * With no Primary chosen, which account is Primary depends on the targets,
  * and so on what is held. It is settled as `calculateAccountTargets` does:
  * the unassigned payments first sit on the account with the largest balance,
  * and then on the one that makes the highest target. Each payment names its
  * account, so the targets can't put it anywhere else. Paid payments count here
- * too: what is paid never moves Primary to another account, and Primary can be
- * settled before the entry day of the account it lands on. The payments due
- * just outside the month never count here.
+ * too, each on its payer: what is paid, or held on the account it left (#1384),
+ * never moves Primary to another account, and Primary can be settled before the
+ * entry day of the account it lands on. The payments due just outside the month
+ * never count here.
  */
 export function countedBills(inputs: CountedBillsInputs): CountedBills {
   const primaryId = billPrimaryId(inputs);
@@ -111,32 +131,17 @@ function byDate(a: LedgerBillPayment, b: LedgerBillPayment): number {
   return a.date.localeCompare(b.date) || a.name.localeCompare(b.name);
 }
 
-/** The payments Everyday still holds cash for: those that don't count as paid. */
+/**
+ * The payments Everyday still holds cash for: those that don't count as paid,
+ * and those paid since their account's balance was entered (#1384).
+ */
 export function heldPayments({
   payments,
 }: Pick<CountedBills, "payments">): PlacedBillPayment[] {
-  return payments.filter(({ isPaid }) => !isPaid);
-}
-
-/**
- * Whether a payment is still marked not paid: until the balance the mark was
- * made against is entered on a later day. If the Bill's payer or Primary has
- * changed since, the balance of the account that now pays it must be later
- * too, or a balance the user never looked at again could count the payment as
- * paid. Until then it is held, the safe side. A deleted account's day never
- * moves on, so its payment is held until the user checks its box. (#1335 would
- * keep a posted payment on the account that paid it.)
- */
-function standsAsNotPaid(
-  mark: BillPaidMark | undefined,
-  accountId: string,
-  cashEnteredOn: Record<string, CalendarDay | undefined>,
-): boolean {
-  if (mark === undefined || mark === true) return false;
-  return [accountId, mark.accountId].some((id) => {
-    const enteredOn = cashEnteredOn[id];
-    return enteredOn === undefined || enteredOn <= mark.enteredOn;
-  });
+  return payments.filter(
+    ({ isPaid, outdatedAccountId }) =>
+      !isPaid || outdatedAccountId !== undefined,
+  );
 }
 
 /** Each payment on its account, the unassigned ones on `primaryId`. */
@@ -166,6 +171,23 @@ function placedOn<Payment extends LedgerBillPayment>(
         ? undefined
         : cashEnteredOn[accountId];
     const mark = paidBillPayments[payment.id];
+    const stillInAccountId = accountStillWith(mark, {
+      accounts,
+      cashEnteredOn,
+    });
+    const outdatedAccountId = outdatedAccountOf(mark, {
+      accounts,
+      cashEnteredOn,
+      namedPayerId:
+        accountId === payment.payingAccountId ? accountId : undefined,
+    });
+    const isHeldElsewhere =
+      outdatedAccountId !== accountId &&
+      accounts.some(
+        ({ id, tier }) =>
+          id === outdatedAccountId &&
+          tier === ReconciliationAccountTier.ShortTerm,
+      );
     const isPaidByEntryDay =
       enteredOn !== undefined && payment.date < enteredOn;
     return [
@@ -173,10 +195,13 @@ function placedOn<Payment extends LedgerBillPayment>(
         ...payment,
         accountId,
         isPaid:
-          mark === true ||
+          isMarkedPaid(mark) ||
           (isPaidByEntryDay &&
             !standsAsNotPaid(mark, accountId, cashEnteredOn)),
         isPaidByEntryDay,
+        ...(isHeldElsewhere ? { heldOnAccountId: outdatedAccountId } : {}),
+        ...(outdatedAccountId !== undefined ? { outdatedAccountId } : {}),
+        ...(stillInAccountId !== undefined ? { stillInAccountId } : {}),
       },
     ];
   });
@@ -196,7 +221,9 @@ function billPrimaryId(inputs: CountedBillsInputs): string | undefined {
   if (chosen !== undefined || everyday.length === 0) return first?.id;
 
   const expenses = [
-    ...placedOn(inputs, inputs.billPayments, first?.id).map(billExpense),
+    ...placedOn(inputs, inputs.billPayments, first?.id).map((payment) =>
+      expenseOn(payment, payment.accountId),
+    ),
     ...cardExpenses(inputs.cards, inputs.cardBalances),
   ];
   const { slots } = tierSlots({
@@ -213,12 +240,22 @@ function billPrimaryId(inputs: CountedBillsInputs): string | undefined {
   return highestTarget(slots)?.accountId;
 }
 
-/** A held payment as the tier targets take it, on its own account. */
-export function billExpense({
+/** The account a held payment's cash is kept on. */
+export function holdingAccountId({
   accountId,
-  amount,
-  id,
-  name,
-}: PlacedBillPayment): TierExpense {
-  return { amount, id, name, payingAccountId: accountId };
+  heldOnAccountId = accountId,
+}: PlacedBillPayment): string {
+  return heldOnAccountId;
+}
+
+/** A held payment as the tier targets take it, on the account that holds it. */
+export function billExpense(payment: PlacedBillPayment): TierExpense {
+  return expenseOn(payment, holdingAccountId(payment));
+}
+
+function expenseOn(
+  { amount, id, name }: PlacedBillPayment,
+  payingAccountId: string,
+): TierExpense {
+  return { amount, id, name, payingAccountId };
 }

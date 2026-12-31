@@ -39,6 +39,17 @@ export function calendarDayFromNumber(dayNumber: number): CalendarDay {
   return `${pad(utc.getUTCFullYear(), 4)}-${pad(utc.getUTCMonth() + 1, 2)}-${pad(utc.getUTCDate(), 2)}`;
 }
 
+/** The day after `day`. */
+export function dayAfter(day: CalendarDay): CalendarDay {
+  return calendarDayFromNumber(calendarDayNumber(day) + 1);
+}
+
+/** The day of the week of `day`, 0 (Sunday) to 6 (Saturday). */
+export function calendarDayWeekday(day: CalendarDay): number {
+  // 1970-01-01, day 0, was a Thursday.
+  return (((calendarDayNumber(day) + 4) % 7) + 7) % 7;
+}
+
 /** The day of the month of `day`, 1–31. */
 export function calendarDayOfMonth(day: CalendarDay): number {
   return dayParts(day)[2];

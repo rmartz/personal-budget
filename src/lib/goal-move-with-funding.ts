@@ -1,5 +1,5 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import { formatIsoTimestamp } from "@/lib/dates";
+import { calendarDayMonth, formatIsoTimestamp } from "@/lib/dates";
 import {
   budgetLedgerTransactionToFirebase,
   BudgetLedgerTransactionType,
@@ -84,7 +84,16 @@ function fundingToMove(
   const transactions = transactionsRead.records.filter(
     (tx) => tx.date <= move.movedAt,
   );
-  const { funded, owed } = computeLedgerGoalFunding(goals, transactions);
+  // Through the move day, not the last transaction's: a budget's money past its
+  // cap goes to the goals when its next month or period starts, as the page
+  // shows, though nothing is recorded that day.
+  const { funded, owed } = computeLedgerGoalFunding(
+    goals,
+    transactions,
+    undefined,
+    calendarDayMonth(move.movedAt),
+    move.movedAt,
+  );
   return computeGoalProgress({
     ...goal,
     fundedAmount: funded[goal.id] ?? 0,

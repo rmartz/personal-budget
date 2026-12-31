@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 
+import { ADVANCED_SECTION_COPY } from "@/components/advanced-section/AdvancedSection";
 import {
   BUDGET_DIALOG_COPY,
   BudgetDialog,
@@ -44,15 +45,43 @@ export const EditUncapped: Story = {
   args: { budget: { monthlyAmount: 400, name: "Groceries" } },
 };
 
+/** A weekly Budget (#1307): the closed Advanced line says when weeks start. */
+export const EditWeekly: Story = {
+  args: {
+    budget: {
+      cadence: { anchorOn: "2026-01-05", every: 1, unit: "week" },
+      name: "Groceries",
+      periodAmount: 100,
+      targetAmount: 50,
+    },
+  },
+};
+
+/** Twice a month (#1307), which collects exactly 2 amounts a month. */
+export const EditTwiceAMonth: Story = {
+  args: {
+    budget: {
+      cadence: {
+        anchorOn: "2025-12-01",
+        every: 1,
+        secondDay: 15,
+        unit: "twiceMonthly",
+      },
+      name: "Fuel",
+      periodAmount: 80,
+    },
+  },
+};
+
 // The dialog renders in a portal, so the play functions look in the body.
 async function enterAmounts(canvasElement: HTMLElement) {
   const body = within(canvasElement.ownerDocument.body);
   await userEvent.type(
-    body.getByLabelText(BUDGET_DIALOG_COPY.monthlyLabel),
+    body.getByLabelText(BUDGET_DIALOG_COPY.amountLabels.month),
     "60",
   );
   await userEvent.type(
-    body.getByLabelText(optionalLabelText(BUDGET_DIALOG_COPY.amountLabel)),
+    body.getByLabelText(optionalLabelText(BUDGET_DIALOG_COPY.capLabel)),
     "300",
   );
   return body;
@@ -106,12 +135,34 @@ export const NewUncapped: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.type(
-      body.getByLabelText(BUDGET_DIALOG_COPY.monthlyLabel),
+      body.getByLabelText(BUDGET_DIALOG_COPY.amountLabels.month),
       "60",
     );
     await expect(openingNote(canvasElement)?.textContent).toBe(
       BUDGET_DIALOG_COPY.openingFunded("$60.00"),
     );
+  },
+};
+
+/** A new Budget changed to every 2 weeks (#1307), with Advanced open. */
+export const NewEveryTwoWeeks: Story = {
+  args: { freeMoney: 5000 },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.selectOptions(
+      body.getByLabelText(BUDGET_DIALOG_COPY.repeatLabel),
+      "twoWeeks",
+    );
+    await userEvent.type(
+      body.getByLabelText(BUDGET_DIALOG_COPY.amountLabels.twoWeeks),
+      "200",
+    );
+    await userEvent.click(
+      body.getByRole("button", { name: ADVANCED_SECTION_COPY.title }),
+    );
+    await expect(
+      body.getByLabelText(BUDGET_DIALOG_COPY.startDateLabel),
+    ).toBeVisible();
   },
 };
 

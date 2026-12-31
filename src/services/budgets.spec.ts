@@ -41,4 +41,23 @@ describe("createBudget", () => {
       expect.objectContaining({ openingAmount: 80, targetAmount: 50 }),
     );
   });
+
+  it("opens a weekly one with the rest of the month's weeks and its buffer (#1307)", async () => {
+    vi.useFakeTimers({ now: new Date(2027, 0, 4, 12) });
+    const cadence = { anchorOn: "2027-01-04", every: 1, unit: "week" } as const;
+    await createBudget("uid", "ledger", {
+      cadence,
+      name: "Groceries",
+      periodAmount: 100,
+    });
+    vi.useRealTimers();
+    expect(createSavingsGoal).toHaveBeenCalledWith("uid", "ledger", {
+      cadence,
+      name: "Groceries",
+      openingAmount: 482.16,
+      periodAmount: 100,
+      purchases: [],
+      refills: true,
+    });
+  });
 });

@@ -3,12 +3,21 @@
 import { useId, useState } from "react";
 
 import {
-  capFromText,
-  capText,
-} from "@/components/budgets/BudgetDialog/budget-cap-input";
+  amountForRepeat,
+  type BudgetForm,
+  type BudgetFormErrors,
+  budgetFormErrors,
+  budgetFormOf,
+  budgetInputOf,
+  type EditedBudget,
+  formAmount,
+  isCapValid,
+} from "@/components/budgets/BudgetDialog/budget-form";
 import { BudgetCapField } from "@/components/budgets/BudgetDialog/BudgetCapField";
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
 import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeningNote";
+import { BudgetRepeatFields } from "@/components/budgets/BudgetDialog/BudgetRepeatFields";
+import { BudgetStartFields } from "@/components/budgets/BudgetDialog/BudgetStartFields";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
@@ -21,19 +30,15 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
+import { budgetRepeatOf } from "@/lib/budgets/budget-repeat";
+import { todayCalendarDay } from "@/lib/dates";
 import type { BudgetInput } from "@/services/budgets";
 
 export interface BudgetDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /**
-   * The budget being edited; leave it out to create one. A stored budget
-   * may lack a monthly amount (the converter's defensive default); the form
-   * requires one before it saves.
-   */
-  budget?: Omit<BudgetInput, "monthlyAmount"> &
-    Partial<Pick<BudgetInput, "monthlyAmount">>;
+  /** The budget being edited; leave it out to create one. */
+  budget?: EditedBudget;
   onSubmit: (data: BudgetInput) => Promise<void>;
   /**
    * The budget's ledger, so the form warns, naming it, as a cap above its
@@ -49,7 +54,7 @@ export interface BudgetDialogProps {
   freeMoney?: number;
 }
 
-/** Creates a budget, or edits one's name, monthly amount and cap (#759). */
+/** Creates a budget, or edits one's name, amount, how often it repeats and cap (#759, #1307). */
 export function BudgetDialog({
   open,
   onOpenChange,
@@ -59,31 +64,30 @@ export function BudgetDialog({
   freeMoney,
 }: BudgetDialogProps) {
   const isEdit = budget !== undefined;
-  const [name, setName] = useState(budget?.name ?? "");
-  // Blank for no cap (#1082).
-  const [amount, setAmount] = useState(capText(budget));
-  const [monthly, setMonthly] = useState(
-    budget?.monthlyAmount === undefined ? "" : String(budget.monthlyAmount),
-  );
-  const [nameError, setNameError] = useState<string | undefined>(undefined);
-  const [amountError, setAmountError] = useState<string | undefined>(undefined);
-  const [monthlyError, setMonthlyError] = useState<string | undefined>(
-    undefined,
-  );
+  // The day the dialog opened: its default start and its notes go by it.
+  const [today, setToday] = useState(todayCalendarDay);
+  const [form, setForm] = useState(() => budgetFormOf(budget, today));
+  const [errors, setErrors] = useState<BudgetFormErrors>({});
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const baseId = useId();
 
   const reset = () => {
-    setName(budget?.name ?? "");
-    setAmount(capText(budget));
-    setMonthly(
-      budget?.monthlyAmount === undefined ? "" : String(budget.monthlyAmount),
-    );
-    setNameError(undefined);
-    setAmountError(undefined);
-    setMonthlyError(undefined);
+    const day = todayCalendarDay();
+    setToday(day);
+    setForm(budgetFormOf(budget, day));
+    setErrors({});
     setSubmitError(undefined);
+  };
+
+  /** Changes fields, clearing the errors they had. */
+  const change = (changed: Partial<BudgetForm>) => {
+    setForm((current) => ({ ...current, ...changed }));
+    setErrors((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([field]) => !(field in changed)),
+      ),
+    );
   };
 
   // Each opening starts from the budget as it is now, so a change made
@@ -102,47 +106,18 @@ export function BudgetDialog({
 
   // What it will start with shows once the amounts are valid; a blank cap
   // is no cap (#1082).
-  const enteredCap = capFromText(amount);
-  const enteredMonthly = parseFloat(monthly);
-  const startingBudget =
-    !isEdit &&
-    freeMoney !== undefined &&
-    (enteredCap === undefined || enteredCap > 0) &&
-    enteredMonthly > 0
-      ? { monthlyAmount: enteredMonthly }
-      : undefined;
+  const startingAmount =
+    !isEdit && isCapValid(form) ? formAmount(form, today) : undefined;
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
-    const trimmed = name.trim();
-    const nameMissing = trimmed === "";
-    const amountBad =
-      enteredCap !== undefined && (isNaN(enteredCap) || enteredCap <= 0);
-    const parsedMonthly = parseFloat(monthly);
-    const monthlyMissing = monthly.trim() === "";
-    const monthlyBad = isNaN(parsedMonthly) || parsedMonthly <= 0;
-    setNameError(
-      nameMissing
-        ? FORM_ERRORS_COPY.requiredField({ field: COPY.nameLabel })
-        : undefined,
-    );
-    setAmountError(amountBad ? COPY.amountInvalid : undefined);
-    setMonthlyError(
-      monthlyMissing
-        ? FORM_ERRORS_COPY.requiredField({ field: COPY.monthlyField })
-        : monthlyBad
-          ? COPY.amountInvalid
-          : undefined,
-    );
-    if (nameMissing || amountBad || monthlyBad) return;
+    setErrors(budgetFormErrors(form, today));
+    const input = budgetInputOf(form, today);
+    if (input === undefined) return;
     setSubmitError(undefined);
     setIsSubmitting(true);
     try {
-      await onSubmit({
-        monthlyAmount: parsedMonthly,
-        name: trimmed,
-        ...(enteredCap !== undefined ? { targetAmount: enteredCap } : {}),
-      });
+      await onSubmit(input);
       if (!isEdit) reset();
       onOpenChange(false);
     } catch {
@@ -158,7 +133,11 @@ export function BudgetDialog({
         <DialogHeader>
           <DialogTitle>{isEdit ? COPY.editTitle : COPY.newTitle}</DialogTitle>
           {!isEdit && (
-            <DialogDescription>{COPY.newDescription}</DialogDescription>
+            <DialogDescription>
+              {form.repeat === "month"
+                ? COPY.newDescription
+                : COPY.newDescriptionFaster}
+            </DialogDescription>
           )}
         </DialogHeader>
         <form
@@ -172,41 +151,67 @@ export function BudgetDialog({
           <GoalFormField
             id={`${baseId}-name`}
             label={COPY.nameLabel}
-            error={nameError}
-            value={name}
+            error={errors.name}
+            value={form.name}
             placeholder={COPY.namePlaceholder}
-            onValueChange={(value) => {
-              setName(value);
-              setNameError(undefined);
+            onValueChange={(name) => {
+              change({ name });
             }}
           />
-          <GoalFormField
-            id={`${baseId}-monthly`}
-            label={COPY.monthlyLabel}
-            error={monthlyError}
-            currency
-            value={monthly}
-            onValueChange={(value) => {
-              setMonthly(value);
-              setMonthlyError(undefined);
+          <BudgetRepeatFields
+            idPrefix={baseId}
+            form={form}
+            isChanged={
+              isEdit && form.repeat !== (budgetRepeatOf(budget.cadence) ?? "")
+            }
+            amountError={errors.amount}
+            onRepeatChange={(repeat) => {
+              // The start goes back too, so one refused for another choice
+              // doesn't stay, or hold Advanced open with nothing wrong in it.
+              const { firstDay, secondDay, startOn, weekday } = budgetFormOf(
+                budget,
+                today,
+              );
+              change({
+                amount: amountForRepeat(budget, repeat),
+                firstDay,
+                repeat,
+                secondDay,
+                startOn,
+                weekday,
+              });
+            }}
+            onAmountChange={(amount) => {
+              change({ amount });
             }}
           />
           <BudgetCapField
-            id={`${baseId}-amount`}
-            error={amountError}
+            id={`${baseId}-cap`}
+            error={errors.cap}
             ledger={ledger}
-            value={amount}
-            onValueChange={(value) => {
-              setAmount(value);
-              setAmountError(undefined);
+            value={form.cap}
+            onValueChange={(cap) => {
+              change({ cap });
             }}
           />
+          {form.repeat !== "month" && (
+            <BudgetStartFields
+              // A new choice starts closed on its own default.
+              key={form.repeat}
+              idPrefix={baseId}
+              form={form}
+              errors={errors}
+              today={today}
+              onChange={change}
+            />
+          )}
           {/* Holds its space once shown, so the buttons below stay put as
               the note comes and goes (#1217). */}
           <NoteSlot>
-            {startingBudget !== undefined && freeMoney !== undefined && (
+            {startingAmount !== undefined && freeMoney !== undefined && (
               <BudgetOpeningNote
-                budget={startingBudget}
+                amount={startingAmount}
+                today={today}
                 freeMoney={freeMoney}
               />
             )}

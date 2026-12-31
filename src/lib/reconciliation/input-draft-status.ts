@@ -11,20 +11,16 @@ import type {
 } from "@/lib/reconciliation/input-fields";
 
 /**
- * What the month's status announces: a save under way, else that its edits
- * are saved. A failure is left to its toast (`saveFailures`), so it is not
- * announced twice.
+ * What the month's status announces: a save under way, else that edits were
+ * saved, for as long as their marks show it. If it lasted longer, a Bill
+ * amount that couldn't be saved would seem to be (#1338). A failure is left to
+ * its toast (`saveFailures`), so it is not announced twice.
  */
 export function saveStatus(
   snapshot: InputDraftSnapshot,
   month: string,
 ): SaveStatus {
-  const drafts = Object.values(snapshot.drafts[month] ?? {});
-  if (drafts.some((d) => d.status === "pending" || d.status === "saving")) {
-    return "saving";
-  }
-  if (drafts.some((d) => d.status === "failed")) return "idle";
-  return snapshot.savedMonths.has(month) ? "saved" : "idle";
+  return announcedStatus(Object.values(fieldSaves(snapshot, month)));
 }
 
 /**
@@ -36,11 +32,16 @@ export function saveStatusWithBills(
   status: SaveStatus,
   billSaves: readonly FieldSave[],
 ): SaveStatus {
+  if (status === "saving" || billSaves.length === 0) return status;
+  return announcedStatus(billSaves);
+}
+
+function announcedStatus(saves: readonly FieldSave[]): SaveStatus {
   const has = (...states: FieldSave["state"][]) =>
-    billSaves.some(({ state }) => states.includes(state));
-  if (status === "saving" || has("pending", "saving")) return "saving";
+    saves.some(({ state }) => states.includes(state));
+  if (has("pending", "saving")) return "saving";
   if (has("failed")) return "idle";
-  return has("saved") ? "saved" : status;
+  return has("saved") ? "saved" : "idle";
 }
 
 /**

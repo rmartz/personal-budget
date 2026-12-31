@@ -84,6 +84,20 @@ describe("buildClosedMonth", () => {
     ]);
   });
 
+  it.each([
+    ["paid", { isPaid: true }, { paid: true }],
+    [
+      "paid but still held (#1384)",
+      { isPaid: true, outdatedAccountId: "a1" },
+      { held: true, paid: true },
+    ],
+  ])("keeps that a payment was %s", (_name, state, kept) => {
+    const source = makeSource({
+      bills: { nearby: [], payments: [{ ...rent, ...state }] },
+    });
+    expect(buildClosedMonth(source, CLOSED_AT).expenses).toMatchObject([kept]);
+  });
+
   it("keeps each account's balance with its name", () => {
     const closed = buildClosedMonth(
       makeSource({

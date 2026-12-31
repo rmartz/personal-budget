@@ -64,6 +64,7 @@ const savedFields = {
   amount: 500,
   description: "Bonus",
   notes: "",
+  shownAmount: 500,
 };
 
 describe("EditTransactionDialog — one-off", () => {

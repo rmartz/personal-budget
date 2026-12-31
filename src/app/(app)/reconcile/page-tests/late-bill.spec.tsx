@@ -9,6 +9,7 @@ import {
 } from "@/app/(app)/reconcile/page-tests/fixtures";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView";
+import { RECONCILE_RESULTS_VIEW_COPY as RESULTS_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
 import { todayCalendarDay } from "@/lib/dates";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -116,6 +117,14 @@ function save(patch: ReconciliationPatch) {
   }
 }
 
+const rent = makeBillPayment({
+  amount: 1800,
+  billId: "rent",
+  date: "2026-12-01",
+  id: "rent",
+  name: "Rent",
+});
+
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(2026, 11, 3, 12), toFake: ["Date"] });
   // Entered on the 3rd, before Rent, due on the 1st, had cleared.
@@ -128,15 +137,7 @@ beforeEach(() => {
     return Promise.resolve(new Date());
   });
   vi.mocked(getLedgerMonthFigures).mockResolvedValue({
-    billPayments: [
-      makeBillPayment({
-        amount: 1800,
-        billId: "rent",
-        date: "2026-12-01",
-        id: "rent",
-        name: "Rent",
-      }),
-    ],
+    billPayments: [rent],
     ledgers: [],
     nearbyBillPayments: [],
     scheduledCash: {},
@@ -175,6 +176,17 @@ async function enterBalance(value: string) {
   });
 }
 
+async function confirmBalance() {
+  await paidCheckbox();
+  fireEvent.click(
+    screen.getByRole("button", {
+      name: RECONCILE_BALANCE_INPUTS_COPY.stillCorrectAriaLabel({
+        name: "Checking",
+      }),
+    }),
+  );
+}
+
 /** Opens the page afresh on `day` of December, from what is stored. */
 function openOn(day: number) {
   cleanup();
@@ -209,14 +221,7 @@ describe("Rent that clears after the balance was entered (#1352)", () => {
     openOn(3);
     await togglePaid();
     openOn(6);
-    await paidCheckbox();
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: RECONCILE_BALANCE_INPUTS_COPY.stillCorrectAriaLabel({
-          name: "Checking",
-        }),
-      }),
-    );
+    await confirmBalance();
     await waitFor(async () => {
       expect(await isPaid()).toBe(true);
     });
@@ -224,5 +229,90 @@ describe("Rent that clears after the balance was entered (#1352)", () => {
     expect(await isPaid()).toBe(false);
     openOn(7);
     expect(await isPaid()).toBe(false);
+  });
+});
+
+describe("Rent marked Paid after the balance was entered (#1384)", () => {
+  beforeEach(() => {
+    db.record = {
+      accountBalances: { a1: 5000 },
+      accountBalancesEnteredOn: { a1: "2026-12-01" },
+    };
+    // The Ledger held $5,000, and its figures already count Rent as paid.
+    vi.mocked(getLedgerMonthFigures).mockResolvedValue({
+      billPayments: [rent],
+      ledgers: [
+        {
+          cashBalance: 3200,
+          cashCap: undefined,
+          investmentBalance: 0,
+          ledgerId: "home",
+          ledgerName: "Home",
+          monthlyInvestmentTarget: 0,
+        },
+      ],
+      nearbyBillPayments: [],
+      scheduledCash: {},
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
+    });
+  });
+
+  const outdated = () =>
+    screen.queryByText(
+      RECONCILE_BALANCE_INPUTS_COPY.outdatedHint({ amount: "$1,800.00" }),
+    );
+  const unallocated = () =>
+    screen
+      .getByText(RESULTS_COPY.unallocatedCash)
+      .closest("div")
+      ?.parentElement?.textContent.match(/\$[\d,.]+$/)?.[0];
+
+  it("keeps $0 unallocated before and after the new balance", async () => {
+    openOn(10);
+    await togglePaid();
+    expect(await isPaid()).toBe(true);
+    expect([unallocated(), outdated() !== null]).toEqual(["$0.00", true]);
+    openOn(12);
+    expect(await isPaid()).toBe(true);
+    expect([unallocated(), outdated() !== null]).toEqual(["$0.00", true]);
+    await enterBalance("3200");
+    expect([unallocated(), outdated()]).toEqual(["$0.00", null]);
+  });
+
+  it("frees the cash on Still correct today", async () => {
+    openOn(10);
+    await togglePaid();
+    await confirmBalance();
+    await waitFor(() => {
+      expect([unallocated(), outdated()]).toEqual(["$1,800.00", null]);
+    });
+  });
+
+  it("needs no extra step for a balance entered that day", async () => {
+    openOn(1);
+    await togglePaid();
+    expect([unallocated(), outdated()]).toEqual(["$1,800.00", null]);
+  });
+
+  it("is as it was once unchecked before the balance is updated", async () => {
+    openOn(10);
+    await togglePaid();
+    await togglePaid();
+    expect(await isPaid()).toBe(false);
+    expect([unallocated(), outdated()]).toEqual(["$0.00", null]);
+  });
+
+  it("is held when a payment its date counts as paid is unchecked and checked again", async () => {
+    db.record = {
+      accountBalances: { a1: 5000 },
+      accountBalancesEnteredOn: { a1: "2026-12-03" },
+    };
+    openOn(10);
+    expect(await isPaid()).toBe(true);
+    await togglePaid();
+    await togglePaid();
+    expect(await isPaid()).toBe(true);
+    expect([unallocated(), outdated() !== null]).toEqual(["$0.00", true]);
   });
 });
