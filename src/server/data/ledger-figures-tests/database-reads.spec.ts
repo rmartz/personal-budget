@@ -6,7 +6,7 @@ vi.mock("@/lib/firebase/admin", () => ({
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
-import { listLedgerMonthFigures } from "@/server/data/ledger-figures";
+import { getMonthLedgerFigures } from "@/server/data/ledger-figures";
 
 const STORED: Record<string, unknown> = {
   "users/uid-1/budgetLedgers": {
@@ -31,11 +31,11 @@ async function readTransactionsWithTwoLedgers(): Promise<string[]> {
   vi.mocked(getAdminDatabase).mockReturnValue({
     ref: (path: string) => makeRef(path),
   } as never);
-  await listLedgerMonthFigures("uid-1", monthBounds("2026-12")!, "2026-12-22");
+  await getMonthLedgerFigures("uid-1", monthBounds("2026-12")!, "2026-12-22");
   return paths;
 }
 
-describe("listLedgerMonthFigures — database reads", () => {
+describe("getMonthLedgerFigures — database reads", () => {
   it("reads the transactions subtree exactly once", async () => {
     const paths = await readTransactionsWithTwoLedgers();
     expect(

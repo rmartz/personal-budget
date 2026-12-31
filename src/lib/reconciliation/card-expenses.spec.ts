@@ -66,10 +66,7 @@ describe("cardExpenses", () => {
       rewards: { statementBalance: 500 },
     });
     expect(
-      expenses.map(({ inReserve, typicalAmount }) => [
-        inReserve,
-        typicalAmount,
-      ]),
+      expenses.map(({ inReserve, amount }) => [inReserve, amount]),
     ).toEqual([
       [undefined, 500],
       [true, 0],
@@ -81,10 +78,7 @@ describe("cardExpenses", () => {
       rewards: { statementBalance: 500, totalBalance: 700 },
     });
     expect(
-      expenses.map(({ inReserve, typicalAmount }) => [
-        inReserve,
-        typicalAmount,
-      ]),
+      expenses.map(({ inReserve, amount }) => [inReserve, amount]),
     ).toEqual([
       [undefined, 500],
       [true, 200],

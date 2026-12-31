@@ -35,10 +35,11 @@ const food: FundedBudget = {
   priority: 2,
 };
 
-function renderList() {
+function renderList(lists: "bills" | "budgets-goals") {
   renderWideLayout(
     <SavingsGoalListView
       goals={[]}
+      lists={lists}
       budgets={{
         bills: {
           accounts: [],
@@ -57,6 +58,7 @@ function renderList() {
                   estimated: false,
                 },
                 overdraws: false,
+                paidThisMonthAmount: 0,
                 projectedFromAmount: 100,
               },
             ],
@@ -76,22 +78,32 @@ function renderList() {
   );
 }
 
-function rowOf(name: string): HTMLElement | null {
-  return screen.getByText(name).closest("tr");
+function rowOf(name: string) {
+  return screen.queryByText(name)?.closest("tr") ?? undefined;
 }
 
-describe("SavingsGoalListView — Bills among the budgets (#1291)", () => {
+describe("SavingsGoalListView — Bills apart from the budgets (#1346)", () => {
   it("shows a Bill as a Bill's row", () => {
-    renderList();
+    renderList("bills");
     expect(rowOf("Phone")?.textContent).toContain(
       BILL_LIST_ITEM_COPY.screenReaderPrefix,
     );
   });
 
+  it("lists no other budget with the Bills", () => {
+    renderList("bills");
+    expect(rowOf("Eating Out")).toBeUndefined();
+  });
+
   it("shows a budget with no Bill facts as a budget's row", () => {
-    renderList();
+    renderList("budgets-goals");
     expect(rowOf("Eating Out")?.textContent).not.toContain(
       BILL_LIST_ITEM_COPY.screenReaderPrefix,
     );
+  });
+
+  it("lists no Bill with the budgets", () => {
+    renderList("budgets-goals");
+    expect(rowOf("Phone")).toBeUndefined();
   });
 });

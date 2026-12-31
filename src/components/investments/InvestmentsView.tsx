@@ -56,6 +56,8 @@ export interface InvestmentsViewProps {
   postureError?: string;
   /** The figures shown are the last good ones and may be out of date. */
   refreshFailed?: boolean;
+  /** Ledger deposits the figures don't count yet (#1359). */
+  scheduledDeposits?: number;
   summary: InvestmentsSummary;
   /** The trades recorded this month, in the order to list them. */
   tradesThisMonth: InvestmentTrade[];
@@ -80,6 +82,7 @@ export function InvestmentsView({
   posture,
   postureError,
   refreshFailed = false,
+  scheduledDeposits = 0,
   summary,
   tradesThisMonth,
 }: InvestmentsViewProps) {
@@ -168,7 +171,15 @@ export function InvestmentsView({
         </Card>
       )}
 
-      {!loadFailed && !hasLedgers && (
+      {!loadFailed && scheduledDeposits > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {INVESTMENTS_VIEW_COPY.scheduledDeposits({
+            amount: formatCurrency(scheduledDeposits),
+          })}
+        </p>
+      )}
+
+      {!loadFailed && !hasLedgers && scheduledDeposits === 0 && (
         <Card>
           <CardContent className="pt-6 text-sm">
             <Link href="/ledgers" className="text-primary hover:underline">

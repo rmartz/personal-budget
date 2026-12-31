@@ -1,6 +1,7 @@
 "use client";
 
 import { InfoTooltip } from "@/components/info-tooltip";
+import { ReconcileClosedBills } from "@/components/reconcile/ReconcileClosedBills";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import type {
   ClosedMonth,
@@ -37,14 +38,18 @@ const HEADING = "mb-3 text-sm font-semibold";
 
 /**
  * A closed month's inputs, as text: each row with the name and value it had
- * when the month closed. A bill never entered shows the expected amount the
- * month counted, marked "est.", as does a card total left blank, which counted
- * as the statement balance. A holding never entered shows the estimate the
- * month counted, marked "est." too.
+ * when the month closed. A Bill's payments keep their dates. A Bill never
+ * entered shows the expected amount the month counted, marked "est.", as does
+ * a card total left blank, which counted as the statement balance. A holding
+ * never entered shows the estimate the month counted, marked "est." too.
  */
 export function ReconcileClosedInputsView({
   closed,
 }: ReconcileClosedInputsViewProps) {
+  // Since #1291 each row is one payment of a Bill, with its date.
+  const billsHeading = closed.expenses.some(({ dueOn }) => dueOn !== undefined)
+    ? COPY.billsHeading
+    : COPY.expensesHeading;
   return (
     <div className="space-y-6">
       {closed.accounts.length > 0 && (
@@ -61,25 +66,7 @@ export function ReconcileClosedInputsView({
         </section>
       )}
       {closed.expenses.length > 0 && (
-        <section>
-          <h3 className={HEADING}>{COPY.expensesHeading}</h3>
-          <ul aria-label={COPY.expensesHeading} className="space-y-2">
-            {closed.expenses.map((expense) => (
-              <li key={expense.id} className={ROW}>
-                <span className={NAME}>{expense.name}</span>
-                {expense.estimated && (
-                  <InfoTooltip
-                    className="text-xs text-muted-foreground"
-                    label={COPY.estimatedHint}
-                  >
-                    {COPY.estimatedMarker}
-                  </InfoTooltip>
-                )}
-                <span>{formatCurrency(expense.amount)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ReconcileClosedBills heading={billsHeading} rows={closed.expenses} />
       )}
       {closed.cards.length > 0 && (
         <section>

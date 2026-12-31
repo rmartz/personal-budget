@@ -1,14 +1,9 @@
 import { parseAccounts } from "@/lib/accounts/account-order";
 import { getAdminDatabase } from "@/lib/firebase/admin";
-import { parseCollection } from "@/lib/firebase/schema/parse-collection";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import {
-  firebaseToReconciliationExpense,
-  type ReconciliationExpense,
-} from "@/lib/firebase/schema/reconciliation-expenses";
 
 /**
- * Server-side reconciliation account and expense reads over the Firebase Admin
+ * Server-side reconciliation account reads over the Firebase Admin
  * SDK — the shared layer HTTP endpoints and, later, MCP tools call. Scoped to a `uid`
  * derived once from a verified identity, so a caller only ever reaches its own
  * subtree.
@@ -26,15 +21,4 @@ export async function listReconciliationAccounts(
   uid: string,
 ): Promise<ReconciliationAccount[]> {
   return parseAccounts(await readStored(uid, "reconciliationAccounts"));
-}
-
-export async function listReconciliationExpenses(
-  uid: string,
-): Promise<ReconciliationExpense[]> {
-  const path = "reconciliationExpenses";
-  return parseCollection(
-    path,
-    await readStored(uid, path),
-    firebaseToReconciliationExpense,
-  );
 }

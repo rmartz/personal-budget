@@ -1,0 +1,98 @@
+import { isPaymentOf } from "@/lib/bills/bill-row";
+import {
+  type CalendarDay,
+  firstCalendarDayOfMonth,
+  lastCalendarDayOfIsoMonth,
+} from "@/lib/dates";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
+import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+
+/**
+ * A Bill's payment as Reconcile reads it (#1291): a Ledger Expense that
+ * `writeDueBills` wrote, with what its Bill says today about how it is paid.
+ * One charged to a card is never among them: before the charge its money is
+ * Ledger cash, and after it the card's entered balances cover it.
+ */
+export interface LedgerBillPayment {
+  amount: number;
+  billId: string;
+  /** The day it posts, which the user can change. */
+  date: CalendarDay;
+  /** Its amount is the Bill's estimate: a varying Bill's, not yet edited. */
+  estimated: boolean;
+  /** The payment's transaction id. */
+  id: string;
+  /** The Bill is the same every time, so /reconcile shows no input for it. */
+  isFixed: boolean;
+  ledgerId: string;
+  ledgerName: string;
+  /** The Bill was deleted, so it has no page left to edit it on. */
+  isBillDeleted: boolean;
+  /** The Bill's name. */
+  name: string;
+  /** The Everyday account the Bill names, if any. */
+  payingAccountId?: string;
+}
+
+export interface LedgerBillPaymentsInput {
+  cards: readonly Pick<CreditCard, "id">[];
+  /** Every Ledger's records, deleted Bills included. */
+  goals: readonly BudgetLedgerSavingsGoal[];
+  ledgers: readonly { id: string; name: string }[];
+  /** `YYYY-MM` */
+  month: string;
+  transactions: readonly BudgetLedgerTransaction[];
+}
+
+/**
+ * The Bill payments of `month`, its 1st through its last day, which Everyday
+ * holds until they count as paid (`countedBills`). A deleted Bill's payments
+ * that posted stay, since the account paid them. A Bill charged to a card that
+ * no longer exists counts as charged to none.
+ */
+export function ledgerBillPayments({
+  cards,
+  goals,
+  ledgers,
+  month,
+  transactions,
+}: LedgerBillPaymentsInput): LedgerBillPayment[] {
+  const from = firstCalendarDayOfMonth(month);
+  const to = lastCalendarDayOfIsoMonth(month);
+  return transactions.flatMap((tx): LedgerBillPayment[] => {
+    const billId = tx.goalId;
+    const ledger = ledgers.find(({ id }) => id === tx.ledgerId);
+    if (
+      billId === undefined ||
+      ledger === undefined ||
+      !isPaymentOf(tx, billId) ||
+      tx.date < from ||
+      tx.date > to
+    ) {
+      return [];
+    }
+    const record = goals.find(
+      ({ id, ledgerId }) => id === billId && ledgerId === tx.ledgerId,
+    );
+    const bill = record?.bill;
+    if (cards.some(({ id }) => id === bill?.cardId)) return [];
+    return [
+      {
+        amount: tx.amount,
+        billId,
+        date: tx.date,
+        estimated: tx.estimated === true,
+        id: tx.id,
+        isBillDeleted: record?.deletedAt !== undefined,
+        isFixed: bill?.isFixed === true,
+        ledgerId: ledger.id,
+        ledgerName: ledger.name,
+        name: record?.name ?? tx.description,
+        ...(bill?.payingAccountId !== undefined
+          ? { payingAccountId: bill.payingAccountId }
+          : {}),
+      },
+    ];
+  });
+}

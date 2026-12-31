@@ -1,10 +1,23 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LEDGER_GOALS_SUMMARY_COPY } from "@/components/ledger-detail/copy";
+import type { LedgerTab } from "@/components/ledger-detail/ledger-tab";
 import { LedgerGoalsSummary } from "@/components/ledger-detail/LedgerGoalsSummary";
-import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals";
+import { MONTHLY_TARGET_LINE_COPY } from "@/components/ledger-detail/MonthlyTargetLine/MonthlyTargetLine.copy";
+import {
+  SAVINGS_GOAL_LIST_COPY,
+  type SavingsGoalListBills,
+} from "@/components/savings-goals";
 import { buttonVariants } from "@/components/ui/button";
+import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
+import type { MonthlyTargets } from "@/lib/budgets/monthly-targets";
 import type {
   FundedBudget,
   FundedGoal,
@@ -42,29 +55,58 @@ function renderSummary(
   openGoals: FundedGoal[],
   state: {
     budgets?: FundedBudget[];
+    monthlyTargets?: MonthlyTargets;
+    facts?: SavingsGoalListBills["facts"];
     hideList?: boolean;
     isLoading?: boolean;
     onAddBill?: () => void;
     onAddBudget?: () => void;
+    onTabChange?: (tab: LedgerTab) => void;
+    tab?: LedgerTab;
   } = {},
 ) {
-  const { budgets, onAddBudget = vi.fn(), ...rest } = state;
-  render(
+  const {
+    budgets,
+    monthlyTargets,
+    facts = new Map(),
+    onAddBudget = vi.fn(),
+    ...rest
+  } = state;
+  const element = (goals: FundedGoal[]) => (
     <LedgerGoalsSummary
       {...rest}
-      openGoals={openGoals}
+      openGoals={goals}
       budgets={
         budgets === undefined
           ? undefined
-          : { items: budgets, spent: {}, spentThisMonth: {}, onEdit: vi.fn() }
+          : {
+              bills: {
+                accounts: [],
+                cards: [],
+                facts,
+                hintMonth: "2027-01",
+                onEdit: vi.fn(),
+              },
+              monthlyTargets,
+              items: budgets,
+              spent: {},
+              spentThisMonth: {},
+              onEdit: vi.fn(),
+            }
       }
       onAddBudget={onAddBudget}
       onAddGoal={vi.fn()}
       onDeleteGoal={vi.fn()}
       onEditGoal={vi.fn().mockResolvedValue(undefined)}
       onReorderGoal={vi.fn().mockResolvedValue(undefined)}
-    />,
+    />
   );
+  const { rerender } = render(element(openGoals));
+  return {
+    showGoals: (goals: FundedGoal[]) => {
+      rerender(element(goals));
+    },
+  };
 }
 
 function shownGoalNames() {
@@ -73,6 +115,39 @@ function shownGoalNames() {
     .slice(1)
     .map((row) => row.querySelector("td:nth-child(3) a")?.textContent);
 }
+
+describe("LedgerGoalsSummary — monthly targets (#1354)", () => {
+  const target = (amount: number) => ({
+    nextMonth: { amount, month: "2027-02" },
+    thisMonth: { amount, month: "2027-01" },
+  });
+  const { bill } = makeBillEntry();
+
+  it.each([
+    ["bills", "$700.00", "$300.00"],
+    ["budgets-goals", "$300.00", "$700.00"],
+  ] as const)("shows the %s tab its own total only", (tab, shown, hidden) => {
+    renderSummary([], {
+      budgets: [bill],
+      monthlyTargets: { bills: target(700), budgets: target(300) },
+      tab,
+    });
+    const panel = screen.getByRole("tabpanel");
+    expect(panel.textContent).toContain(shown);
+    expect(panel.textContent).not.toContain(hidden);
+  });
+
+  it("leaves the line out of a tab with nothing to total", () => {
+    renderSummary([], {
+      budgets: [bill],
+      monthlyTargets: { bills: target(700), budgets: undefined },
+      tab: "budgets-goals",
+    });
+    const { textContent } = screen.getByRole("tabpanel");
+    expect(textContent).not.toContain("$700.00");
+    expect(textContent).not.toContain(MONTHLY_TARGET_LINE_COPY.budgets.label);
+  });
+});
 
 describe("LedgerGoalsSummary — Add bill (#1291)", () => {
   it("offers Add bill when it is given", () => {
@@ -91,6 +166,108 @@ describe("LedgerGoalsSummary — Add bill (#1291)", () => {
         name: LEDGER_GOALS_SUMMARY_COPY.addBillButton,
       }),
     ).toBeNull();
+  });
+});
+
+const food: FundedBudget = {
+  ...makeSavingsGoal({ id: "food", name: "Food", priority: 1 }),
+  refills: true,
+};
+const rent: FundedBudget = {
+  ...food,
+  bill: { nextDueOn: "2027-01-15" },
+  id: "rent",
+  name: "Rent",
+  priority: 2,
+};
+const tab = (name: string | ((name: string) => boolean)) =>
+  screen.getByRole("tab", { name });
+const budgetsGoalsTab = (count: number) =>
+  tab(LEDGER_GOALS_SUMMARY_COPY.budgetsGoalsTab({ count }));
+const billsTab = (count: number) =>
+  tab(LEDGER_GOALS_SUMMARY_COPY.billsTab({ count }));
+const isSelected = (element: HTMLElement) =>
+  element.getAttribute("aria-selected");
+
+describe("LedgerGoalsSummary — tabs (#1346)", () => {
+  it("counts what is on each tab", () => {
+    renderSummary(makeGoals(2), { budgets: [food, rent] });
+    expect(budgetsGoalsTab(3)).toBeDefined();
+    expect(billsTab(1)).toBeDefined();
+  });
+
+  it("opens on Budgets & Goals, without the Bills", () => {
+    renderSummary([], { budgets: [food, rent] });
+    expect(screen.queryByText("Food")).not.toBeNull();
+    expect(screen.queryByText("Rent")).toBeNull();
+  });
+
+  it("shows the Bills on their tab, alone", async () => {
+    renderSummary([], { budgets: [food, rent] });
+    fireEvent.click(billsTab(1));
+    expect(screen.queryByText("Rent")).not.toBeNull();
+    // The panel left behind goes a frame later.
+    await waitFor(() => {
+      expect(screen.queryByText("Food")).toBeNull();
+    });
+  });
+
+  it("opens on Bills when they are all the Ledger has", () => {
+    renderSummary([], { budgets: [rent] });
+    expect(isSelected(billsTab(1))).toBe("true");
+  });
+
+  it("still opens the tab the URL names", () => {
+    renderSummary([], {
+      budgets: [rent],
+      onTabChange: vi.fn(),
+      tab: "budgets-goals",
+    });
+    expect(isSelected(budgetsGoalsTab(0))).toBe("true");
+  });
+
+  it("stays on its tab when its last goal goes", () => {
+    const { showGoals } = renderSummary(makeGoals(1), { budgets: [rent] });
+    showGoals([]);
+    expect(isSelected(budgetsGoalsTab(0))).toBe("true");
+  });
+
+  it("names the picked tab to the page", () => {
+    const onTabChange = vi.fn();
+    renderSummary([], { budgets: [food, rent], onTabChange });
+    fireEvent.click(billsTab(1));
+    expect(onTabChange).toHaveBeenCalledExactlyOnceWith("bills");
+  });
+
+  it("keeps the goals to three beside Bills alone", () => {
+    renderSummary(makeGoals(4), { budgets: [rent] });
+    expect(shownGoalNames()).toHaveLength(3);
+  });
+
+  it("says when there are no Bills yet", () => {
+    renderSummary(makeGoals(1));
+    fireEvent.click(billsTab(0));
+    expect(
+      screen.getByText(SAVINGS_GOAL_LIST_COPY.emptyBillsMessage),
+    ).toBeDefined();
+  });
+
+  it.each([
+    [true, "warns on the Bills tab of a payment that overdraws the Ledger"],
+    [false, "marks nothing while the Ledger covers its Bills"],
+  ])("overdraws %s: %s", (overdraws) => {
+    renderSummary([], {
+      budgets: [food, rent],
+      facts: new Map([["rent", makeBillEntry({ facts: { overdraws } }).facts]]),
+    });
+    const billsTabNamed = tab((name) =>
+      name.startsWith(LEDGER_GOALS_SUMMARY_COPY.billsTab({ count: 1 })),
+    );
+    expect(
+      billsTabNamed.textContent.includes(
+        LEDGER_GOALS_SUMMARY_COPY.billsTabWarning({ count: 1 }),
+      ),
+    ).toBe(overdraws);
   });
 });
 

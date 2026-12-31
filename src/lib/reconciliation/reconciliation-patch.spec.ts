@@ -49,10 +49,12 @@ describe("reconciliationPatchSchema", () => {
     ).toBe(true);
   });
 
-  it("refuses a negative bill amount", () => {
+  it("refuses the monthly Bill amounts a tab from before #1291 sends", () => {
     expect(
-      reconciliationPatchSchema.safeParse({ expenseAmounts: { rent: -5 } })
-        .success,
+      reconciliationPatchSchema.safeParse({
+        accountBalances: { a1: 5 },
+        expenseAmounts: { rent: 5 },
+      }).success,
     ).toBe(false);
   });
 
@@ -67,8 +69,11 @@ describe("reconciliationPatchSchema", () => {
 describe("patchPaths", () => {
   it("names each amount by its path", () => {
     expect(
-      patchPaths({ accountBalances: { a1: 1500 }, expenseAmounts: { e1: 90 } }),
-    ).toEqual({ "accountBalances/a1": 1500, "expenseAmounts/e1": 90 });
+      patchPaths({
+        accountBalances: { a1: 1500 },
+        holdingBalances: { h1: 90 },
+      }),
+    ).toEqual({ "accountBalances/a1": 1500, "holdingBalances/h1": 90 });
   });
 
   it("names each card balance by its own path", () => {
@@ -103,5 +108,25 @@ describe("cardBalancesPatch", () => {
     expect(cardBalancesPatch("c1", { statementBalance: null })).toEqual({
       cardBalances: { c1: { statementBalance: null } },
     });
+  });
+});
+
+describe("paidBillPayments (#1352)", () => {
+  it.each([
+    ["marks a payment paid", true, true],
+    [
+      "marks one not paid",
+      { accountId: "checking", enteredOn: "2026-12-06" },
+      true,
+    ],
+    ["refuses not paid without its balance", false, false],
+    ["takes a mark away with null", null, true],
+    ["refuses anything else", 1, false],
+  ])("%s", (_name, mark, valid) => {
+    expect(
+      reconciliationPatchSchema.safeParse({
+        paidBillPayments: { "rent_2026-12-01": mark },
+      }).success,
+    ).toBe(valid);
   });
 });

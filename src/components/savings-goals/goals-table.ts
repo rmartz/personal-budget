@@ -2,15 +2,17 @@ import { HOVER_ROW_ACTIONS_PANEL } from "@/components/row-actions/hover-row-acti
 
 /**
  * The Budgets & Goals table's layout (#1262), as the transaction history's
- * (`ledger-transactions/narrow-table.ts`). The card is a size container, so
- * these follow the card's width, not the viewport's. Below `@3xl` (48rem) the
- * Priority, Progress and Target (or Amount) columns are hidden, and the
- * progress and target show under the name instead, so a phone shows every
- * row's name, funding, progress and target without scrolling sideways. The
- * wide table must fit its card beside the actions' column, or the actions
- * cover a figure (#1302). So never keep a note that holds an amount on one
- * line (`whitespace-nowrap`): it wraps only when the table needs the room. A
- * goal's short progress label and its ETA fit on one line.
+ * (`ledger-transactions/narrow-table.ts`), and the Bills table's (#1346),
+ * whose Next payment and Repeats take the Progress and Target columns. The
+ * card is a size container, so these follow the card's width, not the
+ * viewport's. Below `@3xl` (48rem) the Priority, Progress and Target (or
+ * Amount) columns are hidden, and the progress and target show under the name
+ * instead, so a phone shows every row's name, funding, progress and target
+ * without scrolling sideways. The wide table must fit its card beside the
+ * actions' column, or the actions cover a figure (#1302). So never keep a note
+ * that holds an amount on one line (`whitespace-nowrap`): it wraps only when
+ * the table needs the room. A goal's short progress label and its ETA fit on
+ * one line.
  *
  * Each row renders both layouts and CSS shows one. So the progress and the
  * target are rendered twice: once in their wide cells (`GOALS_WIDE_ONLY_CELL`)

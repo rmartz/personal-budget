@@ -22,7 +22,6 @@ function planWith(
   return calculateAccountPlan({
     accountBalances,
     accounts,
-    expenseAmounts: {},
     expenses: [],
     plannedTargets: tierTargets,
     recommendedInvestment: 0,
@@ -66,7 +65,6 @@ describe("calculateAccountPlan", () => {
         ...accounts,
         { id: "thrift", name: "Thrift Checking", tier: ShortTerm },
       ],
-      expenseAmounts: {},
       expenses: [],
       plannedTargets: { longTerm: 15600, reserve: 0, shortTerm: 2000 },
       recommendedInvestment: 600,
@@ -89,7 +87,6 @@ describe("calculateAccountPlan", () => {
         ...accounts,
         { id: "thrift", name: "Thrift Checking", tier: ShortTerm },
       ],
-      expenseAmounts: {},
       expenses: [],
       plannedTargets: { longTerm: 15850, reserve: 0, shortTerm: 2000 },
       recommendedInvestment: 200,
@@ -111,7 +108,7 @@ describe("calculateAccountPlan — a chosen Primary account (#1212)", () => {
   ];
   const tierTargets = { longTerm: 10000, reserve: 0, shortTerm: 3000 };
 
-  const rent = { id: "rent", name: "Rent", typicalAmount: 1900 };
+  const rent = { id: "rent", name: "Rent", amount: 1900 };
 
   function planOf(
     accountBalances: Record<string, number>,
@@ -123,7 +120,6 @@ describe("calculateAccountPlan — a chosen Primary account (#1212)", () => {
       ...(chosenPrimaryAccountId !== undefined
         ? { chosenPrimaryAccountId }
         : {}),
-      expenseAmounts: {},
       expenses: [rent],
       plannedTargets: tierTargets,
       recommendedInvestment: 0,

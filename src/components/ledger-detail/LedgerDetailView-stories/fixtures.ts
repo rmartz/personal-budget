@@ -81,7 +81,7 @@ export const mockBudget: FundedBudget = {
   closedPeriods: [],
 };
 
-/** A Bill collecting for next month, which its row notes under its bar. */
+/** A Bill collecting for next month, which its row notes under its amount. */
 export const mockBill: FundedBudget = {
   id: "bill-1",
   ledgerId: "ledger-1",

@@ -7,7 +7,8 @@ stored data (in `src/server/data/`, a service or an API route as much as in `src
 is a schema change: read its [Schema Migrations](lib/firebase/AGENTS.md#schema-migrations)
 before making it.** The judgment calls that no rule enforces, which reviews check, are in
 [`docs/review-checklist.md`](../docs/review-checklist.md):
-read it before writing code, not after review flags it.
+read it before writing code, not after review flags it. Before changing Reconcile or its figures,
+read [what it is for](../docs/reconcile.md).
 
 ## TypeScript
 
@@ -74,10 +75,11 @@ read it before writing code, not after review flags it.
   variable assigned once, not through a helper or an array `.join()`, so don't route around it
   that way. Tests, stories and fixtures are exempt.
 - **Format amounts only through `@/lib/formatters`** (`no-restricted-syntax`): `formatCurrency`,
-  `formatSignedCurrency` for a change, or `formatAmountDigits` for the digits beside a separate
-  `$` (never a negative amount, whose sign goes before the `$`). Each writes a negative amount
-  with a true minus sign, which `Intl` does not. Add any new number format there. How figures
-  look on screen is in [the UX guidelines](../docs/ux/guidelines.md#figures-and-states).
+  `formatSignedCurrency` for a change, `formatAmountDigits` for the digits beside a separate `$`
+  (never a negative amount, whose sign goes before the `$`), or `formatWholeCurrency` for an
+  approximate amount, which takes `"cost"` (rounds up) or `"funds"` (rounds down). Each writes a
+  negative amount with a true minus sign, which `Intl` does not. Add any new number format there.
+  How figures look on screen is in [the UX guidelines](../docs/ux/guidelines.md#figures-and-states).
 - **No spurious variables** (`local/no-immediate-return`, auto-fixes where safe): return the
   expression directly.
 - **No IIFEs** (ESLint-enforced): extract a named helper, or compute the value with a plain

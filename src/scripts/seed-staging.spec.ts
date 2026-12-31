@@ -9,7 +9,6 @@ import {
   firebaseToInvestmentAccount,
   Posture,
 } from "@/lib/firebase/schema/investments";
-import { firebaseToReconciliationExpense } from "@/lib/firebase/schema/reconciliation-expenses";
 import {
   FirebaseBudgetLedgerSavingsGoalSchema,
   firebaseToBudgetLedgerSavingsGoal,
@@ -50,6 +49,7 @@ interface Transaction {
   description: string;
 }
 interface Goal {
+  bill?: { cardId?: string; isFixed?: boolean; payingAccountId?: string };
   name: string;
   targetAmount: number;
   createdAt?: string;
@@ -64,12 +64,6 @@ interface ReconciliationAccount {
   tier: string;
   targetFloat: number;
 }
-interface ReconciliationExpense {
-  cardId?: string;
-  isFixed?: boolean;
-  type: string;
-  typicalAmount: number;
-}
 interface ProfileSubtree {
   budgetLedgers?: Record<string, Ledger>;
   budgetLedgerTransactions?: Record<string, Record<string, Transaction>>;
@@ -77,7 +71,7 @@ interface ProfileSubtree {
   annuities?: Record<string, Annuity>;
   reconciliationAccounts?: Record<string, ReconciliationAccount>;
   creditCards?: Record<string, { name: string }>;
-  reconciliationExpenses?: Record<string, ReconciliationExpense>;
+  reconciliations?: Record<string, unknown>;
   investmentAccounts?: Record<string, unknown>;
   settings?: { reconciliationPosture?: string };
 }
@@ -195,38 +189,36 @@ describe("seed-staging — data matches the Firebase schema", () => {
       )) {
         expect(["short-term", "reserve", "long-term"]).toContain(account.tier);
       }
-      for (const [id, expense] of Object.entries(
-        profile.reconciliationExpenses ?? {},
-      )) {
-        expect(() =>
-          firebaseToReconciliationExpense(id, expense),
-        ).not.toThrow();
-      }
     }
   });
 
-  it("seeds the active account with an expense not charged to a card", () => {
-    const expenses = Object.values(
-      dumpProfiles().active.reconciliationExpenses ?? {},
+  const seededBills = () =>
+    Object.values(dumpProfiles().active.budgetLedgerSavingsGoals ?? {})
+      .flatMap((byGoal) => Object.values(byGoal))
+      .flatMap(({ bill }) => bill ?? []);
+
+  it("pays a seeded Bill from a seeded Everyday account of its own", () => {
+    const { reconciliationAccounts } = dumpProfiles().active;
+    const tiers = seededBills().flatMap(({ payingAccountId }) =>
+      payingAccountId === undefined
+        ? []
+        : reconciliationAccounts?.[payingAccountId]?.tier,
     );
-    expect(expenses.some((expense) => expense.cardId === undefined)).toBe(true);
+    expect(tiers).toEqual(["short-term"]);
   });
 
-  it("charges a seeded expense to a seeded credit card", () => {
-    const { creditCards, reconciliationExpenses } = dumpProfiles().active;
-    const cardIds = Object.values(reconciliationExpenses ?? {}).flatMap(
-      (expense) => expense.cardId ?? [],
-    );
+  it("charges a seeded Bill to a seeded credit card", () => {
+    const { creditCards } = dumpProfiles().active;
+    const cardIds = seededBills().flatMap(({ cardId }) => cardId ?? []);
     expect(cardIds.map((id) => creditCards?.[id]?.name)).toEqual([
       "Pursue Rewards Card",
     ]);
   });
 
-  it("seeds one expense that is the same every month", () => {
-    const expenses = Object.values(
-      dumpProfiles().active.reconciliationExpenses ?? {},
-    );
-    expect(expenses.filter(({ isFixed }) => isFixed === true)).toHaveLength(1);
+  it("seeds both fixed and varying Bills", () => {
+    expect(
+      new Set(seededBills().map(({ isFixed }) => isFixed === true)),
+    ).toEqual(new Set([false, true]));
   });
 
   it("seeds the active account's investment accounts per schema", () => {

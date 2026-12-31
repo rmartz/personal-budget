@@ -4,7 +4,13 @@ import {
   LEDGER_INVESTMENT_TABLE_COPY,
   MONTHLY_AGGREGATION_SUMMARY_COPY,
 } from "@/components/investments/copy";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { formatCurrency } from "@/lib/formatters";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import { cn } from "@/lib/utils";
@@ -22,6 +28,11 @@ export function MonthlyAggregationSummaryView({
         <CardTitle className="text-sm font-semibold">
           {LEDGER_INVESTMENT_TABLE_COPY.title}
         </CardTitle>
+        {rows.length > 0 && (
+          <CardDescription>
+            {LEDGER_INVESTMENT_TABLE_COPY.billsNote}
+          </CardDescription>
+        )}
       </CardHeader>
       <CardContent className="p-0">
         {rows.length === 0 ? (

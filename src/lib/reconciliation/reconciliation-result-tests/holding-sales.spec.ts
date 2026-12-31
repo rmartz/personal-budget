@@ -25,8 +25,7 @@ function saleMonth(
       { ...savings, targetFloat: 4600 },
       moneyMarket,
     ],
-    expenseAmounts: {},
-    expenses: [],
+    billPayments: [],
     holdingBalances: { bonds: 800, stocks: 600 },
     holdings,
     ledgers: [

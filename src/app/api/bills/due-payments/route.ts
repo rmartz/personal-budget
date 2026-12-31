@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { serverPostedThroughDay } from "@/lib/dates";
+import { latestTodayCalendarDay } from "@/lib/dates";
 import { writeDueBills } from "@/server/data/due-bills";
 import { withIdentity } from "@/server/http/with-identity";
 
@@ -12,6 +12,6 @@ import { withIdentity } from "@/server/http/with-identity";
  */
 export const POST = withIdentity(async (uid) => {
   const now = new Date();
-  await writeDueBills(uid, serverPostedThroughDay(now), now);
+  await writeDueBills(uid, latestTodayCalendarDay(now), now);
   return new NextResponse(null, { status: 204 });
 });

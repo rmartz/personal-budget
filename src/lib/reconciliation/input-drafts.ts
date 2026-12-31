@@ -1,4 +1,8 @@
-import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
+import type { CalendarDay } from "@/lib/calendar-day";
+import type {
+  InputFieldKey,
+  InputValue,
+} from "@/lib/reconciliation/input-fields";
 import type { ReconciliationPatch } from "@/lib/reconciliation/reconciliation-patch";
 
 /**
@@ -12,9 +16,11 @@ export type DraftState =
   | { status: "stored"; storedAt: Date };
 
 export type Draft = DraftState & {
+  /** The user's day it was made, which a later retry keeps (#1352). */
+  day: CalendarDay;
   /** Which edit of the field this is; a response for an older one is ignored. */
   edit: number;
-  value: number | undefined;
+  value: InputValue;
 };
 
 /** The edits of each month, keyed by `YYYY-MM`, then by field. */

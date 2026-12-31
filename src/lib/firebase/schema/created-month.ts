@@ -3,8 +3,8 @@ import { z } from "zod";
 import { isIsoMonth, latestIsoMonthAnywhere } from "@/lib/dates";
 
 /**
- * The user's local month (`YYYY-MM`) when a setup record (an account, card,
- * expense or holding) was added. A month before it leaves the record out unless
+ * The user's local month (`YYYY-MM`) when a setup record (an account, card
+ * or holding) was added. A month before it leaves the record out unless
  * something was entered for it there (`setupForMonth`). Absent on records saved
  * before it was stored, which count in every month.
  */

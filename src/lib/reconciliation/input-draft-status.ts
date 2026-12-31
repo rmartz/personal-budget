@@ -1,9 +1,11 @@
+import type { CalendarDay } from "@/lib/calendar-day";
 import type {
   Draft,
   InputDraftSnapshot,
   SaveStatus,
 } from "@/lib/reconciliation/input-drafts";
 import type {
+  AmountGroup,
   InputFieldKey,
   InputValues,
 } from "@/lib/reconciliation/input-fields";
@@ -23,6 +25,22 @@ export function saveStatus(
   }
   if (drafts.some((d) => d.status === "failed")) return "idle";
   return snapshot.savedMonths.has(month) ? "saved" : "idle";
+}
+
+/**
+ * What the month's status announces with its Bill amounts' saves (#1291)
+ * counted in. A Bill's failure is left to its toast. A balance's failure
+ * arrives as `idle`, so a Bill saved after it is still announced.
+ */
+export function saveStatusWithBills(
+  status: SaveStatus,
+  billSaves: readonly FieldSave[],
+): SaveStatus {
+  const has = (...states: FieldSave["state"][]) =>
+    billSaves.some(({ state }) => states.includes(state));
+  if (status === "saving" || has("pending", "saving")) return "saving";
+  if (has("failed")) return "idle";
+  return has("saved") ? "saved" : status;
 }
 
 /**
@@ -104,5 +122,22 @@ export function draftValues(
       key,
       draft.value,
     ]),
+  );
+}
+
+/**
+ * The day each edit in `group` was made, by id. An edit that leaves the value
+ * as it was is listed too.
+ */
+export function draftDays(
+  snapshot: InputDraftSnapshot,
+  month: string,
+  group: AmountGroup,
+): Record<string, CalendarDay> {
+  return Object.fromEntries(
+    Object.entries(snapshot.drafts[month] ?? {}).flatMap(([key, { day }]) => {
+      const [editedGroup, id] = key.split("/");
+      return editedGroup === group && id ? [[id, day]] : [];
+    }),
   );
 }

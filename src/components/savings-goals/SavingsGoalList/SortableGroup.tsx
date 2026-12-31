@@ -34,10 +34,16 @@ interface SortableGroupProps<T extends SortableItem> {
   /** The rows shown, in order. */
   items: T[];
   /**
-   * The whole group's ids in order, when more of it exist than are shown
-   * (the ledger page's top goals, #869): the shown rows come first.
+   * The whole group's ids in order, which a drag saves. More of it may exist
+   * than are shown: goals past the ledger page's top ones (#869), or the Bills
+   * among the budgets, on another tab (#1346).
    */
   groupIds: string[];
+  /**
+   * The ids a row's announced place counts, when not the whole group's, so it
+   * matches the row's number (#1346).
+   */
+  placeIds?: string[];
   /** A move is still saving: no row can be picked up (#864). */
   disabled: boolean;
   /** A row was dropped in a new place: the group's ids in their new order. */
@@ -59,6 +65,7 @@ const vertical: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 export function SortableGroup<T extends SortableItem>({
   items,
   groupIds,
+  placeIds = groupIds,
   disabled,
   onMove,
   renderRow,
@@ -77,8 +84,8 @@ export function SortableGroup<T extends SortableItem>({
     items.find((item) => item.id === id)?.name ?? "";
   const placeOf = (id: UniqueIdentifier) =>
     COPY.place({
-      count: groupIds.length,
-      position: groupIds.indexOf(String(id)) + 1,
+      count: placeIds.length,
+      position: placeIds.indexOf(String(id)) + 1,
     });
   const announcements: Announcements = {
     onDragStart: ({ active }) =>

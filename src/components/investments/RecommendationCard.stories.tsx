@@ -265,3 +265,59 @@ export const CashShortfall: Story = {
     }),
   },
 };
+
+/** Balanced leaves a loss alone and says how much isn't invested. */
+export const BalancedBehind: Story = {
+  args: {
+    buysTotal: 0,
+    recommendedAmount: 0,
+    sellsTotal: 0,
+    trade: makeTradeBreakdown({
+      amount: 0,
+      behind: 1000,
+      freeCash: 2000,
+      ledgerTarget: 0,
+      margin: -1000,
+      notInvested: 1000,
+      rule: "ledgersOnly",
+    }),
+  },
+};
+
+/** Part of the sale the Ledgers call for is already in cash. */
+export const SaleAlreadyInCash: Story = {
+  args: {
+    buysTotal: 0,
+    recommendedAmount: -500,
+    sellsTotal: 1500,
+    trade: makeTradeBreakdown({
+      amount: -500,
+      behind: 0,
+      freeCash: 500,
+      ledgerTarget: -1500,
+      margin: -1000,
+      rule: "ledgersOnly",
+      saleAlreadyInCash: 1000,
+    }),
+  },
+};
+
+/** Conservative keeps the part of a gain that is scheduled for the Ledgers. */
+export const ConservativeKeepsScheduled: Story = {
+  args: {
+    buysTotal: 0,
+    recommendedAmount: 0,
+    sellsTotal: 0,
+    trade: makeTradeBreakdown({
+      ahead: 0,
+      amount: 0,
+      behind: 0,
+      freeCash: 1200,
+      ledgerTarget: 0,
+      margin: 800,
+      posture: Posture.Conservative,
+      rule: "ledgersOnly",
+      scheduledToInvest: 800,
+    }),
+  },
+};

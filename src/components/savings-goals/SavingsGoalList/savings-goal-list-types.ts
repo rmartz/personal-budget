@@ -1,11 +1,15 @@
 import type { NewBillInput } from "@/lib/bills/bill-input";
 import type { BillRowFacts } from "@/lib/bills/bill-row";
+import type { MonthlyTargets } from "@/lib/budgets/monthly-targets";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import type { BudgetInput } from "@/services/budgets";
 
-/** A ledger's budgets, listed ahead of its goals (#1064). */
+/**
+ * A ledger's budgets, listed ahead of its goals (#1064), and its Bills, listed
+ * apart (#1346).
+ */
 export interface SavingsGoalListBudgets {
   items: FundedBudget[];
   /** What each has spent, keyed by its id (`budgetSpentAmounts`). */
@@ -17,6 +21,8 @@ export interface SavingsGoalListBudgets {
    * removes as if they never existed (#1068): still new, nothing names them.
    */
   unused?: ReadonlySet<string>;
+  /** Their targets for this month and the next, Bills' apart (#1354). */
+  monthlyTargets?: MonthlyTargets;
   onEdit: (id: string, data: BudgetInput) => Promise<void>;
   /** Its Bills' row facts and edit (#1291): a budget among them is a Bill's row. */
   bills?: SavingsGoalListBills;

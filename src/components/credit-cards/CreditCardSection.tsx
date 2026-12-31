@@ -8,6 +8,7 @@ import type { CardBalancesState } from "@/components/credit-cards/CreditCardList
 import { CreditCardList } from "@/components/credit-cards/CreditCardList";
 import { DeleteCreditCardDialog } from "@/components/credit-cards/DeleteCreditCardDialog";
 import { DELETE_CREDIT_CARD_DIALOG_COPY } from "@/components/credit-cards/DeleteCreditCardDialog.copy";
+import { useBills } from "@/hooks/use-bills";
 import {
   creditCardsQueryKey,
   useCreditCards,
@@ -16,7 +17,6 @@ import {
 } from "@/hooks/use-credit-cards";
 import { useIdempotentCreate } from "@/hooks/use-idempotent-create";
 import { useReconciliationAccounts } from "@/hooks/use-reconciliation-accounts";
-import { useReconciliationExpenses } from "@/hooks/use-reconciliation-expenses";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import { currentReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
@@ -49,7 +49,7 @@ export function CreditCardSection({
   onAddingChange,
 }: CreditCardSectionProps) {
   const cardsQuery = useCreditCards(uid);
-  const expensesQuery = useReconciliationExpenses(uid);
+  const { loadedPaidFrom } = useBills(uid);
   // The accounts a card's statement is paid from or its charges held in.
   const { loadedAccounts } = useReconciliationAccounts(uid);
   const queryClient = useQueryClient();
@@ -65,13 +65,9 @@ export function CreditCardSection({
   const [editing, setEditing] = useState<CreditCard>();
   const [deleting, setDeleting] = useState<CreditCard>();
 
-  const expensesKnown =
-    !expensesQuery.isLoading && expensesQuery.error === undefined;
-  const chargedExpenseNames = expensesKnown
-    ? expensesQuery.reconciliationExpenses
-        .filter((e) => deleting !== undefined && e.cardId === deleting.id)
-        .map((e) => e.name)
-    : undefined;
+  const chargedBillNames = loadedPaidFrom
+    ?.filter(({ cardId }) => deleting !== undefined && cardId === deleting.id)
+    .map(({ name }) => name);
 
   return (
     <>
@@ -120,7 +116,7 @@ export function CreditCardSection({
       />
       <DeleteCreditCardDialog
         cardName={deleting?.name ?? ""}
-        chargedExpenseNames={chargedExpenseNames}
+        chargedBillNames={chargedBillNames}
         deleteError={
           deleteCard.isError
             ? DELETE_CREDIT_CARD_DIALOG_COPY.deleteError

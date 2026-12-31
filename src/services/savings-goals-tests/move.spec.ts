@@ -117,3 +117,40 @@ describe("moveSavingsGoal", () => {
     ).rejects.toThrow("Savings goal trip can't be moved");
   });
 });
+
+describe("moveSavingsGoal — a budget past a Bill on the other tab (#1346)", () => {
+  const monthly = { anchorOn: "2027-01-01", every: 1, unit: "month" };
+  const budget = { monthlyAmount: 100, refills: true };
+  const mixed = {
+    food: { ...budget, name: "Food", priority: 1 },
+    rent: {
+      bill: { nextDueOn: "2027-02-01" },
+      cadence: monthly,
+      name: "Rent",
+      periodAmount: 600,
+      priority: 2,
+      refills: true,
+    },
+    fuel: { ...budget, name: "Fuel", priority: 3 },
+  };
+
+  it("orders all three as the drag left them", async () => {
+    vi.mocked(runTransaction).mockResolvedValue({
+      committed: true,
+      snapshot: { exists: () => true },
+    } as never);
+    await moveSavingsGoal("uid-1", "ledger-1", "fuel", [
+      "fuel",
+      "food",
+      "rent",
+    ]);
+    const updater = vi.mocked(runTransaction).mock.calls[0]?.[1] as Updater;
+    const saved = updater(mixed) ?? {};
+    expect(
+      Object.keys(saved).sort(
+        (a, b) =>
+          Number(saved[a]?.["priority"]) - Number(saved[b]?.["priority"]),
+      ),
+    ).toEqual(["fuel", "food", "rent"]);
+  });
+});

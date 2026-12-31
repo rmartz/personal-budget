@@ -13,8 +13,7 @@ import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-t
 const { LongTerm, Reserve, ShortTerm } = ReconciliationAccountTier;
 
 const noLedgers: Partial<ReconciliationInputs> = {
-  expenseAmounts: {},
-  expenses: [],
+  billPayments: [],
   holdingBalances: {},
   holdings: [],
   ledgers: [],

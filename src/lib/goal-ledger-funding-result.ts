@@ -52,6 +52,12 @@ export interface LedgerGoalFunding {
    */
   collected: Record<string, BudgetCollection[]>;
   /**
+   * What each Bill still has of what it held when the month the replay ran
+   * through began (`monthStartTracker`), keyed by its id. Below zero for one
+   * that owed. Empty for a replay through no month.
+   */
+  heldAtMonthStart: Record<string, number>;
+  /**
    * Each goal's funding history, keyed by goal id: per day, by how much its
    * funding changed, oldest first (`goalFundingHistory`). A goal whose
    * funding never changed is left out.
@@ -81,8 +87,13 @@ export function ledgerGoalFundingFrom(
   }: Pick<LedgerGoalFunding, "budgetInflows" | "history" | "inflows">,
   {
     collected,
+    heldAtMonthStart,
     opened,
-  }: { collected: CollectedCents; opened: ReadonlyMap<string, number> },
+  }: {
+    collected: CollectedCents;
+    heldAtMonthStart: ReadonlyMap<string, number>;
+    opened: ReadonlyMap<string, number>;
+  },
 ): LedgerGoalFunding {
   return {
     funded: Object.fromEntries(
@@ -103,6 +114,9 @@ export function ledgerGoalFundingFrom(
           .sort(([a], [b]) => a.localeCompare(b))
           .map(([month, cents]) => ({ amount: cents / 100, month })),
       ]),
+    ),
+    heldAtMonthStart: Object.fromEntries(
+      [...heldAtMonthStart].map(([id, cents]) => [id, cents / 100]),
     ),
     history,
     opened: Object.fromEntries(

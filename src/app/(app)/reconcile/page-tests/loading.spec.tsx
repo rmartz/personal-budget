@@ -36,17 +36,13 @@ vi.mock("@/hooks/use-reconciliation", () => ({
 vi.mock("@/hooks/use-past-month-values", () => ({
   usePastMonthValues: () => ({
     isLoading: false,
-    values: { expenseAmounts: {}, statementBalances: {} },
+    values: { statementBalances: {} },
   }),
 }));
 
 vi.mock("@/hooks/use-stored-reconciliation", () => ({
   useStoredReconciliation: (...args: unknown[]): unknown =>
     mockUseStoredReconciliation(...args),
-}));
-
-vi.mock("@/services/reconciliation-expenses", () => ({
-  createReconciliationExpense: vi.fn(),
 }));
 
 vi.mock("@/services/reconciliations", () => ({
@@ -79,7 +75,6 @@ describe("ReconcilePage — loading a month", () => {
           accountBalances: { a1: 1800 },
           alreadyInvestedThisMonth: 60,
           cardBalances: { rewards: { totalBalance: 450 } },
-          expenseAmounts: { e1: 90 },
           holdingBalances: { h1: 4000 },
         }),
       ),
@@ -89,8 +84,8 @@ describe("ReconcilePage — loading a month", () => {
       accountBalances: { a1: 1800 },
       alreadyInvestedThisMonth: 60,
       cardBalances: { rewards: { totalBalance: 450 } },
-      expenseAmounts: { e1: 90 },
       holdingBalances: { h1: 4000 },
+      paidBillPayments: {},
     });
   });
 

@@ -141,9 +141,18 @@ describe("BudgetListItemView", () => {
     ).toBeDefined();
   });
 
-  it("takes its spending ahead out of next month's bar, in grey", () => {
+  it("takes its spending ahead out of next month's bar", () => {
     renderRow(makeBudget(), 470);
     expect(screen.getByTestId("bar-owed").style.width).toBe("50%");
+  });
+
+  it("draws its spending ahead in grey, not a goal's amber", () => {
+    renderRow(makeBudget(), 470);
+    expect(
+      screen
+        .getByTestId("bar-owed")
+        .classList.contains("bg-muted-foreground/60"),
+    ).toBe(true);
   });
 
   it("fills its bar once it has collected next month's amount", () => {

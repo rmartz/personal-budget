@@ -14,7 +14,7 @@ import {
   makeRecommendation,
   makeTradeBreakdown,
 } from "@/lib/reconciliation/fixtures";
-import type { TradeRule } from "@/lib/reconciliation/posture-recommendation";
+import type { TradeRule } from "@/lib/reconciliation/trade-breakdown";
 
 afterEach(cleanup);
 

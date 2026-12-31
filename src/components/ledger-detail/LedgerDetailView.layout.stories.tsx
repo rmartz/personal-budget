@@ -68,8 +68,8 @@ export const Mobile: Story = {
 
 /** At tablet width the goals card is full width, so its table fits. */
 export const Tablet: Story = {
-  // A budget's notes are the longest a row has (#1262), then a Bill's.
-  args: { bills: mockBills, budgets: [mockBudget, mockBill] },
+  // A budget's notes are the longest a row has (#1262).
+  args: { budgets: [mockBudget] },
   globals: { viewport: { value: "tablet820" } },
   parameters: {
     viewport: {
@@ -96,7 +96,6 @@ export const Tablet: Story = {
  */
 export const NarrowestWideTable: Story = {
   args: {
-    bills: mockBills,
     budgets: [
       {
         ...mockBudget,
@@ -104,12 +103,6 @@ export const NarrowestWideTable: Story = {
         fundedAmount: 12345.67 * 2,
         monthlyAmount: 12345.67,
         targetAmount: 12345.67,
-      },
-      {
-        ...mockBill,
-        collected: [{ amount: 12345.67, month: "2100-01" }],
-        fundedAmount: 12345.67,
-        periodAmount: 12345.67,
       },
     ],
     // One goal overspent, and one with the longest date: their labels stay on
@@ -149,6 +142,26 @@ export const NarrowestWideTable: Story = {
     await expectGoalsAboveTransactions(canvasElement);
     await expectGoalsTableFits(canvasElement);
     await expectActionsVisible(canvasElement);
+  },
+};
+
+/** The same for the Bills tab, whose rows have their own columns (#1346). */
+export const NarrowestWideBillsTable: Story = {
+  ...NarrowestWideTable,
+  args: {
+    bills: mockBills,
+    budgets: [
+      {
+        ...mockBill,
+        // Its amount is an estimate, which its next payment says.
+        bill: { nextDueOn: "2100-09-30" },
+        cadence: { anchorOn: "2100-09-30", every: 3, unit: "month" },
+        collected: [{ amount: 12345.67, month: "2100-01" }],
+        fundedAmount: 24691.34,
+        periodAmount: 12345.67,
+      },
+    ],
+    tab: "bills",
   },
 };
 

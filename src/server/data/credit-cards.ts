@@ -1,15 +1,11 @@
-import { z } from "zod";
-
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import {
   type CreditCard,
   creditCardToFirebase,
   firebaseToCreditCard,
 } from "@/lib/firebase/schema/credit-cards";
-import {
-  parseCollection,
-  storedCollection,
-} from "@/lib/firebase/schema/parse-collection";
+import { parseCollection } from "@/lib/firebase/schema/parse-collection";
+import { billReferenceClears } from "@/server/data/bill-reference-clears";
 
 /**
  * Server-side credit card data access over the Firebase Admin SDK, shared by
@@ -71,23 +67,14 @@ export async function updateCreditCard(
   return { id, ...input };
 }
 
-// All that deleting a card needs of an expense, so one that is unreadable for
-// another reason is still moved off the card.
-const ChargedToCardSchema = z.object({ cardId: z.string() });
-
 /**
- * Deletes the card and, in the same write, moves the expenses charged to it
- * back to Short-term, so none points at a missing card. Months saved with the
- * card keep its balances.
+ * Deletes the card and, in the same write, moves the Bills charged to it back
+ * to the Primary account, so none points at a missing card. Months saved with
+ * the card keep its balances.
  */
 export async function deleteCreditCard(uid: string, id: string): Promise<void> {
-  const snapshot = await userRef(uid).child("reconciliationExpenses").get();
-  const expenses = storedCollection("reconciliationExpenses", snapshot.val());
-  const updates: Record<string, unknown> = { [`creditCards/${id}`]: null };
-  for (const [expenseId, expense] of Object.entries(expenses)) {
-    if (ChargedToCardSchema.safeParse(expense).data?.cardId === id) {
-      updates[`reconciliationExpenses/${expenseId}/cardId`] = null;
-    }
-  }
-  await userRef(uid).update(updates);
+  await userRef(uid).update({
+    [`creditCards/${id}`]: null,
+    ...(await billReferenceClears(uid, "cardId", id)),
+  });
 }
