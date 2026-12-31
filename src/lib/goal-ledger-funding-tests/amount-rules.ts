@@ -1,6 +1,6 @@
 /**
  * The rules a change to a Budget keeps, whatever happened before it (#1376,
- * docs/schedule.md, "Changing an amount"). Each returns what broke it, if
+ * docs/schedule.md, "The rules a Budget's money follows"). Each returns what broke it, if
  * anything did. A rule's exceptions are in its text and its check: no history
  * is left out.
  */

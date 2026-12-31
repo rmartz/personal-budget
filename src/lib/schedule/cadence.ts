@@ -144,17 +144,13 @@ export function dueDaysBetween(
   return [...days].sort();
 }
 
-// Period starts by cadence and month: the same on every call, and asked for
-// 36 months ahead on each allowance and for each Budget on every day of a
-// replay, so each month is worked out once. Bounded so a long-lived server
-// process never grows it without limit.
-const PERIOD_STARTS = new Map<string, readonly CalendarDay[]>();
-const PERIOD_STARTS_LIMIT = 50_000;
-
-function cadenceKey(cadence: Cadence): string {
-  const second = cadence.unit === "twiceMonthly" ? cadence.secondDay : "";
-  return `${cadence.unit}|${String(cadence.every)}|${cadence.anchorOn}|${String(second)}`;
-}
+// Period starts by cadence, then by month: the same on every call, and asked
+// for 36 months ahead on each allowance and for each Budget on every day of a
+// replay, so each month is worked out once. They go when their cadence does.
+const PERIOD_STARTS = new WeakMap<
+  Cadence,
+  Map<string, readonly CalendarDay[]>
+>();
 
 /**
  * The days in `month` (`YYYY-MM`) on which a period of `cadence` starts, or a
@@ -165,16 +161,17 @@ export function periodsStartingIn(
   cadence: Cadence,
   month: string,
 ): readonly CalendarDay[] {
-  const key = `${cadenceKey(cadence)}|${month}`;
-  const kept = PERIOD_STARTS.get(key);
+  const byMonth =
+    PERIOD_STARTS.get(cadence) ?? new Map<string, readonly CalendarDay[]>();
+  PERIOD_STARTS.set(cadence, byMonth);
+  const kept = byMonth.get(month);
   if (kept !== undefined) return kept;
   const starts = dueDaysBetween(
     cadence,
     firstCalendarDayOfMonth(month),
     lastCalendarDayOfIsoMonth(month),
   );
-  if (PERIOD_STARTS.size >= PERIOD_STARTS_LIMIT) PERIOD_STARTS.clear();
-  PERIOD_STARTS.set(key, starts);
+  byMonth.set(month, starts);
   return starts;
 }
 
