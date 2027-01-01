@@ -40,7 +40,7 @@ export const DASHBOARD_VIEW_COPY = {
   moveToCash: (amount: string) => `${amount} to cash`,
   moveToInvestments: (amount: string) => `${amount} to investments`,
   noAccounts: "No accounts yet",
-  noBills: "No Bills yet",
+  noBills: "No Bills or Subscriptions yet",
   noLedgers: "No ledgers yet",
   noOpenGoals: "No open goals",
   noTransactions: "No transactions yet",
