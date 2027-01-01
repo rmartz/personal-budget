@@ -13,6 +13,12 @@ describe("cadenceSince (#1376)", () => {
     ["a day later", months("2027-06-25", 12), "2025-06-20", "2025-06-25"],
     ["a day earlier", months("2027-06-15", 12), "2025-06-20", "2025-06-15"],
     ["other months", months("2027-12-20", 12), "2025-02-20", "2024-12-20"],
+    [
+      "a short month between",
+      months("2027-03-01", 1),
+      "2027-02-16",
+      "2027-03-01",
+    ],
     ["no change", months("2027-06-20", 12), "2027-06-20", "2027-06-20"],
     [
       "a first due day after it",

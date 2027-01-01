@@ -39,7 +39,8 @@ export function cadenceSince(
       shiftIsoMonth(calendarDayMonth(anchorOn), -back),
       day,
     );
-    const isNear = first - calendarDayNumber(each) <= every * 15;
+    const isNear =
+      first - calendarDayNumber(each) <= calendarDayNumber(since) - first;
     if (!isNear && !isShort) return { ...cadence, anchorOn: since };
     isShort = calendarDayOfMonth(each) !== day;
     if (!isShort) since = each;
