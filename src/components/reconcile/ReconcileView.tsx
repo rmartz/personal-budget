@@ -31,6 +31,8 @@ import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation
 import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import type { HoldingEstimate } from "@/lib/investment-trades/holding-estimate";
 import type { CardPayment } from "@/lib/reconciliation/card-payments";
+import type { CardReserve } from "@/lib/reconciliation/card-reserves";
+import { heldForCards } from "@/lib/reconciliation/held-for-cards";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
 import {
@@ -55,6 +57,8 @@ export interface ReconcileViewProps {
   cardBalances: Record<string, CardBalances | undefined>;
   /** Each card's statement on the account paying it (`cardPayments`). */
   cardPayments: CardPayment[];
+  /** Each card's pending charges on the account holding them (`cardReserves`). */
+  cardReserves: CardReserve[];
   cards: CreditCard[];
   /** The month as it closed, shown read-only in place of the inputs. */
   closedMonth?: ClosedMonth;
@@ -118,6 +122,7 @@ export function ReconcileView({
   bills,
   cardBalances,
   cardPayments,
+  cardReserves,
   cards,
   closedMonth,
   fieldSaves,
@@ -291,12 +296,14 @@ export function ReconcileView({
             billTotals={heldByAccount(bills.bills, nearbyBills, nearbyHeld)}
             cardTotals={sumByAccount(cardPayments)}
             cards={cards}
+            forCards={heldForCards(cards, cardBalances)}
             hasNoLedgers={hasNoLedgers}
             hasUnreadableHolding={hasUnreadableHolding}
             holdings={holdings}
             outcome={outcome}
             posture={posture}
             refreshFailed={refreshFailed}
+            reserveTotals={sumByAccount(cardReserves)}
           />
         </div>
       )}

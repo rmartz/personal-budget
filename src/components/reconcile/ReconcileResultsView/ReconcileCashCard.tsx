@@ -17,6 +17,8 @@ import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-t
 import { cn } from "@/lib/utils";
 
 export interface ReconcileCashCardProps {
+  /** What the targets hold for cards. Absent when a closed month can't tell. */
+  forCards?: number;
   result: ReconciliationResult;
 }
 
@@ -29,9 +31,12 @@ export interface ReconcileCashCardProps {
  * The Ledgers' money not invested (#1368) is taken off the same way.
  * It says what the Bills just outside the month still need (#1360).
  */
-export function ReconcileCashCard({ result }: ReconcileCashCardProps) {
+export function ReconcileCashCard({
+  forCards,
+  result,
+}: ReconcileCashCardProps) {
   const headingId = useId();
-  const breakdown = cashBreakdown(result);
+  const breakdown = cashBreakdown(result, forCards);
   const { notInvested, remainder, scheduled, unallocated } = breakdown;
   const left = remainderTerm(breakdown);
   const hasOwnLines = scheduled !== undefined || notInvested !== undefined;

@@ -36,10 +36,25 @@ such as a Bill's Paid box, are optional.
 
 `calculateReconciliation` works a month out, in the browser for /reconcile and on the server for
 the dashboard's data, /investments, the MCP tools and closing a month, so all of them agree. Cash
-in the accounts covers, in order: Bills and Reserves, the Ledgers' cash, what the Bills just
-outside the month still need, the deposits scheduled for Ledgers, a recommended buy, then the
-Ledgers' money not invested. What is left is **unallocated cash**, never "free"
+in the accounts covers, in order: Bills, credit cards and Reserves, the Ledgers' cash, what the
+Bills just outside the month still need, the deposits scheduled for Ledgers, a recommended buy, then
+the Ledgers' money not invested. What is left is **unallocated cash**, never "free"
 ([Copy style](ux/guidelines.md#copy-style)).
+
+In an open month the Cash tiers table lists, under each account, sums its target includes:
+"Credit cards" (statements) and "Bills" under an Everyday account, and "Credit card reserve" under
+the account holding the cards' charges that aren't on a statement yet. That is a Savings account,
+or the Primary account when there is none. In a cash gap the targets are lowered but these sums
+aren't, so a sum can be more than the target beside it.
+
+The Cash card's worked figures show the same money in two rows (`cashBreakdown`): **Bills** is the
+sum of the "Bills" lines, and **Credit cards** is the sum of the "Credit cards" and "Credit card
+reserve" lines. With no Everyday account the two rows still count all of it, but Cash tiers lists
+only the "Credit card reserve" line
+([#1430](https://github.com/rmartz/personal-budget/issues/1430)).
+
+A closed month gets the two rows only when the Bills and cards it kept add up to what its result
+held (`closedHeldForCards`). Otherwise it keeps one row, "Bills and credit cards".
 
 How Bills are held and when they count as paid is in the
 [database schema](database-schema.md) ("Holding cash for Bills", "Which Bills count as paid" and
@@ -80,11 +95,16 @@ smaller or a payment has already left, since those change the cash itself.
   while the accounts cover them all.
 - A month short of cash takes the gap from the Ledgers' cash first, what they hold for these
   payments included, so Savings is never drawn on for a Bill of the next month (`leaveInLedgers`).
-- It can lower or remove a buy. **It never causes a sale or a shortfall.** So the Ledgers' figures
-  leave it out, whether or not it has posted (`getMonthLedgerFigures`): counted there, a Bill its
-  Ledger can't cover would sell investments the day it posted. A buy it lowers leaves the Holdings
-  behind the Ledgers, so the next month sells that much less for the Bill
-  ([Ledger money not invested](#ledger-money-not-invested)).
+- It can lower or remove a buy. **What its Ledger lacks never causes a sale or a shortfall while
+  unallocated cash covers it**, Paid or not, before and after its money leaves. Where that cash
+  doesn't cover it, nothing is sold while the Bill is still held. Once it counts as paid and its
+  account's balance is without the money, the accounts really are short, so the part that wasn't
+  covered is sold for, or is a cash gap. For example, $2,000 of Rent from a Ledger with $500 in
+  cash, with $600 unallocated: nothing is sold until the Rent has left, then $900 is.
+- So the Ledgers' figures leave that part out, whether or not it has posted
+  (`getMonthLedgerFigures`): counted there, a Bill its Ledger can't cover would sell investments the
+  day it posted. A buy it lowers leaves the Holdings behind the Ledgers, so the next month sells that
+  much less for the Bill ([Ledger money not invested](#ledger-money-not-invested)).
 - A scheduled deposit that pays for one is counted with the Bill, not as scheduled too.
 - The next month counts the payment as its own, by the usual rules, and this month's marks and
   holds don't reach it. So it is held or paid once there.
@@ -93,6 +113,12 @@ smaller or a payment has already left, since those change the cash itself.
 
 **Known limits**
 
+- Two sales can still be recommended while unallocated cash could cover the Bill, both after one due
+  before the month ([#1432](https://github.com/rmartz/personal-budget/issues/1432)):
+  - It takes its Ledger's cash, so the Ledger sells for its next Bill, one of the month's own. That
+    shows from the day the month is opened, not only once the early Bill has left.
+  - Once every balance is entered after its due day, the month before counts what its Ledger had
+    invested as spent on it. The Holdings then look ahead by that much, and Conservative sells it.
 - A Bill due just before the month that clears late isn't held once every balance is entered after
   its due day, and it has no Paid box to correct that (#1373). Its cash then reads as unallocated.
   If the user had marked it not paid against the paying account's balance, entering another

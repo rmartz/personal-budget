@@ -84,6 +84,7 @@ export default function ReconcilePage() {
         }}
         cardBalances={shown.cardBalances}
         cardPayments={reconciliation.cardPayments}
+        cardReserves={reconciliation.cardReserves}
         cards={reconciliation.cards}
         closedMonth={inputs.closed}
         isUnshowable={isUnshowable}

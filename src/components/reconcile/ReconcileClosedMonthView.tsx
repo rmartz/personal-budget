@@ -5,6 +5,7 @@ import { RECONCILE_CLOSED_MONTH_VIEW_COPY as COPY } from "@/components/reconcile
 import { ReconcileOutcomeView } from "@/components/reconcile/ReconcileOutcomeView";
 import { localDateFormatter } from "@/lib/dates";
 import type { ClosedMonth } from "@/lib/firebase/schema/closed-months";
+import { closedHeldForCards } from "@/lib/reconciliation/held-for-cards";
 import { formatReconciliationMonth } from "@/lib/reconciliation/reconciliation-month";
 
 export interface ReconcileClosedMonthViewProps {
@@ -49,6 +50,7 @@ export function ReconcileClosedMonthView({
         )}
         accounts={closed.accounts}
         cards={closed.cards}
+        forCards={closedHeldForCards(closed)}
         holdings={closed.holdings}
         isClosed
         outcome={closed.outcome}

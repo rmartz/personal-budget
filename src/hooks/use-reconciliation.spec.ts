@@ -148,13 +148,24 @@ describe("useReconciliation", () => {
     });
   });
 
-  function withLaterAccount(monthEntries = entries) {
+  function mockLoadedCards(creditCards: CreditCard[]) {
+    mockCards.mockReturnValue({
+      creditCards,
+      error: undefined,
+      isLoading: false,
+      isFetching: false,
+      loadedCards: creditCards,
+      refreshFailed: false,
+    });
+  }
+
+  function withLaterAccount(monthEntries = entries, tier = checking.tier) {
     mockAccounts.mockReturnValue({
       error: undefined,
       isLoading: false,
       reconciliationAccounts: [
         checking,
-        { ...checking, createdMonth: "2026-06", id: "savings" },
+        { ...checking, createdMonth: "2026-06", id: "savings", tier },
       ],
     });
     mockGetLedgerMonthFigures.mockResolvedValue({
@@ -184,16 +195,9 @@ describe("useReconciliation", () => {
   });
 
   it("lists a card's statement under an account of the month's own setup", () => {
-    mockCards.mockReturnValue({
-      creditCards: [
-        { id: "rewards", name: "Rewards Card", payingAccountId: "savings" },
-      ],
-      error: undefined,
-      isLoading: false,
-      isFetching: false,
-      loadedCards: [],
-      refreshFailed: false,
-    });
+    mockLoadedCards([
+      { id: "rewards", name: "Rewards Card", payingAccountId: "savings" },
+    ]);
     const { result } = withLaterAccount({
       ...entries,
       cardBalances: { rewards: { statementBalance: 210 } },
@@ -203,17 +207,26 @@ describe("useReconciliation", () => {
     ]);
   });
 
-  it("names the payer of a card added after the month", () => {
-    mockCards.mockReturnValue({
-      creditCards: [
-        { createdMonth: "2026-06", id: "rewards", name: "Rewards Card" },
-      ],
-      error: undefined,
-      isLoading: false,
-      isFetching: false,
-      loadedCards: [],
-      refreshFailed: false,
+  it("lists a card's pending charges under the Primary account when Savings came later (#1422)", async () => {
+    mockLoadedCards([{ id: "rewards", name: "Rewards Card" }]);
+    const cardBalances = {
+      rewards: { statementBalance: 210, totalBalance: 300 },
+    };
+    const { result } = withLaterAccount(
+      { ...entries, cardBalances },
+      ReconciliationAccountTier.Reserve,
+    );
+    await waitFor(() => {
+      expect(result.current.cardReserves).toEqual([
+        { accountId: "checking", amount: 90 },
+      ]);
     });
+  });
+
+  it("names the payer of a card added after the month", () => {
+    mockLoadedCards([
+      { createdMonth: "2026-06", id: "rewards", name: "Rewards Card" },
+    ]);
     const { result } = withLaterAccount();
     expect(result.current.cardPayments.map((p) => p.cardId)).toEqual([
       "rewards",
@@ -447,14 +460,7 @@ describe("useReconciliation", () => {
   });
 
   it("reports a card with a balance missing", () => {
-    mockCards.mockReturnValue({
-      creditCards: [{ id: "rewards", name: "Rewards Card" }],
-      error: undefined,
-      isLoading: false,
-      isFetching: false,
-      loadedCards: [{ id: "rewards", name: "Rewards Card" }],
-      refreshFailed: false,
-    });
+    mockLoadedCards([{ id: "rewards", name: "Rewards Card" }]);
     mockGetLedgerMonthFigures.mockResolvedValue({
       ...nothingScheduled,
       billPayments: [],
