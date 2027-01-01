@@ -3,13 +3,10 @@
 import { useId, useState } from "react";
 
 import {
-  amountForRepeat,
   type BudgetForm,
   type BudgetFormErrors,
   budgetFormErrors,
-  budgetFormOf,
   budgetInputOf,
-  type EditedBudget,
   formAmount,
   isCapValid,
 } from "@/components/budgets/BudgetDialog/budget-form";
@@ -18,6 +15,11 @@ import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/Bu
 import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeningNote";
 import { BudgetRepeatFields } from "@/components/budgets/BudgetDialog/BudgetRepeatFields";
 import { BudgetStartFields } from "@/components/budgets/BudgetDialog/BudgetStartFields";
+import {
+  budgetFormOf,
+  changedRepeat,
+  type EditedBudget,
+} from "@/components/budgets/BudgetDialog/edited-budget-form";
 import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import { GoalFormField } from "@/components/savings-goals/GoalFormField";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
@@ -30,7 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { budgetRepeatOf } from "@/lib/budgets/budget-repeat";
+import { isFasterRepeat, repeatChoiceOf } from "@/lib/budgets/budget-repeat";
 import { todayCalendarDay } from "@/lib/dates";
 import type { BudgetInput } from "@/services/budgets";
 
@@ -136,7 +138,7 @@ export function BudgetDialog({
             <DialogDescription>
               {form.repeat === "month"
                 ? COPY.newDescription
-                : COPY.newDescriptionFaster}
+                : COPY.newDescriptionNotMonthly}
             </DialogDescription>
           )}
         </DialogHeader>
@@ -162,27 +164,17 @@ export function BudgetDialog({
             idPrefix={baseId}
             form={form}
             isChanged={
-              isEdit && form.repeat !== (budgetRepeatOf(budget.cadence) ?? "")
+              isEdit &&
+              form.repeat !== (repeatChoiceOf(budget) ?? "") &&
+              // From a month to longer, or back, changes no schedule (#1392).
+              (isFasterRepeat(form.repeat) || budget.cadence !== undefined)
             }
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
-              // The start goes back too, so one refused for another choice
-              // doesn't stay, or hold Advanced open with nothing wrong in it.
-              const { firstDay, secondDay, startOn, weekday } = budgetFormOf(
-                budget,
-                today,
-              );
-              change({
-                amount: amountForRepeat(budget, repeat),
-                firstDay,
-                repeat,
-                secondDay,
-                startOn,
-                weekday,
-              });
+              change(changedRepeat(budget, form.entered, repeat, today));
             }}
             onAmountChange={(amount) => {
-              change({ amount });
+              change({ amount, entered: { amount, repeat: form.repeat } });
             }}
           />
           <BudgetCapField
@@ -194,7 +186,7 @@ export function BudgetDialog({
               change({ cap });
             }}
           />
-          {form.repeat !== "month" && (
+          {isFasterRepeat(form.repeat) && (
             <BudgetStartFields
               // A new choice starts closed on its own default.
               key={form.repeat}

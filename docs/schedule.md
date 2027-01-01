@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; how a Budget entered per quarter, half-year or year is stored as a monthly one; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -112,10 +112,11 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
 
 ### A Budget that repeats faster than monthly
 
-A Budget repeats weekly, every 2 weeks, twice a month or monthly (#1307). A monthly one stores a
-`monthlyAmount` and no cadence, as before. A faster one stores a cadence and a `periodAmount`, and
-the replay keeps a plan for each month (`src/lib/budgets/period-plan.ts`, carried from day to day
-by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
+A Budget repeats weekly, every 2 weeks, twice a month or monthly (#1307). The longer choices in the
+form are [monthly Budgets too](#a-budget-entered-by-the-quarter-half-year-or-year). A monthly one
+stores a `monthlyAmount` and no cadence, as before. A faster one stores a cadence and a
+`periodAmount`, and the replay keeps a plan for each month (`src/lib/budgets/period-plan.ts`,
+carried from day to day by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
 
 - **It collects the same whatever it spends.** Each month's collection is worked out on the 1st
   as if the last period had spent exactly its amount. So overspending never lowers it, and
@@ -166,6 +167,16 @@ by `period-plan-steps.ts` and through changes by `period-plan-change.ts`):
 `goal-ledger-funding-tests/period-walk.spec.ts` compares the replay day by day with a plain
 period-by-period count, and `monthly-and-bills-pinned.spec.ts` pins what monthly Budgets and
 Bills replayed to before Budgets had periods.
+
+### A Budget entered by the quarter, half-year or year
+
+"Every 3 months", "Every 6 months" and "Yearly" are only how a monthly Budget is entered and shown
+(#1392). It stores the monthly amount they come to, rounded up to the cent, and keeps what was
+typed in `longerPeriod`. It has no cadence, so nothing above applies to it: it is funded, capped
+and totalled by its monthly amount. It has no yearly reset, and "left" is what it holds now, not
+what is unspent of the year. The converters keep the period only while the monthly amount is the
+one it comes to (`longerPeriodInStep`), so the two can't disagree. Picking another of these choices
+in the form works the amount out again at the same monthly amount, which moves no money.
 
 Which of a Bill's payments Reconcile holds cash for is in
 [the schema's design notes](database-schema.md#design-notes) ("Holding cash for Bills",

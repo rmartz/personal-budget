@@ -73,6 +73,17 @@ export const EditTwiceAMonth: Story = {
   },
 };
 
+/** Entered as $1,000 a year (#1392). */
+export const EditYearly: Story = {
+  args: {
+    budget: {
+      longerPeriod: { amount: 1000, months: 12 },
+      monthlyAmount: 83.34,
+      name: "Travel",
+    },
+  },
+};
+
 // The dialog renders in a portal, so the play functions look in the body.
 async function enterAmounts(canvasElement: HTMLElement) {
   const body = within(canvasElement.ownerDocument.body);

@@ -9,8 +9,11 @@ import { Select } from "@/components/ui/select";
 import {
   BUDGET_REPEATS,
   type BudgetRepeat,
+  isLongerRepeat,
+  LONGER_REPEAT_MONTHS,
   steadyMonthlyAmount,
 } from "@/lib/budgets/budget-repeat";
+import { monthlyAmountOf } from "@/lib/budgets/longer-period";
 import { formatCurrency, formatWholeCurrency } from "@/lib/formatters";
 
 export interface BudgetRepeatFieldsProps {
@@ -23,11 +26,20 @@ export interface BudgetRepeatFieldsProps {
   onAmountChange: (amount: string) => void;
 }
 
-/** What a faster Budget collects each month, once its amount is entered. */
+/** What an amount not for a month collects each month, once it is entered. */
 function steadyNote({ amount, repeat }: BudgetRepeatFieldsProps["form"]) {
   const entered = amountFromText(amount);
   if (repeat === "month" || entered === undefined || !(entered > 0))
     return undefined;
+  if (isLongerRepeat(repeat))
+    return COPY.steadyMonthly[repeat]({
+      amount: formatCurrency(
+        monthlyAmountOf({
+          amount: entered,
+          months: LONGER_REPEAT_MONTHS[repeat],
+        }),
+      ),
+    });
   const steady = steadyMonthlyAmount(repeat, entered);
   return COPY.steadyMonthly[repeat]({
     amount:
@@ -39,7 +51,7 @@ function steadyNote({ amount, repeat }: BudgetRepeatFieldsProps["form"]) {
 
 /**
  * How often a Budget repeats, and its amount for each time (#1307), with
- * what a faster one collects each month.
+ * what one not entered by the month collects each month (#1392).
  */
 export function BudgetRepeatFields({
   idPrefix,

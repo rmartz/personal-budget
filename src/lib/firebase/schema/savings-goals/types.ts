@@ -1,3 +1,4 @@
+import type { LongerPeriodAmount } from "@/lib/budgets/longer-period";
 import type { CalendarDay } from "@/lib/calendar-day";
 import type { Cadence } from "@/lib/schedule";
 
@@ -104,6 +105,12 @@ export interface BudgetLedgerSavingsGoal {
    * allowances, which collects up to its cap with no monthly limit.
    */
   monthlyAmount?: number;
+  /**
+   * On a monthly budget entered by the quarter, half-year or year: the amount
+   * typed and its period (#1392). Only shown: `monthlyAmount`, always the one
+   * it comes to (`longerPeriodInStep`), is what funds the budget.
+   */
+  longerPeriod?: LongerPeriodAmount;
   /**
    * On a budget, how often its period starts, or on a Bill how often its
    * payment falls due (#1291). Absent on a monthly budget, which collects

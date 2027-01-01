@@ -1,9 +1,11 @@
 /**
  * The "Repeats" choices a Budget offers (#1307), and how each is stored: a
  * monthly Budget keeps a monthly amount and no cadence, and a faster one has
- * a cadence and an amount for each period. A Budget never repeats slower
- * than monthly: money for something further off belongs in a goal or a Bill.
+ * a cadence and an amount for each period. A Budget never has a cadence slower
+ * than monthly: the longer choices are monthly Budgets that also keep the
+ * amount typed for the longer period (#1392).
  */
+import type { LongerPeriodAmount } from "@/lib/budgets/longer-period";
 import {
   type CalendarDay,
   calendarDayFromNumber,
@@ -26,14 +28,45 @@ export const BUDGET_REPEATS = [
   "twoWeeks",
   "twiceMonthly",
   "month",
+  "threeMonths",
+  "sixMonths",
+  "year",
 ] as const;
 
 export type BudgetRepeat = (typeof BUDGET_REPEATS)[number];
 
+/** The choices stored as a monthly Budget with a longer period (#1392). */
+export const LONGER_REPEAT_MONTHS = {
+  sixMonths: 6,
+  threeMonths: 3,
+  year: 12,
+} as const satisfies Partial<
+  Record<BudgetRepeat, LongerPeriodAmount["months"]>
+>;
+
+export type LongerRepeat = keyof typeof LONGER_REPEAT_MONTHS;
+
+/** The choices stored with a cadence. */
+export type FasterRepeat = Exclude<BudgetRepeat, LongerRepeat | "month">;
+
+export function isLongerRepeat(repeat: BudgetRepeat): repeat is LongerRepeat {
+  return repeat in LONGER_REPEAT_MONTHS;
+}
+
+export function isFasterRepeat(repeat: BudgetRepeat): repeat is FasterRepeat {
+  return repeat !== "month" && !isLongerRepeat(repeat);
+}
+
 /** What a Budget may spend, and how often: by the month, or by its cadence. */
 export type BudgetAmount =
   | { cadence: Cadence; monthlyAmount?: undefined; periodAmount: number }
-  | { cadence?: undefined; monthlyAmount: number; periodAmount?: undefined };
+  | {
+      cadence?: undefined;
+      /** What was typed, if for longer than a month (`monthlyAmountOf`). */
+      longerPeriod?: LongerPeriodAmount;
+      monthlyAmount: number;
+      periodAmount?: undefined;
+    };
 
 /**
  * The choice a stored cadence shows as; none is monthly. Undefined for one a
@@ -41,7 +74,7 @@ export type BudgetAmount =
  */
 export function budgetRepeatOf(
   cadence: Cadence | undefined,
-): BudgetRepeat | undefined {
+): FasterRepeat | "month" | undefined {
   if (cadence === undefined) return "month";
   switch (cadence.unit) {
     case "twiceMonthly":
@@ -54,6 +87,24 @@ export function budgetRepeatOf(
           : undefined;
     case "month":
       return undefined;
+  }
+}
+
+/** The choice a stored Budget shows as, its longer period included (#1392). */
+export function repeatChoiceOf({
+  cadence,
+  longerPeriod,
+}: Pick<BudgetLedgerSavingsGoal, "cadence" | "longerPeriod">):
+  BudgetRepeat | undefined {
+  switch (longerPeriod?.months) {
+    case 3:
+      return "threeMonths";
+    case 6:
+      return "sixMonths";
+    case 12:
+      return "year";
+    case undefined:
+      return budgetRepeatOf(cadence);
   }
 }
 
@@ -161,7 +212,7 @@ export function cadenceReaching(cadence: Cadence, day: CalendarDay): Cadence {
  * same whatever day its periods start.
  */
 export function steadyMonthlyAmount(
-  repeat: Exclude<BudgetRepeat, "month">,
+  repeat: FasterRepeat,
   periodAmount: number,
 ): number {
   // Any day does: only how often it repeats counts.

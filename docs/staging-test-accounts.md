@@ -197,6 +197,8 @@ Good to know:
   only Bills. For the warning mark on its Bills tab, add a $5,000 monthly Bill.
 - **To test a Budget that repeats weekly,** use Groceries on Household. Its weeks
   start on the weekday of the month's 1st.
+- **To test a Budget entered by the year,** add one of $1,000 on Household. It collects
+  $83.34 a month.
 - **To see a yearly Bill partly paid for by earlier months,** add one on Home
   due next month with "Already set aside" filled in.
 - **To reorder rows with the keyboard,** focus a "Reorder <name>" button, press
