@@ -68,7 +68,7 @@ type ApproximateAmountKind = "cost" | "funds";
  * better off than they are: a cost up, funds down. It rounds from whole
  * cents, so float error never moves an exact dollar amount.
  */
-function roundToWholeDollars(
+export function roundToWholeDollars(
   amount: number,
   kind: ApproximateAmountKind,
 ): number {

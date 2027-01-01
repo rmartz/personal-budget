@@ -86,6 +86,59 @@ export const CatchingUp: Story = {
   },
 };
 
+const monthlyBill: FundedBudget = {
+  ...bill,
+  name: "Rent",
+  cadence: { anchorOn: "2027-02-01", every: 1, unit: "month" },
+  periodAmount: 1800,
+  bill: { isFixed: true, nextDueOn: "2027-02-01" },
+};
+
+const monthlyFacts = {
+  ...meta.args.facts,
+  collectingAmount: 0,
+  heldAmount: 1800,
+  heldBeforeAmount: 1800,
+  nextPayment: { amount: 1800, dueOn: "2027-02-01", estimated: false },
+  projectedFromAmount: 1800,
+} as const;
+
+/** Monthly at its usual amount: its payment says what it costs (#1434). */
+export const Monthly: Story = {
+  args: { bill: monthlyBill, facts: monthlyFacts },
+};
+
+export const MonthlyNarrowCard: Story = {
+  args: Monthly.args,
+  parameters: { narrowCard: true },
+};
+
+/** Its next payment was changed by hand, so the usual amount still shows. */
+export const MonthlyNextPaymentEdited: Story = {
+  args: {
+    bill: monthlyBill,
+    facts: {
+      ...monthlyFacts,
+      nextPayment: { amount: 1850, dueOn: "2027-02-01", estimated: false },
+    },
+  },
+};
+
+/** Set aside ahead of a first payment months away: its hint names a change. */
+export const MonthlySetAsideAhead: Story = {
+  args: {
+    bill: {
+      ...monthlyBill,
+      cadence: { anchorOn: "2027-04-01", every: 1, unit: "month" },
+      bill: { isFixed: true, nextDueOn: "2027-04-01" },
+    },
+    facts: {
+      ...monthlyFacts,
+      nextPayment: { amount: 1800, dueOn: "2027-04-01", estimated: false },
+    },
+  },
+};
+
 /** A varying Bill every two weeks, whose next payment is an estimate. */
 export const EveryTwoWeeks: Story = {
   args: {

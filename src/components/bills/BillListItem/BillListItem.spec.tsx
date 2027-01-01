@@ -60,12 +60,16 @@ function makeFacts(overrides: Partial<BillRowFacts> = {}): BillRowFacts {
   };
 }
 
-function renderRow(facts: BillRowFacts, onDelete = vi.fn()) {
+function renderRow(
+  facts: BillRowFacts,
+  onDelete = vi.fn(),
+  bill: FundedBudget = makeBill(),
+) {
   renderWideLayout(
     <table>
       <tbody>
         <BillListItem
-          bill={makeBill()}
+          bill={bill}
           facts={facts}
           hintMonth="2027-02"
           rank={1}
@@ -132,6 +136,23 @@ describe("BillListItem", () => {
     expect(
       screen.getByText(BILL_FUNDING_COPY.aboutMonthly({ amount: "$100" })),
     ).toBeDefined();
+  });
+
+  it("still shows how often a monthly Bill repeats, without its amount again", () => {
+    renderRow(
+      makeFacts({
+        nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
+      }),
+      vi.fn(),
+      makeBill({
+        cadence: { anchorOn: "2027-03-03", every: 1, unit: "month" },
+      }),
+    );
+    // The line's whole box: no empty element is left to make a gap.
+    expect(
+      screen.getByText(BILL_DIALOG_COPY.repeatOptions.month).parentElement
+        ?.children,
+    ).toHaveLength(1);
   });
 
   it("marks an estimated payment", () => {

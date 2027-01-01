@@ -62,7 +62,8 @@ export interface BillListItemViewProps {
 
 /**
  * A Bill's row on a Ledger's Bills tab (#1291, #1346): what it has set aside,
- * its next payment and how often it repeats, with what it collects a month.
+ * its next payment and how often it repeats, with what it collects a month
+ * unless that only repeats the payment (`monthlyText`).
  * Amber only when its next payment would take the Ledger's cash below zero;
  * being behind its pace alone is neutral.
  */
@@ -84,9 +85,11 @@ export function BillListItemView({
 }: BillListItemViewProps) {
   const repeat = repeatText(bill);
   // A 36-month projection: worked out again only when what it reads changes.
+  const { projectedFromAmount } = facts;
+  const nextAmount = facts.nextPayment.amount;
   const monthly = useMemo(
-    () => monthlyText(bill, facts.projectedFromAmount, hintMonth),
-    [bill, facts.projectedFromAmount, hintMonth],
+    () => monthlyText(bill, { nextAmount, projectedFromAmount }, hintMonth),
+    [bill, nextAmount, projectedFromAmount, hintMonth],
   );
   const dueLine = <BillDueLine facts={facts} />;
   const schedule = (

@@ -62,7 +62,9 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   less than $1, which the steady amount has from month to month: the hint shows the most
   collected in those months. It says "until" a
   month only when every month before the lasting amount is at this month's amount; otherwise it
-  shows the lasting amount alone.
+  shows the lasting amount alone. A Ledger's Bills tab leaves the hint out for a monthly Bill
+  when it is one amount, the same as the next payment beside it (`monthlyText`, #1434). The Bill
+  dialog always shows it, since it answers what is being typed.
 
 The worst cases behind the buffer and the 36-month horizon are checked over a 400-year calendar
 in `schedule-tests/worst-cases.spec.ts`.

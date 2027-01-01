@@ -11,6 +11,25 @@ import type { BillRowFacts } from "@/lib/bills/bill-row";
 import { formatIsoMonthName } from "@/lib/dates";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { formatWholeCurrency } from "@/lib/formatters";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+
+/**
+ * Whether a Bill repeats once a month and its next payment is its usual
+ * amount, so the payment beside a monthly figure already says what the Bill
+ * comes to a month (#1434). False once that payment was edited to another
+ * amount.
+ */
+export function showsUsualMonthlyAmount(
+  { cadence, periodAmount }: Pick<FundedBudget, "cadence" | "periodAmount">,
+  nextAmount: number,
+): boolean {
+  return (
+    cadence?.unit === "month" &&
+    cadence.every === 1 &&
+    periodAmount !== undefined &&
+    dollarsToWholeCents(nextAmount) === dollarsToWholeCents(periodAmount)
+  );
+}
 
 /** "About $100 a month", or "About $160 a month until March, then $100". */
 export function fundingText(hint: FundingHint): string {
@@ -29,12 +48,12 @@ export function fundingText(hint: FundingHint): string {
  * payment was edited, so the amount beside it isn't the usual one.
  */
 export function costText(
-  { cadence, periodAmount }: Pick<FundedBudget, "cadence" | "periodAmount">,
+  bill: Pick<FundedBudget, "cadence" | "periodAmount">,
   { nextPayment }: Pick<BillRowFacts, "nextPayment">,
 ): string | undefined {
+  const { cadence, periodAmount } = bill;
   if (cadence === undefined || periodAmount === undefined) return undefined;
-  const isMonthly = cadence.unit === "month" && cadence.every === 1;
-  return isMonthly && nextPayment.amount === periodAmount
+  return showsUsualMonthlyAmount(bill, nextPayment.amount)
     ? undefined
     : BILL_COST_COPY.averages({
         amount: formatWholeCurrency(monthlyCost(cadence, periodAmount), "cost"),
