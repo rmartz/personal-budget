@@ -93,6 +93,8 @@ export const LOWERED_RULES: Record<string, Rule> = {
     const { base, changesOn, now } = history;
     const next = daysToNext(history);
     if (next <= 2) return undefined;
+    // More can move if it pays part of an earlier raise, which counts in every
+    // later period, but none of these histories has one that does.
     const small = 5;
     const deposits = [
       ...base.deposits,

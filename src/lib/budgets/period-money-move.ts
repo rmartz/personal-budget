@@ -105,7 +105,9 @@ export function moveDays(
   const next = inMonth(false);
   const taken = money.bufferTaken.month === month ? money.bufferTaken.cents : 0;
   const whole = Math.max(0, paidBufferCents(money, month) - taken);
-  const unused = addBuffer(cents, next, whole, money.amount);
+  // While a lower amount waits, later periods still have the one paid for.
+  const perPeriod = Math.max(money.amount, money.paidAmount);
+  const unused = addBuffer(cents, next, whole, perPeriod);
   money.cadence = cadence;
   money.later = new Map();
   let spare = 0;

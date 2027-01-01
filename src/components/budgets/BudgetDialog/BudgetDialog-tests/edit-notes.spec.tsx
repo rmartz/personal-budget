@@ -74,6 +74,14 @@ describe("BudgetDialog — what an edit does to the money (#1376)", () => {
     expect(screen.queryByText(COPY.amountChanged.raised)).toBeNull();
   });
 
+  it("says nothing about a raise with other days while it may be new", () => {
+    renderDialog({ budget: { ...weekly, createdAt: "2027-01-04" } });
+    fill(COPY.amountLabels.week, "105");
+    expect(screen.getByText(COPY.amountChanged.raised)).toBeDefined();
+    fill(COPY.weekdayLabel, "1");
+    expect(screen.queryByText(COPY.amountChanged.raised)).toBeNull();
+  });
+
   it("says when a lower cap applies and what it gives back", () => {
     renderDialog({ budget: weekly });
     fill(optionalLabelText(COPY.capLabel), "50");

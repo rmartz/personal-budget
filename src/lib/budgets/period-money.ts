@@ -30,8 +30,8 @@ export interface PeriodMoney {
   /** What each period may use. */
   amount: number;
   /**
-   * How much of `amount` money has come in for: less only after a raise. The
-   * Budget's own leftover past its cap fills its periods only up to this, and
+   * How much of `amount` money has come in for: less only after a raise,
+   * and more only while a lower amount waits (`spreadLowered`). The Budget's own leftover past its cap fills its periods only up to this, and
    * until then its buffer is the one it had.
    */
   paidAmount: number;
@@ -43,7 +43,7 @@ export interface PeriodMoney {
   /**
    * Whether its amount came down in the current period. Later periods keep what
    * they were given until the next one begins (`spreadLowered`), so putting the
-   * amount back before then changes nothing.
+   * amount back before then changes nothing, unless a deposit came in between.
    */
   isLowered: boolean;
   cadence: Cadence;
