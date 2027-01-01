@@ -55,6 +55,7 @@ export function reconciliationState(complete: boolean) {
     ],
     bills: [] as MonthBill[],
     cardPayments: [],
+    cardReserves: [],
     cards: [],
     error: undefined,
     hasNoLedgers: false,
