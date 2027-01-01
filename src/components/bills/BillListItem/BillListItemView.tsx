@@ -189,6 +189,7 @@ export function BillListItemView({
             facts={facts}
             accounts={accounts}
             cards={cards}
+            onDelete={onDeleteConfirm}
             onSubmit={(input) => onEdit(bill.id, input)}
           />
           <SavingsGoalActionsMenu

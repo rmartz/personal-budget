@@ -1,4 +1,6 @@
 export const BUDGET_LIST_ITEM_COPY = {
+  /** When it carried over more than its cap, which was lowered (#1398). */
+  capAppliesOn: ({ day }: { day: string }) => `Carryover cap applies on ${day}`,
   capLabel: (cap: string) => `Carryover cap ${cap}`,
   capValueText: (percent: number, cap: string) =>
     `${percent.toString()}% of its ${cap} carryover cap`,
@@ -45,7 +47,7 @@ export const BUDGET_LIST_ITEM_COPY = {
   /** What a faster Budget collects a month, and why it isn't 4 weeks' worth. */
   steadyHints: {
     twoWeeks:
-      "2 weeks is less than half a month so it collects more than twice its amount.",
+      "Some months have 5 weeks so it collects more than twice its amount.",
     week: "Some months have 5 weeks so it collects more than 4 weeks' worth.",
   },
   steadyLabel: ({ amount }: { amount: string }) => `About ${amount} a month`,

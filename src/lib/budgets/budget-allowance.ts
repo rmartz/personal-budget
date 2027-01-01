@@ -4,7 +4,10 @@ import {
   centsFor,
   setCents,
 } from "@/lib/budgets/budget-months";
-import { periodHeadroomCents } from "@/lib/budgets/budget-period-cap";
+import {
+  periodHeadroomCents,
+  waitingCapCents,
+} from "@/lib/budgets/budget-period-cap";
 import { changePeriods } from "@/lib/budgets/budget-period-changes";
 import type { BudgetPeriods } from "@/lib/budgets/budget-period-state";
 import {
@@ -106,22 +109,20 @@ export function startBudgetDay(
   balances: GoalBalances,
 ) {
   startBudgetMonth(collected, goals, date, balances);
-  startPeriods(date, { ...collected, balances });
+  startPeriods(goals, date, { ...collected, balances });
 }
 
 /**
  * Applies the changes made to budgets on `date`, once the day has started
- * (`startBudgetDay`), and gives back what a lower amount no longer needs
- * (#1376): `release` takes it off the budget's funding.
+ * (`startBudgetDay`). None gives money back (#1376).
  */
 export function changeBudgets(
   collected: CollectedCents,
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
   balances: GoalBalances,
-  release: (goalId: string, cents: number) => void,
 ) {
-  changePeriods(goals, date, { ...collected, balances }, release);
+  changePeriods(goals, date, { ...collected, balances });
 }
 
 function startBudgetMonth(
@@ -180,8 +181,9 @@ export function capsCarryOverOnly(
  * the cap. 0 for a record whose cap limits all it holds
  * (`capsCarryOverOnly`). `spentCents` is everything it has spent. For one
  * with periods (#1307), that is what its current period has left of its own
- * money and what is in later ones (`periodHeadroomCents`); a Bill's derived cap bounds all it holds but next
- * month's collection.
+ * money and what is in later ones (`periodHeadroomCents`), and what a lower
+ * cap leaves it until the next (`waitingCapCents`); a Bill's derived cap
+ * bounds all it holds but next month's collection.
  */
 export function budgetHeadroomCents(
   collected: CollectedCents,
@@ -191,7 +193,11 @@ export function budgetHeadroomCents(
 ): number {
   if (!capsCarryOverOnly(goal, date)) return 0;
   const money = collected.periods.get(goal.id);
-  if (money !== undefined) return periodHeadroomCents(money, spentCents);
+  if (money !== undefined)
+    return (
+      periodHeadroomCents(money, spentCents) +
+      waitingCapCents(goal, money, date)
+    );
   // A Bill's cap leaves out only what it collected for next month, and
   // payments its schedule doesn't cost.
   return (

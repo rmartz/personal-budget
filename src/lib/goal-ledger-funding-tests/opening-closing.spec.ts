@@ -215,13 +215,13 @@ describe("computeLedgerGoalFunding — several records giving back on one day (#
 describe("computeLedgerGoalFunding — an opening beside given-back money (#1376)", () => {
   it("stays the same when a goal moves away later that day", () => {
     const at = (time: string) => new Date(`${CLOSED}T${time}:00Z`);
-    const lowered = makeBudget(100, {
-      monthlyAmount: 35,
-      priorSettings: {
-        [CLOSED]: { monthlyAmount: 100, priority: 2, targetAmount: 0 },
-      },
-      priority: 2,
-      targetAmount: 0,
+    const lowered = makeGoal({
+      createdAt: DAY,
+      id: "lowered",
+      openingAmount: 100,
+      priorSettings: { [CLOSED]: { priority: 0, targetAmount: 100 } },
+      priority: 0,
+      targetAmount: 35,
     });
     const trip = makeGoal({ createdAt: DAY, id: "trip", targetAmount: 100 });
     const next = rent({

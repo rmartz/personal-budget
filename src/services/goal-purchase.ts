@@ -1,10 +1,8 @@
-import { get, getDatabase, push, ref, runTransaction } from "firebase/database";
-import { z } from "zod";
+import { getDatabase, push, ref, runTransaction } from "firebase/database";
 
 import { type CalendarDay, todayCalendarDay } from "@/lib/calendar-day";
 import { getClientApp } from "@/lib/firebase/client";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
-import { storedCollection } from "@/lib/firebase/schema/parse-collection";
 import {
   type BudgetLedgerSavingsGoal,
   type FirebaseBudgetLedgerSavingsGoal,
@@ -12,14 +10,17 @@ import {
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { closeGoalAmong, purchaseClosingDay } from "@/lib/goal-closing";
+import { saveInOrder, transactionSaveKey } from "@/lib/save-order";
 import {
   type ClosedGoalPurchaseDelete,
   deleteTransactionCancellingPurchase,
 } from "@/lib/transaction-delete";
+import { linkedPurchases } from "@/services/linked-purchases";
 import { changeLedgerGoals } from "@/services/savings-goals";
 import {
   createTransaction,
   deleteTransaction,
+  type TransactionEdit,
   updateTransaction,
 } from "@/services/transactions";
 import { runUserDataTransaction } from "@/services/user-data-transaction";
@@ -38,10 +39,6 @@ export interface PurchaseGoalInput {
 
 function db() {
   return getDatabase(getClientApp());
-}
-
-function goalsRef(uid: string, ledgerId: string) {
-  return ref(db(), `users/${uid}/budgetLedgerSavingsGoals/${ledgerId}`);
 }
 
 function goalRef(uid: string, ledgerId: string, goalId: string) {
@@ -126,53 +123,31 @@ export async function purchaseGoal(
   }
 }
 
-interface LinkedPurchase {
-  goalId: string;
-  purchaseId: string;
-}
-
-// All that finding a linked purchase needs, so one in a goal that is unreadable
-// for another reason still follows its transaction.
-const StoredPurchasesSchema = z.object({
-  purchases: z.record(z.string(), z.unknown()),
-});
-const LinkedPurchaseSchema = z.object({ transactionId: z.string() });
-
-/** The goal purchases, in the ledger's goals, linked to a transaction. */
-async function linkedPurchases(
-  uid: string,
-  ledgerId: string,
-  transactionId: string,
-): Promise<LinkedPurchase[]> {
-  const snapshot = await get(goalsRef(uid, ledgerId));
-  if (!snapshot.exists()) return [];
-  const goals = storedCollection(
-    `budgetLedgerSavingsGoals/${ledgerId}`,
-    snapshot.val(),
-  );
-  return Object.entries(goals).flatMap(([goalId, goal]) =>
-    Object.entries(StoredPurchasesSchema.safeParse(goal).data?.purchases ?? {})
-      .filter(
-        ([, purchase]) =>
-          LinkedPurchaseSchema.safeParse(purchase).data?.transactionId ===
-          transactionId,
-      )
-      .map(([purchaseId]) => ({ goalId, purchaseId })),
-  );
-}
-
 /**
  * Saves an edited ledger transaction, and gives any goal purchase linked to
  * it the same amount and date. A goal that closed on the
  * purchase keeps closing on that purchase's day (`purchaseClosingDay`): goal
  * funding replays by date, and a stale closing day would give the goal's
- * funding away before (or after) the purchase it was for.
+ * funding away before (or after) the purchase it was for. It waits for the
+ * transaction's earlier saves: an amount for it entered on Reconcile may still
+ * be on its way (#1337).
  */
 export async function updateTransactionAndGoalPurchase(
   uid: string,
   ledgerId: string,
   transactionId: string,
-  data: Parameters<typeof updateTransaction>[3],
+  data: TransactionEdit,
+): Promise<void> {
+  await saveInOrder(transactionSaveKey(uid, ledgerId, transactionId), () =>
+    storeTransactionAndGoalPurchase(uid, ledgerId, transactionId, data),
+  );
+}
+
+async function storeTransactionAndGoalPurchase(
+  uid: string,
+  ledgerId: string,
+  transactionId: string,
+  data: TransactionEdit,
 ): Promise<void> {
   await updateTransaction(uid, ledgerId, transactionId, data);
   const linked = await linkedPurchases(uid, ledgerId, transactionId);

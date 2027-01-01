@@ -141,7 +141,8 @@ describe("computeBudgetFigures", () => {
     };
     expect(computeBudgetFigures(ahead, 70, "2026-03", 0)).toMatchObject({
       availableAmount: 30,
-      collectingAmount: 85,
+      collectingAmount: 60,
+      keptAmount: 25,
     });
   });
 

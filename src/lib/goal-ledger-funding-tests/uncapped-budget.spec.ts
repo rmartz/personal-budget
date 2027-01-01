@@ -46,14 +46,14 @@ describe("computeLedgerGoalFunding — a budget with no cap (#1082)", () => {
   });
 
   it("gives what it holds past a cap added later to the goals", () => {
-    // $180 collected with no cap by February; capped at $100 from March 1,
-    // which limits only what it carries over (#1156). On March 5 it holds
-    // March's $60 and $120 carried over, so $20 goes to the goals, then it
-    // collects April's $60.
+    // $180 collected with no cap by February; capped at $100 from February 28,
+    // which limits only what it carries over (#1156), from March 1. It then
+    // holds March's $60 and $120 carried over, so $20 goes to the goals, and on
+    // March 5 it collects April's $60.
     const capped = makeGoal({
       ...groceries,
       targetAmount: 100,
-      priorSettings: { "2026-03-01": { monthlyAmount: 60, priority: 2 } },
+      priorSettings: { "2026-02-28": { monthlyAmount: 60, priority: 2 } },
     });
     const { funded } = computeLedgerGoalFunding([capped, roof], threeMonths);
     expect(funded).toEqual({ groceries: 220, roof: 80 });

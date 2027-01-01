@@ -101,6 +101,18 @@ describe("BudgetListItemView — a Budget that repeats faster (#1307)", () => {
     ).toBeDefined();
   });
 
+  it("says when a cap below what it carried over applies (#1398)", () => {
+    renderRow(makeWeekly({ targetAmount: 20 }));
+    expect(
+      screen.getByText(COPY.capAppliesOn({ day: "Mar 15" })),
+    ).toBeDefined();
+  });
+
+  it("says nothing of a cap that covers what it carried over", () => {
+    renderRow(makeWeekly({ targetAmount: 44 }));
+    expect(screen.queryByText(/cap applies/)).toBeNull();
+  });
+
   it("says spending ahead comes off next week, without a warning", () => {
     renderRow(makeWeekly({ period: ahead }));
     expect(

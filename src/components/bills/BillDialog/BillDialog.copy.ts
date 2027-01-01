@@ -37,6 +37,7 @@ export const BILL_DIALOG_COPY = {
   amountTabsLabel: "How much each payment is",
   cancelButton: "Cancel",
   createButton: "Create bill",
+  deleteButton: "Delete bill",
   dueDatePlaceholder: "Select due date",
   editTitle: "Edit Bill",
   estimatedAmountHint:

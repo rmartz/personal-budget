@@ -212,7 +212,7 @@ export const EditRaiseAmount: Story = {
   },
 };
 
-/** Lowering a carryover cap, below which unspent money must fit (#1376). */
+/** Lowering a carryover cap, which applies from the next period (#1398). */
 export const EditLowerCap: Story = {
   args: {
     budget: { monthlyAmount: 400, name: "Groceries", targetAmount: 300 },

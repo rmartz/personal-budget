@@ -177,6 +177,8 @@ describe("computeLedgerGoalFunding — a budget catching up a short month (#1156
         makeDeposit("2027-01-01", 1000),
         makeGoalPurchase("groceries", "2027-01-20", 450),
       ],
+      undefined,
+      "2027-02",
     );
     expect(collected).toEqual({
       groceries: [

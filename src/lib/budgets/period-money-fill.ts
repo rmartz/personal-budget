@@ -53,6 +53,30 @@ function bufferCents({ amount, cadence }: PeriodMoney, month: string): number {
   return cents;
 }
 
+/**
+ * Brings later periods down to a lower amount, as the next one begins. What
+ * they had past it goes to periods after `date` that are short, soonest first.
+ */
+export function spreadLowered(money: PeriodMoney, date: CalendarDay) {
+  if (!money.isLowered) return;
+  money.isLowered = false;
+  money.paidAmount = Math.min(money.paidAmount, money.amount);
+  let past = 0;
+  for (const [start, cents] of money.later) {
+    past += Math.max(0, cents - money.amount);
+    money.later.set(start, Math.min(cents, money.amount));
+  }
+  fillLater(money, date, past);
+}
+
+/** The periods as they will be once a lower amount reaches the later ones. */
+function onceSpread(money: PeriodMoney, date: CalendarDay): PeriodMoney {
+  if (!money.isLowered) return money;
+  const spread = { ...money, later: new Map(money.later) };
+  spreadLowered(spread, date);
+  return spread;
+}
+
 /** What later periods still need through `month`, with its buffer. */
 function laterRoom(money: PeriodMoney, date: CalendarDay, month: string) {
   let room = Math.max(0, bufferCents(money, month) - pastMonth(money, month));
@@ -80,16 +104,14 @@ export function aheadCents(money: PeriodMoney, date: CalendarDay): number {
 export const nextMonthNeedCents = (money: PeriodMoney, date: CalendarDay) =>
   periodRooms({ ...money, later: new Map() }, date).ahead;
 
-/**
- * Notes how much of a raise money that came in has paid for (`paidAmount`).
- * What was `settled` counts only once this month needs nothing more.
- */
+/** Notes how much of a raise money that came in has paid for (`paidAmount`). */
 export function notePaid(money: PeriodMoney, date: CalendarDay) {
-  const { filled, settled = 0 } = currentPeriod(money);
-  const paid =
-    settled > 0 && periodRooms(money, date, 0).now > 0
-      ? Math.max(filled - settled, ...money.later.values())
-      : filled;
+  const { filled, hasMoreThanAmount = false } = currentPeriod(money);
+  const paid = !hasMoreThanAmount
+    ? filled
+    : periodRooms(money, date).now === 0
+      ? money.amount
+      : 0;
   money.paidAmount = Math.min(money.amount, Math.max(money.paidAmount, paid));
 }
 
@@ -106,10 +128,11 @@ export const earlierRoom = (money: PeriodMoney, limit = Infinity) =>
  * carryover cap bounds.
  */
 export function periodRooms(
-  money: PeriodMoney,
+  given: PeriodMoney,
   date: CalendarDay,
   earlierLimit = Infinity,
 ) {
+  const money = onceSpread(given, date);
   const month = calendarDayMonth(date);
   const later = laterRoom(money, date, month);
   const through = laterRoom(money, date, shiftIsoMonth(month, 1));
@@ -163,6 +186,7 @@ export function fillLater(
  * after it, once its month is close. Those before it keep what they have.
  */
 export function spreadLater(money: PeriodMoney, date: CalendarDay) {
+  if (money.isLowered) return;
   const close = shiftIsoMonth(calendarDayMonth(date), 2);
   for (const [start, cents] of [...money.later]) {
     if (cents <= money.amount || calendarDayMonth(start) > close) continue;

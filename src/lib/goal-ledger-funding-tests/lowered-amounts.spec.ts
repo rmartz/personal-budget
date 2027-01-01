@@ -11,6 +11,7 @@ const WEEKLY = weeksCadence(1, CREATED, CREATED);
 const TWICE_MONTHLY = twiceMonthlyCadence(1, 15, CREATED);
 const CUT = "2027-01-12";
 const RESTORED = "2027-01-13";
+const NEXT_WEEK = "2027-01-18";
 
 const weekly = (amount: number, cap?: number) => ({
   amount,
@@ -24,55 +25,109 @@ const lowered = (cap?: number): Scenario => ({
   first: weekly(100, cap),
 });
 
-/** The same, with its amount put back the next day. */
-const restored = (cap?: number): Scenario => ({
+const restoredOn = (day: string, cap?: number): Scenario => ({
   changes: [
     [CUT, weekly(60, cap)],
-    [RESTORED, weekly(100, cap)],
+    [day, weekly(100, cap)],
   ],
   first: weekly(100, cap),
 });
 
+/** The same, with its amount put back the next day. */
+const restored = (cap?: number) => restoredOn(RESTORED, cap);
+
 describe("computeLedgerGoalFunding — a lower amount (#1376)", () => {
-  // It opens with $482.16. The new amount needs the week's $60, $120 for the
-  // later weeks and a $49.32 buffer, beside what the first week left.
+  // It opens with $482.16. The first week's $100 is left when the second
+  // begins, as far as the cap allows.
   it.each([
-    [undefined, 160, 329.32],
-    [500, 160, 329.32],
-    [50, 110, 279.32],
-    [0, 60, 229.32],
-  ])("keeps what a weekly one needs with a cap of %s", (cap, left, held) => {
-    expect(figuresOn(CUT, lowered(cap))).toMatchObject({ held, left });
+    [undefined, 200, 260],
+    [500, 200, 260],
+    [50, 150, 110],
+    [0, 100, 60],
+  ])(
+    "leaves this week alone and adds the new amount to the next with a cap of %s",
+    (cap, now, next) => {
+      expect(figuresOn(CUT, lowered(cap))).toMatchObject({
+        held: figuresOn(CUT, { first: weekly(100, cap) }).held,
+        left: now,
+      });
+      expect(figuresOn(NEXT_WEEK, lowered(cap)).left).toBe(next);
+    },
+  );
+
+  it("gives nothing back without a cap", () => {
+    expect(figuresOn("2027-02-28", lowered())).toMatchObject({
+      held: 482.16,
+      rent: 0,
+      trip: 0,
+    });
   });
 
-  it("shares what it releases with a waiting Budget first", () => {
-    expect(figuresOn(CUT, lowered())).toMatchObject({ rent: 152.84, trip: 0 });
-  });
-
-  it("gives the Goals what the Budgets don't need", () => {
-    const { changes } = lowered();
-    // The deposit fills rent for both months and February's groceries.
-    const scenario: Scenario = {
+  it("gives back only what is past the cap as the next week begins", () => {
+    const { changes } = lowered(50);
+    // $100 is unspent, all of it this week's.
+    const capped: Scenario = {
       changes,
-      deposits: [["2027-01-05", 1434.82]],
-      first: weekly(100),
+      first: weekly(100, 50),
+      spending: [["2027-01-05", 100]],
     };
-    const { ahead, held, rent, trip } = figuresOn(CUT, scenario);
-    // $152.84, and $173.93 of February's collection.
-    expect({ ahead, held, rent, trip }).toEqual({
-      ahead: 260.89,
-      held: 590.21,
-      rent: 1000,
-      trip: 326.77,
+    expect(figuresOn(CUT, capped)).toMatchObject({ left: 100, rent: 0 });
+    expect(figuresOn(NEXT_WEEK, capped)).toMatchObject({
+      carriedOver: 50,
+      left: 110,
+      rent: 50,
     });
   });
 
-  it("refills a Ledger below zero before sharing", () => {
-    const { rent, total } = figuresOn(CUT, {
-      ...lowered(),
-      expenses: [["2027-01-08", 100]],
+  it("adds nothing to a week that has the new amount already", () => {
+    // Only $80 of the week's $100 was funded.
+    const short: Scenario = {
+      changes: [["2027-01-05", weekly(60, 50)]],
+      deposits: [["2027-01-06", 5000]],
+      first: weekly(100, 50),
+      opensWith: 80,
+    };
+    expect(figuresOn("2027-01-06", short).left).toBe(80);
+    expect(figuresOn("2027-01-11", short)).toMatchObject({
+      carriedOver: 50,
+      left: 110,
     });
-    expect({ rent, total }).toEqual({ rent: 52.84, total: 382.16 });
+  });
+
+  it("fills a week short of the new amount up to it", () => {
+    const { left } = figuresOn("2027-01-06", {
+      changes: [["2027-01-05", weekly(60)]],
+      deposits: [["2027-01-06", 5000]],
+      first: weekly(100),
+      opensWith: 30,
+    });
+    expect(left).toBe(60);
+  });
+
+  it("uses what it set aside for later months before collecting more", () => {
+    // $400 for January, and $400 set aside for February.
+    const monthly: Scenario = {
+      changes: [[CUT, { amount: 100, cap: 0 }]],
+      deposits: [
+        ["2027-01-05", 900],
+        ["2027-04-02", 600],
+      ],
+      first: { amount: 400, cap: 0 },
+    };
+    expect(figuresOn(CUT, monthly)).toMatchObject({ held: 800, left: 400 });
+    expect(figuresOn("2027-02-01", monthly)).toMatchObject({
+      ahead: 100,
+      held: 400,
+      kept: 200,
+      left: 100,
+    });
+    expect(figuresOn("2027-04-01", monthly)).toMatchObject({
+      ahead: 100,
+      kept: 0,
+      left: 100,
+    });
+    // May has its $100, so all of April's deposit is for "rent" and the Goal.
+    expect(figuresOn("2027-04-02", monthly).held).toBe(200);
   });
 
   it("keeps what a monthly one carried over", () => {
@@ -83,8 +138,9 @@ describe("computeLedgerGoalFunding — a lower amount (#1376)", () => {
     };
     expect(figuresOn("2027-02-12", monthly)).toMatchObject({
       ahead: 240,
-      held: 880,
-      left: 640,
+      held: 1200,
+      kept: 160,
+      left: 800,
     });
   });
 
@@ -106,46 +162,36 @@ describe("computeLedgerGoalFunding — a lower amount (#1376)", () => {
     );
   });
 
-  it("gives back nothing that later weeks are still short of", () => {
-    const { held, rent } = figuresOn("2027-01-05", {
-      changes: [["2027-01-05", weekly(60)]],
-      first: weekly(100),
-      opensWith: 250,
-    });
-    expect({ held, rent }).toEqual({ held: 250, rent: 0 });
-  });
-
-  it("releases what moving its days had kept back", () => {
-    const sundays = weeksCadence(1, "2027-01-10", CUT);
-    const moved = { amount: 100, cadence: sundays };
-    const cut = { amount: 60, cadence: sundays };
+  it("adds nothing to a week that a move begins with more left", () => {
+    const cadence = weeksCadence(1, "2027-01-13", RESTORED);
     const { held, left } = figuresOn(RESTORED, {
       changes: [
-        [CUT, moved],
-        [RESTORED, cut],
+        [CUT, weekly(60)],
+        [RESTORED, { amount: 60, cadence }],
       ],
       first: weekly(100),
     });
-    // $160 left, the weeks of the 17th, 24th and 31st.
-    expect({ held, left }).toEqual({ held: 340, left: 160 });
+    expect({ held, left }).toEqual({ held: 482.16, left: 200 });
   });
 
-  it("releases what a slower repeat doesn't need", () => {
+  it.each([
+    ["twice a month", { amount: 60, cadence: TWICE_MONTHLY }],
+    ["monthly", { amount: 60 }],
+  ])("keeps what is left when it becomes %s for less", (_, change) => {
     const { held, left } = figuresOn(CUT, {
-      changes: [[CUT, { amount: 60, cadence: TWICE_MONTHLY }]],
+      changes: [[CUT, change]],
       first: weekly(100),
     });
-    // The first week's $100, and $60 for each half of January.
-    expect({ held, left }).toEqual({ held: 220, left: 160 });
+    expect({ held, left }).toEqual({ held: 482.16, left: 200 });
   });
 
-  it("releases what a monthly amount doesn't need", () => {
+  it("fills a dearer month from what it holds", () => {
     expect(
       figuresOn(CUT, {
         changes: [[CUT, { amount: 150 }]],
         first: weekly(100),
       }),
-    ).toMatchObject({ carriedOver: 100, held: 250, left: 250 });
+    ).toMatchObject({ carriedOver: 100, held: 482.16, left: 250 });
   });
 });
 
@@ -155,7 +201,7 @@ describe("computeLedgerGoalFunding — a lower amount after spending (#1376)", (
     spending: [["2027-01-11", amount]],
   });
 
-  it("has nothing left once the week's money is spent", () => {
+  it("has only what is left of the week's money", () => {
     expect(figuresOn(CUT, spent(100, lowered(0))).left).toBe(0);
   });
 
@@ -205,24 +251,28 @@ describe("computeLedgerGoalFunding — a raised amount (#1376)", () => {
     },
   );
 
+  it("changes nothing when it puts back a cut from the same week", () => {
+    const deposits = [["2027-01-14", 25]] as const;
+    expect(figuresOn("2027-02-28", { ...restored(0), deposits })).toEqual(
+      figuresOn("2027-02-28", { deposits, first: weekly(100, 0) }),
+    );
+  });
+
   it("starts a new week at the earlier amount until a deposit", () => {
-    expect(figuresOn("2027-01-18", restored(0)).left).toBe(60);
+    const later = restoredOn("2027-01-19", 0);
+    expect(figuresOn("2027-01-25", later).left).toBe(60);
   });
 
-  it("adds the difference once a deposit covers it", () => {
+  it.each([
+    ["the difference once a deposit covers it", 5000, 300],
+    ["only what a smaller deposit brings", 25, 285],
+  ])("adds %s", (_, paid, left) => {
     const scenario = {
-      ...restored(),
-      deposits: [["2027-01-14", 5000]] as const,
+      ...restoredOn("2027-01-19"),
+      deposits: [["2027-01-20", paid]] as const,
     };
-    expect(figuresOn("2027-01-14", scenario).left).toBe(200);
-  });
-
-  it("adds only what a smaller deposit brings", () => {
-    const scenario = {
-      ...restored(),
-      deposits: [["2027-01-14", 25]] as const,
-    };
-    expect(figuresOn("2027-01-14", scenario).left).toBe(185);
+    expect(figuresOn("2027-01-19", scenario).left).toBe(260);
+    expect(figuresOn("2027-01-20", scenario).left).toBe(left);
   });
 
   it("leaves a monthly one as it was before a deposit", () => {

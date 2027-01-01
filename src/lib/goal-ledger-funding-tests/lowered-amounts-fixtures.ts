@@ -26,8 +26,6 @@ type Dated = readonly [CalendarDay, number];
 export interface Scenario {
   /** Its settings from each day they changed on. */
   changes?: readonly (readonly [CalendarDay, Amount])[];
-  /** The days it was closed and reopened. */
-  closed?: { closedAt: CalendarDay; reopenedAt: CalendarDay };
   /** What the Ledger takes in; just the opening by default. */
   deposits?: readonly Dated[];
   /** Ledger expenses that name no record. */
@@ -49,11 +47,10 @@ function settingsOf({ amount, cadence, cap }: Amount): SavingsGoalSettings {
 }
 
 /** The Budget as saved after all of `changes`. */
-function makeChangedBudget({ changes = [], closed, first }: Scenario) {
+function makeChangedBudget({ changes = [], first }: Scenario) {
   const seen = [first, ...changes.map(([, change]) => change)];
   const budget = {
     ...makeGoal({ id: "groceries" }),
-    closedPeriods: closed === undefined ? [] : [closed],
     createdAt: CREATED,
     openingAmount:
       first.cadence === undefined
@@ -119,7 +116,7 @@ export function figuresOn(day: CalendarDay, scenario: Scenario) {
     list.reduce((sum, [, amount]) => sum + amount, 0);
   const spent = total(past);
   const fundedAmount = funded["groceries"] ?? NaN;
-  const { availableAmount, carriedOverAmount, collectingAmount } =
+  const { availableAmount, carriedOverAmount, collectingAmount, keptAmount } =
     computeBudgetFigures(
       {
         collected: collected["groceries"],
@@ -137,6 +134,7 @@ export function figuresOn(day: CalendarDay, scenario: Scenario) {
     carriedOver: carriedOverAmount,
     held: toCent(fundedAmount - spent),
     inflows,
+    kept: keptAmount,
     left: availableAmount,
     rent: toCent(funded["rent"] ?? NaN),
     total: toCent(

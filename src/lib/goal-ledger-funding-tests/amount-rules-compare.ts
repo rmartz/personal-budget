@@ -39,3 +39,12 @@ export const lowered = (history: History, now = history.now): Amount => ({
   ...now,
   amount: history.lower,
 });
+
+/** Whether any figure of the Budget, or what others have, is not the same. */
+export const differs = (before: Figures, after: Figures) =>
+  !isSame(before.left, after.left) ||
+  !isSame(before.held, after.held) ||
+  !isSame(before.ahead, after.ahead) ||
+  !isSame(before.carriedOver, after.carriedOver) ||
+  !isSame(before.rent, after.rent) ||
+  !isSame(before.trip, after.trip);

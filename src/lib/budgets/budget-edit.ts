@@ -103,7 +103,7 @@ function withoutAmount(stored: unknown): object {
 /**
  * The user's data with record `id` of ledger `ledgerId` edited as of
  * `today`. A change applies from today on (`rewriteLedgerGoals`), except
- * lowering the cap or monthly amount of a budget still new (`removableBudget`,
+ * lowering the monthly amount of a budget still new (`removableBudget`,
  * the test that lets deleting it remove it as if it never existed): that
  * rewrites its history, as if it had been created with the lower amount, as
  * does a cadence or period amount that asks for less to start with (#1307): the

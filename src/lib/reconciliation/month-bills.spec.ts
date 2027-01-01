@@ -71,7 +71,37 @@ describe("the Bills by account (#1352)", () => {
   ]);
 
   it("adds up what only a mark counts as paid", () => {
-    expect(markedPaidByAccount(month)).toEqual({ a: 120.3, b: 1800 });
+    expect(markedPaidByAccount(month)).toEqual({
+      a: { amount: 120.3, isBalanceOutdated: false },
+      b: { amount: 1800, isBalanceOutdated: false },
+    });
+  });
+
+  describe("with a balance out of date (#1384)", () => {
+    const outdated = listed([
+      payment("rent", "2027-01-01", {
+        amount: 1800,
+        isPaid: true,
+        isPaidByEntryDay: true,
+        heldOnAccountId: "b",
+        outdatedAccountId: "b",
+      }),
+      payment("phone", "2027-01-05", {
+        accountId: "b",
+        amount: 60,
+        isPaid: true,
+      }),
+    ]);
+
+    it("adds up only what made it so, on its own account", () => {
+      expect(markedPaidByAccount(outdated)).toEqual({
+        b: { amount: 1800, isBalanceOutdated: true },
+      });
+    });
+
+    it("holds the cash on that account", () => {
+      expect(heldByAccount(outdated)).toEqual({ b: 1800 });
+    });
   });
 
   it("adds up what is held", () => {
