@@ -13,6 +13,7 @@ import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/Reconc
 import { RECONCILE_FIELD_SAVE_VIEW_COPY as FIELD_COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
 import { RECONCILE_SAVE_STATUS_VIEW_COPY as STATUS_COPY } from "@/components/reconcile/ReconcileSaveStatusView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
+import { todayCalendarDay } from "@/lib/dates";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import { updatePaymentAmount } from "@/services/payment-amount";
 import { patchReconciliation } from "@/services/reconciliations";
@@ -167,7 +168,14 @@ describe("ReconcilePage — Bill payments", () => {
     await waitFor(() => {
       expect(patchReconciliation).toHaveBeenCalledExactlyOnceWith(
         storedMonth.month,
-        { paidBillPayments: { [electric.id]: true } },
+        {
+          paidBillPayments: {
+            [electric.id]: {
+              accountId: "a1",
+              paidOn: todayCalendarDay(),
+            },
+          },
+        },
         { keepalive: false },
       );
     });

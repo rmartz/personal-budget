@@ -87,6 +87,15 @@ export const noRestrictedSyntax = [
       'No underline on hover for a button. Use `variant="link"` or `variant="ghost"`, which highlight the background; an underline is for a link that goes to a page.',
   },
   {
+    // `HIDDEN_ON_TOUCH_SCREENS` shows a control again while it holds keyboard
+    // focus. An element around the control never holds it itself, so the
+    // class there keeps the focused button hidden (#1323).
+    selector:
+      "JSXOpeningElement[name.type='JSXIdentifier'][name.name=/^(?!(a|button|input|summary)$)[a-z]/] > JSXAttribute[name.name='className'] Identifier[name='HIDDEN_ON_TOUCH_SCREENS']",
+    message:
+      "Put `HIDDEN_ON_TOUCH_SCREENS` on each button, not on an element around them: it shows only what holds keyboard focus itself.",
+  },
+  {
     // One numeral style everywhere (#1256): `body` sets tabular numerals in
     // the normal font (src/app/globals.css), so a figure takes no font or
     // numeral class of its own: any other numeral utility would replace the

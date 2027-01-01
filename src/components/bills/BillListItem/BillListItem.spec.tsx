@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BILL_DELETE_DIALOG_COPY } from "@/components/bills/BillDeleteDialog";
@@ -178,5 +178,25 @@ describe("BillListItem", () => {
       }),
     );
     expect(onDelete).toHaveBeenCalledWith("insurance");
+  });
+
+  it("deletes from Edit Bill, which then closes", async () => {
+    const onDelete = vi.fn();
+    renderRow(makeFacts(), onDelete);
+    fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.editAction));
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: BILL_DIALOG_COPY.deleteButton,
+      }),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: BILL_DELETE_DIALOG_COPY.confirmButton,
+      }),
+    );
+    expect(onDelete).toHaveBeenCalledExactlyOnceWith("insurance");
+    await waitFor(() => {
+      expect(screen.queryByText(BILL_DIALOG_COPY.editTitle)).toBeNull();
+    });
   });
 });
