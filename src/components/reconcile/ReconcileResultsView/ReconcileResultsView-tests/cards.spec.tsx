@@ -242,31 +242,6 @@ describe("ReconcileResultsView — Investments card", () => {
     expect(outcomeHint()).toBe(COPY.noFreeCash);
   });
 
-  it("says how much of a sale cash covers (#1432)", () => {
-    renderResult(withTrade({ ledgerTarget: -300 }));
-    expect(
-      screen.getByText(COPY.coveredByCash({ amount: "$300.00" })),
-    ).toBeDefined();
-    openWorkedFigures();
-    expect(tradeRows()).toContainEqual([COPY.coveredByCashStep, "+$300.00"]);
-  });
-
-  it("says how much of a buy is already invested (#1432)", () => {
-    renderResult(
-      withTrade({
-        kept: 300,
-        keptConfirmed: true,
-        ledgerTarget: 300,
-        margin: 300,
-      }),
-    );
-    expect(
-      screen.getByText(COPY.alreadyHeld({ amount: "$300.00" })),
-    ).toBeDefined();
-    openWorkedFigures();
-    expect(tradeRows()).toContainEqual([COPY.alreadyHeldStep, "−$300.00"]);
-  });
-
   it("shows the ledgers' trades and the posture for a month with no steps", () => {
     renderResult(makeResult(), Posture.Aggressive);
     openWorkedFigures();

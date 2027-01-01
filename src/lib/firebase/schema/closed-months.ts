@@ -92,6 +92,7 @@ const resultSchema = z.object({
       amount: z.number(),
       behind: z.number().optional(),
       buyAlreadyHeld: z.number().optional(),
+      buyMayBeHeld: z.number().optional(),
       cashGap: z.number(),
       freeCash: z.number().optional(),
       kept: z.number().optional(),
@@ -104,6 +105,7 @@ const resultSchema = z.object({
       saleCovered: z.number().optional(),
       scheduledDeposits: z.number().optional(),
       scheduledToInvest: z.number().optional(),
+      soldAsGain: z.number().optional(),
     })
     .optional(),
   tradeAccountId: z.string().optional(),

@@ -164,14 +164,6 @@ export async function deriveLiveMonth(
     ledgersInMonth,
     oldestEntryDay({ ...entries, accounts: setup.accounts }),
   );
-  const kept = keptInvestments({
-    holdingIds: allHoldings.map(({ id }) => id),
-    ledgerMonths: counts.earlierMonths,
-    month,
-    postedThrough,
-    trades,
-    values,
-  });
   const shared = {
     ...setup,
     ...entries,
@@ -184,7 +176,15 @@ export async function deriveLiveMonth(
       estimatedHoldingBalances: holdingEstimates,
       holdings,
       ...counts,
-      keptInvestments: kept,
+      keptInvestments: keptInvestments({
+        holdingIds: allHoldings.map(({ id }) => id),
+        ledgerMonths: counts.earlierMonths,
+        month,
+        postedThrough,
+        posture: p,
+        trades,
+        values,
+      }),
       posture: p,
     });
   const outcomes: Record<Posture, ReconciliationOutcome> = {

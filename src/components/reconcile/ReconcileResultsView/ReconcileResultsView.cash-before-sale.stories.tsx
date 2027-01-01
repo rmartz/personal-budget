@@ -35,6 +35,16 @@ const filled = recommendTrade({
   posture: Posture.Balanced,
 });
 
+const unsure = recommendTrade({
+  alreadyInvestedThisMonth: 0,
+  freeCash: 5000,
+  invested: 1000,
+  kept: 300,
+  ledgerTarget: 300,
+  margin: 300,
+  posture: Posture.Balanced,
+});
+
 /** An $800 Rent takes $500 of Ledger cash, and unallocated cash covers $300. */
 export const SaleCovered: Story = {
   args: {
@@ -71,6 +81,26 @@ export const BuyAlreadyHeld: Story = {
       tierTransfers: [],
       trade: filled,
       unallocatedCash: 5000,
+    }),
+  },
+};
+
+/** The same deposit before the Holding's balance is entered: it still buys. */
+export const BuyMayBeHeld: Story = {
+  args: {
+    ...Buy.args,
+    result: makeReconciliationResult({
+      cashBalances: { longTerm: 5500, reserve: 0, shortTerm: 0 },
+      grossInvestmentTarget: 300,
+      holdingAllocations: [],
+      holdingsTotal: 1000,
+      investmentMargin: 300,
+      ledgerCash: 500,
+      recommendedInvestment: unsure.amount,
+      tierTargets: { longTerm: 5200, reserve: 0, shortTerm: 0 },
+      tierTransfers: [],
+      trade: unsure,
+      unallocatedCash: 4700,
     }),
   },
 };

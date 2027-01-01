@@ -148,11 +148,12 @@ function alreadyTradedSentences({
 
 /**
  * Why the trade is smaller than the one the Ledgers call for: what of a sale is
- * already in cash (#1368) or covered by it, or what of a buy is already held
- * (#1432).
+ * already in cash (#1368) or covered by it, or what of a buy is, or may be,
+ * already held (#1432).
  */
 function lessLedgerTradeSentences({
   buyAlreadyHeld,
+  buyMayBeHeld,
   saleAlreadyInCash,
   saleCovered,
 }: TradeBreakdown): string[] {
@@ -160,6 +161,9 @@ function lessLedgerTradeSentences({
     ...(buyAlreadyHeld === undefined
       ? []
       : [COPY.buyAlreadyHeld({ amount: money(buyAlreadyHeld) })]),
+    ...(buyMayBeHeld === undefined
+      ? []
+      : [COPY.buyMayBeHeld({ amount: money(buyMayBeHeld) })]),
     ...(saleAlreadyInCash === undefined
       ? []
       : [COPY.saleAlreadyInCash({ amount: money(saleAlreadyInCash) })]),

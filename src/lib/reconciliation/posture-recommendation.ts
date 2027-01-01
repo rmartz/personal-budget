@@ -7,6 +7,7 @@ import {
 import {
   ledgerTradeOf,
   postureTradeOf,
+  splitLead,
 } from "@/lib/reconciliation/posture-trade";
 import { affordableBuy } from "@/lib/reconciliation/scheduled-deposits";
 import { toCents } from "@/lib/reconciliation/to-cents";
@@ -125,7 +126,24 @@ export function recommendTrade({
   }
   // Float dust must not decide whether the ledgers call for a buy or a sale.
   const ledgerTarget = toCents(exactLedgerTarget);
-  const askedTrade = ledgerTradeOf(ledgerTarget, alreadyInvestedThisMonth);
+  const sold = toCents(soldThisMonth ?? Math.max(0, -alreadyInvestedThisMonth));
+  const leadWith = (soldOfLead: number) =>
+    splitLead({
+      kept: toCents(exactKept),
+      lead: Math.max(0, toCents(margin - soldOfLead)),
+      scheduledToInvest: toCents(scheduledToInvest),
+    });
+  // A sale this month was of Conservative's gain first: counted against the
+  // ledgers' sale, it would leave the gain to sell again in place of the
+  // investments cash covers (#1432).
+  const soldAsGain =
+    posture === Posture.Conservative && ledgerTarget < 0
+      ? Math.min(sold, leadWith(0).ahead)
+      : 0;
+  const askedTrade = ledgerTradeOf(
+    ledgerTarget,
+    toCents(alreadyInvestedThisMonth + soldAsGain),
+  );
   // Where investments stand against the ledgers once the ledgers' trades are
   // made: the margin, plus whatever was invested this month beyond them.
   const after = toCents(
@@ -134,20 +152,11 @@ export function recommendTrade({
   // What was sold this month beyond a sale the ledgers call for has already
   // taken that much off the lead, so only what is left is sold (#1210). A buy
   // never adds to the lead: nobody is told to sell back what they bought.
-  const sold = toCents(soldThisMonth ?? Math.max(0, -alreadyInvestedThisMonth));
-  const soldBeyondLedgers = Math.max(
-    0,
-    toCents(sold - Math.max(0, -ledgerTarget)),
+  const { ahead, kept, leadScheduled } = leadWith(
+    Math.max(soldAsGain, toCents(sold - Math.max(0, -ledgerTarget))),
   );
-  const lead = Math.max(0, toCents(margin - soldBeyondLedgers));
-  // What was sold beyond the ledgers' sale counts as gain first.
-  const kept = Math.min(lead, toCents(exactKept));
-  const gain = toCents(lead - kept);
-  const leadScheduled = Math.min(gain, toCents(scheduledToInvest));
-  const ahead = toCents(gain - leadScheduled);
-  const buyAlreadyHeld = keptConfirmed
-    ? Math.min(kept, Math.max(0, askedTrade))
-    : 0;
+  const keptForBuy = Math.min(kept, Math.max(0, askedTrade));
+  const buyAlreadyHeld = keptConfirmed ? keptForBuy : 0;
   const {
     behind,
     ledgerTrade: notInCash,
@@ -193,6 +202,7 @@ export function recommendTrade({
     amount,
     behind,
     ...(buyAlreadyHeld > 0 && { buyAlreadyHeld }),
+    ...(!keptConfirmed && keptForBuy > 0 && { buyMayBeHeld: keptForBuy }),
     ...(posture === Posture.Conservative &&
       kept > buyAlreadyHeld && { kept: toCents(kept - buyAlreadyHeld) }),
     ledgerTarget,
@@ -200,6 +210,7 @@ export function recommendTrade({
     rule,
     ...(saleAlreadyInCash > 0 && { saleAlreadyInCash }),
     ...(saleCovered > 0 && { saleCovered }),
+    ...(soldAsGain > 0 && { soldAsGain }),
     ...(loweredByDeposits && { scheduledDeposits: toCents(scheduledDeposits) }),
     ...(posture === Posture.Conservative &&
       leadScheduled > 0 && { scheduledToInvest: leadScheduled }),

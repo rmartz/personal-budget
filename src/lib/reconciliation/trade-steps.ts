@@ -32,7 +32,8 @@ export type TradeLimit =
 export interface TradeSteps {
   /**
    * What was already invested this month comes off a buy (zero or less); a
-   * sale earlier in the month adds to it instead (more than zero).
+   * sale earlier in the month adds to it instead (more than zero), and the part
+   * that was Conservative's gain (#1432) is then in `posture` too.
    */
   alreadyInvested: number;
   /** The trade itself: still to buy (+) or to sell (−). */
@@ -102,9 +103,10 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   ) {
     return undefined;
   }
+  const soldAsGain = trade.soldAsGain ?? 0;
   const askedTrade = ledgerTradeOf(
     trade.ledgerTarget,
-    trade.alreadyInvestedThisMonth,
+    toCents(trade.alreadyInvestedThisMonth + soldAsGain),
   );
   // As stored, since a month closed before #1368 sold the whole of it.
   const saleAlreadyInCash = trade.saleAlreadyInCash ?? 0;
@@ -124,6 +126,7 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   const inCash = dollarsToWholeCents(saleAlreadyInCash);
   const covered = dollarsToWholeCents(saleCovered);
   const alreadyHeld = dollarsToWholeCents(buyAlreadyHeld);
+  const gainSold = dollarsToWholeCents(soldAsGain);
   const afterPosture = dollarsToWholeCents(chosen);
   const amount = dollarsToWholeCents(trade.amount);
   const freeCash = dollarsToWholeCents(trade.freeCash);
@@ -150,7 +153,7 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
             ? { amount: dollars(affordable), by: "scheduledDeposits" }
             : { amount: dollars(freeCash), by: "freeCash" };
   return {
-    alreadyInvested: (afterLedgers - ledgers) / 100,
+    alreadyInvested: (afterLedgers - ledgers + gainSold) / 100,
     amount: dollars(amount),
     beyondFreeCash: dollars(
       short && freeCash >= 0 ? affordable - afterPosture : 0,
@@ -163,7 +166,13 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
     planned: afterPosture / 100,
     plannedDropped: dollars(short && freeCash < 0 ? -afterPosture : 0),
     posture:
-      (afterPosture - afterLedgers + alreadyHeld - inCash - covered) / 100,
+      (afterPosture -
+        afterLedgers +
+        alreadyHeld -
+        inCash -
+        covered -
+        gainSold) /
+      100,
     postureUsed: trade.posture,
     saleAlreadyInCash: inCash / 100,
     saleCovered: covered / 100,

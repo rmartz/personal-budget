@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
+import { Posture } from "@/lib/firebase/schema/investments";
 import {
   keptInvestments,
   type KeptInvestmentsInput,
@@ -37,6 +38,7 @@ const kept = (overrides: Partial<KeptInvestmentsInput> = {}) =>
     ledgerMonths: [january],
     month: "2027-02",
     postedThrough: "2027-02-01",
+    posture: Posture.Balanced,
     trades: [],
     values: [makeValue(1000, "2027-01-01")],
     ...overrides,
@@ -83,6 +85,53 @@ describe("keptInvestments", () => {
         ],
       }),
     ).toBe(0);
+  });
+
+  // January's $1,400 of Holdings were $400 ahead of the $1,000 invested.
+  it.each([
+    [Posture.Conservative, 300],
+    [Posture.Balanced, 0],
+  ])("counts a sale of a gain under %s as %d kept", (posture, expected) => {
+    expect(
+      kept({
+        posture,
+        trades: [makeSale(400, "2027-01-02")],
+        values: [makeValue(1400, "2027-01-01")],
+      }),
+    ).toBe(expected);
+  });
+
+  it("keeps a buy made before an expense turned the month to a sale", () => {
+    expect(
+      kept({
+        // $300 bought for a deposit, then a $600 draw: $1,300 for $700.
+        trades: [makeSale(300, "2027-01-01", { kind: "buy" })],
+      }),
+    ).toBe(600);
+  });
+
+  it("keeps money moved to a Holding whose value isn't entered yet", () => {
+    expect(
+      kept({
+        holdingIds: ["index", "bonds"],
+        trades: [
+          makeSale(400, "2027-01-05"),
+          makeSale(400, "2027-01-05", { holdingId: "bonds", kind: "buy" }),
+        ],
+      }),
+    ).toBe(300);
+  });
+
+  it("isn't limited by a value from before the month", () => {
+    expect(
+      kept({
+        ledgerMonths: [{ ...january, month: "2027-02" }],
+        month: "2027-03",
+        postedThrough: "2027-03-01",
+        // Worth less in January, and back up before February's sale.
+        values: [makeValue(700, "2027-01-01")],
+      }),
+    ).toBe(300);
   });
 
   it("keeps nothing from the month being planned", () => {

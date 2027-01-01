@@ -137,6 +137,7 @@ export async function planOf({
       ledgerMonths: counts.earlierMonths,
       month,
       postedThrough: today,
+      posture,
       trades: [],
       values: Object.entries(earlierHoldings).map(([date, value]) => ({
         date,

@@ -83,8 +83,10 @@ describe("closedMonthToFirebase", () => {
       ...makeReconciliationResult(),
       trade: makeTradeBreakdown({
         buyAlreadyHeld: 100,
+        buyMayBeHeld: 50,
         kept: 300,
         saleCovered: 200,
+        soldAsGain: 400,
       }),
     };
     const closed = makeClosedMonth();

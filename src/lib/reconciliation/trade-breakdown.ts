@@ -58,6 +58,12 @@ export interface TradeBreakdown {
    * kept in an earlier month take its place (#1432). Absent when none.
    */
   buyAlreadyHeld?: number;
+  /**
+   * How much of the buy investments kept in an earlier month may already be
+   * (#1432), when a holding with no value entered leaves that unsure. It is
+   * still in the buy. Absent when none.
+   */
+  buyMayBeHeld?: number;
   /** Cash missing before any trade. */
   cashGap: number;
   /** Cash left over before any trade (negative when short). Absent before #709. */
@@ -104,4 +110,11 @@ export interface TradeBreakdown {
    * `ahead`. Only under Conservative, which would sell it.
    */
   scheduledToInvest?: number;
+  /**
+   * How much of what was sold this month was the gain Conservative sells, not
+   * the sale the Ledgers call for (#1432), which counts only what was sold
+   * beyond it. Only under Conservative. Absent when none, and on months
+   * closed before it, which counted every sale towards the Ledgers' first.
+   */
+  soldAsGain?: number;
 }

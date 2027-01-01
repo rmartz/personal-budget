@@ -20,6 +20,29 @@ export function ledgerTradeOf(ledgerTarget: number, netTraded: number): number {
   return 0;
 }
 
+/**
+ * How far investments are ahead, split into what earlier months kept (#1432),
+ * then what is scheduled to invest (#1359), then the gain Conservative sells.
+ */
+export function splitLead({
+  kept,
+  lead,
+  scheduledToInvest,
+}: {
+  kept: number;
+  lead: number;
+  scheduledToInvest: number;
+}): { ahead: number; kept: number; leadScheduled: number } {
+  const stillKept = Math.min(lead, kept);
+  const gain = toCents(lead - stillKept);
+  const leadScheduled = Math.min(gain, scheduledToInvest);
+  return {
+    ahead: toCents(gain - leadScheduled),
+    kept: stillKept,
+    leadScheduled,
+  };
+}
+
 export interface PostureTradeInput {
   ahead: number;
   behind: number;

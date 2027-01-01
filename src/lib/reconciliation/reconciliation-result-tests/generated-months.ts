@@ -21,11 +21,15 @@ const { Deposit, Expense } = BudgetLedgerTransactionType;
 export type Habit = "forgetsToRecord" | "ignores" | "records";
 
 export interface Life {
+  /** Also plans each month with other scheduled deposits (`sales`). */
+  deposits?: boolean;
   habit: Habit;
   /** How far the market can move a month, as a share of the Holdings. */
   market: number;
   posture: Posture;
   seed: number;
+  /** The first month, from 1, in which the market no longer moves. */
+  stillFrom?: number;
 }
 
 export interface LivedMonth {
@@ -38,7 +42,9 @@ export interface LivedMonth {
    * What the month would sell with no scheduled deposit, with one before or
    * after the Bill, and with the one after it doubled.
    */
-  sales: Record<"early" | "late" | "none" | "raised", number>;
+  sales?: Record<"early" | "late" | "none" | "raised", number>;
+  /** What is still recommended once the month's trade is made and recorded. */
+  tradeLeft: number;
 }
 
 const saleOf = ({ recommendedInvestment }: ReconciliationResult) =>
@@ -59,13 +65,16 @@ function randomFrom(seed: number): () => number {
  * Lives through 2027's first eight months: on each 1st the user enters
  * balances, makes the recommended trade by `habit` and comes back a month later.
  * Two Ledgers with a cash cap get deposits, some after the balances, and pay a
- * Bill and expenses, often from what they have invested.
+ * Bill and expenses, often from what they have invested and some of them
+ * unplanned, after the trade.
  */
 export function liveThrough({
+  deposits = false,
   habit,
   market,
   posture,
   seed,
+  stillFrom = Infinity,
 }: Life): LivedMonth[] {
   const random = randomFrom(seed);
   const upTo = (max: number) => Math.round(random() * max);
@@ -124,7 +133,10 @@ export function liveThrough({
     });
     const bounds = monthBounds(month);
     if (!bounds) throw new Error(`Not a month: ${month}`);
-    const planWith = (counted: BudgetLedgerTransaction[]) => {
+    const planWith = (
+      counted: BudgetLedgerTransaction[],
+      made: InvestmentTrade[] = trades,
+    ) => {
       const counts = ledgerCounts({
         billPaymentIds: new Set([due.id]),
         bounds,
@@ -141,7 +153,7 @@ export function liveThrough({
             holdingBalances: { index: holdings },
           },
           month,
-          trades,
+          made,
           {
             cash: { mm: enteredAt },
             cashDays: { mm: today },
@@ -166,7 +178,8 @@ export function liveThrough({
           ledgerMonths: counts.earlierMonths,
           month,
           postedThrough: today,
-          trades,
+          posture,
+          trades: made,
           values,
         }),
         posture,
@@ -198,35 +211,49 @@ export function liveThrough({
         ]).result,
       );
     const trade = result.recommendedInvestment;
+    const record: InvestmentTrade = {
+      amount: Math.abs(trade),
+      createdAt: new Date(`${today}T18:00:00.000Z`),
+      date: today,
+      holdingId: "index",
+      id: `trade-${month}`,
+      kind: trade > 0 ? "buy" : "sell",
+    };
     months.push({
       ledgersInvested: toCents(
         counts.ledgers.reduce((sum, l) => sum + l.investmentBalance, 0),
       ),
       realHoldings: toCents(holdings + trade),
       result,
-      sales: {
-        early: saleWith(amount, "05"),
-        late: saleWith(amount, "20"),
-        none: saleOf(planWith(unscheduled).result),
-        raised: saleWith(amount * 2, "20"),
-      },
+      ...(deposits && {
+        sales: {
+          early: saleWith(amount, "05"),
+          late: saleWith(amount, "20"),
+          none: saleOf(planWith(unscheduled).result),
+          raised: saleWith(amount * 2, "20"),
+        },
+      }),
+      tradeLeft:
+        trade === 0
+          ? 0
+          : planWith(transactions, [...trades, record]).result
+              .recommendedInvestment,
     });
     if (habit !== "ignores") {
       holdings += trade;
       cash -= trade;
       if (habit === "records" && trade !== 0) {
-        trades.push({
-          amount: Math.abs(trade),
-          createdAt: new Date(`${today}T18:00:00.000Z`),
-          date: today,
-          holdingId: "index",
-          id: `trade-${month}`,
-          kind: trade > 0 ? "buy" : "sell",
-        });
+        trades.push(record);
       }
     }
-    cash = toCents(cash - due.amount + later);
-    holdings = toCents(holdings * (1 + (random() * 2 - 1) * market));
+    // Not after a trade that wasn't recorded: a buy the app can't know of looks
+    // like a gain once an expense takes its place.
+    const unplanned =
+      random() < 0.3 && habit !== "forgetsToRecord" ? upTo(600) : 0;
+    if (unplanned > 0) add(Expense, unplanned, `${month}-20`);
+    cash = toCents(cash - due.amount + later - unplanned);
+    const moved = (random() * 2 - 1) * market;
+    if (m < stillFrom) holdings = toCents(holdings * (1 + moved));
   }
   return months;
 }

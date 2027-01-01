@@ -9,10 +9,12 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   afterLedgerCash: "Left after Ledger cash",
   allocationsHeading: "Buy by holding",
   alreadyHeld: ({ amount }: { amount: string }) =>
-    `${amount} of what your Ledgers ask to buy is already invested.`,
+    `${amount} of what your Ledgers ask to buy is already held.`,
   alreadyHeldHint:
     "Investments kept when cash covered an earlier sale take the place of this buy.",
   alreadyHeldStep: "Already held",
+  alreadyHeldUnsure: ({ amount }: { amount: string }) =>
+    `Up to ${amount} of what your Ledgers ask to buy may already be held. Enter every Holding's balance to count it.`,
   alreadyInCashHint:
     "Your Holdings are behind your Ledgers so this much of the sale is already in cash.",
   alreadyInCashStep: "Already in cash",
@@ -88,10 +90,10 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashShortfallStepHint:
     "What cash is short of Bills, credit cards, Reserves and Ledger cash before any trade.",
   coveredByCash: ({ amount }: { amount: string }) =>
-    `Unallocated cash covers ${amount} of what your Ledgers ask to sell.`,
+    `Cash covers ${amount} of what your Ledgers ask to sell.`,
   coveredByCashHint:
-    "Cash no Ledger, Bill, credit card or Reserve needs pays for this part so it isn't sold.",
-  coveredByCashStep: "Covered by unallocated cash",
+    "Cash nothing else needs pays for this part. Any gain you sell counts as cash.",
+  coveredByCashStep: "Covered by cash",
   creditCards: "Credit cards",
   creditCardsHint: "Card statements plus charges not yet billed.",
   deletedHolding: "Deleted holding",

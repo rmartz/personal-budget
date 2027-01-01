@@ -26,24 +26,26 @@ const trade = (overrides: Partial<TradeRecommendationInput>) =>
 
 describe("recommendTrade — cash before a sale (#1432)", () => {
   // The issue's $800 Rent with $500 of Ledger cash: $300 is called for.
-  it.each([
-    [5000, 0, 300],
-    [100, -200, 100],
-    [0, -300, undefined],
-  ])(
-    "sells only what $%d unallocated can't cover",
-    (unallocated, amount, saleCovered) => {
-      for (const posture of POSTURES) {
-        expect(
-          breakdown({
-            freeCash: unallocated - 300,
-            ledgerTarget: -300,
-            posture,
-          }),
-        ).toMatchObject({ amount, ...(saleCovered && { saleCovered }) });
-      }
-    },
-  );
+  describe.each(POSTURES)("%s", (posture) => {
+    it.each([
+      [5000, 0, 300],
+      [100, -200, 100],
+      [0, -300, undefined],
+    ])(
+      "sells only what $%d unallocated can't cover",
+      (unallocated, amount, saleCovered) => {
+        const result = breakdown({
+          freeCash: unallocated - 300,
+          ledgerTarget: -300,
+          posture,
+        });
+        expect([result.amount, result.saleCovered]).toEqual([
+          amount,
+          saleCovered,
+        ]);
+      },
+    );
+  });
 
   it("covers only what a smaller sale still calls for", () => {
     expect(breakdown({ ledgerTarget: -500, margin: -200 })).toMatchObject({
@@ -63,6 +65,30 @@ describe("recommendTrade — cash before a sale (#1432)", () => {
       }),
     ).toMatchObject({ ahead: 400, amount: -400, saleCovered: 300 });
   });
+
+  // A $400 gain is sold first, then whatever of the $300 cash can't cover.
+  it.each([
+    [4700, -400],
+    [-200, -400],
+    [-600, -600],
+  ])(
+    "has nothing left to sell once Conservative's sale with $%d is made",
+    (freeCash, amount) => {
+      const plan = {
+        ledgerTarget: -300,
+        margin: 400,
+        posture: Conservative,
+      };
+      expect(trade({ ...plan, freeCash })).toBe(amount);
+      expect(
+        trade({
+          ...plan,
+          alreadyInvestedThisMonth: amount,
+          freeCash: freeCash - amount,
+        }),
+      ).toBe(0);
+    },
+  );
 
   it("covers what is left of a sale already made in part", () => {
     expect(
@@ -92,10 +118,14 @@ describe("recommendTrade — investments kept from an earlier sale (#1432)", () 
     },
   );
 
-  it("fills no buy until every Holding's value is entered", () => {
-    expect(trade({ ...kept, keptConfirmed: false, ledgerTarget: 700 })).toBe(
-      700,
-    );
+  it("only says they may fill a buy until every Holding's value is entered", () => {
+    const result = breakdown({
+      ...kept,
+      keptConfirmed: false,
+      ledgerTarget: 700,
+    });
+    expect(result).toMatchObject({ amount: 700, buyMayBeHeld: 300 });
+    expect(result.buyAlreadyHeld).toBeUndefined();
   });
 
   it("counts no more than the Holdings are still ahead", () => {

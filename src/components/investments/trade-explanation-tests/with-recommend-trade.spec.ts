@@ -128,6 +128,16 @@ describe("explainTrade — with recommendTrade's own figures", () => {
       ],
     ],
     [
+      "a buy they may fill, with a Holding's value not entered",
+      { kept: 300, ledgerTarget: 300, margin: 300 },
+      [
+        COPY.ledgersBuy("$300.00"),
+        COPY.marginAhead("$300.00"),
+        COPY.buyMayBeHeld({ amount: "$300.00" }),
+        rule.ledgersOnly.balanced(outcome.buy("$300.00")),
+      ],
+    ],
+    [
       "investments Conservative keeps from an earlier sale",
       { kept: 300, margin: 300, posture: Conservative },
       [

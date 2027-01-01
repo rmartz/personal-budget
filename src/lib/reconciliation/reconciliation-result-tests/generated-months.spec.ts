@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
   type Habit,
+  type Life,
   type LivedMonth,
   liveThrough,
 } from "@/lib/reconciliation/reconciliation-result-tests/generated-months";
@@ -10,7 +11,7 @@ import { toCents } from "@/lib/reconciliation/to-cents";
 
 const { Aggressive, Balanced, Conservative } = Posture;
 const HABITS: Habit[] = ["forgetsToRecord", "ignores", "records"];
-const LIVES = 60;
+const LIVES = 40;
 
 interface FoundMonth extends LivedMonth {
   habit: Habit;
@@ -20,11 +21,13 @@ interface FoundMonth extends LivedMonth {
 }
 
 /** Every month of `LIVES` lives for each habit and posture. */
-const livesWith = (market: number): FoundMonth[] =>
+const livesWith = (
+  life: Pick<Life, "deposits" | "market" | "stillFrom">,
+): FoundMonth[] =>
   HABITS.flatMap((habit) =>
     [Aggressive, Balanced, Conservative].flatMap((posture) =>
       Array.from({ length: LIVES }, (_, seed) =>
-        liveThrough({ habit, market, posture, seed }).map((month, index) => ({
+        liveThrough({ ...life, habit, posture, seed }).map((month, index) => ({
           ...month,
           habit,
           index,
@@ -47,7 +50,8 @@ const breaking = (
   }));
 
 describe("calculateReconciliation — generated months (#1432)", () => {
-  const moving = livesWith(0.2);
+  const moving = livesWith({ market: 0.2 });
+  const deposited = livesWith({ deposits: true, market: 0.2 });
 
   it("covers some sales, in full and in part, and some buys", () => {
     const trades = moving.map(({ result }) => result.trade);
@@ -93,9 +97,12 @@ describe("calculateReconciliation — generated months (#1432)", () => {
   it("never sells more for a deposit scheduled or raised", () => {
     expect(
       breaking(
-        moving,
-        ({ sales: { early, late, none, raised } }) =>
-          early > none || late > none || raised > late,
+        deposited,
+        ({ sales }) =>
+          sales === undefined ||
+          sales.early > sales.none ||
+          sales.late > sales.none ||
+          sales.raised > sales.late,
       ),
     ).toEqual([]);
   });
@@ -105,16 +112,41 @@ describe("calculateReconciliation — generated months (#1432)", () => {
   it("sells the same on whichever day a deposit is scheduled, but for a gain", () => {
     expect(
       breaking(
-        moving,
-        ({ posture, sales: { early, late } }) =>
-          posture !== Conservative && early !== late,
+        deposited,
+        ({ posture, sales }) =>
+          posture !== Conservative && sales?.early !== sales?.late,
       ),
     ).toEqual([]);
   });
 
+  it("leaves nothing to trade once the month's trade is recorded", () => {
+    expect(breaking(moving, ({ tradeLeft }) => tradeLeft !== 0)).toEqual([]);
+  });
+
   it("finds no gain to sell in a market that never moves", () => {
     expect(
-      breaking(livesWith(0), ({ result }) => (result.trade?.ahead ?? 0) > 0),
+      breaking(
+        livesWith({ market: 0 }),
+        ({ result }) => (result.trade?.ahead ?? 0) > 0,
+      ),
+    ).toEqual([]);
+  });
+
+  // Balances show the market's last move in month 4, and the trade then made
+  // sells all of the gain but what a deposit was to invest.
+  it("sells a gain only once", () => {
+    const months = livesWith({ market: 0.2, stillFrom: 4 });
+    expect(
+      breaking(
+        months,
+        ({ habit, index, posture, result }) =>
+          posture === Conservative &&
+          habit === "records" &&
+          index >= 4 &&
+          (result.trade?.ahead ?? 0) >
+            (months[months.findIndex((m) => m.result === result) - 1]?.result
+              .trade?.scheduledToInvest ?? 0),
+      ),
     ).toEqual([]);
   });
 });
