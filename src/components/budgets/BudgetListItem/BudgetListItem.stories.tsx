@@ -71,6 +71,20 @@ export const Full: Story = {
   args: { spentAmount: 200, spentThisMonthAmount: 0 },
 };
 
+/** A lower amount leaves it more than next month needs (#1376). */
+export const KeptForLater: Story = {
+  args: {
+    budget: {
+      ...budget,
+      collected: [
+        { amount: 60, month: "2026-03" },
+        { amount: 60, month: "2026-04" },
+        { amount: 40, month: "2026-05" },
+      ],
+    },
+  },
+};
+
 export const SpentAhead: Story = {
   args: { spentAmount: 490, spentThisMonthAmount: 190 },
 };

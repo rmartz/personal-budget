@@ -36,6 +36,39 @@ describe("computeLedgerGoalFunding — several changes in a row (#1376)", () => 
     );
   });
 
+  it("isn't a raise to put an amount back after a deposit", () => {
+    const deposits = [["2027-01-06", 5]] as const;
+    const first = weekly(100, 0);
+    const restored: Scenario = {
+      changes: [
+        ["2027-01-05", weekly(60, 0)],
+        ["2027-01-07", first],
+      ],
+      deposits,
+      first,
+      opensWith: 100,
+    };
+    expect(figuresOn("2027-01-11", restored)).toMatchObject({
+      kept: 5,
+      left: 100,
+    });
+  });
+
+  it("shows next month with all it can take while a lower amount waits", () => {
+    const first = weekly(100);
+    const scenario: Scenario = {
+      changes: [["2027-01-12", weekly(60)]],
+      deposits: [
+        ["2027-01-05", 100],
+        ["2027-01-13", 9000],
+      ],
+      first,
+    };
+    const waiting = figuresOn("2027-01-13", scenario);
+    expect(waiting.ahead).toBe(260.89);
+    expect(figuresOn("2027-01-18", scenario).ahead).toBe(waiting.ahead);
+  });
+
   it("doesn't let money a move kept back pay for a raise", () => {
     const moved = twiceMonthlyCadence(5, 20, CREATED);
     const scenario: Scenario = {

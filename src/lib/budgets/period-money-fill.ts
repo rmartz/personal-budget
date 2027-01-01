@@ -95,7 +95,9 @@ export const paidBufferCents = (money: PeriodMoney, month: string): number =>
   bufferCents({ ...money, amount: money.paidAmount }, month);
 
 /** What next month was already given: all past this month and its buffer. */
-export function aheadCents(money: PeriodMoney, date: CalendarDay): number {
+export function aheadCents(given: PeriodMoney, date: CalendarDay): number {
+  // As the room for it is worked out (`periodRooms`), or it could never fill.
+  const money = onceSpread(given, date);
   const month = calendarDayMonth(date);
   return Math.max(0, pastMonth(money, month) - paidBufferCents(money, month));
 }
@@ -104,7 +106,11 @@ export function aheadCents(money: PeriodMoney, date: CalendarDay): number {
 export const nextMonthNeedCents = (money: PeriodMoney, date: CalendarDay) =>
   periodRooms({ ...money, later: new Map() }, date).ahead;
 
-/** Notes how much of a raise money that came in has paid for (`paidAmount`). */
+/**
+ * Notes how much of a raise money that came in has paid for (`paidAmount`). A
+ * lower amount reduces it only once it applies (`spreadLowered`), so putting
+ * the old one back before then isn't a raise.
+ */
 export function notePaid(money: PeriodMoney, date: CalendarDay) {
   const { filled, hasMoreThanAmount = false } = currentPeriod(money);
   const paid = !hasMoreThanAmount
@@ -112,7 +118,7 @@ export function notePaid(money: PeriodMoney, date: CalendarDay) {
     : periodRooms(money, date).now === 0
       ? money.amount
       : 0;
-  money.paidAmount = Math.min(money.amount, Math.max(money.paidAmount, paid));
+  money.paidAmount = Math.max(money.paidAmount, Math.min(money.amount, paid));
 }
 
 /** What this month's earlier periods still need, at most `limit`. */

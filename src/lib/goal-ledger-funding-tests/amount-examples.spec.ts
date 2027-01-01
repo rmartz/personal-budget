@@ -66,9 +66,9 @@ describe("computeLedgerGoalFunding — the documented examples (#1376)", () => {
       spending: [["2027-01-12", 80]],
     };
     const before = figuresOn("2027-01-13", { ...lowered, changes: [] });
-    const after = figuresOn("2027-01-13", lowered);
+    const { held, left } = figuresOn("2027-01-13", lowered);
     expect(before.left).toBe(120);
-    expect(after).toEqual(before);
+    expect({ held, left }).toEqual({ held: before.held, left: 120 });
     expect(figuresOn("2027-01-18", lowered).left).toBe(180);
   });
 

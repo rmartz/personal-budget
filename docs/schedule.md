@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; the rules a Budget's money follows when its amount is lowered or raised or its days or repeat change, with examples; what a Bill keeps when its amount is lowered, and what its month costs once some of its payments are made; who shares the money a lower amount, a cap or a closed record gives back; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; the rules a Budget's money follows when its amount is lowered or raised or its days or repeat change, with examples; what a Bill keeps when its amount is lowered, and what its month costs once some of its payments are made; who shares the money a lower Goal target or Bill, a cap or a closed record gives back; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -202,7 +202,8 @@ them is stored:
    what each period adds. The current period keeps what it was given, and a deposit tops it up only
    if it was given less than the new amount. As the next period begins, each later one is brought
    down to the new amount, and what they held past it fills periods further on, soonest first
-   (`spreadLowered`), so those months collect less from deposits. What is unspent carries over, and
+   (`spreadLowered`), so those months collect less from deposits. What next month has
+   set aside (`aheadCents`) counts that from the day of the change. What is unspent carries over, and
    only the carryover cap gives any of it back. Lowering and putting it back within one period
    changes nothing.
 4. **Raising moves nothing.** Later deposits fill the higher amount, and a deposit that pays part of
@@ -246,7 +247,7 @@ More about changes:
   until its month is close. Otherwise a large sum kept at a few cents a month would fill thousands of
   periods. `kept-for-later.spec.ts` pins it.
 - **Spending on the day of the change counts as made before it** (`takeSpendingBeforeChange`), for
-  a Goal's lower target, a lower Bill and a Budget's new repeat, since changes are stored without a
+  a Goal's lower target, a lower Bill and a new repeat, since changes are stored without a
   time. This is deliberate: it keeps money already spent from being given back. Spending recorded
   after a record was created or a Goal moved away that day still counts as made after the change,
   since the freed money may already have gone there. For the same reason, lowering a Goal's target

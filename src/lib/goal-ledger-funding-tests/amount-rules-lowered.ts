@@ -87,6 +87,34 @@ export const LOWERED_RULES: Record<string, Rule> = {
       differs,
     );
   },
+  "lowering and putting back around a small deposit moves no more than it": (
+    history,
+  ) => {
+    const { base, changesOn, now } = history;
+    const next = daysToNext(history);
+    if (next <= 2) return undefined;
+    const small = 5;
+    const deposits = [
+      ...base.deposits,
+      [addDays(changesOn, 1), small] as const,
+    ];
+    const isFar = (a: number, b: number) => isMore(Math.abs(a - b), small);
+    return compare(
+      history,
+      { ...base, deposits },
+      {
+        ...withChanges(
+          history,
+          [changesOn, lowered(history)],
+          [addDays(changesOn, 2), now],
+        ),
+        deposits,
+      },
+      [2, next, next + 20],
+      (before, after) =>
+        isFar(before.left, after.left) || isFar(before.held, after.held),
+    );
+  },
   "another repeat never lowers what is left and gives nothing back": (
     history,
   ) => {

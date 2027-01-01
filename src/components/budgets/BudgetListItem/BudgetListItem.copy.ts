@@ -21,7 +21,7 @@ export const BUDGET_LIST_ITEM_COPY = {
   deleteUnusedDescription:
     "Nothing was spent from it, so its money goes back to the Ledger.",
   editAriaLabel: ({ name }: { name: string }) => `Edit ${name}`,
-  /** What a faster Budget holds that isn't left to spend yet (#1307). */
+  /** What it holds for periods after next month's (#1307, #1376). */
   keptLabel: ({ amount }: { amount: string }) =>
     `${amount} kept for later periods`,
   leftThisWeek: ({ amount }: { amount: string }) => `${amount} left this week`,
