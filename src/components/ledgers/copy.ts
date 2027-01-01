@@ -66,7 +66,6 @@ export const LEDGERS_PAGE_COPY = {
   columnTotal: "Total",
   headerSummary: (count: number, total: string) =>
     `${String(count)} active · ${total} total`,
-  importButton: "Import",
   ledgerCount: ({ count }: { count: number }) =>
     count === 1 ? "1 ledger" : `${String(count)} ledgers`,
   loadError: "Couldn't load your ledgers. Refresh the page to try again.",

@@ -29,9 +29,9 @@ export interface LedgerTransactionActionsCellProps {
 
 /**
  * A transaction's Edit and Delete. With a pointer that can hover, they float
- * over the row's end only while it is hovered or holds keyboard focus, as in
- * the goals table. Touch screens swipe the row to them instead, so there
- * the buttons are hidden, though still reached by keyboard.
+ * over the row's end only while it is hovered or holds keyboard focus. Touch
+ * screens swipe the row to them instead, so there the buttons are hidden,
+ * though still reached by keyboard.
  */
 export function LedgerTransactionActionsCell({
   transaction: tx,

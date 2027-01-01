@@ -3,9 +3,9 @@
 import { useParams } from "next/navigation";
 import { useState } from "react";
 
+import { DeleteHistoryEntryDialog } from "@/components/investments/DeleteHistoryEntryDialog";
 import { EditTradeDialog } from "@/components/investments/EditTradeDialog";
 import { HoldingDetailView } from "@/components/investments/HoldingDetailView";
-import { HOLDING_DETAIL_PAGE_COPY as COPY } from "@/components/investments/HoldingDetailView/HoldingDetailPage.copy";
 import { HoldingValueDialog } from "@/components/investments/HoldingValueDialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useHoldingValues } from "@/hooks/use-holding-values";
@@ -14,10 +14,12 @@ import { useInvestmentTrades } from "@/hooks/use-investment-trades";
 import { useRecordHoldingValue } from "@/hooks/use-record-holding-value";
 import { useRecordInvestmentTrades } from "@/hooks/use-record-investment-trades";
 import { todayCalendarDay } from "@/lib/calendar-day";
-import type { HoldingValue } from "@/lib/firebase/schema/holding-values";
 import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import { currentHoldingValue } from "@/lib/investment-trades/current-holding-value";
-import { holdingHistory } from "@/lib/investment-trades/holding-history";
+import {
+  holdingHistory,
+  type HoldingHistoryEvent,
+} from "@/lib/investment-trades/holding-history";
 
 export default function HoldingDetailPage() {
   const { holdingId } = useParams<{ holdingId: string }>();
@@ -31,38 +33,16 @@ export default function HoldingDetailPage() {
     useRecordHoldingValue(uid);
   const [isRecordingValue, setIsRecordingValue] = useState(false);
   const [editing, setEditing] = useState<InvestmentTrade>();
-  const [isBusy, setIsBusy] = useState(false);
-  const [actionError, setActionError] = useState<string>();
+  const [deleting, setDeleting] = useState<HoldingHistoryEvent>();
 
   if (authLoading || !user) return null;
 
   const holding = holdings.accounts.find(({ id }) => id === holdingId);
   const today = todayCalendarDay();
 
-  async function act(action: () => Promise<void>, error: string) {
-    setActionError(undefined);
-    setIsBusy(true);
-    try {
-      await action();
-    } catch {
-      setActionError(error);
-    } finally {
-      setIsBusy(false);
-    }
-  }
-
-  function handleDeleteTrade(trade: InvestmentTrade) {
-    void act(() => deleteTrade(trade.id), COPY.deleteTradeError);
-  }
-
-  function handleDeleteValue(entry: HoldingValue) {
-    void act(() => deleteValue(entry.id), COPY.deleteValueError);
-  }
-
   return (
     <>
       <HoldingDetailView
-        actionError={actionError}
         currentValue={currentHoldingValue({
           entered: monthHoldingBalances?.[holdingId],
           holdingId,
@@ -77,10 +57,8 @@ export default function HoldingDetailPage() {
         }
         history={holdingHistory(holdingId, values.values, trades.trades)}
         holding={holding}
-        isBusy={isBusy}
         isLoading={holdings.isLoading || trades.isLoading || values.isLoading}
-        onDeleteTrade={handleDeleteTrade}
-        onDeleteValue={handleDeleteValue}
+        onDelete={setDeleting}
         onEditTrade={setEditing}
         onRecordValue={() => {
           setIsRecordingValue(true);
@@ -104,6 +82,20 @@ export default function HoldingDetailPage() {
           }}
           onSubmit={(correction) => updateTrade(editing.id, correction)}
           trade={editing}
+        />
+      )}
+      {deleting !== undefined && holding !== undefined && (
+        <DeleteHistoryEntryDialog
+          event={deleting}
+          holdingName={holding.name}
+          onClose={() => {
+            setDeleting(undefined);
+          }}
+          onConfirm={() =>
+            deleting.kind === "trade"
+              ? deleteTrade(deleting.trade.id)
+              : deleteValue(deleting.entry.id)
+          }
         />
       )}
     </>

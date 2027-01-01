@@ -38,9 +38,9 @@ const amountDigitsFormatter = new Intl.NumberFormat("en-US", {
 });
 
 /**
- * A dollar amount with no currency symbol ("1,200.00"), with a true minus sign
- * (U+2212), for text shown beside a separate `$`, such as a `CurrencyInput`
- * away from focus.
+ * A dollar amount with no currency symbol ("1,200.00"), for text shown beside a
+ * separate `$`, such as a `CurrencyInput` away from focus. Show a negative
+ * amount with `formatCurrency` instead, or its sign lands after the `$` (#1301).
  */
 export function formatAmountDigits(amount: number): string {
   return amountDigitsFormatter.format(amount).replace("-", "\u2212");

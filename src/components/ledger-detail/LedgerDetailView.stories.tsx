@@ -8,7 +8,8 @@ import {
 } from "@/components/ledger-detail/LedgerDetailView-stories/fixtures";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 
-// The stories at phone, tablet and desktop widths are in LedgerDetailView.layout.stories.tsx.
+// The stories at phone, tablet and desktop widths are in LedgerDetailView.layout.stories.tsx,
+// and the narrowest wide tables in LedgerDetailView.narrowest-wide.stories.tsx.
 const meta: Meta<typeof LedgerDetailView> = {
   title: "Ledgers/LedgerDetailView",
   component: LedgerDetailView,

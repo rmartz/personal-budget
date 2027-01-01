@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
-import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
+import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput/CurrencyInput.copy";
 import {
   RECONCILE_CARD_INPUTS_VIEW_COPY as COPY,
   ReconcileCardInputsView,

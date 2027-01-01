@@ -59,8 +59,6 @@ export interface InvestmentsViewProps {
   /** Ledger deposits the figures don't count yet (#1359). */
   scheduledDeposits?: number;
   summary: InvestmentsSummary;
-  /** A recorded trade couldn't be deleted. */
-  tradeDeleteError?: string;
   /** The trades recorded this month, in the order to list them. */
   tradesThisMonth: InvestmentTrade[];
 }
@@ -86,7 +84,6 @@ export function InvestmentsView({
   refreshFailed = false,
   scheduledDeposits = 0,
   summary,
-  tradeDeleteError,
   tradesThisMonth,
 }: InvestmentsViewProps) {
   const hasLedgers = ledgerFigures.length > 0;
@@ -254,7 +251,6 @@ export function InvestmentsView({
 
       {!loadFailed && hasAccounts && (
         <TradesThisMonthCard
-          deleteError={tradeDeleteError}
           holdingNames={new Map(accounts.map(({ id, name }) => [id, name]))}
           onDelete={onDeleteTrade}
           trades={tradesThisMonth}
