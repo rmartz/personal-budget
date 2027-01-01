@@ -5,7 +5,9 @@ import {
   ACTIONS_CELL_BG,
   NARROW_ONLY,
   TRANSACTION_ACTIONS_CELL,
-  TRANSACTION_CELL,
+  TRANSACTION_AMOUNT_CELL,
+  TRANSACTION_DESCRIPTION_CELL,
+  TRANSACTION_DIRECTION_CELL,
   WIDE_ONLY_CELL,
 } from "@/components/ledger-transactions/narrow-table";
 import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
@@ -20,16 +22,23 @@ export function LedgerTransactionTableHead() {
   return (
     <thead>
       <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {/* The direction icons (#1427), a column screen readers skip. */}
+        <th aria-hidden="true" className={TRANSACTION_DIRECTION_CELL} />
         <th className={WIDE_ONLY_CELL}>
           {LEDGER_TRANSACTION_LIST_COPY.columnDate}
         </th>
         <th className={WIDE_ONLY_CELL}>
           {LEDGER_TRANSACTION_LIST_COPY.columnType}
         </th>
-        <th className={TRANSACTION_CELL}>
+        <th className={TRANSACTION_DESCRIPTION_CELL}>
           {LEDGER_TRANSACTION_LIST_COPY.columnDescription}
         </th>
-        <th className={cn(TRANSACTION_CELL, "whitespace-nowrap text-right")}>
+        <th
+          className={cn(
+            TRANSACTION_AMOUNT_CELL,
+            "whitespace-nowrap text-right",
+          )}
+        >
           {LEDGER_TRANSACTION_LIST_COPY.columnAmount}{" "}
           {/* The balance shows under each amount in a narrow card. */}
           <span className={cn(NARROW_ONLY, "font-normal")}>

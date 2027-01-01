@@ -88,7 +88,7 @@ describe("LedgerTransactionListView — cash cap changes", () => {
     renderList([makeTransaction()], [change]);
     expect(
       screen.getByText(changeLabel).closest("th")?.getAttribute("colspan"),
-    ).toBe(String(screen.getAllByRole("columnheader").length));
+    ).toBe(String(document.querySelectorAll("thead th").length));
   });
 
   it("never pages cap changes under the empty state", () => {

@@ -114,6 +114,47 @@ describe("LedgerTransactionRow — actions cell background", () => {
   });
 });
 
+describe("LedgerTransactionRow — direction icon (#1427)", () => {
+  const directionCell = () =>
+    document.querySelector("td[data-transaction-direction]");
+  const iconClass = () =>
+    directionCell()?.querySelector("svg")?.getAttribute("class");
+
+  it("shows money going into the box on a deposit", () => {
+    renderRow(makeRow());
+    expect(iconClass()).toContain("lucide-money-in");
+  });
+
+  it("shows money coming out of the box on an expense", () => {
+    renderRow(makeRow({ type: BudgetLedgerTransactionType.Expense }));
+    expect(iconClass()).toContain("lucide-money-out");
+  });
+
+  it("shows a scheduled transaction's direction", () => {
+    renderRow(makeRow({ type: BudgetLedgerTransactionType.Expense }), {
+      isScheduled: true,
+    });
+    expect(iconClass()).toContain("lucide-money-out");
+  });
+
+  it("shows a neutral icon on an investment move", () => {
+    renderRow(
+      makeRow({ amount: 0, investedChange: 300, kind: "investmentMove" }),
+    );
+    expect(iconClass()).toContain("lucide-arrow-right-left");
+  });
+
+  it("keeps an empty strip on a $0 starting balance", () => {
+    renderRow(makeRow({ amount: 0, kind: "startingBalance" }));
+    expect(directionCell()?.childElementCount).toBe(0);
+  });
+
+  it("is hidden from screen readers, which hear the type and amount", () => {
+    renderRow(makeRow());
+    expect(directionCell()?.getAttribute("aria-hidden")).toBe("true");
+  });
+});
+
 const groceries: LedgerTransactionRowData = {
   id: "tx-1",
   ledgerId: "ledger-1",
