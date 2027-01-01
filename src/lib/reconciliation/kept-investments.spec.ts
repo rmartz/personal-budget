@@ -36,6 +36,11 @@ const makeValue = (value: number, date: string) =>
     value,
   });
 
+const enteredEarly = (month: string, value: number, day: string) => ({
+  enteredEarly: { index: { enteredAt: `${day}T12:00:00.000Z`, value } },
+  month,
+});
+
 /** In January the Ledgers called for a $300 sale of their $1,000 invested. */
 const january = { called: -300, invested: 700, month: "2027-01" };
 
@@ -144,7 +149,7 @@ describe("keptInvestments", () => {
   it("knows a gain from a balance entered before the month began", () => {
     expect(
       kept({
-        pastMonths: [{ enteredEarly: { index: 1400 }, month: "2027-01" }],
+        pastMonths: [enteredEarly("2027-01", 1400, "2026-12-31")],
         posture: Posture.Conservative,
         trades: [makeTrade(400, "2027-01-02")],
         values: [makeValue(900, "2026-12-01")],
@@ -156,10 +161,64 @@ describe("keptInvestments", () => {
     expect(
       kept({
         month: "2027-03",
-        pastMonths: [{ enteredEarly: { index: 700 }, month: "2027-02" }],
+        pastMonths: [enteredEarly("2027-02", 700, "2027-01-31")],
         postedThrough: "2027-03-01",
       }),
     ).toBe(0);
+  });
+
+  it("drops a sale recorded after the balances but before the month", () => {
+    expect(
+      kept({
+        ledgerMonths: [
+          { called: 0, invested: 1000, month: "2027-01" },
+          { ...january, month: "2027-02" },
+        ],
+        month: "2027-03",
+        pastMonths: [enteredEarly("2027-02", 1000, "2027-01-30")],
+        postedThrough: "2027-03-01",
+        trades: [makeTrade(300, "2027-01-30")],
+        values: [makeValue(1000, "2027-01-01"), makeValue(800, "2027-03-01")],
+      }),
+    ).toBe(0);
+  });
+
+  it("counts a trade from before early balances as in them", () => {
+    expect(
+      kept({
+        ledgerMonths: [
+          { called: 0, invested: 1000, month: "2027-01" },
+          { ...january, month: "2027-02" },
+        ],
+        month: "2027-03",
+        pastMonths: [enteredEarly("2027-02", 1000, "2027-01-30")],
+        postedThrough: "2027-03-01",
+        // Made on the 15th and recorded only after the balances.
+        trades: [
+          makeTrade(300, "2027-01-15", {
+            createdAt: new Date("2027-01-31T12:00:00.000Z"),
+          }),
+        ],
+        values: [makeValue(1300, "2027-01-01")],
+      }),
+    ).toBe(300);
+  });
+
+  it("keeps it when Conservative sells a gain by buying less", () => {
+    expect(
+      kept({
+        // A $200 gain in January, then $300 bought of the $500 called for.
+        ledgerMonths: [
+          january,
+          { called: 500, invested: 1200, month: "2027-02" },
+        ],
+        month: "2027-03",
+        postedThrough: "2027-03-01",
+        posture: Posture.Conservative,
+        trades: [makeTrade(300, "2027-02-02", { kind: "buy" })],
+        values: [makeValue(1200, "2027-01-20")],
+      }),
+    ).toBe(300);
   });
 
   it.each([

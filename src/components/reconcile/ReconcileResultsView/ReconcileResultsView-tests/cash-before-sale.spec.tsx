@@ -60,7 +60,7 @@ describe("ReconcileResultsView — cash before a sale (#1432)", () => {
       screen.getByText(COPY.alreadyHeld({ amount: "$300.00" })),
     ).toBeDefined();
     openWorkedFigures();
-    expect(tradeRows()).toContainEqual([COPY.alreadyHeldStep, "−$300.00"]);
+    expect(tradeRows()).toContainEqual([COPY.alreadyHeldStep, "$300.00"]);
   });
 
   it("says why a buy that may be held already still shows", () => {

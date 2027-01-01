@@ -77,7 +77,7 @@ export const TRADE_EXPLANATION_COPY = {
     `Once everything you need is set aside, you have ${amount} of cash left over.`,
   cashShort: (amount: string) => `You're ${amount} short of cash.`,
   kept: ({ amount }: { amount: string }) =>
-    `${amount} of your Investments isn't a gain because cash covered an earlier sale.`,
+    `${amount} of your Investments stays invested because cash covered an earlier sale.`,
   leadScheduled: ({ amount }: { amount: string }) =>
     `${amount} of any gain is scheduled for your Ledgers so it isn't sold.`,
   ledgersBuy: (amount: string) =>

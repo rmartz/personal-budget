@@ -19,7 +19,7 @@ describe("pastMonthOf", () => {
     ["late the day before, west of UTC", "2027-01-01T06:00:00.000Z"],
   ])("has a holding balance entered %s", (_, enteredAt) => {
     expect(pastMonthOf(january(enteredAt))).toEqual({
-      enteredEarly: { index: 1400 },
+      enteredEarly: { index: { enteredAt, value: 1400 } },
       month: "2027-01",
     });
   });

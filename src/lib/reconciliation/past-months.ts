@@ -1,5 +1,5 @@
 import { firstCalendarDayOfMonth } from "@/lib/calendar-day";
-import { parseIsoTimestamp } from "@/lib/dates";
+import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
 import type { Posture } from "@/lib/firebase/schema/investments";
 import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
 import { balanceEntryTimes } from "@/lib/reconciliation/balance-entry-times";
@@ -9,9 +9,10 @@ export interface PastMonth {
   /**
    * The holding balances entered for the month before it began, by id. The
    * value history has none of them (`holdingValuePaths`), since they weren't
-   * that day's value.
+   * that day's value. `enteredAt` is an ISO timestamp, since a trade recorded
+   * after it isn't in the value.
    */
-  enteredEarly: Record<string, number>;
+  enteredEarly: Record<string, { enteredAt: string; value: number }>;
   month: string;
   /** The posture it closed under; absent while it hasn't closed. */
   posture?: Posture;
@@ -26,9 +27,11 @@ export function pastMonthOf(stored: Reconciliation): PastMonth {
   const { holdings: enteredAt } = balanceEntryTimes(stored);
   return {
     enteredEarly: Object.fromEntries(
-      Object.entries(stored.holdingBalances).filter(([id]) => {
+      Object.entries(stored.holdingBalances).flatMap(([id, value]) => {
         const at = enteredAt[id];
-        return at !== undefined && at <= began;
+        return at !== undefined && at <= began
+          ? [[id, { enteredAt: formatIsoTimestamp(at), value }]]
+          : [];
       }),
     ),
     month: stored.month,

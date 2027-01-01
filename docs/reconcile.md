@@ -86,7 +86,8 @@ isn't known, a deposit counts from its own date.
   much of it as its Ledger doesn't hold.
 - `GET /api/ledger-figures` returns the counts for each day the balances could have been entered
   (`enteredEarlier`), so the page switches as a balance is typed (`countsOnEntryDay`), and what the
-  Ledgers called for in earlier months (`earlierMonths`, [below](#cash-before-a-sale)).
+  Ledgers called for in earlier months (`earlierMonths`) and what was
+  stored for them (`pastMonths`, [below](#cash-before-a-sale)).
 
 **Accepted tradeoff:** a buy that comes from a deposit dated after the balances waits until they
 are entered again. If that is only in the next month, Balanced and Conservative never recommend it,
@@ -159,7 +160,8 @@ changed Bill simply counts.
   expense after the buy turned the month into a sale, as far as it put the Holdings ahead: a buy
   that makes up for a missed one doesn't.
 - A recorded sale was of the gain before it was of what is kept: all of it under Conservative, and
-  under the others what was sold beyond the Ledgers' sale. Each past month goes by the posture it
+  under the others what was sold beyond the Ledgers' sale. Conservative also sells a gain by buying
+  that much less. Each past month goes by the posture it
   closed under (`PastMonth`), or the one being planned with while it hasn't closed.
 - Balances can be entered before the month begins, which the value history doesn't keep. Those
   count as that month's values.
@@ -181,7 +183,9 @@ changed Bill simply counts.
 **Known limits:**
 
 - When a sale isn't recorded and the Holdings had a gain already, or rise before their next values
-  are entered, up to that much of a real gain counts as kept. Conservative leaves it unsold, and under every posture
+  are entered, up to that much of a real gain counts as kept. Under Conservative so does a rise
+  between a recorded sale and a value entered later in the same month, since only the latest value
+  is used: the page then says cash covered that much of the sale. Conservative leaves it unsold, and under every posture
   it can fill the next buy, which spends the gain and leaves that buy's cash unallocated. The
   Holdings are still worth what the Ledgers count.
 - A buy that isn't recorded looks like a gain once an unplanned expense in the same month draws on

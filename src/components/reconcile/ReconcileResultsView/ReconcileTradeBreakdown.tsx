@@ -27,17 +27,17 @@ export interface ReconcileTradeBreakdownProps {
  * positive and a sale negative: the ledgers' trades, then what was already
  * invested, what of a buy is already held (#1432), what of a sale is already in
  * cash (#1368) or covered by it (#1432) and the posture, each only when it
- * changed something. What was already invested is taken away from a buy, so it
- * shows with a "−" before its label and its own sign: positive normally,
- * negative after a sale earlier in the month, which adds to the buy. When a
- * limit held the trade back (the cash, or the holdings' worth), they add up to
- * a planned trade instead,
- * followed by a row for each of the cash's limits so the rows still add up
- * (#1213): the planned trade dropped and the cash shortfall in its place, or
- * what a buy goes beyond the free cash. A sale the holdings' worth caps shows
- * the sale needed and their worth, and the trade is the lesser of the two. The
- * outcome's tooltip names the limit. Below a rule, the posture the trade
- * was worked out under and the trade. A month closed
+ * changed something. What was already invested or held is taken away from a
+ * buy, so it shows with a "−" before its label and its own sign: positive
+ * normally, negative after a sale earlier in the month, which adds to the buy.
+ *
+ * When a limit held the trade back (the cash, or the holdings' worth), they add
+ * up to a planned trade instead, followed by a row for each of the cash's limits
+ * so the rows still add up (#1213): the planned trade dropped and the cash
+ * shortfall in its place, or what a buy goes beyond the free cash. A sale the
+ * holdings' worth caps shows the sale needed and their worth, and the trade is
+ * the lesser of the two. The outcome's tooltip names the limit. Below a rule,
+ * the posture the trade was worked out under and the trade. A month closed
  * before the steps were stored shows the ledgers' trades and the posture.
  */
 export function ReconcileTradeBreakdown({
@@ -92,7 +92,8 @@ export function ReconcileTradeBreakdown({
                 {COPY.alreadyHeldStep}
               </InfoTooltip>
             ),
-            value: steps.buyAlreadyHeld,
+            subtracted: true,
+            value: -steps.buyAlreadyHeld + 0,
           },
           {
             key: "already-in-cash",

@@ -1,37 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { getAdminDatabase } from "@/lib/firebase/admin";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { deriveLiveMonth } from "@/server/data/live-month";
+import { storeUser } from "@/server/data/live-month-tests/fixtures";
 
 vi.mock("@/lib/firebase/admin", () => ({ getAdminDatabase: vi.fn() }));
-
-/** A read-only stand-in for the Admin SDK over `root`. */
-function refAt(root: unknown, path: string): unknown {
-  let value: unknown = root;
-  for (const key of path.split("/").filter(Boolean)) {
-    value =
-      value !== null && typeof value === "object"
-        ? ((value as Record<string, unknown>)[key] ?? null)
-        : null;
-  }
-  // Every month is in range, for `listReconciliations`.
-  const inRange = { endAt: () => refAt(root, path) };
-  return {
-    child: (child: string) => refAt(root, `${path}/${child}`),
-    orderByKey: () => ({ startAt: () => inRange }),
-    get: () =>
-      Promise.resolve({ exists: () => value !== null, val: () => value }),
-  };
-}
-
-/** Stores `user` with one ledger, so reading the ledgers creates none. */
-function storeUser(user: Record<string, unknown>) {
-  const stored = { budgetLedgers: { everyday: { name: "Everyday" } }, ...user };
-  vi.mocked(getAdminDatabase).mockReturnValue({
-    ref: (path: string) => refAt({ users: { "uid-1": stored } }, path),
-  } as never);
-}
 
 const NOVEMBER = "2026-11";
 
@@ -260,104 +233,5 @@ describe("deriveLiveMonth — deposits scheduled for Ledgers (#1359)", () => {
     expect(ledgerFigures.map((f) => f.cashBalance)).toEqual([1600]);
     expect(outcome.result?.scheduledDeposits).toBeUndefined();
     expect(outcome.result?.unallocatedCash).toBe(400);
-  });
-});
-
-describe("deriveLiveMonth — cash before a sale (#1432)", () => {
-  const tx = (amount: number, date: string, type: string) => ({
-    amount,
-    createdAt: `${date}T12:00:00.000Z`,
-    date,
-    description: "Sample",
-    order: "V",
-    type,
-  });
-
-  const planFebruary = async (
-    posture: string,
-    extra: Record<string, unknown> = {},
-    january: Record<string, unknown> = {},
-  ) => {
-    storeUser({
-      budgetLedgers: { everyday: { cashCap: 500, name: "Everyday" } },
-      budgetLedgerTransactions: {
-        everyday: {
-          opening: tx(1500, "2026-12-01", "deposit"),
-          rent: tx(800, "2027-01-10", "expense"),
-          ...(posture === "conservative"
-            ? {}
-            : { pay: tx(800, "2027-02-01", "deposit") }),
-        },
-      },
-      investmentAccounts: {
-        stocks: { name: "Rearguard Brokerage", targetPercent: 100 },
-      },
-      reconciliationAccounts: {
-        checking: { name: "Pursue Checking", tier: "short-term" },
-      },
-      reconciliations: {
-        "2027-01": january,
-        "2027-02": {
-          accountBalances: { checking: 5500 },
-          accountBalancesEnteredOn: { checking: "2027-02-01" },
-          holdingBalances: { stocks: 1000 },
-        },
-      },
-      settings: { reconciliationPosture: posture },
-      ...extra,
-    });
-    const bounds = monthBounds("2027-02");
-    if (!bounds) throw new Error("Not a month");
-    const { outcome } = await deriveLiveMonth(
-      "uid-1",
-      "2027-02",
-      bounds,
-      "2027-02-01",
-    );
-    return outcome.result?.trade;
-  };
-
-  it("leaves what January didn't sell under Conservative", async () => {
-    expect(await planFebruary("conservative")).toMatchObject({
-      amount: 0,
-      kept: 300,
-    });
-  });
-
-  it.each(["aggressive", "balanced"])(
-    "fills February's buy with what January didn't sell under %s",
-    async (posture) => {
-      const values = {
-        "2027-02-01_stocks": {
-          date: "2027-02-01",
-          holdingId: "stocks",
-          recordedAt: "2027-02-01T12:00:00.000Z",
-          value: 1000,
-        },
-      };
-      expect(
-        await planFebruary(posture, { holdingValues: values }),
-      ).toMatchObject({ amount: 0, buyAlreadyHeld: 300 });
-    },
-  );
-
-  it("keeps it when a gain was sold from balances entered early", async () => {
-    const sale = {
-      amount: 400,
-      createdAt: "2027-01-02T12:00:00.000Z",
-      date: "2027-01-02",
-      holdingId: "stocks",
-      kind: "sell",
-    };
-    expect(
-      await planFebruary(
-        "conservative",
-        { investmentTrades: { sale } },
-        {
-          holdingBalances: { stocks: 1400 },
-          holdingBalancesUpdatedAt: { stocks: "2026-12-31T12:00:00.000Z" },
-        },
-      ),
-    ).toMatchObject({ amount: 0, kept: 300 });
   });
 });

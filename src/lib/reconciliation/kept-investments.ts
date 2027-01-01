@@ -1,6 +1,9 @@
-import type { CalendarDay } from "@/lib/calendar-day";
-import { firstCalendarDayOfMonth } from "@/lib/calendar-day";
-import { shiftIsoMonth } from "@/lib/dates";
+import {
+  type CalendarDay,
+  earliestTodayCalendarDay,
+  firstCalendarDayOfMonth,
+} from "@/lib/calendar-day";
+import { parseIsoTimestamp, shiftIsoMonth } from "@/lib/dates";
 import type { HoldingValue } from "@/lib/firebase/schema/holding-values";
 import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import { Posture } from "@/lib/firebase/schema/investments";
@@ -58,7 +61,10 @@ export function keptInvestments({
   trades,
   values: recorded,
 }: KeptInvestmentsInput): number {
-  const values = [...recorded, ...pastMonths.flatMap(earlyValuesOf)];
+  const values: KnownValue[] = [
+    ...recorded,
+    ...pastMonths.flatMap(earlyValuesOf),
+  ];
   const byMonth = new Map(ledgerMonths.map((entry) => [entry.month, entry]));
   let kept = 0;
   let invested = 0;
@@ -122,13 +128,18 @@ export function keptInvestments({
       }
       isValued = true;
       isComplete &&= latest.date >= start;
-      // A trade the value was entered before isn't in it, even on its day.
+      // An early one was entered on an earlier day than it counts for.
+      const enteredOn = latest.isEarly
+        ? earliestTodayCalendarDay(latest.recordedAt)
+        : latest.date;
+      // A trade the value was entered before isn't in it, even on its day, or
+      // earlier when it was entered before the month.
       const since = trades.filter(
         ({ createdAt, date, holdingId }) =>
           holdingId === id &&
           counts(date) &&
           (date > latest.date ||
-            (date === latest.date && createdAt > latest.recordedAt)),
+            (date >= enteredOn && createdAt > latest.recordedAt)),
       );
       worth += Math.max(0, latest.value + netOf(since));
     }
@@ -140,7 +151,7 @@ export function keptInvestments({
  * What a month adds to what is kept (+) or takes off it (−). A sale was of the
  * gain before it was of what is kept, as in the month itself: all of it under
  * Conservative, which sells its gain first, and otherwise what was sold beyond
- * the Ledgers' sale.
+ * the Ledgers' sale. Conservative also sells a gain by buying that much less.
  */
 function keptIn({
   called,
@@ -156,18 +167,28 @@ function keptIn({
 }): number {
   const ledgerSale =
     posture === Posture.Conservative ? 0 : Math.max(0, -called);
-  const soldAsGain = Math.min(gain, Math.max(0, -netTraded - ledgerSale));
+  const boughtLess =
+    posture === Posture.Conservative && netTraded > 0
+      ? Math.max(0, called - netTraded)
+      : 0;
+  const soldAsGain = Math.min(
+    gain,
+    Math.max(boughtLess, -netTraded - ledgerSale),
+  );
   return netTraded + soldAsGain - called;
 }
 
-/** Balances entered before a month began, as its value on the 1st. */
-const earlyValuesOf = ({ enteredEarly, month }: PastMonth): HoldingValue[] =>
-  Object.entries(enteredEarly).map(([holdingId, value]) => ({
+/** A value, which `isEarly` when it was entered before its month began. */
+type KnownValue = HoldingValue & { isEarly?: true };
+
+/** Balances entered before a month began, as its values on the 1st. */
+const earlyValuesOf = ({ enteredEarly, month }: PastMonth): KnownValue[] =>
+  Object.entries(enteredEarly).map(([holdingId, { enteredAt, value }]) => ({
     date: firstCalendarDayOfMonth(month),
     holdingId,
     id: `${month}_${holdingId}`,
-    // Before any trade that day, and before a value recorded on it.
-    recordedAt: new Date(0),
+    isEarly: true,
+    recordedAt: parseIsoTimestamp(enteredAt),
     value,
   }));
 

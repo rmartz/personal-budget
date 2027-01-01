@@ -138,6 +138,11 @@ describe("ReconcileResultsView — subtracted rows", () => {
       expect(row(COPY.alreadySoldStep)).toEqual(["+$75.00", false]);
     });
 
+    it("shows what is already held as a positive amount taken off the buy", () => {
+      renderSteps(0, { amount: 100, buyAlreadyHeld: -300 });
+      expect(row(COPY.alreadyHeldStep)).toEqual(["$300.00", true]);
+    });
+
     it("shows what is already in cash taking a sale down (#1368)", () => {
       renderSteps(0, { amount: -300, ledgers: -500, saleAlreadyInCash: 200 });
       expect(row(COPY.alreadyInCashStep)).toEqual(["+$200.00", false]);
