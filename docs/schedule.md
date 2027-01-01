@@ -199,6 +199,10 @@ so. A new schedule by the month keeps the 31st too while the date shown is left 
 never falls in a month with that day, or would put a payment before the date shown, that date
 becomes the anchor instead (`withDayOfMonth`) and the dialog says the day moves. Deleting a Bill
 deletes its payments dated after today.
+The Ledger's history and the Bill's own page (`/bills/{id}`, #1323) both edit a payment in
+`EditLedgerTransactionDialog` and skip one in `DeleteTransactionDialog`, and both save through
+`src/services/goal-purchase.ts`. To change how a payment is edited or skipped, change those, and
+both pages follow.
 Editing one payment's amount on a varying Bill (`paymentEditIn`, in `updateTransaction`) makes
 it the Bill's amount from today on, unless a later payment already holds an actual (no estimate
 mark, posted or not), and the Bill's unedited payments after it follow, in the same write; a

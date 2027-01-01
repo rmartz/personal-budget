@@ -132,6 +132,20 @@ describe("BillsPage", () => {
     });
   });
 
+  it("deletes a Bill from its Edit dialog and closes it", async () => {
+    render(<BillsPage />);
+    click(COPY.editAriaLabel({ name: "Car Insurance" }));
+    click(BILL_DIALOG_COPY.deleteButton);
+    click(BILL_DELETE_DIALOG_COPY.confirmButton);
+    await waitFor(() => {
+      expect(mocks.deleteBill).toHaveBeenCalledExactlyOnceWith(
+        "home",
+        "insurance",
+      );
+    });
+    expect(screen.queryByText(BILL_DIALOG_COPY.editTitle)).toBeNull();
+  });
+
   it("says when a delete failed", async () => {
     mocks.deleteBill.mockRejectedValue(new Error("offline"));
     confirmDelete();

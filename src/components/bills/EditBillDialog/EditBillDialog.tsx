@@ -15,6 +15,8 @@ export interface EditBillDialogProps {
   bill: FundedBudget;
   cards: CreditCard[] | undefined;
   facts: BillRowFacts;
+  /** Deletes the Bill, once its confirmation is accepted. */
+  onDelete: () => void;
   onOpenChange: (open: boolean) => void;
   onSubmit: (input: NewBillInput) => Promise<void>;
   open: boolean;
@@ -26,6 +28,7 @@ export function EditBillDialog({
   bill,
   cards,
   facts,
+  onDelete,
   onOpenChange,
   onSubmit,
   open,
@@ -41,6 +44,7 @@ export function EditBillDialog({
       editedUpcomingCount={facts.editedUpcomingCount}
       accounts={accounts}
       cards={cards}
+      onDelete={onDelete}
       onSubmit={onSubmit}
     />
   );

@@ -94,6 +94,12 @@ export function useBillActions(uid: string) {
     deleteBill: async (ledgerId: string, id: string) => {
       await deleteLedgerRecord(uid, ledgerId, id);
       await refresh();
+      // A list no page shows is only marked stale: dropped, it can't show the
+      // deleted Bill for a moment when the Bills page opens next.
+      queryClient.removeQueries({
+        queryKey: ["bills", uid, "list"],
+        type: "inactive",
+      });
     },
     editBill: async (ledgerId: string, id: string, input: BillInput) => {
       await updateBill(uid, ledgerId, id, input);

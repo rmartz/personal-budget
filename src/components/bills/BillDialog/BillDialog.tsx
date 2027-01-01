@@ -1,7 +1,8 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 
+import { BillDeleteDialog } from "@/components/bills/BillDeleteDialog";
 import { monthEndDueDay } from "@/components/bills/BillDialog/bill-form-schedule";
 import { BillAdvancedFields } from "@/components/bills/BillDialog/BillAdvancedFields";
 import { BILL_DIALOG_COPY as COPY } from "@/components/bills/BillDialog/BillDialog.copy";
@@ -54,6 +55,8 @@ export interface BillDialogProps {
   cards: CreditCard[] | undefined;
   /** When adding away from a Ledger's page: the choice of its Ledger. */
   ledgerChoice?: BillLedgerChoice;
+  /** When editing: deletes the Bill, once its confirmation is accepted. */
+  onDelete?: () => void;
   /** Saves the Bill; `setAside` is $0 on an edit. */
   onSubmit: (input: NewBillInput) => Promise<void>;
 }
@@ -74,10 +77,12 @@ export function BillDialog({
   accounts,
   cards,
   ledgerChoice,
+  onDelete,
   onSubmit,
 }: BillDialogProps) {
   const isEdit = bill !== undefined;
   const baseId = useId();
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const {
     defaultDue,
     errors,
@@ -230,8 +235,27 @@ export function BillDialog({
             onCancel={() => {
               handleOpenChange(false);
             }}
+            onDelete={
+              onDelete &&
+              (() => {
+                setIsConfirmingDelete(true);
+              })
+            }
           />
         </form>
+        {/* Inside this dialog, so cancelling it returns to the form as it
+            was left. */}
+        {onDelete !== undefined && (
+          <BillDeleteDialog
+            open={isConfirmingDelete}
+            onConfirm={() => {
+              setIsConfirmingDelete(false);
+              handleOpenChange(false);
+              onDelete();
+            }}
+            onOpenChange={setIsConfirmingDelete}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

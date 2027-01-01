@@ -9,7 +9,10 @@ import { costText } from "@/components/bills/funding-text";
 import { paidFromText } from "@/components/bills/paid-from-text";
 import { repeatText } from "@/components/bills/repeat-text";
 import { InfoTooltip } from "@/components/info-tooltip/InfoTooltip";
-import { HOVER_ROW_ACTIONS_PANEL } from "@/components/row-actions/hover-row-actions";
+import {
+  EMPTY_ON_TOUCH_SCREENS_PANEL,
+  HOVER_ROW_ACTIONS_PANEL,
+} from "@/components/row-actions/hover-row-actions";
 import { RowChevron } from "@/components/row-chevron/RowChevron";
 import {
   editDeleteActions,
@@ -136,13 +139,14 @@ export function BillsViewRow({
             className={cn(
               "z-10 flex items-center gap-1",
               HOVER_ROW_ACTIONS_PANEL,
-              HIDDEN_ON_TOUCH_SCREENS,
+              EMPTY_ON_TOUCH_SCREENS_PANEL,
             )}
           >
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
+              className={HIDDEN_ON_TOUCH_SCREENS}
               aria-label={COPY.editAriaLabel({ name })}
               onClick={onEdit}
             >
@@ -152,6 +156,7 @@ export function BillsViewRow({
               type="button"
               variant="ghost"
               size="icon-sm"
+              className={HIDDEN_ON_TOUCH_SCREENS}
               aria-label={COPY.deleteAriaLabel({ name })}
               onClick={onDelete}
             >
