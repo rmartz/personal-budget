@@ -54,8 +54,9 @@ import { toCents } from "@/lib/reconciliation/to-cents";
  * A held one still at its Bill's estimate is listed in `estimatedExpenseIds`.
  * Those due just outside the month are held too (#1360). What its Ledger covered
  * of one due before the month counts like the month's own Bills
- * (`coveredExpenses`). The rest is held as far as the cash goes, and never adds
- * to a sale or a gap (`nearbyClaims`).
+ * (`coveredExpenses`). The rest is held as far as the cash goes, and adds to no
+ * sale or gap while it is held (`nearbyClaims`). Once its money has left the
+ * balances, only what no unallocated cash covered is short.
  *
  * The investment margin compares the holdings' actual balances, less this
  * month's contributions, with the ledgers' investment portions at the month's

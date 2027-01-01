@@ -166,7 +166,8 @@ export function leaveInLedgers(
  * What Everyday holds for each nearby payment still held, besides what was
  * covered on its due day (`coveredExpenses`): its Ledger's part, then as much of
  * the rest as `spare`, the cash no Ledger holds, covers. Nothing is sold for
- * the rest.
+ * what is left while the payment is held. Once its money has left the balances
+ * the accounts are short by that part, which a sale can then cover.
  */
 export function holdNearbyBills(
   { claims }: Pick<NearbyClaims, "claims">,

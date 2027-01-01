@@ -82,6 +82,8 @@ export interface Plan {
   month?: string;
   /** The payments marked paid, by transaction id (#1352). */
   paid?: string[];
+  /** The day they were marked paid, from "checking". Absent for an older mark. */
+  paidOn?: string;
   today: string;
 }
 
@@ -94,6 +96,7 @@ export async function planOf({
   mmEnteredAt = enteredAt,
   month = "2026-12",
   paid = [],
+  paidOn,
   otherEveryday,
   posture = Posture.Balanced,
   reserve = 0,
@@ -164,7 +167,14 @@ export async function planOf({
       inMonth,
       oldestEntryDay({ accountBalances, accounts, cashEnteredOn }),
     ),
-    paidBillPayments: Object.fromEntries(paid.map((id) => [id, true as const])),
+    paidBillPayments: Object.fromEntries(
+      paid.map((id) => [
+        id,
+        paidOn === undefined
+          ? (true as const)
+          : { accountId: "checking", paidOn },
+      ]),
+    ),
     posture,
   });
 }

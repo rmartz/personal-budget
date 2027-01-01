@@ -17,7 +17,7 @@ export interface CoverEarlyBillsInput {
  * What each Ledger's cash covers of its early Bill payments on their due days
  * (#1360), earliest first, so a later Bill never takes what an early one is
  * paid from. `covered` has those parts as transactions, for the figures to
- * count. The rest is left out of them, so it can't cause a sale.
+ * count. The rest is left out of them, so it can't make its Ledger sell.
  */
 export function coverEarlyBills({
   countedWith,
