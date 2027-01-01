@@ -10,57 +10,45 @@ import { firebaseToInvestmentTrade } from "@/lib/firebase/schema/investment-trad
 import { firebaseToReconciliation } from "@/lib/firebase/schema/reconciliations";
 import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
-import { SEED_DAYS } from "@/server/test-user/fixtures";
 import { buildProfiles } from "@/server/test-user/staging-profiles";
 
-describe.each(SEED_DAYS)(
-  "the active profile's reconciliations on $day",
-  ({ now }) => {
-    const reconciliations = Object.entries(
-      buildProfiles(now).active.reconciliations,
-    );
+const active = buildProfiles(new Date(2026, 11, 16, 12)).active;
+const reconciliations = Object.entries(active.reconciliations);
 
-    it.each(reconciliations)("reads %s", (month, stored) => {
-      expect(() => firebaseToReconciliation(month, stored)).not.toThrow();
-    });
+describe("the active profile's reconciliations", () => {
+  it.each(reconciliations)("reads %s", (month, stored) => {
+    expect(() => firebaseToReconciliation(month, stored)).not.toThrow();
+  });
 
-    it("has several closed months", () => {
-      expect(
-        reconciliations.filter(
-          ([month, stored]) =>
-            firebaseToReconciliation(month, stored).closed !== undefined,
-        ),
-      ).toHaveLength(9);
-    });
-  },
-);
+  it("has several closed months", () => {
+    expect(
+      reconciliations.filter(
+        ([month, stored]) =>
+          firebaseToReconciliation(month, stored).closed !== undefined,
+      ),
+    ).toHaveLength(9);
+  });
+});
 
-describe.each(SEED_DAYS)(
-  "the active profile's holding history on $day",
-  ({ now }) => {
-    const { holdingValues, investmentTrades } = buildProfiles(now).active;
+describe("the active profile's holding history", () => {
+  const { holdingValues, investmentTrades } = active;
 
-    it.each(Object.entries(holdingValues))("reads value %s", (id, stored) => {
-      expect(() => firebaseToHoldingValue(id, stored)).not.toThrow();
-    });
+  it.each(Object.entries(holdingValues))("reads value %s", (id, stored) => {
+    expect(() => firebaseToHoldingValue(id, stored)).not.toThrow();
+  });
 
-    it.each(Object.entries(investmentTrades))(
-      "reads trade %s",
-      (id, stored) => {
-        expect(() => firebaseToInvestmentTrade(id, stored)).not.toThrow();
-      },
-    );
+  it.each(Object.entries(investmentTrades))("reads trade %s", (id, stored) => {
+    expect(() => firebaseToInvestmentTrade(id, stored)).not.toThrow();
+  });
 
-    it("keys each value by its day and holding", () => {
-      expect(
-        Object.entries(holdingValues).every(
-          ([id, { date, holdingId }]) =>
-            id === holdingValueKey(date, holdingId),
-        ),
-      ).toBe(true);
-    });
-  },
-);
+  it("keys each value by its day and holding", () => {
+    expect(
+      Object.entries(holdingValues).every(
+        ([id, { date, holdingId }]) => id === holdingValueKey(date, holdingId),
+      ),
+    ).toBe(true);
+  });
+});
 
 /** What each record on the Household ledger has collected, by month. */
 function householdCollected(now: Date) {

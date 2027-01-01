@@ -5,7 +5,6 @@ import { firebaseToClosedMonth } from "@/lib/firebase/schema/closed-months";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import type { ReconciliationOutcome } from "@/lib/reconciliation/reconciliation-types";
 import { deriveLiveMonth } from "@/server/data/live-month";
-import { SEED_DAYS } from "@/server/test-user/fixtures";
 import { buildProfiles } from "@/server/test-user/staging-profiles";
 
 vi.mock("@/lib/firebase/admin", () => ({ getAdminDatabase: vi.fn() }));
@@ -124,6 +123,18 @@ function withoutAccountFigures(outcome: ReconciliationOutcome) {
     ),
   };
 }
+
+/**
+ * Days to build the sample data on. Its months follow that day, so these cover
+ * both sides of a year's end, the last days of two months and an ordinary day.
+ */
+const SEED_DAYS = [
+  { day: "December 16", now: new Date(2026, 11, 16, 12) },
+  { day: "December 31", now: new Date(2026, 11, 31, 23, 59) },
+  { day: "January 1", now: new Date(2027, 0, 1) },
+  { day: "January 31", now: new Date(2027, 0, 31, 12) },
+  { day: "February 28", now: new Date(2027, 1, 28, 12) },
+];
 
 describe.each(SEED_DAYS)(
   "the active profile's closed months on $day",
