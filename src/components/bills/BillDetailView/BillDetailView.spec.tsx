@@ -7,6 +7,7 @@ import {
   type BillDetailViewProps,
 } from "@/components/bills/BillDetailView";
 import { BILL_SUMMARY_COPY } from "@/components/bills/BillSummary";
+import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
 import {
   HIDDEN_ON_TOUCH_SCREENS,
@@ -188,10 +189,14 @@ describe("BillDetailView", () => {
   it("says when there is no such Bill, with a way back", () => {
     renderView({ history: undefined });
     expect(screen.getByText(COPY.notFoundTitle)).toBeDefined();
-    expect(
-      screen
-        .getAllByRole("link", { name: COPY.backLink })
-        .map((link) => link.getAttribute("href")),
-    ).toEqual(["/bills", "/bills"]);
+    // The breadcrumb's arrow has the short name, and the button the full one.
+    for (const name of [
+      PAGE_BREADCRUMB_COPY.backLabel(COPY.breadcrumbParent),
+      COPY.backLink,
+    ]) {
+      expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(
+        "/bills",
+      );
+    }
   });
 });

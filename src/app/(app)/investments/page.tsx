@@ -13,7 +13,7 @@ import {
   POSTURE_CARD_COPY,
   TARGET_ALLOCATION_COPY,
 } from "@/components/investments/copy";
-import { TRADES_THIS_MONTH_CARD_COPY } from "@/components/investments/TradesThisMonthCard";
+import { DeleteHistoryEntryDialog } from "@/components/investments/DeleteHistoryEntryDialog";
 import { MonthBalanceDialog } from "@/components/month-balance/MonthBalanceDialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useCreateInvestmentAccount } from "@/hooks/use-create-investment-account";
@@ -74,7 +74,7 @@ export default function InvestmentsPage() {
     undefined,
   );
   const [isRecordingTrades, setIsRecordingTrades] = useState(false);
-  const [tradeDeleteError, setTradeDeleteError] = useState<string>();
+  const [deletingTrade, setDeletingTrade] = useState<InvestmentTrade>();
 
   if (authLoading || !user) {
     return null;
@@ -85,15 +85,6 @@ export default function InvestmentsPage() {
     accounts,
     "missing" in recommendation ? undefined : recommendation,
   );
-
-  async function handleDeleteTrade(trade: InvestmentTrade) {
-    setTradeDeleteError(undefined);
-    try {
-      await deleteTrade(trade.id);
-    } catch {
-      setTradeDeleteError(TRADES_THIS_MONTH_CARD_COPY.deleteError);
-    }
-  }
 
   async function handlePostureChange(next: Posture) {
     setPostureError(undefined);
@@ -118,7 +109,7 @@ export default function InvestmentsPage() {
           setIsAdding(true);
         }}
         onDeleteHolding={setDeleting}
-        onDeleteTrade={(trade) => void handleDeleteTrade(trade)}
+        onDeleteTrade={setDeletingTrade}
         onEditHolding={setEditing}
         onPostureChange={(next) => void handlePostureChange(next)}
         onRecordTrades={() => {
@@ -135,7 +126,6 @@ export default function InvestmentsPage() {
         refreshFailed={refreshFailed}
         scheduledDeposits={scheduledDeposits}
         summary={summary}
-        tradeDeleteError={tradeDeleteError}
         tradesThisMonth={tradesInMonth(currentReconciliationMonth(), trades)}
       />
 
@@ -224,6 +214,19 @@ export default function InvestmentsPage() {
             setDeleting(undefined);
           }}
           onConfirm={() => deleteOne(deleting.id)}
+        />
+      )}
+
+      {deletingTrade !== undefined && (
+        <DeleteHistoryEntryDialog
+          event={{ kind: "trade", trade: deletingTrade }}
+          holdingName={
+            accounts.find(({ id }) => id === deletingTrade.holdingId)?.name
+          }
+          onClose={() => {
+            setDeletingTrade(undefined);
+          }}
+          onConfirm={() => deleteTrade(deletingTrade.id)}
         />
       )}
     </PageContainer>

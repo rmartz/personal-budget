@@ -1,6 +1,8 @@
+import { BILLS_NAME_COPY } from "@/components/bills/copy";
+
 export const BILL_DETAIL_VIEW_COPY = {
-  backLink: "Back to Bills",
-  breadcrumbParent: "Bills",
+  backLink: "Back to Bills and Subscriptions",
+  breadcrumbParent: BILLS_NAME_COPY.short,
   editButton: "Edit",
   editPaymentAriaLabel: ({ day }: { day: string }) => `Edit payment: ${day}`,
   estimatedHint: "The Bill's estimate until the payment is edited.",

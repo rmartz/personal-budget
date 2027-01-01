@@ -15,7 +15,7 @@ const phone = (dueOn: string) => ({
 
 const meta: Meta<typeof ReconcileClosedBills> = {
   args: {
-    heading: "Bills",
+    heading: "Bills and Subscriptions",
     rows: [
       { ...phone("2027-01-05"), paid: true },
       phone("2027-01-19"),

@@ -14,7 +14,11 @@ import {
   BillsView,
   type BillsViewProps,
 } from "@/components/bills/BillsView";
-import { BILL_COST_COPY, BILL_PAID_FROM_COPY } from "@/components/bills/copy";
+import {
+  BILL_COST_COPY,
+  BILL_PAID_FROM_COPY,
+  BILLS_NAME_COPY,
+} from "@/components/bills/copy";
 import { HIDDEN_ON_TOUCH_SCREENS } from "@/components/swipe-reveal/SwipeReveal";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
@@ -176,6 +180,17 @@ describe("BillsView", () => {
   it("offers no Add with no Ledger to add to", () => {
     renderView({ bills: [], onAdd: undefined });
     expect(screen.queryByRole("button", { name: COPY.addButton })).toBeNull();
+  });
+
+  it("is headed by the feature's full name", () => {
+    renderView();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      BILLS_NAME_COPY.full,
+    );
+  });
+
+  it("starts its browser title with the feature's full name", () => {
+    expect(COPY.pageTitle.startsWith(`${BILLS_NAME_COPY.full} |`)).toBe(true);
   });
 
   it("says when there are no Bills", () => {

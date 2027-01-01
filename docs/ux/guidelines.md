@@ -27,6 +27,10 @@ Labels and headings name the thing.
 - Headings use Title Case. Buttons use sentence case ("Create goal"). Button wording in copy files is checked by `local/button-label-wording`.
 - Use the same word for a thing everywhere:
   - **Bills** for recurring costs. A Bill is on a Ledger, a Budget that writes its own dated payments on a cadence, and its payments are Expenses (#1291). **Expenses** for dated one-off spends recorded on a Ledger. Never use one word for the other (#1205). A card's statement is a "statement", not a bill.
+    - The feature is called **Bills and Subscriptions**, so it is clear that subscriptions belong there too (#1418). Use the full name wherever it fits at a phone's width: page and section headings, browser titles, navigation and card links, and empty states ("No Bills or Subscriptions yet.").
+    - Use the short name **Bills** where the full one would wrap, truncate or crowd: tabs, table headers, a parent in a breadcrumb, badges and figure labels. A heading that lists it with other concepts ("Budgets, Goals & Bills") is short too.
+    - One record is always a **Bill**, never a "Subscription": "Add bill", "3 Bills".
+    - Both names are in `BILLS_NAME_COPY` (`src/components/bills/copy.ts`). A link has one label at every width, so it never shows one name and is read out as the other.
   - **Reserves**.
   - **Closed** for Goals, not completed.
   - **Uncapped**.
@@ -37,7 +41,7 @@ Labels and headings name the thing.
 Every page has a short description under its heading. It says what the page is for, not how to use it.
 
 - Reconcile: "Where the money is, and where it should go."
-- Bills: "What your Ledgers pay on a schedule, such as rent or insurance."
+- Bills and Subscriptions: "What your Ledgers pay on a schedule, such as rent or insurance."
 
 A description never carries instructions for fixing something on another page. Prevent the mistake in the form where it happens instead (see [Get the UI right the first time](#figures-and-states)).
 

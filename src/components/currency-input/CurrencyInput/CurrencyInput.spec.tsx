@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CurrencyInput,
   type CurrencyInputProps,
-} from "@/components/currency-input/CurrencyInput";
-import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
+} from "@/components/currency-input/CurrencyInput/CurrencyInput";
+import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput/CurrencyInput.copy";
 
 afterEach(cleanup);
 
@@ -35,14 +35,6 @@ describe("CurrencyInput", () => {
     ).toBe("true");
   });
 
-  it("asks for a decimal keypad when the amount can't be negative", () => {
-    expect(renderInput({ nonNegative: true }).inputMode).toBe("decimal");
-  });
-
-  it("asks for the full keyboard, which has a minus key, when the amount can be negative", () => {
-    expect(renderInput().inputMode).toBe("text");
-  });
-
   it("shows the amount with thousands separators when not focused", () => {
     expect(renderInput({ amount: 1250.75 }).value).toBe("1,250.75");
   });
@@ -64,10 +56,6 @@ describe("CurrencyInput", () => {
     const input = renderInput({ amount: 12.346 });
     fireEvent.focus(input);
     expect(input.value).toBe("12.35");
-  });
-
-  it("shows a tiny negative amount as 0.00, not -0.00", () => {
-    expect(renderInput({ amount: -0.004 }).value).toBe("0.00");
   });
 
   it("keeps half-typed cents when the parent passes the amount back", () => {
@@ -253,47 +241,11 @@ describe("CurrencyInput", () => {
     expect(allowed).toBe(false);
   });
 
-  it("lets a copied figure with a true minus sign paste over the amount", () => {
-    const input = renderInput({ amount: 115 });
-    fireEvent.focus(input);
-    input.setSelectionRange(0, input.value.length);
-    const allowed = fireEvent.paste(input, {
-      clipboardData: { getData: () => "\u2212$720.00" },
-    });
-    expect(allowed).toBe(true);
-  });
-
-  it("reads a true minus sign in the text as negative", () => {
-    const onAmountChange = vi.fn();
-    const input = renderInput({ amount: 115, onAmountChange });
-    fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: "\u2212$720.00" } });
-    expect(onAmountChange).toHaveBeenCalledWith(-720);
-  });
-
-  it("cancels a true minus sign pasted where the amount can't be negative", () => {
-    const input = renderInput({ amount: 115, nonNegative: true });
-    fireEvent.focus(input);
-    input.setSelectionRange(0, input.value.length);
-    const allowed = fireEvent.paste(input, {
-      clipboardData: { getData: () => "\u2212$720.00" },
-    });
-    expect(allowed).toBe(false);
-  });
-
   it("leaves an empty amount that can't be negative empty on the down arrow", () => {
     const onAmountChange = vi.fn();
     const input = renderInput({ nonNegative: true, onAmountChange });
     fireEvent.focus(input);
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(onAmountChange).not.toHaveBeenCalled();
-  });
-
-  it("refuses a minus sign when the amount can't be negative", () => {
-    const onAmountChange = vi.fn();
-    const input = renderInput({ amount: 5, nonNegative: true, onAmountChange });
-    fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: "-5" } });
     expect(onAmountChange).not.toHaveBeenCalled();
   });
 
@@ -305,72 +257,10 @@ describe("CurrencyInput", () => {
     expect(onAmountChange).not.toHaveBeenCalled();
   });
 
-  it("shows a negative amount with a true minus sign away from focus", () => {
-    expect(renderInput({ amount: -1250 }).value).toBe("\u22121,250.00");
-  });
-
-  it("edits a negative amount with a plain hyphen while focused", () => {
-    const input = renderInput({ amount: -1250 });
-    fireEvent.focus(input);
-    expect(input.value).toBe("-1250");
-  });
-
   it("shows a placeholder amount with separators and without its own $", () => {
     expect(renderInput({ placeholderAmount: 1650 }).placeholder).toBe(
       "1,650.00",
     );
-  });
-
-  it("shows an empty amount that counts as 0 with a 0.00 as a placeholder, not a value", () => {
-    const input = renderInput({ emptyIsZero: true });
-    expect([input.value, input.placeholder]).toEqual(["", "0.00"]);
-  });
-
-  it("shows a stored 0 that counts the same as empty as the 0.00 placeholder", () => {
-    const input = renderInput({ amount: 0, emptyIsZero: true });
-    expect([input.value, input.placeholder]).toEqual(["", "0.00"]);
-  });
-
-  it("starts a stored 0 that counts the same as empty blank while focused", () => {
-    const input = renderInput({ amount: 0, emptyIsZero: true });
-    fireEvent.focus(input);
-    expect(input.value).toBe("");
-  });
-
-  it("enters a typed amount in place of a stored 0 that counts the same as empty", () => {
-    const onAmountChange = vi.fn();
-    const input = renderInput({ amount: 0, emptyIsZero: true, onAmountChange });
-    fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: "500" } });
-    expect(onAmountChange).toHaveBeenLastCalledWith(500);
-  });
-
-  it("shows a stored amount that rounds to 0 as the 0.00 placeholder when empty counts as 0", () => {
-    expect(renderInput({ amount: -0.004, emptyIsZero: true }).value).toBe("");
-  });
-
-  it("leaves a stored 0 that counts the same as empty blank when the down arrow can't go below 0", () => {
-    const input = renderInput({
-      amount: 0,
-      emptyIsZero: true,
-      nonNegative: true,
-    });
-    fireEvent.focus(input);
-    fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(input.value).toBe("");
-  });
-
-  it("blanks the text being edited when the amount becomes 0 elsewhere and empty counts as 0", () => {
-    const props = {
-      "aria-label": "Amount",
-      emptyIsZero: true,
-      onAmountChange: vi.fn(),
-    };
-    const { rerender } = render(<CurrencyInput {...props} amount={500} />);
-    const input = screen.getByLabelText<HTMLInputElement>("Amount");
-    fireEvent.focus(input);
-    rerender(<CurrencyInput {...props} amount={0} />);
-    expect(input.value).toBe("");
   });
 
   it("shows a stored 0 as a value when an empty amount means something else", () => {

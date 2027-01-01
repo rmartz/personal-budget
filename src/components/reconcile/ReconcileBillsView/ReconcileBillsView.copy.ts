@@ -1,3 +1,5 @@
+import { BILLS_NAME_COPY } from "@/components/bills/copy";
+
 export const RECONCILE_BILLS_VIEW_COPY = {
   amountAriaLabel: ({ day, name }: { day: string; name: string }) =>
     `Amount for ${name} on ${day}`,
@@ -16,7 +18,7 @@ export const RECONCILE_BILLS_VIEW_COPY = {
     `Enter the actual amount for ${name} on ${day}`,
   estimatedHint: "The Bill's estimate until you enter this payment's amount.",
   estimatedMarker: "est.",
-  heading: "Bills",
+  heading: BILLS_NAME_COPY.full,
   holdsUntilPaid:
     "Everyday holds Bills until they're Paid and out of their Account's balance. One due before the day you entered that balance counts as Paid.",
   nearbyHeading: "Bills just outside the month",

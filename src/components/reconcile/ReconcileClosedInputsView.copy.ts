@@ -1,3 +1,4 @@
+import { BILLS_NAME_COPY } from "@/components/bills/copy";
 import { RECONCILE_BILLS_VIEW_COPY } from "@/components/reconcile/ReconcileBillsView";
 
 export const RECONCILE_CLOSED_INPUTS_VIEW_COPY = {
@@ -6,7 +7,7 @@ export const RECONCILE_CLOSED_INPUTS_VIEW_COPY = {
   alreadySoldLabel: "Already sold this month",
   assumedTotalHint: "The month counted the statement balance.",
   /** Since #1291, the payments dated in the month. */
-  billsHeading: "Bills",
+  billsHeading: BILLS_NAME_COPY.full,
   cardsHeading: "Credit cards",
   estimatedHoldingHint: "The month counted the last value plus trades since.",
   estimatedMarker: "est.",
