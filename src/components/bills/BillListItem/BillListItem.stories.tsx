@@ -141,7 +141,7 @@ export const MonthlySetAsideAhead: Story = {
   },
 };
 
-/** The longest line, wrapping under the name. */
+/** A long line, wrapping under the name. */
 export const MonthlySetAsideAheadNarrowCard: Story = {
   args: MonthlySetAsideAhead.args,
   parameters: { narrowCard: true },
@@ -182,7 +182,7 @@ export const YearlyNarrowCard: Story = {
   parameters: { narrowCard: true },
 };
 
-/** The longest line, which wraps without squeezing the other columns. */
+/** A long line, which wraps without squeezing the other columns. */
 export const MonthlySetAsideAheadFullCard: Story = {
   args: MonthlySetAsideAhead.args,
   parameters: { fullCard: true },
@@ -196,6 +196,12 @@ export const UnnamedRepeat: Story = {
       cadence: { anchorOn: "2027-03-03", every: 2, unit: "month" },
     },
   },
+};
+
+/** The longest line, beside what it is collecting. */
+export const CatchingUpNarrowCard: Story = {
+  args: CatchingUp.args,
+  parameters: { narrowCard: true },
 };
 
 /** A varying Bill every two weeks, whose next payment is an estimate. */

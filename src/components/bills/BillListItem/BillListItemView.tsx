@@ -90,10 +90,11 @@ export function BillListItemView({
     [bill, nextAmount, projectedFromAmount, hintMonth],
   );
   const dueLine = <BillDueLine facts={facts} />;
-  // As wide as it needs up to 9rem, which fits "Yearly, about $5 a month". A
-  // longer one wraps there, so it never squeezes the other columns.
+  // It never squeezes the other columns. Under the name it wraps to the width
+  // the name and due date set. In its own column it is as wide as it needs up
+  // to 9rem, which fits "Yearly, about $5 a month".
   const schedule = (
-    <div className="text-xs text-balance text-muted-foreground @3xl:ml-auto @3xl:w-max @3xl:max-w-36">
+    <div className="w-0 min-w-full text-xs text-balance text-muted-foreground @3xl:ml-auto @3xl:w-max @3xl:max-w-36 @3xl:min-w-0">
       {scheduleLine}
     </div>
   );
