@@ -194,29 +194,30 @@ export const BuyWithoutEnoughCash: Story = {
   },
 };
 
+/** No cash is left to cover the $300 the Ledgers call for. */
 export const Sell: Story = {
   args: {
     holdings,
     posture: Posture.Conservative,
     result: {
-      cashBalances: { longTerm: 1000, reserve: 2000, shortTerm: 2600 },
+      cashBalances: { longTerm: 700, reserve: 2000, shortTerm: 2600 },
       cashGap: 0,
       grossInvestmentTarget: -300,
       holdingAllocations: [],
-      investmentMargin: -50,
-      ledgerCash: 0,
+      investmentMargin: 0,
+      ledgerCash: 1000,
       recommendedInvestment: -300,
-      tierTargets: { longTerm: 1300, reserve: 2000, shortTerm: 2600 },
+      tierTargets: { longTerm: 1000, reserve: 2000, shortTerm: 2600 },
       trade: recommendTrade({
         alreadyInvestedThisMonth: 0,
-        freeCash: 1000,
+        freeCash: -300,
         invested: 5000,
         ledgerTarget: -300,
-        margin: -50,
+        margin: 0,
         posture: Posture.Conservative,
       }),
       tierTransfers: [],
-      unallocatedCash: 1300,
+      unallocatedCash: 0,
     },
   },
 };

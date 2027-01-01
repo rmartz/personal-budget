@@ -27,14 +27,18 @@ export function ledgerTradeOf(ledgerTarget: number, netTraded: number): number {
 export function splitLead({
   kept,
   lead,
+  movedOut,
   scheduledToInvest,
 }: {
   kept: number;
+  /** After what the month's trades sold of it, buys taken off. */
   lead: number;
+  /** Sold of the lead and bought again, as in another holding. */
+  movedOut: number;
   scheduledToInvest: number;
 }): { ahead: number; kept: number; leadScheduled: number } {
   const stillKept = Math.min(lead, kept);
-  const gain = toCents(lead - stillKept);
+  const gain = Math.max(0, toCents(lead - stillKept - movedOut));
   const leadScheduled = Math.min(gain, scheduledToInvest);
   return {
     ahead: toCents(gain - leadScheduled),

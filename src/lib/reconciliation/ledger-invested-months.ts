@@ -1,4 +1,8 @@
-import { type CalendarDay, calendarDayMonth } from "@/lib/calendar-day";
+import {
+  type CalendarDay,
+  calendarDayMonth,
+  firstCalendarDayOfMonth,
+} from "@/lib/calendar-day";
 import {
   type BudgetLedgerTransaction,
   startingInvestedOf,
@@ -30,8 +34,8 @@ export interface LedgerInvestedMonthsInput {
 }
 
 /**
- * The months from `since` in which what the Ledgers have invested changed,
- * oldest first, settled a day at a time as their balances are. A starting
+ * `since`, then the months after it in which what the Ledgers have invested
+ * changed, oldest first, settled a day at a time as their balances are. A starting
  * balance's invested part was there already, so it is no buy, as in
  * `calculateMonthlyInvestmentTarget`.
  */
@@ -43,6 +47,10 @@ export function ledgerInvestedMonths({
 }: LedgerInvestedMonthsInput): LedgerInvestedMonth[] {
   let investedBefore = 0;
   const changes = new Map<string, { arrived: number; change: number }>();
+  // Always listed, so what was invested before it is known from it on.
+  if (firstCalendarDayOfMonth(since) < before) {
+    changes.set(since, { arrived: 0, change: 0 });
+  }
   for (const ledger of ledgers) {
     let balance: LedgerBalanceResult = { cashBalance: 0, investmentBalance: 0 };
     const days = groupLedgerDays(
@@ -65,15 +73,15 @@ export function ledgerInvestedMonths({
       if (month < since) {
         investedBefore += change;
       } else {
-        const sofar = changes.get(month) ?? { arrived: 0, change: 0 };
+        const soFar = changes.get(month) ?? { arrived: 0, change: 0 };
         changes.set(month, {
           arrived:
-            sofar.arrived +
+            soFar.arrived +
             day.transactions.reduce(
               (sum, tx) => sum + startingInvestedOf(tx),
               0,
             ),
-          change: sofar.change + change,
+          change: soFar.change + change,
         });
       }
       balance = next;
@@ -83,7 +91,9 @@ export function ledgerInvestedMonths({
   return [...changes]
     .toSorted(([a], [b]) => a.localeCompare(b))
     .flatMap(([month, { arrived, change }]) => {
-      if (toCents(change) === 0 && toCents(arrived) === 0) return [];
+      if (month !== since && toCents(change) === 0 && toCents(arrived) === 0) {
+        return [];
+      }
       invested += change;
       return [
         {

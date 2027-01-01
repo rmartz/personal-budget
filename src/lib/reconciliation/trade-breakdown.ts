@@ -39,8 +39,9 @@ export interface TradeBreakdown {
   /**
    * How far investments are ahead of the ledgers' invested balances once the
    * ledgers' own trades are made, less what was sold this month beyond a sale
-   * they call for and what is scheduled to invest (#1359), and leaving out
-   * what was bought; zero when not ahead.
+   * they call for (or, under Conservative, `soldAsGain`), what is `kept` and
+   * what is scheduled to invest (#1359), and leaving out what was bought; zero
+   * when not ahead.
    */
   ahead: number;
   /** As given: the month's buys less its sales, negative when more was sold. */

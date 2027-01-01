@@ -76,7 +76,8 @@ export interface TradeRecommendationInput {
  *
  * - Every posture makes the trades the ledgers call for, less what was
  *   already traded this month in the same direction (`ledgerTradeOf`):
- *   nobody is told to undo a trade they just made, or to repeat one.
+ *   nobody is told to undo a trade they just made, or to repeat one. Under
+ *   Conservative a sale was of its gain first (`soldAsGain`).
  * - A sale the ledgers call for is smaller by what investments are behind, down
  *   to no sale, as far as that money is in cash (#1368).
  * - Cash that would be unallocated covers what is left of that sale first, so
@@ -127,10 +128,12 @@ export function recommendTrade({
   // Float dust must not decide whether the ledgers call for a buy or a sale.
   const ledgerTarget = toCents(exactLedgerTarget);
   const sold = toCents(soldThisMonth ?? Math.max(0, -alreadyInvestedThisMonth));
-  const leadWith = (soldOfLead: number) =>
+  const netSold = Math.max(0, -alreadyInvestedThisMonth);
+  const leadWith = (soldOfLead: number, movedOut = 0) =>
     splitLead({
       kept: toCents(exactKept),
       lead: Math.max(0, toCents(margin - soldOfLead)),
+      movedOut,
       scheduledToInvest: toCents(scheduledToInvest),
     });
   // A sale this month was of Conservative's gain first: counted against the
@@ -138,7 +141,7 @@ export function recommendTrade({
   // investments cash covers (#1432).
   const soldAsGain =
     posture === Posture.Conservative && ledgerTarget < 0
-      ? Math.min(sold, leadWith(0).ahead)
+      ? Math.min(netSold, leadWith(0).ahead)
       : 0;
   const askedTrade = ledgerTradeOf(
     ledgerTarget,
@@ -152,8 +155,13 @@ export function recommendTrade({
   // What was sold this month beyond a sale the ledgers call for has already
   // taken that much off the lead, so only what is left is sold (#1210). A buy
   // never adds to the lead: nobody is told to sell back what they bought.
+  // What was sold and bought again only moved between holdings, so it leaves
+  // what is kept alone.
+  const soldOfLead = (of: number) =>
+    Math.max(soldAsGain, toCents(of - Math.max(0, -ledgerTarget)));
   const { ahead, kept, leadScheduled } = leadWith(
-    Math.max(soldAsGain, toCents(sold - Math.max(0, -ledgerTarget))),
+    soldOfLead(netSold),
+    toCents(soldOfLead(sold) - soldOfLead(netSold)),
   );
   const keptForBuy = Math.min(kept, Math.max(0, askedTrade));
   const buyAlreadyHeld = keptConfirmed ? keptForBuy : 0;

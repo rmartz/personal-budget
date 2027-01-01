@@ -13,6 +13,9 @@ import {
 import { listAllSavingsGoals } from "@/server/data/savings-goals";
 
 vi.mock("@/server/data/credit-cards", () => ({ listCreditCards: vi.fn() }));
+vi.mock("@/server/data/reconciliations", () => ({
+  listReconciliations: vi.fn(() => Promise.resolve([])),
+}));
 vi.mock("@/server/data/savings-goals", () => ({
   listAllSavingsGoals: vi.fn(),
 }));

@@ -2,6 +2,7 @@ import type { CalendarDay } from "@/lib/calendar-day";
 import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
 import type { LedgerInvestedMonth } from "@/lib/reconciliation/ledger-invested-months";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
+import type { PastMonth } from "@/lib/reconciliation/past-months";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 
 /** The Ledgers' figures, and what is still scheduled for them (#1359). */
@@ -33,6 +34,8 @@ export interface LedgersInMonth extends LedgerCounts {
   /** The month's Bill payments, held or paid (`ledgerBillPayments`, #1291). */
   billPayments: LedgerBillPayment[];
   enteredEarlier?: EarlierLedgerCounts[];
+  /** The months before this one that count kept investments (#1432). */
+  pastMonths?: PastMonth[];
 }
 
 /**

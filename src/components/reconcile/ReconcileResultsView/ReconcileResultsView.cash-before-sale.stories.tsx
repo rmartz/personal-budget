@@ -45,6 +45,16 @@ const unsure = recommendTrade({
   posture: Posture.Balanced,
 });
 
+const keeps = recommendTrade({
+  alreadyInvestedThisMonth: 0,
+  freeCash: 4700,
+  invested: 1000,
+  kept: 300,
+  ledgerTarget: 0,
+  margin: 300,
+  posture: Posture.Conservative,
+});
+
 /** An $800 Rent takes $500 of Ledger cash, and unallocated cash covers $300. */
 export const SaleCovered: Story = {
   args: {
@@ -100,6 +110,27 @@ export const BuyMayBeHeld: Story = {
       tierTargets: { longTerm: 5200, reserve: 0, shortTerm: 0 },
       tierTransfers: [],
       trade: unsure,
+      unallocatedCash: 4700,
+    }),
+  },
+};
+
+/** A month later under Conservative: the $300 isn't a gain, so it stays. */
+export const ConservativeKeeps: Story = {
+  args: {
+    ...Buy.args,
+    posture: Posture.Conservative,
+    result: makeReconciliationResult({
+      cashBalances: { longTerm: 4700, reserve: 0, shortTerm: 0 },
+      grossInvestmentTarget: 0,
+      holdingAllocations: [],
+      holdingsTotal: 1000,
+      investmentMargin: 300,
+      ledgerCash: 0,
+      recommendedInvestment: keeps.amount,
+      tierTargets: { longTerm: 4700, reserve: 0, shortTerm: 0 },
+      tierTransfers: [],
+      trade: keeps,
       unallocatedCash: 4700,
     }),
   },

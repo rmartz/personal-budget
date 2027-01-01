@@ -156,7 +156,13 @@ changed Bill simply counts.
 
 - Each month adds a sale the Ledgers called for beyond what was sold, and takes off a buy they
   called for beyond what was bought. What was bought beyond the month's call counts too, as when an
-  expense after the buy turned the month into a sale.
+  expense after the buy turned the month into a sale, as far as it put the Holdings ahead: a buy
+  that makes up for a missed one doesn't.
+- A recorded sale was of the gain before it was of what is kept: all of it under Conservative, and
+  under the others what was sold beyond the Ledgers' sale. Each past month goes by the posture it
+  closed under (`PastMonth`), or the one being planned with while it hasn't closed.
+- Balances can be entered before the month begins, which the value history doesn't keep. Those
+  count as that month's values.
 - It is never more than the Holdings are ahead now, or were at the end of a month since in which
   every holding's value was entered. Unlike an estimate (`estimateHoldingValues`), that counts a
   trade recorded after a value entered the same day, which is how a recommended trade is made.
@@ -174,8 +180,8 @@ changed Bill simply counts.
 
 **Known limits:**
 
-- When a sale isn't recorded and the market rises before the next holding values are entered, up to
-  that much of a real gain counts as kept. Conservative leaves it unsold, and under every posture
+- When a sale isn't recorded and the Holdings had a gain already, or rise before their next values
+  are entered, up to that much of a real gain counts as kept. Conservative leaves it unsold, and under every posture
   it can fill the next buy, which spends the gain and leaves that buy's cash unallocated. The
   Holdings are still worth what the Ledgers count.
 - A buy that isn't recorded looks like a gain once an unplanned expense in the same month draws on

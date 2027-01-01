@@ -70,6 +70,11 @@ describe("ReconcileResultsView — cash before a sale (#1432)", () => {
     ).toBeDefined();
   });
 
+  it("says why Conservative leaves what cash covered before", () => {
+    renderTrade({ kept: 300, margin: 300, posture: Posture.Conservative });
+    expect(screen.getByText(COPY.kept({ amount: "$300.00" }))).toBeDefined();
+  });
+
   it("adds up once Conservative's sale of a gain is recorded", () => {
     renderTrade({
       alreadyInvestedThisMonth: -400,

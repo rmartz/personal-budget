@@ -26,8 +26,8 @@ export interface ReconcileInvestmentsCardProps {
 
 /**
  * The month's trade at a glance (to invest, to sell, or none) and how to buy
- * it by holding, whether cash covered part of a sale or a buy is, or may be,
- * already held (#1432), with the figures behind it collapsed below: how the
+ * it by holding, whether cash covered part of a sale, a buy is, or may be,
+ * already held or Conservative keeps what isn't a gain (#1432), with the figures behind it collapsed below: how the
  * investment margin adds up, then the steps that add up to the trade, with the
  * posture just above it.
  */
@@ -118,6 +118,11 @@ export function ReconcileInvestmentsCard({
           {COPY.alreadyHeldUnsure({
             amount: formatCurrency(result.trade.buyMayBeHeld),
           })}
+        </p>
+      )}
+      {result.trade?.kept !== undefined && (
+        <p className="px-4 pb-3 text-muted-foreground">
+          {COPY.kept({ amount: formatCurrency(result.trade.kept) })}
         </p>
       )}
       {allocations.length > 0 && (

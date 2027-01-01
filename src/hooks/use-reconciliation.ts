@@ -117,6 +117,7 @@ export function useReconciliation(
         holdingIds: holdings.map(({ id }) => id),
         ledgerMonths: counts?.earlierMonths ?? [],
         month,
+        pastMonths: inMonth?.pastMonths,
         postedThrough,
         posture,
         trades: tradesQuery.trades,
@@ -125,6 +126,7 @@ export function useReconciliation(
     [
       counts,
       holdings,
+      inMonth,
       month,
       postedThrough,
       posture,

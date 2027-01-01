@@ -15,15 +15,18 @@ function refAt(root: unknown, path: string): unknown {
         ? ((value as Record<string, unknown>)[key] ?? null)
         : null;
   }
+  // Every month is in range, for `listReconciliations`.
+  const inRange = { endAt: () => refAt(root, path) };
   return {
     child: (child: string) => refAt(root, `${path}/${child}`),
+    orderByKey: () => ({ startAt: () => inRange }),
     get: () =>
       Promise.resolve({ exists: () => value !== null, val: () => value }),
   };
 }
 
 /** Stores `user` with one ledger, so reading the ledgers creates none. */
-function useUser(user: Record<string, unknown>) {
+function storeUser(user: Record<string, unknown>) {
   const stored = { budgetLedgers: { everyday: { name: "Everyday" } }, ...user };
   vi.mocked(getAdminDatabase).mockReturnValue({
     ref: (path: string) => refAt({ users: { "uid-1": stored } }, path),
@@ -40,7 +43,7 @@ async function deriveNovember() {
 
 describe("deriveLiveMonth", () => {
   it("works a month out without an account added after it", async () => {
-    useUser({
+    storeUser({
       reconciliationAccounts: {
         checking: { name: "Pursue Checking", tier: "short-term" },
         later: {
@@ -60,7 +63,7 @@ describe("deriveLiveMonth", () => {
   });
 
   it("leaves out an account added after it from the month's setup", async () => {
-    useUser({
+    storeUser({
       reconciliationAccounts: {
         checking: { name: "Pursue Checking", tier: "short-term" },
         later: {
@@ -80,7 +83,7 @@ describe("deriveLiveMonth", () => {
   });
 
   it("works a month out without a first holding added after it", async () => {
-    useUser({
+    storeUser({
       investmentAccounts: {
         stocks: {
           createdMonth: "2026-12",
@@ -112,7 +115,7 @@ describe("deriveLiveMonth — the chosen Primary account (#1212)", () => {
   };
 
   it("works the month out through the chosen Primary", async () => {
-    useUser({
+    storeUser({
       reconciliationAccounts: twoCheckings,
       reconciliations: balances,
       settings: { primaryAccountId: "thrift" },
@@ -124,7 +127,7 @@ describe("deriveLiveMonth — the chosen Primary account (#1212)", () => {
   });
 
   it("infers it from the balances when none is chosen", async () => {
-    useUser({
+    storeUser({
       reconciliationAccounts: twoCheckings,
       reconciliations: balances,
     });
@@ -170,7 +173,7 @@ describe("deriveLiveMonth — paid Bills (#1352)", () => {
   ])(
     "holds the cash of a Bill payment only until its balance is without it: %s",
     async (_name, inputs, held) => {
-      useUser({
+      storeUser({
         budgetLedgerTransactions: {
           everyday: {
             "rent_2026-11-05": {
@@ -240,7 +243,7 @@ describe("deriveLiveMonth — deposits scheduled for Ledgers (#1359)", () => {
   });
 
   it("keeps a posted deposit dated after the stored balances scheduled", async () => {
-    useUser(novemberEnteredOn("2026-11-01"));
+    storeUser(novemberEnteredOn("2026-11-01"));
     const { ledgerFigures, outcome, scheduledDeposits } =
       await deriveNovember();
     expect(scheduledDeposits).toBe(600);
@@ -252,7 +255,7 @@ describe("deriveLiveMonth — deposits scheduled for Ledgers (#1359)", () => {
   });
 
   it("counts it once the stored balances are newer", async () => {
-    useUser(novemberEnteredOn("2026-11-12"));
+    storeUser(novemberEnteredOn("2026-11-12"));
     const { ledgerFigures, outcome } = await deriveNovember();
     expect(ledgerFigures.map((f) => f.cashBalance)).toEqual([1600]);
     expect(outcome.result?.scheduledDeposits).toBeUndefined();
@@ -270,41 +273,91 @@ describe("deriveLiveMonth — cash before a sale (#1432)", () => {
     type,
   });
 
-  it.each(["aggressive", "balanced", "conservative"])(
-    "keeps what January didn't sell in February under %s",
+  const planFebruary = async (
+    posture: string,
+    extra: Record<string, unknown> = {},
+    january: Record<string, unknown> = {},
+  ) => {
+    storeUser({
+      budgetLedgers: { everyday: { cashCap: 500, name: "Everyday" } },
+      budgetLedgerTransactions: {
+        everyday: {
+          opening: tx(1500, "2026-12-01", "deposit"),
+          rent: tx(800, "2027-01-10", "expense"),
+          ...(posture === "conservative"
+            ? {}
+            : { pay: tx(800, "2027-02-01", "deposit") }),
+        },
+      },
+      investmentAccounts: {
+        stocks: { name: "Rearguard Brokerage", targetPercent: 100 },
+      },
+      reconciliationAccounts: {
+        checking: { name: "Pursue Checking", tier: "short-term" },
+      },
+      reconciliations: {
+        "2027-01": january,
+        "2027-02": {
+          accountBalances: { checking: 5500 },
+          accountBalancesEnteredOn: { checking: "2027-02-01" },
+          holdingBalances: { stocks: 1000 },
+        },
+      },
+      settings: { reconciliationPosture: posture },
+      ...extra,
+    });
+    const bounds = monthBounds("2027-02");
+    if (!bounds) throw new Error("Not a month");
+    const { outcome } = await deriveLiveMonth(
+      "uid-1",
+      "2027-02",
+      bounds,
+      "2027-02-01",
+    );
+    return outcome.result?.trade;
+  };
+
+  it("leaves what January didn't sell under Conservative", async () => {
+    expect(await planFebruary("conservative")).toMatchObject({
+      amount: 0,
+      kept: 300,
+    });
+  });
+
+  it.each(["aggressive", "balanced"])(
+    "fills February's buy with what January didn't sell under %s",
     async (posture) => {
-      useUser({
-        budgetLedgers: { everyday: { cashCap: 500, name: "Everyday" } },
-        budgetLedgerTransactions: {
-          everyday: {
-            opening: tx(1500, "2026-12-01", "deposit"),
-            rent: tx(800, "2027-01-10", "expense"),
-          },
+      const values = {
+        "2027-02-01_stocks": {
+          date: "2027-02-01",
+          holdingId: "stocks",
+          recordedAt: "2027-02-01T12:00:00.000Z",
+          value: 1000,
         },
-        investmentAccounts: {
-          stocks: { name: "Rearguard Brokerage", targetPercent: 100 },
-        },
-        reconciliationAccounts: {
-          checking: { name: "Pursue Checking", tier: "short-term" },
-        },
-        reconciliations: {
-          "2027-02": {
-            accountBalances: { checking: 4700 },
-            holdingBalances: { stocks: 1000 },
-          },
-        },
-        settings: { reconciliationPosture: posture },
-      });
-      const bounds = monthBounds("2027-02");
-      if (!bounds) throw new Error("Not a month");
-      const { outcome, posture: used } = await deriveLiveMonth(
-        "uid-1",
-        "2027-02",
-        bounds,
-        "2027-02-01",
-      );
-      expect(used).toBe(posture);
-      expect(outcome.result?.recommendedInvestment).toBe(0);
+      };
+      expect(
+        await planFebruary(posture, { holdingValues: values }),
+      ).toMatchObject({ amount: 0, buyAlreadyHeld: 300 });
     },
   );
+
+  it("keeps it when a gain was sold from balances entered early", async () => {
+    const sale = {
+      amount: 400,
+      createdAt: "2027-01-02T12:00:00.000Z",
+      date: "2027-01-02",
+      holdingId: "stocks",
+      kind: "sell",
+    };
+    expect(
+      await planFebruary(
+        "conservative",
+        { investmentTrades: { sale } },
+        {
+          holdingBalances: { stocks: 1400 },
+          holdingBalancesUpdatedAt: { stocks: "2026-12-31T12:00:00.000Z" },
+        },
+      ),
+    ).toMatchObject({ amount: 0, kept: 300 });
+  });
 });

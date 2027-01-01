@@ -29,8 +29,13 @@ describe("ledgerInvestedMonths", () => {
     ]);
   });
 
-  it("leaves out a month that changed nothing invested", () => {
-    expect(monthsOf([makeTransaction(Deposit, 400, "2027-01-01")])).toEqual([]);
+  it("leaves out a later month that changed nothing invested", () => {
+    expect(
+      monthsOf([
+        makeTransaction(Deposit, 1500, "2026-12-01"),
+        makeTransaction(Expense, 100, "2027-02-01"),
+      ]),
+    ).toEqual([{ called: 0, invested: 1000, month: "2027-01" }]);
   });
 
   it("calls for nothing when a starting balance comes in invested", () => {

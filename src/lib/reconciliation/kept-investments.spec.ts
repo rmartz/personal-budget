@@ -3,31 +3,38 @@ import { describe, expect, it } from "vitest";
 import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import { Posture } from "@/lib/firebase/schema/investments";
 import {
+  makeHoldingValue,
+  makeInvestmentTrade,
+} from "@/lib/investment-trades/fixtures";
+import {
   keptInvestments,
   type KeptInvestmentsInput,
 } from "@/lib/reconciliation/kept-investments";
 
-const makeSale = (
+/** A sale of the index Holding, or a buy with `kind`. */
+const makeTrade = (
   amount: number,
   date: string,
   overrides: Partial<InvestmentTrade> = {},
-): InvestmentTrade => ({
-  amount,
-  createdAt: new Date(`${date}T18:00:00.000Z`),
-  date,
-  holdingId: "index",
-  id: `sale_${date}`,
-  kind: "sell",
-  ...overrides,
-});
+): InvestmentTrade =>
+  makeInvestmentTrade({
+    amount,
+    createdAt: new Date(`${date}T18:00:00.000Z`),
+    date,
+    holdingId: "index",
+    id: `trade_${date}`,
+    kind: "sell",
+    ...overrides,
+  });
 
-const makeValue = (value: number, date: string) => ({
-  date,
-  holdingId: "index",
-  id: `${date}_index`,
-  recordedAt: new Date(`${date}T12:00:00.000Z`),
-  value,
-});
+const makeValue = (value: number, date: string) =>
+  makeHoldingValue({
+    date,
+    holdingId: "index",
+    id: `${date}_index`,
+    recordedAt: new Date(`${date}T12:00:00.000Z`),
+    value,
+  });
 
 /** In January the Ledgers called for a $300 sale of their $1,000 invested. */
 const january = { called: -300, invested: 700, month: "2027-01" };
@@ -50,7 +57,7 @@ describe("keptInvestments", () => {
   });
 
   it("drops what is recorded as sold, however late", () => {
-    expect(kept({ trades: [makeSale(200, "2027-01-20")] })).toBe(100);
+    expect(kept({ trades: [makeTrade(200, "2027-01-20")] })).toBe(100);
   });
 
   it("drops the sale itself once the Ledgers no longer call for it", () => {
@@ -95,7 +102,7 @@ describe("keptInvestments", () => {
     expect(
       kept({
         posture,
-        trades: [makeSale(400, "2027-01-02")],
+        trades: [makeTrade(400, "2027-01-02")],
         values: [makeValue(1400, "2027-01-01")],
       }),
     ).toBe(expected);
@@ -105,7 +112,7 @@ describe("keptInvestments", () => {
     expect(
       kept({
         // $300 bought for a deposit, then a $600 draw: $1,300 for $700.
-        trades: [makeSale(300, "2027-01-01", { kind: "buy" })],
+        trades: [makeTrade(300, "2027-01-01", { kind: "buy" })],
       }),
     ).toBe(600);
   });
@@ -115,8 +122,8 @@ describe("keptInvestments", () => {
       kept({
         holdingIds: ["index", "bonds"],
         trades: [
-          makeSale(400, "2027-01-05"),
-          makeSale(400, "2027-01-05", { holdingId: "bonds", kind: "buy" }),
+          makeTrade(400, "2027-01-05"),
+          makeTrade(400, "2027-01-05", { holdingId: "bonds", kind: "buy" }),
         ],
       }),
     ).toBe(300);
@@ -130,6 +137,76 @@ describe("keptInvestments", () => {
         postedThrough: "2027-03-01",
         // Worth less in January, and back up before February's sale.
         values: [makeValue(700, "2027-01-01")],
+      }),
+    ).toBe(300);
+  });
+
+  it("knows a gain from a balance entered before the month began", () => {
+    expect(
+      kept({
+        pastMonths: [{ enteredEarly: { index: 1400 }, month: "2027-01" }],
+        posture: Posture.Conservative,
+        trades: [makeTrade(400, "2027-01-02")],
+        values: [makeValue(900, "2026-12-01")],
+      }),
+    ).toBe(300);
+  });
+
+  it("drops a sale made without a record once a balance is entered early", () => {
+    expect(
+      kept({
+        month: "2027-03",
+        pastMonths: [{ enteredEarly: { index: 700 }, month: "2027-02" }],
+        postedThrough: "2027-03-01",
+      }),
+    ).toBe(0);
+  });
+
+  it.each([
+    [Posture.Conservative, 300],
+    [Posture.Balanced, 0],
+  ])("goes by the %s posture a month closed under", (posture, expected) => {
+    expect(
+      kept({
+        pastMonths: [{ enteredEarly: {}, month: "2027-01", posture }],
+        posture:
+          posture === Posture.Balanced
+            ? Posture.Conservative
+            : Posture.Balanced,
+        trades: [makeTrade(400, "2027-01-02")],
+        values: [makeValue(1400, "2027-01-01")],
+      }),
+    ).toBe(expected);
+  });
+
+  it("drops what a later month recorded as sold", () => {
+    expect(
+      kept({
+        month: "2027-03",
+        postedThrough: "2027-03-01",
+        trades: [makeTrade(300, "2027-02-05")],
+      }),
+    ).toBe(0);
+  });
+
+  it("keeps nothing of a buy that makes up for one missed before", () => {
+    expect(
+      kept({
+        ledgerMonths: [{ called: 500, invested: 1500, month: "2027-01" }],
+        month: "2027-03",
+        postedThrough: "2027-03-01",
+        trades: [makeTrade(500, "2027-02-02", { kind: "buy" })],
+      }),
+    ).toBe(0);
+  });
+
+  // Nothing says it was sold: the $500 gain from before hides it.
+  it("still keeps an unrecorded sale the Holdings' gain covers", () => {
+    expect(
+      kept({
+        month: "2027-03",
+        postedThrough: "2027-03-01",
+        values: [makeValue(1500, "2027-01-01"), makeValue(1200, "2027-02-01")],
       }),
     ).toBe(300);
   });

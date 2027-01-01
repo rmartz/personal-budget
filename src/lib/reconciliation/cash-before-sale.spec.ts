@@ -137,4 +137,20 @@ describe("recommendTrade — investments kept from an earlier sale (#1432)", () 
   it("still sells them when cash is short", () => {
     expect(trade({ ...kept, freeCash: -250 })).toBe(-250);
   });
+
+  it.each(POSTURES)(
+    "still fills a buy after money moves between holdings under %s",
+    (posture) => {
+      expect(
+        breakdown({
+          kept: 300,
+          keptConfirmed: true,
+          ledgerTarget: 300,
+          margin: 300,
+          posture,
+          soldThisMonth: 500,
+        }),
+      ).toMatchObject({ amount: 0, buyAlreadyHeld: 300 });
+    },
+  );
 });

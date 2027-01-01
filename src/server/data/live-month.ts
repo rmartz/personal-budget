@@ -180,6 +180,7 @@ export async function deriveLiveMonth(
         holdingIds: allHoldings.map(({ id }) => id),
         ledgerMonths: counts.earlierMonths,
         month,
+        pastMonths: ledgersInMonth.pastMonths,
         postedThrough,
         posture: p,
         trades,

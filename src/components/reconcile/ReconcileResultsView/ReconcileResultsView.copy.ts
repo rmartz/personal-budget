@@ -122,6 +122,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   investmentsHeading: "Investments",
   investmentValue: "Investment value",
   investmentValueHint: "The Holding balances entered on this page.",
+  kept: ({ amount }: { amount: string }) =>
+    `${amount} of your Investments isn't a gain because cash covered an earlier sale.`,
   ledgerCash: "Ledger cash",
   ledgerCashHint: "Your Ledgers' cash after the month's Bills.",
   ledgerTradesHint: "Every Ledger's trades this month added together.",

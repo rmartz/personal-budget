@@ -30,7 +30,7 @@ const behind = recommendTrade({
 });
 const smallerSale = recommendTrade({
   ...marketDrop,
-  freeCash: 500,
+  freeCash: -500,
   ledgerTarget: -1500,
 });
 
@@ -63,7 +63,7 @@ export const NotInvestedAndScheduled: Story = {
   },
 };
 
-/** $1,000 of a $1,500 sale is already in cash, so $500 is left to sell. */
+/** $1,000 of a $1,500 sale is already in cash, and no cash covers the rest. */
 export const SaleAlreadyInCash: Story = {
   args: {
     ...Buy.args,
@@ -74,11 +74,12 @@ export const SaleAlreadyInCash: Story = {
       holdingSales: [{ accountId: "holding-a", allocatedAmount: 500 }],
       holdingsTotal: 5000,
       investmentMargin: -1000,
+      ledgerCash: 3000,
       recommendedInvestment: smallerSale.amount,
       tierTargets: { longTerm: 3000, reserve: 3200, shortTerm: 1800 },
       tierTransfers: [],
       trade: smallerSale,
-      unallocatedCash: 1000,
+      unallocatedCash: 0,
     }),
   },
 };
