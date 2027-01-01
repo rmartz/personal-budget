@@ -65,6 +65,13 @@ function submit() {
 }
 
 describe("BillDialog (#1291)", () => {
+  it("offers no Delete on a new Bill", () => {
+    renderDialog();
+    expect(
+      screen.queryByRole("button", { name: BILL_DIALOG_COPY.deleteButton }),
+    ).toBeNull();
+  });
+
   it("sets aside the prorated amount by default", async () => {
     const { onSubmit } = renderDialog({ freeMoney: 1000 });
     fillInsurance();

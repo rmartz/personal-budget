@@ -27,7 +27,9 @@ export function BillDeleteDialog({
   return (
     <AlertDialogRoot open={open} onOpenChange={onOpenChange}>
       <AlertDialogPortal>
-        <AlertDialogBackdrop />
+        {/* Also covers the Edit Bill dialog when it opens from there, which a
+            nested backdrop doesn't by default. */}
+        <AlertDialogBackdrop forceRender className="z-50" />
         <AlertDialogPopup>
           <AlertDialogTitle>{COPY.title}</AlertDialogTitle>
           <AlertDialogDescription>{COPY.description}</AlertDialogDescription>

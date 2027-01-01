@@ -49,14 +49,18 @@ const sentPatch = () => vi.mocked(patchReconciliation).mock.lastCall?.[1];
 
 describe("useReconciliationInputs — setBillPaid (#1352)", () => {
   it.each([
-    ["marks one held by its date as paid", false, true, true],
+    [
+      "marks one held by its date as paid today",
+      false,
+      true,
+      { accountId: "checking", paidOn: "2026-12-10" },
+    ],
     [
       "ties one marked not paid to the balance it is still in",
       true,
       false,
       { accountId: "checking", enteredOn: "2026-12-01" },
     ],
-    ["takes the mark away when set back to paid by its date", true, true, null],
     ["takes the mark away when set back to held", false, false, null],
   ])("%s", (_name, isPaidByEntryDay, isPaid, sent) => {
     const result = renderInputs();
@@ -67,6 +71,30 @@ describe("useReconciliationInputs — setBillPaid (#1352)", () => {
       );
     });
     expect(sentPatch()).toEqual({ paidBillPayments: { rent: sent } });
+  });
+
+  it("keeps the account a payment was marked not paid against (#1384)", () => {
+    const result = renderInputs({
+      paidBillPayments: {
+        rent: { accountId: "checking", enteredOn: "2026-12-01" },
+      },
+    });
+    act(() => {
+      result.current.setBillPaid(
+        {
+          accountId: "thrift",
+          id: "rent",
+          isPaidByEntryDay: true,
+          stillInAccountId: "checking",
+        },
+        true,
+      );
+    });
+    expect(sentPatch()).toEqual({
+      paidBillPayments: {
+        rent: { accountId: "checking", paidOn: "2026-12-10" },
+      },
+    });
   });
 });
 

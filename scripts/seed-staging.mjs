@@ -117,7 +117,7 @@ async function main() {
 
   const auth = getAuth(app);
   const db = getDatabase(app);
-  const profiles = buildProfiles();
+  const profiles = buildProfiles(new Date());
 
   for (const account of TEST_ACCOUNTS) {
     const uid = await ensureUser(auth, account.email, password);
@@ -133,9 +133,13 @@ async function main() {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   // `--dump-profiles` prints the profile data as JSON and exits without touching
-  // Firebase — used by the test suite to assert the seed shapes.
-  if (process.argv.includes("--dump-profiles")) {
-    console.log(JSON.stringify(buildProfiles(), null, 2));
+  // Firebase — used by the test suite to assert the seed shapes. A time after it
+  // (`2026-12-16T12:00`) builds them for that day instead of today.
+  const dumpFlag = process.argv.indexOf("--dump-profiles");
+  if (dumpFlag !== -1) {
+    const day = process.argv[dumpFlag + 1];
+    const now = day === undefined ? new Date() : new Date(day);
+    console.log(JSON.stringify(buildProfiles(now), null, 2));
     process.exit(0);
   }
   main()
