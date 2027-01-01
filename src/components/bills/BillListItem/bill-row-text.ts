@@ -3,17 +3,19 @@ import {
   fundingText,
   showsUsualMonthlyAmount,
 } from "@/components/bills/funding-text";
+import { repeatText } from "@/components/bills/repeat-text";
 import { fundingHint } from "@/lib/bills/bill-funding";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { roundToWholeDollars } from "@/lib/formatters";
 
 /**
- * What it collects a month from `month` on (design section 4a), projected
- * from `projectedFromAmount` (`BillRowFacts`, `fundingText`). Undefined when
- * it would only repeat `nextAmount`, the payment its row already shows: a
- * monthly Bill at its usual amount, with no later amount to name (#1434).
+ * How often it repeats, and what it collects a month from `month` on (design
+ * section 4a), projected from `projectedFromAmount` (`BillRowFacts`):
+ * "Yearly, about $5 a month". How often alone when the amount would only
+ * repeat `nextAmount`, the payment its row already shows: a monthly Bill at
+ * its usual amount, with no later amount to name (#1434).
  */
-export function monthlyText(
+export function scheduleText(
   bill: FundedBudget,
   {
     nextAmount,
@@ -21,6 +23,7 @@ export function monthlyText(
   }: { nextAmount: number; projectedFromAmount: number },
   month: string,
 ): string | undefined {
+  const repeat = repeatText(bill);
   const hint =
     bill.cadence === undefined || bill.periodAmount === undefined
       ? undefined
@@ -30,11 +33,11 @@ export function monthlyText(
           projectedFromAmount,
           month,
         );
-  if (hint === undefined) return undefined;
+  if (hint === undefined) return repeat;
   const repeatsPayment =
     showsUsualMonthlyAmount(bill, nextAmount) &&
     hint.untilMonth === undefined &&
     roundToWholeDollars(hint.amount, "cost") ===
       roundToWholeDollars(nextAmount, "cost");
-  return repeatsPayment ? undefined : fundingText(hint);
+  return repeatsPayment ? repeat : fundingText(hint, repeat);
 }

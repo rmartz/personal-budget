@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { monthlyText } from "@/components/bills/BillListItem/bill-row-text";
+import { BILL_DIALOG_COPY } from "@/components/bills/BillDialog";
+import { scheduleText } from "@/components/bills/BillListItem/bill-row-text";
 import { BILL_FUNDING_COPY } from "@/components/bills/copy";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 
+const REPEATS = BILL_DIALOG_COPY.repeatOptions;
 const MONTHLY = { anchorOn: "2027-02-01", every: 1, unit: "month" } as const;
 
 function makeBill(
@@ -35,43 +37,47 @@ const textOf = (
     projectedFromAmount = periodAmount,
   }: { nextAmount?: number; projectedFromAmount?: number } = {},
 ) =>
-  monthlyText(
+  scheduleText(
     makeBill(cadence, periodAmount),
     { nextAmount, projectedFromAmount },
     "2027-02",
   );
 
-describe("monthlyText", () => {
+describe("scheduleText", () => {
   it.each([
     ["in whole dollars", 1800],
     ["with cents, which the line would round up", 15.49],
   ])(
-    "is left out for a monthly Bill at its usual amount %s",
+    "gives only the repeat of a monthly Bill at its usual amount %s",
     (_name, amount) => {
-      expect(textOf(MONTHLY, amount)).toBeUndefined();
+      expect(textOf(MONTHLY, amount)).toBe(REPEATS.month);
     },
   );
 
-  // It makes up what it is missing this month, which the line never names.
-  it("is left out when it would be the usual amount alone, though behind", () => {
-    expect(
-      textOf(MONTHLY, 1800, { projectedFromAmount: -900 }),
-    ).toBeUndefined();
+  // It makes up what it is missing this month, which the hint never names.
+  it("gives only the repeat of a monthly Bill that is behind", () => {
+    expect(textOf(MONTHLY, 1800, { projectedFromAmount: -900 })).toBe(
+      REPEATS.month,
+    );
   });
 
   it("names a monthly Bill's later amount", () => {
     expect(textOf({ ...MONTHLY, anchorOn: "2027-04-01" }, 1800)).toBe(
-      BILL_FUNDING_COPY.aboutMonthlyUntil({
+      BILL_FUNDING_COPY.repeatAboutMonthlyUntil({
         amount: "$0",
         month: "April",
+        repeat: REPEATS.month,
         then: "$1,800",
       }),
     );
   });
 
-  it("shows when a monthly Bill collects another amount than its payment", () => {
+  it("gives the amount when a monthly Bill collects another than its payment", () => {
     expect(textOf(MONTHLY, 1800, { projectedFromAmount: -0.5 })).toBe(
-      BILL_FUNDING_COPY.aboutMonthly({ amount: "$1,801" }),
+      BILL_FUNDING_COPY.repeatAboutMonthly({
+        amount: "$1,801",
+        repeat: REPEATS.month,
+      }),
     );
   });
 
@@ -79,29 +85,44 @@ describe("monthlyText", () => {
     ["by dollars", 1850, 1800, "$1,800"],
     ["by cents that round to the same dollar", 15.2, 15.49, "$16"],
   ])(
-    "shows when a monthly Bill's next payment was changed %s",
+    "gives the amount when a monthly Bill's next payment was changed %s",
     (_name, nextAmount, periodAmount, amount) => {
       expect(textOf(MONTHLY, periodAmount, { nextAmount })).toBe(
-        BILL_FUNDING_COPY.aboutMonthly({ amount }),
+        BILL_FUNDING_COPY.repeatAboutMonthly({
+          amount,
+          repeat: REPEATS.month,
+        }),
       );
     },
   );
 
   it.each([
-    ["weekly", { ...MONTHLY, unit: "week" }, 621, "$435"],
-    ["every 2 weeks", { ...MONTHLY, every: 2, unit: "week" }, 409, "$218"],
+    ["week", { ...MONTHLY, unit: "week" }, 621, "$435"],
+    ["twoWeeks", { ...MONTHLY, every: 2, unit: "week" }, 409, "$218"],
     [
-      "twice a month",
+      "twiceMonthly",
       { ...MONTHLY, secondDay: 15, unit: "twiceMonthly" },
       200,
       "$200",
     ],
-    ["quarterly", { ...MONTHLY, every: 3 }, 100, "$34"],
-    ["yearly", { ...MONTHLY, every: 12 }, 100, "$9"],
-  ] as const)("shows for a Bill %s", (_name, cadence, held, amount) => {
-    expect(textOf(cadence, 100, { projectedFromAmount: held })).toBe(
-      BILL_FUNDING_COPY.aboutMonthly({ amount }),
-    );
+    ["quarter", { ...MONTHLY, every: 3 }, 100, "$34"],
+    ["year", { ...MONTHLY, every: 12 }, 100, "$9"],
+  ] as const)(
+    "gives the amount of a Bill that repeats by %s",
+    (repeat, cadence, projectedFromAmount, amount) => {
+      expect(textOf(cadence, 100, { projectedFromAmount })).toBe(
+        BILL_FUNDING_COPY.repeatAboutMonthly({
+          amount,
+          repeat: REPEATS[repeat],
+        }),
+      );
+    },
+  );
+
+  it("gives the amount alone for a repeat with no name", () => {
+    expect(
+      textOf({ ...MONTHLY, every: 2 }, 100, { projectedFromAmount: 100 }),
+    ).toBe(BILL_FUNDING_COPY.aboutMonthly({ amount: "$50" }));
   });
 
   it("is left out without a schedule", () => {

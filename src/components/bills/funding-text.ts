@@ -31,16 +31,26 @@ export function showsUsualMonthlyAmount(
   );
 }
 
-/** "About $100 a month", or "About $160 a month until March, then $100". */
-export function fundingText(hint: FundingHint): string {
+/**
+ * "About $100 a month", or "About $160 a month until March, then $100". With
+ * `repeat`, how often the Bill repeats comes first: "Yearly, about $100 a
+ * month".
+ */
+export function fundingText(hint: FundingHint, repeat?: string): string {
   const amount = formatWholeCurrency(hint.amount, "cost");
-  return hint.untilMonth !== undefined && hint.thenAmount !== undefined
-    ? BILL_FUNDING_COPY.aboutMonthlyUntil({
-        amount,
-        month: formatIsoMonthName(hint.untilMonth),
-        then: formatWholeCurrency(hint.thenAmount, "cost"),
-      })
-    : BILL_FUNDING_COPY.aboutMonthly({ amount });
+  if (hint.untilMonth === undefined || hint.thenAmount === undefined) {
+    return repeat === undefined
+      ? BILL_FUNDING_COPY.aboutMonthly({ amount })
+      : BILL_FUNDING_COPY.repeatAboutMonthly({ amount, repeat });
+  }
+  const change = {
+    amount,
+    month: formatIsoMonthName(hint.untilMonth),
+    then: formatWholeCurrency(hint.thenAmount, "cost"),
+  };
+  return repeat === undefined
+    ? BILL_FUNDING_COPY.aboutMonthlyUntil(change)
+    : BILL_FUNDING_COPY.repeatAboutMonthlyUntil({ ...change, repeat });
 }
 
 /**

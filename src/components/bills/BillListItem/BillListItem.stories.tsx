@@ -139,6 +139,16 @@ export const MonthlySetAsideAhead: Story = {
   },
 };
 
+/** Every 2 months, which has no name, so only the amount shows. */
+export const UnnamedRepeat: Story = {
+  args: {
+    bill: {
+      ...bill,
+      cadence: { anchorOn: "2027-03-03", every: 2, unit: "month" },
+    },
+  },
+};
+
 /** A varying Bill every two weeks, whose next payment is an estimate. */
 export const EveryTwoWeeks: Story = {
   args: {

@@ -123,22 +123,20 @@ describe("BillListItem", () => {
     ).toBeNull();
   });
 
-  it("shows how often it repeats", () => {
-    renderRow(makeFacts());
-    expect(
-      screen.getByText(BILL_DIALOG_COPY.repeatOptions.halfYear),
-    ).toBeDefined();
-  });
-
   // $200 still to collect over February and March.
-  it("shows what it collects a month", () => {
+  it("shows how often it repeats and what it collects a month on one line", () => {
     renderRow(makeFacts());
     expect(
-      screen.getByText(BILL_FUNDING_COPY.aboutMonthly({ amount: "$100" })),
+      screen.getByText(
+        BILL_FUNDING_COPY.repeatAboutMonthly({
+          amount: "$100",
+          repeat: BILL_DIALOG_COPY.repeatOptions.halfYear,
+        }),
+      ),
     ).toBeDefined();
   });
 
-  it("still shows how often a monthly Bill repeats, without its amount again", () => {
+  it("shows only how often a monthly Bill repeats, without its amount again", () => {
     renderRow(
       makeFacts({
         nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
@@ -148,11 +146,9 @@ describe("BillListItem", () => {
         cadence: { anchorOn: "2027-03-03", every: 1, unit: "month" },
       }),
     );
-    // The line's whole box: no empty element is left to make a gap.
     expect(
-      screen.getByText(BILL_DIALOG_COPY.repeatOptions.month).parentElement
-        ?.children,
-    ).toHaveLength(1);
+      screen.getByText(BILL_DIALOG_COPY.repeatOptions.month),
+    ).toBeDefined();
   });
 
   it("marks an estimated payment", () => {
