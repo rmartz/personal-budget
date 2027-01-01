@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { getAdminDatabase } from "@/lib/firebase/admin";
 import { firebaseToClosedMonth } from "@/lib/firebase/schema/closed-months";
@@ -40,17 +40,6 @@ function refAt(root: unknown, path: string): unknown {
     },
   };
 }
-
-// The seed's months follow the clock, and its ledger transactions have fixed
-// dates, so the clock is pinned to a date after the last of them.
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-12-16T09:00:00.000Z"));
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-});
 
 /** The Bills as they stood when the months closed. */
 const BILLS_AT_CLOSE = {
@@ -135,60 +124,74 @@ function withoutAccountFigures(outcome: ReconciliationOutcome) {
   };
 }
 
-describe("the active profile's closed months", () => {
-  const { reconciliations } = buildProfiles().active;
-  const closedMonths = Object.entries(reconciliations).flatMap(
-    ([month, { closed, ...record }]) =>
-      closed === undefined ? [] : [{ closed, month, record }],
-  );
+/**
+ * Days to build the sample data on. Its months follow that day, so these cover
+ * both sides of a year's end, the last days of two months and an ordinary day.
+ */
+const SEED_DAYS = [
+  { day: "December 16", now: new Date(2026, 11, 16, 12) },
+  { day: "December 31", now: new Date(2026, 11, 31, 23, 59) },
+  { day: "January 1", now: new Date(2027, 0, 1) },
+  { day: "January 31", now: new Date(2027, 0, 31, 12) },
+  { day: "February 28", now: new Date(2027, 1, 28, 12) },
+];
 
-  it.each(closedMonths)(
-    "$month keeps the Bill amounts entered for it",
-    ({ closed, record }) => {
-      const kept = Object.fromEntries(
-        firebaseToClosedMonth(closed).expenses.map(({ amount, id }) => [
-          id,
-          amount,
-        ]),
+describe.each(SEED_DAYS)(
+  "the active profile's closed months on $day",
+  ({ now }) => {
+    const active = buildProfiles(now).active;
+    const closedMonths = Object.entries(active.reconciliations).flatMap(
+      ([month, { closed, ...record }]) =>
+        closed === undefined ? [] : [{ closed, month, record }],
+    );
+
+    it.each(closedMonths)(
+      "$month keeps the Bill amounts entered for it",
+      ({ closed, record }) => {
+        const kept = Object.fromEntries(
+          firebaseToClosedMonth(closed).expenses.map(({ amount, id }) => [
+            id,
+            amount,
+          ]),
+        );
+        expect(kept).toMatchObject(record.expenseAmounts ?? {});
+      },
+    );
+
+    it("holds the outcome the engine works out from its inputs", async () => {
+      const [ended] = closedMonths.filter(
+        ({ closed }) => "result" in closed.outcome,
       );
-      expect(kept).toMatchObject(record.expenseAmounts ?? {});
-    },
-  );
-
-  it("holds the outcome the engine works out from its inputs", async () => {
-    const active = buildProfiles().active;
-    const [ended] = closedMonths.filter(
-      ({ closed }) => "result" in closed.outcome,
-    );
-    const bounds = monthBounds(ended?.month ?? "");
-    if (ended === undefined || bounds === undefined) {
-      throw new Error("No closed month has a result");
-    }
-    const bills = billsLedger(ended.month);
-    const setup = {
-      ...active,
-      budgetLedgers: { ...active.budgetLedgers, bills: { name: "Bills" } },
-      budgetLedgerSavingsGoals: {
-        ...active.budgetLedgerSavingsGoals,
-        bills: bills.goals,
-      },
-      budgetLedgerTransactions: {
-        ...active.budgetLedgerTransactions,
-        bills: bills.transactions,
-      },
-    };
-    vi.mocked(getAdminDatabase).mockReturnValue({
-      ref: (path: string) => refAt({ users: { "uid-1": setup } }, path),
-    } as never);
-    // Cut after the month's end, as when it closed: all of it counts.
-    const { outcome } = await deriveLiveMonth(
-      "uid-1",
-      ended.month,
-      bounds,
-      bounds.end,
-    );
-    expect(firebaseToClosedMonth(ended.closed).outcome).toEqual(
-      withoutAccountFigures(outcome),
-    );
-  });
-});
+      const bounds = monthBounds(ended?.month ?? "");
+      if (ended === undefined || bounds === undefined) {
+        throw new Error("No closed month has a result");
+      }
+      const bills = billsLedger(ended.month);
+      const setup = {
+        ...active,
+        budgetLedgers: { ...active.budgetLedgers, bills: { name: "Bills" } },
+        budgetLedgerSavingsGoals: {
+          ...active.budgetLedgerSavingsGoals,
+          bills: bills.goals,
+        },
+        budgetLedgerTransactions: {
+          ...active.budgetLedgerTransactions,
+          bills: bills.transactions,
+        },
+      };
+      vi.mocked(getAdminDatabase).mockReturnValue({
+        ref: (path: string) => refAt({ users: { "uid-1": setup } }, path),
+      } as never);
+      // Cut after the month's end, as when it closed: all of it counts.
+      const { outcome } = await deriveLiveMonth(
+        "uid-1",
+        ended.month,
+        bounds,
+        bounds.end,
+      );
+      expect(firebaseToClosedMonth(ended.closed).outcome).toEqual(
+        withoutAccountFigures(outcome),
+      );
+    });
+  },
+);

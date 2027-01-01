@@ -18,14 +18,17 @@ import { buildHoldingHistory } from "./staging-holding-history.ts";
 // eslint-disable-next-line local/no-relative-imports -- Node runs this file directly and knows no `@/` alias
 import { buildReconciliations } from "./staging-reconciliations.ts";
 
-export function buildProfiles() {
+/**
+ * The profiles as seeded at `now`, which every caller passes: a default would
+ * let a test depend on the real date without showing it.
+ */
+export function buildProfiles(now: Date) {
   // The Investments page summarizes the current month, so one deposit is dated
   // the 1st of the local month the seed runs (the page asks for the browser's
   // local month). Re-running in a later month moves it. Transaction dates are
   // YYYY-MM-DD calendar days, and each transaction's createdAt is noon UTC on
   // its day. A transaction alone on its day has the first order key, "V"; a
   // second one on the same day sorts after it with "l".
-  const now = new Date();
   const thisMonth = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
   // A second Everyday account, added last month so the months closed before
   // it don't list it and last month splits Everyday's target over two accounts.

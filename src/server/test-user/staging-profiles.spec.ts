@@ -12,7 +12,8 @@ import { firebaseToBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings
 import { computeLedgerGoalFunding } from "@/lib/goal-ledger-funding";
 import { buildProfiles } from "@/server/test-user/staging-profiles";
 
-const reconciliations = Object.entries(buildProfiles().active.reconciliations);
+const active = buildProfiles(new Date(2026, 11, 16, 12)).active;
+const reconciliations = Object.entries(active.reconciliations);
 
 describe("the active profile's reconciliations", () => {
   it.each(reconciliations)("reads %s", (month, stored) => {
@@ -30,7 +31,7 @@ describe("the active profile's reconciliations", () => {
 });
 
 describe("the active profile's holding history", () => {
-  const { holdingValues, investmentTrades } = buildProfiles().active;
+  const { holdingValues, investmentTrades } = active;
 
   it.each(Object.entries(holdingValues))("reads value %s", (id, stored) => {
     expect(() => firebaseToHoldingValue(id, stored)).not.toThrow();
@@ -49,28 +50,39 @@ describe("the active profile's holding history", () => {
   });
 });
 
-describe("the active profile's Household ledger (#1291)", () => {
+/** What each record on the Household ledger has collected, by month. */
+function householdCollected(now: Date) {
   const { budgetLedgerSavingsGoals, budgetLedgerTransactions } =
-    buildProfiles().active;
-  const goals = Object.entries(budgetLedgerSavingsGoals.household).map(
-    ([id, stored]) =>
+    buildProfiles(now).active;
+  return computeLedgerGoalFunding(
+    Object.entries(budgetLedgerSavingsGoals.household).map(([id, stored]) =>
       firebaseToBudgetLedgerSavingsGoal(id, "household", stored),
-  );
-  const transactions = Object.entries(budgetLedgerTransactions.household).map(
-    ([id, stored]) =>
+    ),
+    Object.entries(budgetLedgerTransactions.household).map(([id, stored]) =>
       firebaseToBudgetLedgerTransaction(id, "household", stored),
-  );
+    ),
+  ).collected;
+}
 
-  it("funds the Bill due this month, then the Budget, then the other Bill's share and next month", () => {
-    const month = transactions[0]?.date.slice(0, 7) ?? "";
-    const { collected } = computeLedgerGoalFunding(goals, transactions);
-    expect(collected).toEqual({
-      groceries: [{ amount: 533.96, month }],
-      phone: [
-        { amount: 130.45, month },
-        { amount: 10.59, month: shiftIsoMonth(month, 1) },
-      ],
-      water: [{ amount: 30, month }],
-    });
-  });
+// A weekly Budget saves ahead for months with 5 of its weeks, so what Groceries
+// collects, and what that leaves for next month, differ from month to month.
+describe("the active profile's Household ledger (#1291)", () => {
+  it.each([
+    { groceries: 533.96, month: "2026-12", nextPhone: 10.59 },
+    { groceries: 520.58, month: "2027-01", nextPhone: 23.97 },
+    { groceries: 516.98, month: "2027-02", nextPhone: 27.57 },
+  ])(
+    "funds the Bill due this month, then the Budget, then the other Bill's share and next month, in $month",
+    ({ groceries, month, nextPhone }) => {
+      const [year = 0, monthNumber = 1] = month.split("-").map(Number);
+      expect(householdCollected(new Date(year, monthNumber - 1, 16))).toEqual({
+        groceries: [{ amount: groceries, month }],
+        phone: [
+          { amount: 130.45, month },
+          { amount: nextPhone, month: shiftIsoMonth(month, 1) },
+        ],
+        water: [{ amount: 30, month }],
+      });
+    },
+  );
 });
