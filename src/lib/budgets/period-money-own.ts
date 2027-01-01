@@ -28,7 +28,6 @@ export function ownMoney(money: PeriodMoney, left: number, spent: number) {
   const own = ownBalanceCents(money, spent);
   const ahead = Math.max(0, own - left);
   return {
-    ahead,
     kept: Math.max(0, own - ahead),
     owed: Math.max(0, ahead - earlierRoom(money)),
   };

@@ -185,7 +185,7 @@ export const EditAboveCashCap: Story = {
   },
 };
 
-/** Lowering an amount, which gives back what it no longer needs (#1376). */
+/** Lowering an amount, which applies from the next period (#1376). */
 export const EditLowerAmount: Story = {
   args: { budget: { monthlyAmount: 400, name: "Groceries" } },
   play: async ({ canvasElement }) => {

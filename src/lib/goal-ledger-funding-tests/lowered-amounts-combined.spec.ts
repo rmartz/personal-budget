@@ -36,6 +36,60 @@ describe("computeLedgerGoalFunding — several changes in a row (#1376)", () => 
     );
   });
 
+  it("isn't a raise to put an amount back after a deposit", () => {
+    const deposits = [["2027-01-06", 5]] as const;
+    const first = weekly(100, 0);
+    const restored: Scenario = {
+      changes: [
+        ["2027-01-05", weekly(60, 0)],
+        ["2027-01-07", first],
+      ],
+      deposits,
+      first,
+      opensWith: 100,
+    };
+    expect(figuresOn("2027-01-11", restored)).toMatchObject({
+      kept: 5,
+      left: 100,
+    });
+  });
+
+  it("moves the same money with a lower amount waiting as without", () => {
+    const cadence = weeksCadence(1, "2027-01-03", "2027-01-07");
+    const moved = { amount: 100, cadence };
+    const scenario: Scenario = {
+      changes: [["2027-01-07", moved]],
+      deposits: [["2027-01-05", 2000]],
+      first: weekly(100),
+    };
+    const putBack: Scenario = {
+      ...scenario,
+      changes: [
+        ["2027-01-06", weekly(50)],
+        ["2027-01-07", { ...moved, amount: 50 }],
+        ["2027-01-08", moved],
+      ],
+    };
+    expect(figuresOn("2027-01-31", putBack)).toEqual(
+      figuresOn("2027-01-31", scenario),
+    );
+  });
+
+  it("shows next month with all it can take while a lower amount waits", () => {
+    const first = weekly(100);
+    const scenario: Scenario = {
+      changes: [["2027-01-12", weekly(60)]],
+      deposits: [
+        ["2027-01-05", 100],
+        ["2027-01-13", 9000],
+      ],
+      first,
+    };
+    const waiting = figuresOn("2027-01-13", scenario);
+    expect(waiting.ahead).toBe(260.89);
+    expect(figuresOn("2027-01-18", scenario).ahead).toBe(waiting.ahead);
+  });
+
   it("doesn't let money a move kept back pay for a raise", () => {
     const moved = twiceMonthlyCadence(5, 20, CREATED);
     const scenario: Scenario = {

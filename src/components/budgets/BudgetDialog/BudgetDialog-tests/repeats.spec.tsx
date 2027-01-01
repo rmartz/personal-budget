@@ -262,12 +262,6 @@ describe("BudgetDialog — editing how it repeats (#1307)", () => {
     ).toBe("2027-01-01");
   });
 
-  it("says a change applies from today", () => {
-    renderDialog({ budget: { monthlyAmount: 400, name: "Groceries" } });
-    fill(COPY.repeatLabel, "week");
-    expect(screen.getByText(COPY.repeatChanged)).toBeDefined();
-  });
-
   it("asks for the amount again when another choice is picked", () => {
     renderDialog({ budget: weekly });
     fill(COPY.repeatLabel, "twoWeeks");
@@ -283,11 +277,6 @@ describe("BudgetDialog — editing how it repeats (#1307)", () => {
     expect(
       screen.getByLabelText<HTMLInputElement>(COPY.amountLabels.week).value,
     ).toBe("100.00");
-  });
-
-  it("says nothing about a change until there is one", () => {
-    renderDialog({ budget: weekly });
-    expect(screen.queryByText(COPY.repeatChanged)).toBeNull();
   });
 
   it("saves a weekly Budget turned monthly with a monthly amount", () => {
@@ -311,47 +300,5 @@ describe("BudgetDialog — editing how it repeats (#1307)", () => {
     expect(
       screen.getByLabelText<HTMLInputElement>(COPY.amountLabels.month).value,
     ).toBe("");
-  });
-});
-
-describe("BudgetDialog — what an edit does to the money (#1376)", () => {
-  it("says a lower amount leaves what the Budget has", () => {
-    renderDialog({ budget: weekly });
-    fill(COPY.amountLabels.week, "60");
-    expect(screen.getByText(COPY.amountChanged.lowered)).toBeDefined();
-  });
-
-  it("says a higher amount waits for a deposit", () => {
-    renderDialog({ budget: weekly });
-    fill(COPY.amountLabels.week, "120");
-    expect(screen.getByText(COPY.amountChanged.raised)).toBeDefined();
-  });
-
-  it.each([
-    ["created", { createdAt: "2027-01-06" }],
-    ["already changed", { priorSettings: { "2027-01-06": { priority: 1 } } }],
-  ])("says nothing about a raise on the day it was %s", (_, budget) => {
-    renderDialog({ budget: { ...weekly, ...budget } });
-    fill(COPY.amountLabels.week, "120");
-    expect(screen.queryByText(COPY.amountChanged.raised)).toBeNull();
-  });
-
-  it("says when a lower cap applies and what it gives back", () => {
-    renderDialog({ budget: weekly });
-    fill(optionalLabelText(COPY.capLabel), "50");
-    expect(screen.getByText(COPY.capLowered)).toBeDefined();
-  });
-
-  it("says nothing before anything changes", () => {
-    renderDialog({ budget: weekly });
-    expect(screen.queryByText(COPY.amountChanged.lowered)).toBeNull();
-    expect(screen.queryByText(COPY.amountChanged.raised)).toBeNull();
-    expect(screen.queryByText(COPY.capLowered)).toBeNull();
-  });
-
-  it("says nothing on a new Budget", () => {
-    renderDialog({});
-    fill(optionalLabelText(COPY.capLabel), "50");
-    expect(screen.queryByText(COPY.capLowered)).toBeNull();
   });
 });

@@ -58,7 +58,11 @@ export function heldPastCaps(
   });
 }
 
-/** The records lowered on `date`, and the Bills with a payment that was. */
+/**
+ * The goals with a lower target, bills that cost less, with a payment that does
+ * or that repeat another way, and budgets that repeat another way, from `date`
+ * (`mayGiveBackOn`).
+ */
 export function loweredGoals(
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,

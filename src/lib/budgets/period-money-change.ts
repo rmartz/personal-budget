@@ -1,7 +1,8 @@
 /**
  * Starts a Budget's periods over with another way to repeat (`period-money.ts`,
- * #1376). Another amount needs nothing here: it only limits what each period
- * takes of the money that comes in (`budget-period-changes.ts`).
+ * #1376). Another amount needs nothing here: it limits what each period takes of
+ * the money that comes in (`budget-period-changes.ts`), and a lower one brings
+ * later periods down to it as the next begins (`spreadLowered`).
  */
 import {
   currentPeriod,
