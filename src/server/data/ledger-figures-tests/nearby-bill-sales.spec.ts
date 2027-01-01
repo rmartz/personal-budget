@@ -35,7 +35,7 @@ async function cashOf(
   plan: Partial<Plan>,
 ) {
   store([makeDeposit(2000, "home"), makeDeposit(3000, "car"), rent], 500, [
-    { id: "car", name: "Car" },
+    { cashCap: undefined, id: "car", name: "Car" },
   ]);
   const result = await planOf({
     entered: { checking: 0, mm: accountCash },

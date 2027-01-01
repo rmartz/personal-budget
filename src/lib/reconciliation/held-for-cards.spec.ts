@@ -56,7 +56,7 @@ function closed(overrides: Partial<ReconciliationInputs> = {}) {
       buildClosedMonth(
         {
           accounts: source.accounts,
-          bills: countedBills(source),
+          bills: countedBills({ ...source, earlyBills: source.earlyBills }),
           cards: source.cards,
           entries: {
             accountBalances: source.accountBalances,
@@ -100,7 +100,14 @@ describe("heldForCards — the Cash card's rows", () => {
 
   it("shows the sum of the accounts' Bills lines as Bills", () => {
     expect(split?.byKind?.bills).toBe(
-      total(heldByAccount(monthBills(countedBills(inputs), inputs.accounts))),
+      total(
+        heldByAccount(
+          monthBills(
+            countedBills({ ...inputs, earlyBills: undefined }),
+            inputs.accounts,
+          ),
+        ),
+      ),
     );
   });
 
