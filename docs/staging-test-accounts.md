@@ -129,6 +129,10 @@ Good to know:
   them lower a buy, choose it for Pursue Checking (3,200), enter Thrift Checking 3,000, Alley Savings
   20,000, 0 for the Store Card, Bonds 4,450 and US Stocks 7,200 (a $450 buy), then schedule
   $7,000 for tomorrow to lower it to $260, or $8,000 to remove it.
+- **To see the credit card reserve on Reconcile,** enter Thrift Checking 3,000, Alley Savings
+  20,000 and 0 for the Store Card's statement, then expand Savings under Cash tiers: Alley Savings
+  lists "Credit card reserve $110.00". Set Alley Savings to Long-term on `/accounts` to see the
+  line move to the Primary account.
 - **To see Ledger money not invested on Reconcile,** the Holdings must be worth less than the
   sample Ledgers have invested, about $2,200. Choose it for Pursue Checking (3,200), enter Thrift
   Checking 3,000, Alley Savings 20,000, 0 for the Store Card, Bonds 700 and US Stocks 1,500, then
