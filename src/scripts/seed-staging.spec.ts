@@ -77,8 +77,9 @@ interface ProfileSubtree {
 }
 type Profiles = Record<"new" | "active" | "edge", ProfileSubtree>;
 
-function dumpProfiles(): Profiles {
-  const result = run(["--dump-profiles"], cleanEnv());
+// The seed's months follow the day it runs, so the tests name one.
+function dumpProfiles(day = "2026-12-16T12:00"): Profiles {
+  const result = run(["--dump-profiles", day], cleanEnv());
   expect(result.status).toBe(0);
   return JSON.parse(result.stdout) as Profiles;
 }
@@ -243,14 +244,19 @@ describe("seed-staging — data matches the Firebase schema", () => {
     expect(parse).not.toThrow();
   });
 
-  it("dates a deposit in the current local month for the Investments page", () => {
-    const now = new Date();
-    const month = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    const dates = Object.values(
-      dumpProfiles().active.budgetLedgerTransactions ?? {},
-    ).flatMap((byTx) => Object.values(byTx).map((tx) => tx.date));
-    expect(dates.some((date) => date.startsWith(month))).toBe(true);
-  });
+  it.each([
+    ["2026-12-31T23:59", "2026-12"],
+    ["2027-01-01T00:00", "2027-01"],
+    ["2027-02-28T12:00", "2027-02"],
+  ])(
+    "dates a deposit in the local month it runs for the Investments page: %s",
+    (day, month) => {
+      const dates = Object.values(
+        dumpProfiles(day).active.budgetLedgerTransactions ?? {},
+      ).flatMap((byTx) => Object.values(byTx).map((tx) => tx.date));
+      expect(dates.some((date) => date.startsWith(month))).toBe(true);
+    },
+  );
 
   it("seeds a ledger whose earlier days settle with a replaced cash cap", () => {
     const profile = dumpProfiles().active;

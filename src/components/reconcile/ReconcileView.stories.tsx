@@ -79,6 +79,7 @@ export const MissingInputs: Story = {
     balanceDays: { checking: "2026-05-01" },
     cardBalances: { rewards: { statementBalance: 500 } },
     cardPayments: [],
+    cardReserves: [],
     cards: [{ id: "rewards", name: "Rewards Card" }],
     bills,
     fieldSaves: { "accountBalances/checking": { edit: 1, state: "saving" } },

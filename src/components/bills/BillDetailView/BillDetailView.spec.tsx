@@ -8,22 +8,42 @@ import {
 } from "@/components/bills/BillDetailView";
 import { BILL_SUMMARY_COPY } from "@/components/bills/BillSummary";
 import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
+import { LEDGER_TRANSACTION_LIST_COPY } from "@/components/ledger-transactions/copy";
+import {
+  HIDDEN_ON_TOUCH_SCREENS,
+  SWIPE_REVEAL_COPY,
+} from "@/components/swipe-reveal/SwipeReveal";
+import { getSwipeAction } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/get-swipe-action";
 import { makeBillHistory } from "@/lib/bills/bill-tests/entry-fixtures";
 
 afterEach(cleanup);
 
+const [upcoming] = makeBillHistory().payments;
+
+function paymentRow(day: string): HTMLElement {
+  const row = screen
+    .getAllByRole("listitem")
+    .find(({ textContent }) => textContent.startsWith(day));
+  if (row === undefined) throw new Error(`No payment on ${day}`);
+  return row;
+}
+
 function renderView(props: Partial<BillDetailViewProps> = {}) {
-  const onEdit = vi.fn();
+  const actions = {
+    onEdit: vi.fn(),
+    onEditPayment: vi.fn(),
+    onSkipPayment: vi.fn(),
+  };
   render(
     <BillDetailView
       accounts={[]}
       cards={[]}
       history={makeBillHistory()}
-      onEdit={onEdit}
+      {...actions}
       {...props}
     />,
   );
-  return { onEdit };
+  return actions;
 }
 
 describe("BillDetailView", () => {
@@ -48,6 +68,7 @@ describe("BillDetailView", () => {
     ).toBeDefined();
   });
 
+  // Each row's text ends in its hidden swipe actions.
   it("lists its payments, marking estimates and those to come", () => {
     renderView();
     expect(
@@ -58,10 +79,10 @@ describe("BillDetailView", () => {
     ).toEqual([
       expect.stringMatching(
         new RegExp(
-          `^Mar 3, 2027${COPY.scheduledMarker}${COPY.estimatedMarker}.*\\$600\\.00$`,
+          `^Mar 3, 2027${COPY.scheduledMarker}${COPY.estimatedMarker}.*\\$600\\.00`,
         ),
       ),
-      "Sep 3, 2026$585.50",
+      expect.stringMatching(/^Sep 3, 2026\$585\.50/),
     ]);
   });
 
@@ -74,6 +95,85 @@ describe("BillDetailView", () => {
     const { onEdit } = renderView();
     fireEvent.click(screen.getByRole("button", { name: COPY.editButton }));
     expect(onEdit).toHaveBeenCalledOnce();
+  });
+
+  it("edits the payment whose button is chosen", () => {
+    const { onEditPayment } = renderView();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: COPY.editPaymentAriaLabel({ day: "Mar 3, 2027" }),
+      }),
+    );
+    expect(onEditPayment).toHaveBeenCalledExactlyOnceWith(upcoming);
+  });
+
+  it("skips the payment whose button is chosen", () => {
+    const { onSkipPayment } = renderView();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: LEDGER_TRANSACTION_LIST_COPY.skipAriaLabel({
+          description: "Mar 3, 2027",
+        }),
+      }),
+    );
+    expect(onSkipPayment).toHaveBeenCalledExactlyOnceWith(upcoming);
+  });
+
+  it("edits a payment by swiping its row", () => {
+    const { onEditPayment } = renderView();
+    fireEvent.click(
+      getSwipeAction(SWIPE_REVEAL_COPY.editAction, paymentRow("Mar 3, 2027")),
+    );
+    expect(onEditPayment).toHaveBeenCalledExactlyOnceWith(upcoming);
+  });
+
+  it("skips a payment by swiping its row", () => {
+    const { onSkipPayment } = renderView();
+    fireEvent.click(
+      getSwipeAction(
+        LEDGER_TRANSACTION_LIST_COPY.skipBillPaymentButton,
+        paymentRow("Mar 3, 2027"),
+      ),
+    );
+    expect(onSkipPayment).toHaveBeenCalledExactlyOnceWith(upcoming);
+  });
+
+  // On the button itself, so it shows there while it holds keyboard focus.
+  it.each([
+    ["Edit", COPY.editPaymentAriaLabel({ day: "Mar 3, 2027" })],
+    [
+      "Skip",
+      LEDGER_TRANSACTION_LIST_COPY.skipAriaLabel({
+        description: "Mar 3, 2027",
+      }),
+    ],
+  ])("hides a payment's %s button on touch screens", (_action, name) => {
+    renderView();
+    expect(screen.getByRole("button", { name }).className).toContain(
+      HIDDEN_ON_TOUCH_SCREENS,
+    );
+  });
+
+  it("offers no payment edit until its Ledger is read", () => {
+    renderView({ onEditPayment: undefined });
+    expect(
+      screen.queryByRole("button", {
+        name: COPY.editPaymentAriaLabel({ day: "Mar 3, 2027" }),
+      }),
+    ).toBeNull();
+  });
+
+  it("says when its Ledger failed to load", () => {
+    renderView({ hasLedgerError: true, onEditPayment: undefined });
+    expect(screen.getByRole("alert").textContent).toBe(COPY.paymentsReadOnly);
+  });
+
+  it("mentions no payments to edit when the Bill has none", () => {
+    renderView({
+      hasLedgerError: true,
+      history: { ...makeBillHistory(), payments: [] },
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("says it is loading", () => {

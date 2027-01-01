@@ -60,7 +60,7 @@ export async function provisionTestUser(
   // deletion record would otherwise keep the rules refusing its writes.
   await getAdminDatabase().ref(accountDeletionPath(uid)).remove();
   if (start !== "keep") {
-    const profiles = buildProfiles();
+    const profiles = buildProfiles(new Date());
     await getAdminDatabase()
       .ref(`/users/${uid}`)
       .set(start === "sample" ? profiles.active : profiles.new);

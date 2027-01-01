@@ -69,12 +69,16 @@ export const PerAccount: Story = {
   },
 };
 
-/** Expand Everyday: what each account pays shows under it, in two sums. */
+/**
+ * Expand Everyday: what each account pays shows under it, in two sums. Expand
+ * Savings: what it holds for the cards' pending charges shows the same way.
+ */
 export const WithBillsAndCards: Story = {
   args: {
     ...PerAccount.args,
     billTotals: { checking: 1920 },
     cardTotals: { checking: 640, thrift: 80 },
+    reserveTotals: { savings: 80 },
   },
 };
 
