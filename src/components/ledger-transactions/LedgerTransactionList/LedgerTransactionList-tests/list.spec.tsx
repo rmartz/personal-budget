@@ -29,7 +29,10 @@ function cellText(column: number) {
   return screen
     .getAllByRole("row")
     .filter((row) => row.querySelector("td") !== null)
-    .map((row) => row.querySelectorAll("td")[column]?.textContent);
+    .map(
+      (row) =>
+        row.querySelectorAll("td:not([aria-hidden])")[column]?.textContent,
+    );
 }
 
 describe("LedgerTransactionListView", () => {
