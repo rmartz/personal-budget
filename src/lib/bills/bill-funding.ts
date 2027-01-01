@@ -153,7 +153,7 @@ export function fundingHint(
     return { amount: lasting / 100 };
   }
   const now = peakCents(before);
-  return Math.abs(now - lasting) < SAME_AMOUNT_CENTS
+  return isSameHintAmount(now / 100, lasting / 100)
     ? { amount: Math.max(now, lasting) / 100 }
     : { amount: now / 100, thenAmount: lasting / 100, untilMonth: until.month };
 }

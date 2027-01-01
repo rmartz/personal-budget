@@ -138,9 +138,7 @@ describe("BillListItem", () => {
 
   it("shows only how often a monthly Bill repeats, without its amount again", () => {
     renderRow(
-      makeFacts({
-        nextPayment: { amount: 600, dueOn: "2027-03-03", estimated: false },
-      }),
+      makeFacts({ projectedFromAmount: 0 }),
       vi.fn(),
       makeBill({
         cadence: { anchorOn: "2027-03-03", every: 1, unit: "month" },

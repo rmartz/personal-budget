@@ -30,7 +30,9 @@ const meta = {
         className={
           parameters["narrowCard"] === true
             ? "@container w-[22rem]"
-            : "@container w-[52rem]"
+            : parameters["fullCard"] === true
+              ? "@container w-[62rem]"
+              : "@container w-[52rem]"
         }
       >
         <tbody>
@@ -143,6 +145,47 @@ export const MonthlySetAsideAhead: Story = {
 export const MonthlySetAsideAheadNarrowCard: Story = {
   args: MonthlySetAsideAhead.args,
   parameters: { narrowCard: true },
+};
+
+/** Behind: it makes that up within the month, so its usual amount stands. */
+export const MonthlyBehind: Story = {
+  args: {
+    bill: monthlyBill,
+    facts: { ...monthlyFacts, heldAmount: 0, projectedFromAmount: -900 },
+  },
+};
+
+/** The card's full width on a desktop. */
+export const Yearly: Story = {
+  args: {
+    bill: {
+      ...bill,
+      name: "Domain Name",
+      cadence: { anchorOn: "2028-01-12", every: 12, unit: "month" },
+      periodAmount: 60,
+      bill: { isFixed: true, nextDueOn: "2028-01-12" },
+    },
+    facts: {
+      ...meta.args.facts,
+      collectingAmount: 5,
+      heldAmount: 5,
+      heldBeforeAmount: 5,
+      nextPayment: { amount: 60, dueOn: "2028-01-12", estimated: false },
+      projectedFromAmount: 5,
+    },
+  },
+  parameters: { fullCard: true },
+};
+
+export const YearlyNarrowCard: Story = {
+  args: Yearly.args,
+  parameters: { narrowCard: true },
+};
+
+/** The longest line, which wraps without squeezing the other columns. */
+export const MonthlySetAsideAheadFullCard: Story = {
+  args: MonthlySetAsideAhead.args,
+  parameters: { fullCard: true },
 };
 
 /** Every 2 months, which has no name, so only the amount shows. */
