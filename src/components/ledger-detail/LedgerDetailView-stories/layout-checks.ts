@@ -122,7 +122,7 @@ export async function expectTransactionsFit(canvasElement: HTMLElement) {
   const { scroller, table } = getTransactionTable(canvasElement);
   await expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
   const card = scroller.getBoundingClientRect();
-  const amounts = table.querySelectorAll("tbody td:nth-child(4) > span");
+  const amounts = table.querySelectorAll("tbody td:nth-child(5) > span");
   if (amounts.length === 0) throw new Error("Expected transaction amounts");
   for (const amount of amounts) {
     await expect(amount.getBoundingClientRect().right).toBeLessThanOrEqual(
