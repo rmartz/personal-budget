@@ -139,6 +139,12 @@ export const MonthlySetAsideAhead: Story = {
   },
 };
 
+/** The longest line, wrapping under the name. */
+export const MonthlySetAsideAheadNarrowCard: Story = {
+  args: MonthlySetAsideAhead.args,
+  parameters: { narrowCard: true },
+};
+
 /** Every 2 months, which has no name, so only the amount shows. */
 export const UnnamedRepeat: Story = {
   args: {

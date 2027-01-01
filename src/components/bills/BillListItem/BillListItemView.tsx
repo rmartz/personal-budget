@@ -90,8 +90,12 @@ export function BillListItemView({
     [bill, nextAmount, projectedFromAmount, hintMonth],
   );
   const dueLine = <BillDueLine facts={facts} />;
+  // In a card with room, it gives up its width last: one line up to 13rem,
+  // which only an "until" passes.
   const schedule = (
-    <span className="text-xs text-muted-foreground">{scheduleLine}</span>
+    <div className="text-xs text-balance text-muted-foreground @4xl:ml-auto @4xl:w-max @4xl:max-w-52">
+      {scheduleLine}
+    </div>
   );
 
   return (

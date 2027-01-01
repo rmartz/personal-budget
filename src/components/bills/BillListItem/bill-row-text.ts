@@ -4,16 +4,16 @@ import {
   showsUsualMonthlyAmount,
 } from "@/components/bills/funding-text";
 import { repeatText } from "@/components/bills/repeat-text";
-import { fundingHint } from "@/lib/bills/bill-funding";
+import { fundingHint, isSameHintAmount } from "@/lib/bills/bill-funding";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
-import { roundToWholeDollars } from "@/lib/formatters";
 
 /**
  * How often it repeats, and what it collects a month from `month` on (design
  * section 4a), projected from `projectedFromAmount` (`BillRowFacts`):
  * "Yearly, about $5 a month". How often alone when the amount would only
  * repeat `nextAmount`, the payment its row already shows: a monthly Bill at
- * its usual amount, with no later amount to name (#1434).
+ * its usual amount, give or take the hint's drift of under $1, with no later
+ * amount to name (#1434).
  */
 export function scheduleText(
   bill: FundedBudget,
@@ -37,7 +37,6 @@ export function scheduleText(
   const repeatsPayment =
     showsUsualMonthlyAmount(bill, nextAmount) &&
     hint.untilMonth === undefined &&
-    roundToWholeDollars(hint.amount, "cost") ===
-      roundToWholeDollars(nextAmount, "cost");
+    isSameHintAmount(hint.amount, nextAmount);
   return repeatsPayment ? repeat : fundingText(hint, repeat);
 }

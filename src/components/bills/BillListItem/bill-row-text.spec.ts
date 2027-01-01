@@ -46,7 +46,7 @@ const textOf = (
 describe("scheduleText", () => {
   it.each([
     ["in whole dollars", 1800],
-    ["with cents, which the line would round up", 15.49],
+    ["with cents, which the hint would round up", 15.49],
   ])(
     "gives only the repeat of a monthly Bill at its usual amount %s",
     (_name, amount) => {
@@ -55,11 +55,14 @@ describe("scheduleText", () => {
   );
 
   // It makes up what it is missing this month, which the hint never names.
-  it("gives only the repeat of a monthly Bill that is behind", () => {
-    expect(textOf(MONTHLY, 1800, { projectedFromAmount: -900 })).toBe(
-      REPEATS.month,
-    );
-  });
+  it.each([-900, -0.5])(
+    "gives only the repeat of a monthly Bill holding %d",
+    (projectedFromAmount) => {
+      expect(textOf(MONTHLY, 1800, { projectedFromAmount })).toBe(
+        REPEATS.month,
+      );
+    },
+  );
 
   it("names a monthly Bill's later amount", () => {
     expect(textOf({ ...MONTHLY, anchorOn: "2027-04-01" }, 1800)).toBe(
@@ -72,10 +75,11 @@ describe("scheduleText", () => {
     );
   });
 
+  // Set aside in full for a payment past the hint's 36 months, it collects $0.
   it("gives the amount when a monthly Bill collects another than its payment", () => {
-    expect(textOf(MONTHLY, 1800, { projectedFromAmount: -0.5 })).toBe(
+    expect(textOf({ ...MONTHLY, anchorOn: "2031-02-01" }, 1800)).toBe(
       BILL_FUNDING_COPY.repeatAboutMonthly({
-        amount: "$1,801",
+        amount: "$0",
         repeat: REPEATS.month,
       }),
     );

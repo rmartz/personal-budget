@@ -98,6 +98,14 @@ const SETTLED_MONTHS = 12;
 // different dollars.
 const SAME_AMOUNT_CENTS = 100;
 
+/** Whether a hint counts two amounts, in dollars, as one: under $1 apart. */
+export function isSameHintAmount(amount: number, other: number): boolean {
+  return (
+    Math.abs(dollarsToWholeCents(amount) - dollarsToWholeCents(other)) <
+    SAME_AMOUNT_CENTS
+  );
+}
+
 const peakCents = (rows: readonly FundingMonth[]) =>
   Math.max(...rows.map(({ allowanceCents }) => allowanceCents));
 
