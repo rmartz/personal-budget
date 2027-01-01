@@ -43,6 +43,8 @@ export interface ReconcileCashTiersViewProps {
    * a month closed before it was stored, when every primary was worked out.
    */
   primaryInferred?: boolean;
+  /** The cards' pending charges each account holds. Absent once closed. */
+  reserveTotals?: Record<string, number>;
   tiers: CashTier[];
 }
 
@@ -63,6 +65,7 @@ export function ReconcileCashTiersView({
   describedBy,
   primaryAccountId,
   primaryInferred = true,
+  reserveTotals = {},
   tiers,
 }: ReconcileCashTiersViewProps) {
   const [open, setOpen] = useState<ReadonlySet<ReconciliationAccountTier>>(
@@ -72,14 +75,21 @@ export function ReconcileCashTiersView({
   const nameOf = (id: string) =>
     accounts.find((a) => a.id === id)?.name ?? COPY.deletedAccount;
   const format = (amount: number) => formatCurrency(amount);
-  /** What an Everyday account's target counts, a line for each sum over $0. */
+  /**
+   * What an account's target counts, a line for each sum over $0. Only Everyday
+   * pays Bills and statements; any tier can hold the cards' pending charges.
+   */
   const holdsOf = ({ accountId, tier }: AccountTarget): string[] => {
-    if (tier !== ReconciliationAccountTier.ShortTerm) return [];
-    const cards = cardTotals[accountId] ?? 0;
-    const bills = billTotals[accountId] ?? 0;
+    const isEveryday = tier === ReconciliationAccountTier.ShortTerm;
+    const cards = isEveryday ? (cardTotals[accountId] ?? 0) : 0;
+    const bills = isEveryday ? (billTotals[accountId] ?? 0) : 0;
+    const reserve = reserveTotals[accountId] ?? 0;
     return [
       ...(cards > 0 ? [COPY.creditCards({ amount: format(cards) })] : []),
       ...(bills > 0 ? [COPY.bills({ amount: format(bills) })] : []),
+      ...(reserve > 0
+        ? [COPY.creditCardReserve({ amount: format(reserve) })]
+        : []),
     ];
   };
   const toggle = (tier: ReconciliationAccountTier) => {

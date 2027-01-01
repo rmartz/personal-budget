@@ -5,12 +5,15 @@ import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView";
+import { RECONCILE_CASH_TIERS_VIEW_COPY } from "@/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.copy";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { RECONCILE_OUTCOME_VIEW_COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
+import { termValue } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { RECONCILE_SAVE_STATUS_VIEW_COPY } from "@/components/reconcile/ReconcileSaveStatusView.copy";
 import type { ReconcileViewProps } from "@/components/reconcile/ReconcileView";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
@@ -19,6 +22,7 @@ import {
   incomplete,
   renderView,
 } from "@/components/reconcile/ReconcileView-tests/fixtures";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
@@ -44,6 +48,72 @@ describe("ReconcileView", () => {
         CARD_PAYMENT_COPY.payment({ account: "Checking", dueDay: undefined }),
       ),
     ).toBeDefined();
+  });
+
+  it("sums the cards' pending charges under the account that holds them (#1422)", () => {
+    const tier = ReconciliationAccountTier.ShortTerm;
+    renderView({
+      cardReserves: [
+        { accountId: "a1", amount: 90 },
+        { accountId: "a1", amount: 120 },
+      ],
+      outcome: {
+        ...complete,
+        result: {
+          ...complete.result!,
+          accountTargets: [
+            {
+              accountId: "a1",
+              float: 0,
+              holds: 210,
+              pays: 0,
+              target: 210,
+              tier,
+            },
+          ],
+        },
+      },
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: RECONCILE_RESULTS_VIEW_COPY.shortTerm,
+      }),
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_CASH_TIERS_VIEW_COPY.creditCardReserve({ amount: "$210.00" }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("splits the cards' balances from Bills on the Cash card", () => {
+    renderView({
+      cardBalances: { rewards: { statementBalance: 300, totalBalance: 390 } },
+      cards: [{ id: "rewards", name: "Rewards Card" }],
+      outcome: {
+        ...complete,
+        result: {
+          ...complete.result!,
+          accountTargets: [
+            {
+              accountId: "a1",
+              float: 0,
+              holds: 90,
+              pays: 410,
+              target: 500,
+              tier: ReconciliationAccountTier.ShortTerm,
+            },
+          ],
+        },
+      },
+    });
+    openWorkedFigures();
+    expect(
+      [
+        RECONCILE_RESULTS_VIEW_COPY.bills,
+        RECONCILE_RESULTS_VIEW_COPY.creditCards,
+      ].map(termValue),
+    ).toEqual(["$110.00", "$390.00"]);
   });
 
   it("has a breadcrumb back to the dashboard", () => {

@@ -189,8 +189,24 @@ describe("cashBreakdown", () => {
     });
   });
 
+  it("splits the expenses into Bills and what is held for cards", () => {
+    const breakdown = cashBreakdown(
+      resultOf({
+        ...withCash(1000, 700),
+        billPayments: [{ ...rent, amount: 150.1 }],
+        cardBalances: { rewards: { statementBalance: 80.2 } },
+        cards: [{ id: "rewards", name: "Rewards Card" }],
+      }),
+      80.2,
+    );
+    expect(breakdown.expensesSplit).toEqual({
+      byKind: { bills: 150.1, cards: 80.2 },
+      expenses: 230.3,
+      reserves: 2000 + 4010 + 700,
+    });
+  });
+
   it("keeps expenses below zero when reserves are more than the targets", () => {
-    // A card's credit balance can leave the targets below the reserves:
     // $5,000 of targets ($1,800 and $3,200) against $5,500 of reserves.
     const result = makeReconciliationResult({
       accountTargets: [
