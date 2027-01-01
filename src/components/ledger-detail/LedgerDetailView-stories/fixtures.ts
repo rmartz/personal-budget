@@ -39,18 +39,20 @@ export const mockTransactions: BudgetLedgerTransaction[] = [
   },
 ];
 
+export const mockGoal: FundedGoal = {
+  id: "goal-1",
+  ledgerId: "ledger-1",
+  name: "Emergency Fund",
+  targetAmount: 10000,
+  fundedAmount: 3200,
+  owedAmount: 0,
+  priority: 1,
+  purchases: [],
+  closedPeriods: [],
+};
+
 const mockGoals: FundedGoal[] = [
-  {
-    id: "goal-1",
-    ledgerId: "ledger-1",
-    name: "Emergency Fund",
-    targetAmount: 10000,
-    fundedAmount: 3200,
-    owedAmount: 0,
-    priority: 1,
-    purchases: [],
-    closedPeriods: [],
-  },
+  mockGoal,
   {
     id: "goal-2",
     ledgerId: "ledger-1",
@@ -77,6 +79,32 @@ export const mockBudget: FundedBudget = {
   priority: 3,
   purchases: [],
   closedPeriods: [],
+};
+
+/** A Bill collecting for next month, which its row notes under its amount. */
+export const mockBill: FundedBudget = {
+  id: "bill-1",
+  ledgerId: "ledger-1",
+  name: "Phone",
+  refills: true,
+  bill: { isFixed: true, nextDueOn: "2100-01-15" },
+  cadence: { anchorOn: "2100-01-15", every: 1, unit: "month" },
+  periodAmount: 60,
+  // The month after `postedThrough` below.
+  collected: [{ amount: 60, month: "2100-01" }],
+  fundedAmount: 60,
+  owedAmount: 0,
+  priority: 4,
+  purchases: [],
+  closedPeriods: [],
+};
+
+export const mockBills: LedgerDetailViewProps["bills"] = {
+  accounts: [],
+  cards: [],
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
+  onAdd: () => {},
+  onEdit: () => Promise.resolve(),
 };
 
 export const ledgerDetailStoryArgs: LedgerDetailViewProps = {

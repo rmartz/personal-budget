@@ -7,7 +7,7 @@ import { dayAfter, formatCalendarDayNoYear } from "@/lib/dates";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { formatCurrency } from "@/lib/formatters";
 
-const NOTE = "text-xs text-muted-foreground @3xl:whitespace-nowrap";
+const NOTE = "text-xs text-muted-foreground";
 
 export interface BudgetRowAvailableProps {
   budget: Pick<FundedBudget, "cadence" | "period" | "periodAmount">;
@@ -32,7 +32,7 @@ export function BudgetRowAvailable({
     period === undefined ? "" : formatCalendarDayNoYear(dayAfter(period.end));
   return (
     <div className="flex flex-col items-end gap-1">
-      <span className="@3xl:whitespace-nowrap">
+      <span>
         {period === undefined
           ? amount
           : isAhead

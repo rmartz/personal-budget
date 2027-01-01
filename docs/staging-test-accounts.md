@@ -193,8 +193,9 @@ Good to know:
 - **To see the cash-cap warning locally,** move the sample data's Three-month
   buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
   The test-user page offers only the sample data, not the seeded `edge` profile.
-- **To fill both tabs on a Ledger,** add a Budget and a Goal to Home, which has
-  only Bills. For the warning mark on its Bills tab, add a $5,000 monthly Bill.
+- **To fill both tabs on a Ledger,** add a Goal to Household, which has a Budget
+  and Bills. For the warning mark on a Bills tab, add a $5,000 monthly Bill to
+  Home.
 - **To test a Budget that repeats weekly,** use Groceries on Household. Its weeks
   start on the weekday of the month's 1st.
 - **To see a yearly Bill partly paid for by earlier months,** add one on Home
@@ -216,6 +217,12 @@ Good to know:
   refuse a "-", and Reconcile's inputs that take negatives save as you type.
   Type into a positive-only field without the sign: the built-in browser's
   `type` sends "-12.5" whole, so the field refuses all of it.
+- **To replace an amount in the built-in browser,** select it with
+  `triple_click`: `cmd+a` doesn't select a field's text there, so what you type
+  joins the old amount and is refused.
+- **Don't record New Account in Chrome:** its Name field can open the browser's
+  own suggestions, which may show personal data. Record a negative amount on
+  `/reconcile` instead.
 - **Each browser signs in separately:** Chrome and the app's built-in browser each
   need their own click on **Keep existing data**.
 - **There is no dark theme,** so there is nothing to check in dark mode.

@@ -9,12 +9,10 @@ import { monthlyText } from "@/components/bills/BillListItem/bill-row-text";
 import { BILL_LIST_ITEM_COPY as COPY } from "@/components/bills/BillListItem/BillListItem.copy";
 import { EditBillDialog } from "@/components/bills/EditBillDialog";
 import { repeatText } from "@/components/bills/repeat-text";
-import {
-  HOVER_ROW_ACTIONS_CELL,
-  HOVER_ROW_ACTIONS_PANEL,
-} from "@/components/row-actions/hover-row-actions";
+import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import {
   GOALS_ACTIONS_CELL,
+  GOALS_ACTIONS_PANEL,
   GOALS_CELL,
   GOALS_NARROW_ONLY,
   GOALS_WIDE_ONLY_CELL,
@@ -170,7 +168,7 @@ export function BillListItemView({
         )}
         data-goals-actions-cell
       >
-        <div className={cn("flex items-center gap-1", HOVER_ROW_ACTIONS_PANEL)}>
+        <div className={cn("flex items-center gap-1", GOALS_ACTIONS_PANEL)}>
           <Button
             variant="ghost"
             size="icon"
