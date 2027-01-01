@@ -36,7 +36,7 @@ const makeValue = (value: number, date: string) =>
     value,
   });
 
-const enteredEarly = (month: string, value: number, day: string) => ({
+const makePastMonth = (month: string, value: number, day: string) => ({
   enteredEarly: { index: { enteredAt: `${day}T12:00:00.000Z`, value } },
   month,
 });
@@ -149,7 +149,7 @@ describe("keptInvestments", () => {
   it("knows a gain from a balance entered before the month began", () => {
     expect(
       kept({
-        pastMonths: [enteredEarly("2027-01", 1400, "2026-12-31")],
+        pastMonths: [makePastMonth("2027-01", 1400, "2026-12-31")],
         posture: Posture.Conservative,
         trades: [makeTrade(400, "2027-01-02")],
         values: [makeValue(900, "2026-12-01")],
@@ -161,7 +161,7 @@ describe("keptInvestments", () => {
     expect(
       kept({
         month: "2027-03",
-        pastMonths: [enteredEarly("2027-02", 700, "2027-01-31")],
+        pastMonths: [makePastMonth("2027-02", 700, "2027-01-31")],
         postedThrough: "2027-03-01",
       }),
     ).toBe(0);
@@ -175,7 +175,7 @@ describe("keptInvestments", () => {
           { ...january, month: "2027-02" },
         ],
         month: "2027-03",
-        pastMonths: [enteredEarly("2027-02", 1000, "2027-01-30")],
+        pastMonths: [makePastMonth("2027-02", 1000, "2027-01-30")],
         postedThrough: "2027-03-01",
         trades: [makeTrade(300, "2027-01-30")],
         values: [makeValue(1000, "2027-01-01"), makeValue(800, "2027-03-01")],
@@ -191,7 +191,7 @@ describe("keptInvestments", () => {
           { ...january, month: "2027-02" },
         ],
         month: "2027-03",
-        pastMonths: [enteredEarly("2027-02", 1000, "2027-01-30")],
+        pastMonths: [makePastMonth("2027-02", 1000, "2027-01-30")],
         postedThrough: "2027-03-01",
         // Made on the 15th and recorded only after the balances.
         trades: [

@@ -15,6 +15,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   alreadyHeldStep: "Already held",
   alreadyHeldUnsure: ({ amount }: { amount: string }) =>
     `Up to ${amount} of what your Ledgers ask to buy may already be held. Enter every Holding's balance to count it.`,
+  alreadyHeldUnsureClosed: ({ amount }: { amount: string }) =>
+    `Up to ${amount} of what your Ledgers asked to buy may already have been held.`,
   alreadyInCashHint:
     "Your Holdings are behind your Ledgers so this much of the sale is already in cash.",
   alreadyInCashStep: "Already in cash",

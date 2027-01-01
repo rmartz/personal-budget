@@ -92,6 +92,7 @@ export function ReconcileOutcomeView({
           cardTotals={cardTotals}
           estimatedBillCount={outcome.estimatedExpenseIds.length}
           forCards={forCards}
+          isClosed={isClosed}
           holdings={holdings}
           posture={posture}
           reserveTotals={reserveTotals}

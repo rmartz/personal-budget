@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 
 export interface ReconcileInvestmentsCardProps {
   holdings: Pick<InvestmentAccount, "id" | "name">[];
+  /** The month has closed, so a missing balance can no longer be entered. */
+  isClosed?: boolean;
   posture: Posture;
   result: ReconciliationResult;
 }
@@ -28,11 +30,12 @@ export interface ReconcileInvestmentsCardProps {
  * The month's trade at a glance (to invest, to sell, or none) and how to buy
  * it by holding, with the figures behind it collapsed below: how the investment
  * margin adds up, then the steps that add up to the trade, with the posture
- * just above it. A note says when cash covered part of a sale, when a buy is or
+ * just above it. A note says when cash covered a sale or part of one, when a buy is or
  * may be already held, and what Conservative leaves for that reason (#1432).
  */
 export function ReconcileInvestmentsCard({
   holdings,
+  isClosed = false,
   posture,
   result,
 }: ReconcileInvestmentsCardProps) {
@@ -115,7 +118,7 @@ export function ReconcileInvestmentsCard({
       )}
       {result.trade?.buyMayBeHeld !== undefined && (
         <p className="px-4 pb-3 text-muted-foreground">
-          {COPY.alreadyHeldUnsure({
+          {(isClosed ? COPY.alreadyHeldUnsureClosed : COPY.alreadyHeldUnsure)({
             amount: formatCurrency(result.trade.buyMayBeHeld),
           })}
         </p>

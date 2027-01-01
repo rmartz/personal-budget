@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import type { Reconciliation } from "@/lib/firebase/schema/reconciliations";
+import { makeReconciliation } from "@/lib/reconciliation/fixtures";
 import { pastMonthOf } from "@/lib/reconciliation/past-months";
 
-const january = (enteredAt: string): Reconciliation => ({
-  accountBalances: {},
-  cardBalances: {},
-  holdingBalances: { index: 1400 },
-  holdingBalancesUpdatedAt: { index: new Date(enteredAt) },
-  month: "2027-01",
-  updatedAt: new Date("2027-01-20T12:00:00.000Z"),
-});
+const january = (enteredAt: string) =>
+  makeReconciliation({
+    holdingBalances: { index: 1400 },
+    holdingBalancesUpdatedAt: { index: new Date(enteredAt) },
+    month: "2027-01",
+  });
 
 describe("pastMonthOf", () => {
   it.each([

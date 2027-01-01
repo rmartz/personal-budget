@@ -7,7 +7,11 @@ import { storeUser } from "@/server/data/live-month-tests/fixtures";
 vi.mock("@/lib/firebase/admin", () => ({ getAdminDatabase: vi.fn() }));
 
 describe("deriveLiveMonth — cash before a sale (#1432)", () => {
-  const tx = (amount: number, date: string, type: string) => ({
+  const makeStoredTransaction = (
+    amount: number,
+    date: string,
+    type: string,
+  ) => ({
     amount,
     createdAt: `${date}T12:00:00.000Z`,
     date,
@@ -25,11 +29,11 @@ describe("deriveLiveMonth — cash before a sale (#1432)", () => {
       budgetLedgers: { everyday: { cashCap: 500, name: "Everyday" } },
       budgetLedgerTransactions: {
         everyday: {
-          opening: tx(1500, "2026-12-01", "deposit"),
-          rent: tx(800, "2027-01-10", "expense"),
+          opening: makeStoredTransaction(1500, "2026-12-01", "deposit"),
+          rent: makeStoredTransaction(800, "2027-01-10", "expense"),
           ...(posture === "conservative"
             ? {}
-            : { pay: tx(800, "2027-02-01", "deposit") }),
+            : { pay: makeStoredTransaction(800, "2027-02-01", "deposit") }),
         },
       },
       investmentAccounts: {

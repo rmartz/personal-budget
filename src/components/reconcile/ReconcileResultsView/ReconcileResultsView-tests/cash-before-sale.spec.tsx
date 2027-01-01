@@ -14,7 +14,10 @@ import {
 
 afterEach(cleanup);
 
-function renderTrade(input: Partial<TradeRecommendationInput>) {
+function renderTrade(
+  input: Partial<TradeRecommendationInput>,
+  isClosed = false,
+) {
   const trade = recommendTrade({
     alreadyInvestedThisMonth: 0,
     freeCash: 4280,
@@ -27,6 +30,7 @@ function renderTrade(input: Partial<TradeRecommendationInput>) {
   render(
     <ReconcileResultsView
       holdings={[]}
+      isClosed={isClosed}
       posture={trade.posture}
       result={makeReconciliationResult({
         holdingAllocations: [],
@@ -67,6 +71,13 @@ describe("ReconcileResultsView — cash before a sale (#1432)", () => {
     renderTrade({ kept: 300, ledgerTarget: 300, margin: 300 });
     expect(
       screen.getByText(COPY.alreadyHeldUnsure({ amount: "$300.00" })),
+    ).toBeDefined();
+  });
+
+  it("doesn't ask for a balance once the month has closed", () => {
+    renderTrade({ kept: 300, ledgerTarget: 300, margin: 300 }, true);
+    expect(
+      screen.getByText(COPY.alreadyHeldUnsureClosed({ amount: "$300.00" })),
     ).toBeDefined();
   });
 

@@ -115,6 +115,11 @@ export const BuyMayBeHeld: Story = {
   },
 };
 
+/** The same in a closed month, whose balances can no longer be entered. */
+export const BuyMayHaveBeenHeld: Story = {
+  args: { ...BuyMayBeHeld.args, isClosed: true },
+};
+
 /** A month later under Conservative: the $300 isn't a gain, so it stays. */
 export const ConservativeKeeps: Story = {
   args: {

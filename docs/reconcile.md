@@ -188,6 +188,9 @@ changed Bill simply counts.
   is used: the page then says cash covered that much of the sale. Conservative leaves it unsold, and under every posture
   it can fill the next buy, which spends the gain and leaves that buy's cash unallocated. The
   Holdings are still worth what the Ledgers count.
+- A gain Conservative sold by buying less is found from the month as it ended. When an unplanned
+  expense follows the buy, or the gain was as large as the buy and a holding's value wasn't entered,
+  Conservative can sell up to that much again the next month.
 - A buy that isn't recorded looks like a gain once an unplanned expense in the same month draws on
   it, so Conservative can sell it.
 - A scheduled deposit still takes its part to invest out of unallocated cash until it counts, even
