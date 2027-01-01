@@ -19,6 +19,11 @@ export interface BegunPeriod {
   filled: number;
   /** The amount it had when it ended. The current one has the amount now. */
   amountAtEnd?: number;
+  /**
+   * Set when another repeat left it with more than its amount, so what it has
+   * says nothing about how much of a later raise was paid for (`notePaid`).
+   */
+  hasMoreThanAmount?: true;
 }
 
 export interface PeriodMoney {
@@ -30,6 +35,17 @@ export interface PeriodMoney {
    * until then its buffer is the one it had.
    */
   paidAmount: number;
+  /**
+   * The carryover cap in force, or Infinity without one. A lower one waits for
+   * the next period, since it never takes what the Budget has now.
+   */
+  cap: number;
+  /**
+   * Whether its amount came down in the current period. Later periods keep what
+   * they were given until the next one begins (`spreadLowered`), so putting the
+   * amount back before then changes nothing.
+   */
+  isLowered: boolean;
   cadence: Cadence;
   /** The current period, and this month's before it, oldest first. */
   begun: BegunPeriod[];
@@ -66,6 +82,8 @@ export function emptyPeriods(
     paidAmount: amount,
     begun: [{ filled: 0, start }],
     cadence,
+    cap: 0,
+    isLowered: false,
     later: new Map(),
     spentBefore: spent,
     spentByDay: new Map([[date, spent]]),

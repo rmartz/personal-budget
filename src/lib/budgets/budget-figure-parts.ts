@@ -16,21 +16,22 @@ export interface BudgetFigures {
   availableAmount: number;
   /**
    * The part of what it can spend that it carried over from earlier months,
-   * never above its carryover cap (#1156): spending takes this month's
-   * allowance first. 0 when it has spent all it can.
+   * above its carryover cap (#1156) only until a lower cap applies, as its next
+   * period begins (#1398): spending takes this month's allowance first. 0 when
+   * it has spent all it can.
    */
   carriedOverAmount: number;
   /**
-   * What it has collected for next month, or a later one a deposit was dated
-   * ahead into: spendable from that month's 1st. What it collected for this
+   * What it has collected for next month: spendable from that month's 1st. What it collected for this
    * month, catching up (#1156), is spendable now.
    */
   collectingAmount: number;
   /**
-   * What it holds for its later periods, if it repeats faster than monthly
-   * (#1307): neither left to spend now nor collected for next month. The
-   * three add up to all it holds, unless it has spent past what it keeps too.
-   * 0 for a monthly budget.
+   * What it holds for its later periods (#1307), neither left to spend now nor
+   * collected for next month: this month's and the buffer if it repeats faster
+   * than monthly, and what a lower amount left for months after the next
+   * (#1376). The three add up to all it holds, unless it has spent past what it
+   * keeps too.
    */
   keptAmount: number;
   /**
@@ -81,4 +82,14 @@ export function collectingCentsAfter(
       (sum, collection) => sum + dollarsToWholeCents(collection.amount),
       0,
     );
+}
+
+/** What it has collected for `month` alone, in cents. */
+export function collectingCentsFor(
+  { collected }: Pick<FundedBudget, "collected">,
+  month: string,
+): number {
+  return dollarsToWholeCents(
+    collected?.find((collection) => collection.month === month)?.amount ?? 0,
+  );
 }

@@ -258,7 +258,7 @@ describe("computeLedgerGoalFunding — what moving its days leaves to spend (#13
     ).periods["groceries"]?.availableAmount;
   }
 
-  it("gives back what a lower amount frees when the days move with it", () => {
+  it("keeps what is left when a lower amount moves its days too", () => {
     const mondays = weeksCadence(1, "2027-01-04", CREATED);
     const sundays = weeksCadence(1, "2027-01-10", "2027-01-12");
     expect(
@@ -269,7 +269,7 @@ describe("computeLedgerGoalFunding — what moving its days leaves to spend (#13
         ],
         "2027-01-12",
       ),
-    ).toBe(110);
+    ).toBe(200);
   });
 
   // The second move starts a period after the first one's but before the

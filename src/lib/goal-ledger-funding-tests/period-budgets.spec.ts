@@ -287,7 +287,7 @@ describe("computeLedgerGoalFunding — changing what a Budget repeats (#1307)", 
     ).toMatchObject({ availableAmount: 520, carriedOverAmount: 420 });
   });
 
-  it("gives back money the month no longer needs", () => {
+  it("keeps money the month no longer needs", () => {
     const { cadence, periodAmount, ...rest } = makeGroceries({
       openingAmount: 1000,
       createdAt: "2027-01-01",
@@ -304,13 +304,9 @@ describe("computeLedgerGoalFunding — changing what a Budget repeats (#1307)", 
       [START],
       "2027-01-27",
     );
-    // It keeps the week's $100, February's $82.16 buffer and the $434.82 it
-    // collects for February (#1376).
-    expect(funded["groceries"]).toBe(616.98);
-    expect(periods["groceries"]).toMatchObject({
-      availableAmount: 100,
-      carriedOverAmount: 0,
-    });
+    // January's $1,000 is still left. February's is for later weeks (#1376).
+    expect(funded["groceries"]).toBe(2000);
+    expect(periods["groceries"]).toMatchObject({ availableAmount: 1000 });
   });
 
   it("changes the current week by the difference when only its amount changes", () => {

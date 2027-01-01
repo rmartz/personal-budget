@@ -48,6 +48,27 @@ describe("updatePaymentAmount", () => {
     );
   });
 
+  it("stores the later amount last, though the earlier save is slower (#1337)", async () => {
+    let finishFirst: () => void = () => undefined;
+    vi.mocked(updateTransaction).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishFirst = resolve;
+      }),
+    );
+    const first = updatePaymentAmount("uid-1", "home", stored.id, 131.5);
+    const second = updatePaymentAmount("uid-1", "home", stored.id, 150);
+    await vi.waitFor(() => {
+      expect(updateTransaction).toHaveBeenCalledOnce();
+    });
+    finishFirst();
+    await Promise.all([first, second]);
+    expect(
+      vi
+        .mocked(updateTransaction)
+        .mock.calls.map(([, , , edit]) => edit.amount),
+    ).toEqual([131.5, 150]);
+  });
+
   it("saves nothing for a payment that has gone", async () => {
     expect(await updatePaymentAmount("uid-1", "home", "gone", 131.5)).toBe(
       false,

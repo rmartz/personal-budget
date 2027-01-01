@@ -115,7 +115,7 @@ export function BudgetDialog({
 
   const handleSubmit = async () => {
     if (isSubmitting) return;
-    setErrors(budgetFormErrors(form));
+    setErrors(budgetFormErrors(form, today));
     const input = budgetInputOf(form, today);
     if (input === undefined) return;
     setSubmitError(undefined);
@@ -171,7 +171,20 @@ export function BudgetDialog({
             amountChange={amountChange(budget, form, today)}
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
-              change({ amount: amountForRepeat(budget, repeat), repeat });
+              // The start goes back too, so one refused for another choice
+              // doesn't stay, or hold Advanced open with nothing wrong in it.
+              const { firstDay, secondDay, startOn, weekday } = budgetFormOf(
+                budget,
+                today,
+              );
+              change({
+                amount: amountForRepeat(budget, repeat),
+                firstDay,
+                repeat,
+                secondDay,
+                startOn,
+                weekday,
+              });
             }}
             onAmountChange={(amount) => {
               change({ amount });

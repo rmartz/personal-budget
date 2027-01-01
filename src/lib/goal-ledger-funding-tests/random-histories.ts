@@ -145,3 +145,54 @@ export function withChanges(
 ): Scenario {
   return { ...base, changes: [...base.changes, ...changes] };
 }
+
+/** How many days after the change the next period begins. */
+export function daysToNext({ changesOn, now: { cadence } }: History): number {
+  let days = 1;
+  for (; days < 32; days += 1) {
+    const day = addDays(changesOn, days);
+    const start =
+      cadence === undefined
+        ? `${day.slice(0, 7)}-01`
+        : periodContaining(cadence, day)?.start;
+    if (start === day) break;
+  }
+  return days;
+}
+
+/** `history` with money in and out on the day of the change and the next. */
+export function busy(history: History, each: number): History {
+  const { base, changesOn, now } = history;
+  const next = addDays(changesOn, 1);
+  return {
+    ...history,
+    base: {
+      ...base,
+      deposits: [...base.deposits, [each === 0 ? changesOn : next, 1000]],
+      spending: [
+        ...base.spending,
+        [each === 0 ? next : changesOn, now.amount * 1.2],
+      ],
+    },
+  };
+}
+
+/**
+ * Whether the Budget's amount already came down in the period of the change.
+ * Later periods then still have what they were given before (`isLowered`), so
+ * raising the amount puts it back.
+ */
+export function isPutBack({ base, changesOn, now }: History): boolean {
+  const start =
+    now.cadence === undefined
+      ? `${changesOn.slice(0, 7)}-01`
+      : (periodContaining(now.cadence, changesOn)?.start ?? changesOn);
+  const amounts = [
+    { amount: base.first.amount, day: CREATED },
+    ...base.changes.map(([day, { amount }]) => ({ amount, day })),
+  ];
+  return amounts.some(
+    ({ amount, day }, index) =>
+      day >= start && amount < (amounts[index - 1]?.amount ?? amount),
+  );
+}

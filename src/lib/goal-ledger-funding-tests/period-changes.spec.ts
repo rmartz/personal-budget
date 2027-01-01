@@ -206,7 +206,7 @@ describe("computeLedgerGoalFunding — a second change in one period (#1307)", (
         ["2027-03-18", 60],
         "2027-03-20",
       ),
-    ).toBe(100);
+    ).toBe(340);
   });
 
   it("keeps a restarted period whole when its amount is raised later", () => {

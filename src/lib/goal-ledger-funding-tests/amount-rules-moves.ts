@@ -34,7 +34,7 @@ function movesOf(cadence: Cadence, on: CalendarDay): Cadence[] {
 }
 
 /** Checks each move that begins a period early; a monthly Budget has none. */
-function eachMove(
+export function eachMove(
   { changesOn, now }: History,
   why: (cadence: Cadence, start: CalendarDay) => string | undefined,
 ): string | undefined {

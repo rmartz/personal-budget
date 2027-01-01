@@ -1,5 +1,10 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { SavingsGoalSettings } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  isBill,
+  isBudget,
+  type SavingsGoalSettings,
+} from "@/lib/firebase/schema/savings-goals";
 import { settingsInForceOn, withPriorSettings } from "@/lib/settings-history";
 
 /** A goal, stored or not, with the settings that steer its funding. */
@@ -87,24 +92,32 @@ export function goalBeforeChange<T extends GoalWithSettings>(
 }
 
 /**
- * Whether the goal's settings on `day` may ask for less than those before it:
- * a lower amount, target or cap, or any other way to repeat, which can need
- * less even when it costs more. One changed on the day it was created always
- * had its new settings.
+ * Whether a change on `day` may give money back, so what was spent that day
+ * settles before it: a lower amount or target, or any other way to repeat,
+ * which can need less even when it costs more. A Budget gives nothing back for
+ * a lower amount or carryover cap, which reach its money as its next period
+ * begins, but another repeat starts its periods over that day. One changed on
+ * the day it was created always had its new settings.
  */
 export function isLoweredOn(
-  goal: GoalWithSettings & { createdAt?: CalendarDay },
+  goal: GoalWithSettings &
+    Pick<BudgetLedgerSavingsGoal, "bill" | "createdAt" | "refills">,
   day: CalendarDay,
 ): boolean {
   const before = goal.priorSettings?.[day];
   if (before === undefined || goal.createdAt === day) return false;
   const after = goalSettingsOn(goal, day);
+  if (!sameCadence(after.cadence, before.cadence)) return true;
+  const hasPeriods =
+    isBudget(goal) &&
+    !isBill(goal) &&
+    (after.monthlyAmount ?? after.periodAmount) !== undefined;
   const isLess = (now = Infinity, then = Infinity) => now < then;
   return (
-    isLess(after.targetAmount, before.targetAmount) ||
-    isLess(after.monthlyAmount, before.monthlyAmount) ||
-    isLess(after.periodAmount, before.periodAmount) ||
-    !sameCadence(after.cadence, before.cadence)
+    !hasPeriods &&
+    (isLess(after.targetAmount, before.targetAmount) ||
+      isLess(after.monthlyAmount, before.monthlyAmount) ||
+      isLess(after.periodAmount, before.periodAmount))
   );
 }
 

@@ -86,9 +86,12 @@ describe("editLedgerRecordIn — a budget's cap removed or added (#1082)", () =>
     });
   });
 
-  it("gives a new budget a cap added as if it always had it", () => {
+  it("records that a new budget had no cap when one is added, from today", () => {
+    // It never takes what the budget has now, so no history is rewritten.
     const stored = storedAfter(uncapped, { targetAmount: 200 });
-    expect(read(stored).priorSettings).toBeUndefined();
+    expect(read(stored).priorSettings).toEqual({
+      [TODAY]: { monthlyAmount: 60, priority: 1 },
+    });
   });
 
   it("records the cap a new budget had when it is removed, from today", () => {

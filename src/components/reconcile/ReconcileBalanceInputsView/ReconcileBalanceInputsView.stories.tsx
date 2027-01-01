@@ -42,6 +42,15 @@ export const Entered: Story = {
 export const PaidBills: Story = {
   args: {
     accountBalances: { "1": 3200, "2": 18500 },
-    markedPaidBills: { "1": 1800 },
+    markedPaidBills: { "1": { amount: 1800, isBalanceOutdated: false } },
+  },
+};
+
+/** A Bill was marked paid since the balance was entered (#1384). */
+export const OutOfDate: Story = {
+  args: {
+    accountBalances: { "1": 4200, "2": 18500 },
+    enteredOn: { "1": "2026-12-01", "2": "2026-12-01" },
+    markedPaidBills: { "1": { amount: 1800, isBalanceOutdated: true } },
   },
 };

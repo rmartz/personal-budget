@@ -32,7 +32,7 @@ describe("computeLedgerGoalFunding — another repeat after spending ahead (#137
           ...monthly,
           changes: [[changesOn, { amount: 100, cadence }]],
         }),
-      ).toMatchObject({ held, left: 100 });
+      ).toMatchObject({ held, left: held });
     },
   );
 
@@ -43,7 +43,7 @@ describe("computeLedgerGoalFunding — another repeat after spending ahead (#137
       200,
       202.16,
     ],
-    ["$100 a month", { amount: 100 }, 100, 100],
+    ["$100 a month", { amount: 100 }, 100, 202.16],
   ])(
     "gives a weekly one that changes to %s its whole amount",
     (_, change, left, held) => {

@@ -9,6 +9,7 @@ import {
   fillLater,
   missing,
   paidBufferCents,
+  spreadLowered,
 } from "@/lib/budgets/period-money-fill";
 import {
   endCurrent,
@@ -70,7 +71,7 @@ function addBuffer(
     buffer -= part;
     if ((next[last] ?? 0) <= 0) last -= 1;
     const short = cents.at(-1);
-    const top = Math.min(part, short === undefined ? 0 : amount - short);
+    const top = Math.min(part, Math.max(0, amount - (short ?? amount)));
     if (short !== undefined) cents[cents.length - 1] = short + top;
     if (part > top) cents.push(part - top);
   }
@@ -90,6 +91,9 @@ export function moveDays(
 ) {
   const left = held - laterCents(money);
   const month = calendarDayMonth(date);
+  const start = periodStartOn(cadence, date);
+  const begins = start !== undefined && start > currentPeriod(money).start;
+  if (begins) spreadLowered(money, date);
   const given = [...money.later].sort(([a], [b]) => (a < b ? -1 : 1));
   const inMonth = (isThis: boolean) =>
     given
@@ -102,11 +106,10 @@ export function moveDays(
   const taken = money.bufferTaken.month === month ? money.bufferTaken.cents : 0;
   const whole = Math.max(0, paidBufferCents(money, month) - taken);
   const unused = addBuffer(cents, next, whole, money.amount);
-  const start = periodStartOn(cadence, date);
   money.cadence = cadence;
   money.later = new Map();
   let spare = 0;
-  if (start !== undefined && start > currentPeriod(money).start)
+  if (begins)
     spare = beginMoved(money, date, start, cents.shift() ?? 0, left, spent);
   for (const day of periodsStartingIn(cadence, month)) {
     const each = day > date ? cents.shift() : undefined;

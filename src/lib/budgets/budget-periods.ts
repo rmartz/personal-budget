@@ -4,7 +4,7 @@
  * to a Budget are in `budget-period-changes.ts`.
  */
 import { centsFor, replaceCents } from "@/lib/budgets/budget-months";
-import { earlierLimit } from "@/lib/budgets/budget-period-cap";
+import { earlierLimit, updateCap } from "@/lib/budgets/budget-period-cap";
 import {
   holdingOf,
   MONTHLY,
@@ -18,27 +18,40 @@ import {
   ownBalanceCents,
 } from "@/lib/budgets/period-money";
 import {
-  aheadCents,
   fillPeriods,
   nextMonthNeedCents,
   notePaid,
   periodRooms,
   spreadLater,
+  spreadLowered,
   takeFromLater,
 } from "@/lib/budgets/period-money-fill";
-import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
+import { type CalendarDay, calendarDayMonth, dayBefore } from "@/lib/dates";
 import type {
   BudgetLedgerSavingsGoal,
   BudgetPeriodFigures,
 } from "@/lib/firebase/schema/savings-goals";
-import { periodContaining } from "@/lib/schedule";
+import { periodContaining, periodStartOn } from "@/lib/schedule";
 
 /** Brings each Budget's periods up to `date`. */
-export function startPeriods(date: CalendarDay, state: PeriodState) {
-  for (const [goalId, money] of state.periods) {
-    beginPeriods(money, date, state.balances.spent.get(goalId) ?? 0);
+export function startPeriods(
+  goals: readonly BudgetLedgerSavingsGoal[],
+  date: CalendarDay,
+  state: PeriodState,
+) {
+  for (const goal of goals) {
+    const money = state.periods.get(goal.id);
+    if (money === undefined) continue;
+    const ended = currentPeriod(money);
+    const start = periodStartOn(money.cadence, date);
+    // The period that begins takes no more than a lower amount either.
+    if (start !== undefined && start > ended.start)
+      spreadLowered(money, dayBefore(start));
+    beginPeriods(money, date, state.balances.spent.get(goal.id) ?? 0);
+    const current = currentPeriod(money);
+    updateCap(goal, money, date, current === ended ? undefined : current.start);
     spreadLater(money, date);
-    noteMonths(goalId, date, state);
+    noteMonths(goal.id, date, state);
   }
 }
 
@@ -51,7 +64,7 @@ export function budgetRooms(
   const money = periods.get(goal.id);
   return money === undefined
     ? undefined
-    : periodRooms(money, date, earlierLimit(goal, money, date, balances));
+    : periodRooms(money, date, earlierLimit(goal.id, money, balances));
 }
 
 /** Puts what a Budget collected on `date` in its periods. */
@@ -66,7 +79,7 @@ export function collectInPeriods(
   // Its funding already counts what it collected.
   const { funded, spent } = state.balances;
   const before = (funded.get(goal.id) ?? 0) - cents;
-  const limit = earlierLimit(goal, money, date, {
+  const limit = earlierLimit(goal.id, money, {
     funded: new Map([[goal.id, before]]),
     spent,
   });
@@ -75,7 +88,7 @@ export function collectInPeriods(
   const collected = centsFor(state.forMonth, goal.id, month);
   replaceCents(state.forMonth, goal.id, month, collected + now);
   fillPeriods(money, date, cents, limit);
-  notePaid(money);
+  notePaid(money, date);
   noteMonths(goal.id, date, state);
 }
 
@@ -119,11 +132,7 @@ export function periodFigures(
             availableAmount: left / 100,
             carriedOverAmount: Math.max(0, left - ownLeft) / 100,
             end: period.end,
-            nextMonthTarget:
-              Math.max(
-                aheadCents(money, date),
-                nextMonthNeedCents(money, date),
-              ) / 100,
+            nextMonthTarget: nextMonthNeedCents(money, date) / 100,
             start: period.start,
           },
         ],

@@ -63,7 +63,8 @@ import { goalBeforeChange } from "@/lib/goal-settings";
  *    goal bought ahead of its funding is owed the difference, and the stored
  *    target never changes, so deleting a purchase brings the cap back down.
  *    A budget's cap is its target plus what it has spent, so what it holds
- *    unspent never passes its target.
+ *    unspent never passes its target. A lower carryover cap takes nothing that
+ *    day: it applies from the budget's next period (`updateCap`).
  * 2. Each goal transfer in (`goalLinkOf`), a moved goal's funding arriving
  *    with it, funds that goal up to its cap; the rest comes in as a deposit
  *    would (step 3).
@@ -194,7 +195,10 @@ export function computeLedgerGoalFunding(
     const { release, released } = dayReleases(funded);
     const releasePastCaps = (records: BudgetLedgerSavingsGoal[]) => {
       for (const record of records)
-        keepPastCap(record, day.date, { balances, periods: collected.periods });
+        keepPastCap(record.id, day.date, {
+          balances,
+          periods: collected.periods,
+        });
       for (const { excess, goal } of heldPastCaps(records, funded, (goal) =>
         capOn(goal, day.date),
       )) {
@@ -207,6 +211,14 @@ export function computeLedgerGoalFunding(
     };
     startBudgetDay(collected, goals, day.date, balances);
     monthStart.startMonth(day.date);
+    // Money past a cap as a period begins leaves by the amount from before a
+    // change today, so putting the amount back changes nothing.
+    releasePastCaps(
+      goals.filter(
+        ({ id, priorSettings }) =>
+          priorSettings?.[day.date] !== undefined && collected.periods.has(id),
+      ),
+    );
     // A record lowered today starts the day, and spends, as it stood before.
     const lowered = loweredGoals(goals, day.date);
     for (const goal of lowered) {
@@ -215,7 +227,7 @@ export function computeLedgerGoalFunding(
       for (const { cents } of takeSpendingBeforeChange(day, goal.id))
         spend(day.date, goal.id, cents);
     }
-    changeBudgets(collected, goals, day.date, balances, release);
+    changeBudgets(collected, goals, day.date, balances);
     for (const goal of lowered)
       if (isBill(goal)) lowerBill(collected, goal, day.date, balances, release);
     monthStart.applyCaps(day.date);

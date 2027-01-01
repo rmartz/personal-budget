@@ -11,10 +11,15 @@ const WEEKDAYS = [
   "Saturday",
 ] as const;
 
+/** What a Budget in weeks collects each month, and why. */
+const fiveWeekMonths = ({ amount }: { amount: string }) =>
+  `Some months have 5 weeks, so this collects about ${amount} each month to balance on average.`;
+
 export const BUDGET_DIALOG_COPY = {
   /** What saving another amount does to the money (#1376). */
   amountChanged: {
-    lowered: "What this Budget no longer needs goes back to the Ledger.",
+    lowered:
+      "This Budget keeps what it has and adds less the next time it repeats.",
     raised:
       "What is left to spend goes up only with money that comes in today or later.",
   },
@@ -31,7 +36,7 @@ export const BUDGET_DIALOG_COPY = {
   capInvalid: "Enter zero or more, or leave it blank for no cap.",
   capLabel: "Carryover cap",
   capLowered:
-    "Carried-over money above this cap goes back to the Ledger if this Budget doesn't need it.",
+    "Carried-over money above this cap that this Budget doesn't need goes back to the Ledger the next time it repeats.",
   createButton: "Create budget",
   dayOfMonthInvalid: "Enter a day of the month, 1 to 31.",
   /** The 28th to the 31st are all February's last day. */
@@ -56,8 +61,7 @@ export const BUDGET_DIALOG_COPY = {
     `Only ${available} is free, so it starts with that of its ${asked}.`,
   openingUnfunded: (asked: string) =>
     `Nothing is free, so it starts with none of its ${asked}.`,
-  repeatChanged:
-    "Applies from today and gives the Ledger what this Budget no longer needs.",
+  repeatChanged: "Applies from today and keeps what this Budget has left.",
   repeatLabel: "Repeats",
   repeatOptions: {
     month: "Monthly",
@@ -69,8 +73,9 @@ export const BUDGET_DIALOG_COPY = {
   savingButton: "Saving…",
   secondDayInvalid: "Enter a different day of the month, 1 to 31.",
   secondDayLabel: "Second day of the month",
-  startDateInvalid: "Enter a date.",
-  startDateLabel: "One of its start dates",
+  startDateInvalid: ({ first, last }: { first: string; last: string }) =>
+    `Enter a date from ${first} to ${last}.`,
+  startDateLabel: "Current 2 weeks started on",
   startDateNote: ({ end, start }: { end: string; start: string }) =>
     `The current 2 weeks are ${start} to ${end}.`,
   startDatePlaceholder: "Select start date",
@@ -86,10 +91,8 @@ export const BUDGET_DIALOG_COPY = {
   steadyMonthly: {
     twiceMonthly: ({ amount }: { amount: string }) =>
       `Collects ${amount} a month.`,
-    twoWeeks: ({ amount }: { amount: string }) =>
-      `Collects about ${amount} a month because 2 weeks is less than half a month.`,
-    week: ({ amount }: { amount: string }) =>
-      `Collects about ${amount} a month because some months have 5 weeks.`,
+    twoWeeks: fiveWeekMonths,
+    week: fiveWeekMonths,
   },
   submitError: "The budget couldn't be saved. Try again.",
   weekdayLabel: "Weeks start on",

@@ -1,11 +1,12 @@
 import {
   type BudgetFigures,
   collectingCentsAfter,
+  collectingCentsFor,
   wholePercent,
 } from "@/lib/budgets/budget-figure-parts";
 import { periodBudgetFigures } from "@/lib/budgets/period-budget-figures";
 import type { CalendarDay } from "@/lib/calendar-day";
-import { calendarDayMonth } from "@/lib/dates";
+import { calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { goalLinkOf } from "@/lib/ledgers/goal-purchase";
@@ -64,8 +65,10 @@ export function computeBudgetFigures(
     dollarsToWholeCents(budget.fundedAmount) - dollarsToWholeCents(spentAmount);
   // What it collected for a later month isn't spendable yet; what it
   // collected for this one, catching up a short month (#1156), is.
-  const collectingCents = collectingCentsAfter(budget, month);
-  const availableCents = heldCents - collectingCents;
+  const collectingCents = collectingCentsFor(budget, shiftIsoMonth(month, 1));
+  // What a lower amount left for months after the next (#1376).
+  const keptCents = collectingCentsAfter(budget, month) - collectingCents;
+  const availableCents = heldCents - collectingCents - keptCents;
   const spentAheadCents = Math.max(0, -availableCents);
   // This month's allowance, less this month's spending, is spent first; the
   // rest of what it can spend is carried over.
@@ -92,7 +95,7 @@ export function computeBudgetFigures(
     availableAmount: availableCents / 100,
     carriedOverAmount: carriedOverCents / 100,
     collectingAmount: collectingCents / 100,
-    keptAmount: 0,
+    keptAmount: keptCents / 100,
     spentAheadAmount: spentAheadCents / 100,
     nextMonthAmount: (collectingCents - spentAheadCents) / 100,
     fundedPercent,

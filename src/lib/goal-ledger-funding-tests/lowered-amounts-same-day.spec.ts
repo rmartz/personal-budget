@@ -18,19 +18,14 @@ const CUT = "2027-01-12";
 
 const at = (time: string) => new Date(`${CUT}T${time}:00Z`);
 
-/** Opened with $400 a month, lowered to $100 on the day of the change. */
-function makeLoweredFood() {
-  const food = makeGoal({
+/** A Goal of $400, lowered to $100 on the day of the change. */
+const makeLoweredFood = () =>
+  makeGoal({
     createdAt: CREATED,
     id: "food",
-    monthlyAmount: 100,
-    openingAmount: 400,
-    priorSettings: { [CUT]: { monthlyAmount: 400, priority: 1 } },
-    refills: true,
+    priorSettings: { [CUT]: { priority: 1, targetAmount: 400 } },
+    targetAmount: 100,
   });
-  delete food.targetAmount;
-  return food;
-}
 
 describe("computeLedgerGoalFunding — spending on the day of a change (#1376)", () => {
   const monthly = (changes: Scenario["changes"]): Scenario => ({
@@ -39,9 +34,9 @@ describe("computeLedgerGoalFunding — spending on the day of a change (#1376)",
     spending: [[CUT, 300]],
   });
 
-  it("never gives back what was spent that day", () => {
+  it("leaves what is left after it for a lower amount", () => {
     const { left, rent } = figuresOn(CUT, monthly([[CUT, { amount: 240 }]]));
-    expect({ left, rent }).toEqual({ left: 0, rent: 100 });
+    expect({ left, rent }).toEqual({ left: 100, rent: 0 });
   });
 
   it("changes nothing for a raise", () => {
@@ -165,6 +160,6 @@ describe("computeLedgerGoalFunding — spending on the day of a change (#1376)",
       deposits: [["2027-01-05", 1000]],
       first: { amount: 100, cap: 0 },
     });
-    expect(left).toBe(199.99);
+    expect(left).toBe(200);
   });
 });

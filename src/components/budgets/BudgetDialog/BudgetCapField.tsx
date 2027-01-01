@@ -12,7 +12,7 @@ export interface BudgetCapFieldProps {
   /** The cap as typed: blank for no cap (#1082). */
   value: string;
   error: string | undefined;
-  /** An edit that lowers it, which gives back unspent money (#1376). */
+  /** An edit that lowers it, which applies from the next period (#1398). */
   isLowered?: boolean;
   /**
    * The budget's ledger: a cap typed above its cash cap shows a warning that

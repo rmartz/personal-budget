@@ -88,6 +88,7 @@ describe("EditTransactionDialog — earmark lock", () => {
         amount: 650,
         description: "Bonus",
         notes: "",
+        shownAmount: 500,
       });
     });
   });
@@ -122,6 +123,7 @@ describe("EditTransactionDialog — earmark lock", () => {
         amount: 500,
         description: "Bonus",
         notes: "",
+        shownAmount: 500,
       });
     });
   });
@@ -136,6 +138,7 @@ describe("EditTransactionDialog — earmark lock", () => {
         amount: 500,
         description: "Bonus",
         notes: "",
+        shownAmount: 500,
       });
     });
   });
