@@ -138,10 +138,11 @@ export function recommendTrade({
     });
   // A sale this month was of Conservative's gain first: counted against the
   // ledgers' sale, it would leave the gain to sell again in place of the
-  // investments cash covers (#1432).
+  // investments cash covers (#1432). Not net of buys: one made before an expense
+  // turned the month to a sale would hide the gain sold since.
   const soldAsGain =
     posture === Posture.Conservative && ledgerTarget < 0
-      ? Math.min(netSold, leadWith(0).ahead)
+      ? Math.min(sold, leadWith(0).ahead)
       : 0;
   const askedTrade = ledgerTradeOf(
     ledgerTarget,
@@ -196,6 +197,9 @@ export function recommendTrade({
   const floor = invested > 0 ? -toCents(invested) : 0;
   const amount = Math.max(short ? affordable : chosen, floor);
   const rule: TradeRule = short ? "cashShortfall" : chosenRule;
+  // A cash shortfall sells them too, once any gain is sold.
+  const keptSold = Math.max(0, Math.min(0, chosen) - amount);
+  const keptAfter = Math.max(0, toCents(kept - buyAlreadyHeld - keptSold));
   const notInvested = notInvestedAfter({
     alreadyInvestedThisMonth,
     amount,
@@ -212,7 +216,7 @@ export function recommendTrade({
     ...(buyAlreadyHeld > 0 && { buyAlreadyHeld }),
     ...(!keptConfirmed && keptForBuy > 0 && { buyMayBeHeld: keptForBuy }),
     ...(posture === Posture.Conservative &&
-      kept > buyAlreadyHeld && { kept: toCents(kept - buyAlreadyHeld) }),
+      keptAfter > 0 && { kept: keptAfter }),
     ledgerTarget,
     ...(notInvested > 0 && { notInvested }),
     rule,

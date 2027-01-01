@@ -238,6 +238,59 @@ describe("keptInvestments", () => {
     ).toBe(expected);
   });
 
+  it("knows a gain Conservative sold after a buy an expense overtook", () => {
+    expect(
+      kept({
+        // $200 bought, a $900 expense, then the $300 gain sold.
+        ledgerMonths: [{ called: -400, invested: 600, month: "2027-01" }],
+        posture: Posture.Conservative,
+        trades: [
+          makeTrade(200, "2027-01-02", { kind: "buy" }),
+          makeTrade(300, "2027-01-20"),
+        ],
+        values: [makeValue(1300, "2027-01-01")],
+      }),
+    ).toBe(600);
+  });
+
+  it("counts a buy into a Holding whose value isn't entered yet", () => {
+    expect(
+      kept({
+        holdingIds: ["bonds", "index"],
+        trades: [
+          makeTrade(300, "2027-01-05", { holdingId: "bonds", kind: "buy" }),
+        ],
+      }),
+    ).toBe(600);
+  });
+
+  it("takes a balance entered on the 1st from the value history", () => {
+    const value = makeValue(1200, "2027-02-01");
+    const recordedAt = new Date("2027-02-01T09:00:00.000Z");
+    expect(
+      kept({
+        ledgerMonths: [{ called: -800, invested: 700, month: "2027-01" }],
+        month: "2027-03",
+        pastMonths: [
+          {
+            enteredEarly: {
+              index: { enteredAt: recordedAt.toISOString(), value: 1200 },
+            },
+            month: "2027-02",
+          },
+        ],
+        postedThrough: "2027-03-01",
+        posture: Posture.Conservative,
+        trades: [
+          makeTrade(300, "2027-01-31", {
+            createdAt: new Date("2027-02-01T09:05:00.000Z"),
+          }),
+        ],
+        values: [makeValue(1500, "2027-01-01"), { ...value, recordedAt }],
+      }),
+    ).toBe(500);
+  });
+
   it("drops what a later month recorded as sold", () => {
     expect(
       kept({

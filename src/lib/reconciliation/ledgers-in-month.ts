@@ -34,7 +34,7 @@ export interface LedgersInMonth extends LedgerCounts {
   /** The month's Bill payments, held or paid (`ledgerBillPayments`, #1291). */
   billPayments: LedgerBillPayment[];
   enteredEarlier?: EarlierLedgerCounts[];
-  /** The months before this one that count kept investments (#1432). */
+  /** What was stored for the months before, from `KEPT_SINCE` (#1432). */
   pastMonths?: PastMonth[];
 }
 

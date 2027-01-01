@@ -45,6 +45,8 @@ export interface LivedMonth {
   sales?: Record<"early" | "late" | "none" | "raised", number>;
   /** What is still recommended once the month's trade is made and recorded. */
   tradeLeft: number;
+  /** The same after an unplanned expense, and the trade it then leads to. */
+  tradeLeftAfterExpense: number;
 }
 
 const saleOf = ({ recommendedInvestment }: ReconciliationResult) =>
@@ -219,6 +221,27 @@ export function liveThrough({
       id: `trade-${month}`,
       kind: trade > 0 ? "buy" : "sell",
     };
+    const made = trade === 0 ? trades : [...trades, record];
+    const withExpense: BudgetLedgerTransaction[] = [
+      ...transactions,
+      {
+        amount: 900,
+        createdAt: enteredAt,
+        date: today,
+        description: "Sample",
+        id: "unplanned",
+        ledgerId,
+        order: "V",
+        type: Expense,
+      },
+    ];
+    const next = planWith(withExpense, made).result.recommendedInvestment;
+    const nextRecord: InvestmentTrade = {
+      ...record,
+      amount: Math.abs(next),
+      id: `next-${month}`,
+      kind: next > 0 ? "buy" : "sell",
+    };
     months.push({
       ledgersInvested: toCents(
         counts.ledgers.reduce((sum, l) => sum + l.investmentBalance, 0),
@@ -236,7 +259,11 @@ export function liveThrough({
       tradeLeft:
         trade === 0
           ? 0
-          : planWith(transactions, [...trades, record]).result
+          : planWith(transactions, made).result.recommendedInvestment,
+      tradeLeftAfterExpense:
+        next === 0
+          ? 0
+          : planWith(withExpense, [...made, nextRecord]).result
               .recommendedInvestment,
     });
     if (habit !== "ignores") {

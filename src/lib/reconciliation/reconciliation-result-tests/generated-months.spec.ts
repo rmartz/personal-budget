@@ -123,6 +123,13 @@ describe("calculateReconciliation — generated months (#1432)", () => {
     expect(breaking(moving, ({ tradeLeft }) => tradeLeft !== 0)).toEqual([]);
   });
 
+  // A buy can be left: a sale hides what was bought before it (#1222).
+  it("sells nothing more once an unplanned expense's trade is recorded", () => {
+    expect(
+      breaking(moving, (month) => month.tradeLeftAfterExpense < 0),
+    ).toEqual([]);
+  });
+
   it("finds no gain to sell in a market that never moves", () => {
     expect(
       breaking(

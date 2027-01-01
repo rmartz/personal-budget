@@ -90,6 +90,15 @@ describe("recommendTrade — cash before a sale (#1432)", () => {
     },
   );
 
+  // $200 was bought before an expense turned the month to a sale.
+  it("sells a gain only once after an earlier buy", () => {
+    const plan = { ledgerTarget: -400, margin: 300, posture: Conservative };
+    expect(trade({ ...plan, alreadyInvestedThisMonth: 200 })).toBe(-300);
+    expect(
+      trade({ ...plan, alreadyInvestedThisMonth: -100, soldThisMonth: 300 }),
+    ).toBe(0);
+  });
+
   it("covers what is left of a sale already made in part", () => {
     expect(
       breakdown({ alreadyInvestedThisMonth: -100, ledgerTarget: -300 }),
@@ -136,6 +145,17 @@ describe("recommendTrade — investments kept from an earlier sale (#1432)", () 
 
   it("still sells them when cash is short", () => {
     expect(trade({ ...kept, freeCash: -250 })).toBe(-250);
+  });
+
+  it("says Conservative keeps only what a cash shortfall leaves", () => {
+    expect(
+      breakdown({
+        freeCash: -250,
+        kept: 300,
+        margin: 300,
+        posture: Conservative,
+      }),
+    ).toMatchObject({ amount: -250, kept: 50 });
   });
 
   it.each(POSTURES)(

@@ -38,6 +38,18 @@ export function recordedNetTraded(
   );
 }
 
+/** What a month's recorded sales add up to, whatever it bought. */
+export function soldIn(
+  month: string,
+  trades: readonly InvestmentTrade[],
+): number {
+  return toCents(
+    tradesInMonth(month, trades)
+      .filter(({ kind }) => kind === "sell")
+      .reduce((sum, { amount }) => sum + amount, 0),
+  );
+}
+
 /**
  * What a month counts as already traded: its recorded trades once it has
  * one, or else the "Already invested this month" entered before trades were
@@ -97,11 +109,7 @@ export function withNetTraded<
       }),
     ),
     ...(inMonth.length > 0 && {
-      soldThisMonth: toCents(
-        inMonth
-          .filter(({ kind }) => kind === "sell")
-          .reduce((sum, { amount }) => sum + amount, 0),
-      ),
+      soldThisMonth: soldIn(month, trades),
     }),
   };
 }

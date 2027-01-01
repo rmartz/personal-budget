@@ -30,8 +30,9 @@ export interface ReconcileInvestmentsCardProps {
  * The month's trade at a glance (to invest, to sell, or none) and how to buy
  * it by holding, with the figures behind it collapsed below: how the investment
  * margin adds up, then the steps that add up to the trade, with the posture
- * just above it. A note says when cash covered a sale or part of one, when a buy is or
- * may be already held, and what Conservative leaves for that reason (#1432).
+ * just above it. A note says when cash covered a sale or part of one, when a buy
+ * is or may be already held, and what Conservative leaves for that reason
+ * (#1432).
  */
 export function ReconcileInvestmentsCard({
   holdings,

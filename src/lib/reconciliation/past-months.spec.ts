@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { makeReconciliation } from "@/lib/reconciliation/fixtures";
+import { Posture } from "@/lib/firebase/schema/investments";
+import {
+  makeClosedMonth,
+  makeReconciliation,
+} from "@/lib/reconciliation/fixtures";
 import { pastMonthOf } from "@/lib/reconciliation/past-months";
 
 const january = (enteredAt: string) =>
@@ -20,6 +24,13 @@ describe("pastMonthOf", () => {
       enteredEarly: { index: { enteredAt, value: 1400 } },
       month: "2027-01",
     });
+  });
+
+  it("has the posture a closed month closed under", () => {
+    const closed = makeClosedMonth({ posture: Posture.Conservative });
+    expect(
+      pastMonthOf(makeReconciliation({ closed, month: "2027-01" })).posture,
+    ).toBe(Posture.Conservative);
   });
 
   it("leaves out one entered later, which a trade may already be in", () => {

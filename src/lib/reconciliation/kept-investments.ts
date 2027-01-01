@@ -8,7 +8,7 @@ import type { HoldingValue } from "@/lib/firebase/schema/holding-values";
 import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import { Posture } from "@/lib/firebase/schema/investments";
 import type { LedgerInvestedMonth } from "@/lib/reconciliation/ledger-invested-months";
-import { recordedNetTraded } from "@/lib/reconciliation/net-traded";
+import { recordedNetTraded, soldIn } from "@/lib/reconciliation/net-traded";
 import type { PastMonth } from "@/lib/reconciliation/past-months";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
@@ -61,9 +61,11 @@ export function keptInvestments({
   trades,
   values: recorded,
 }: KeptInvestmentsInput): number {
+  // Recorded values last, so that they win a tie: one entered on the 1st is
+  // stored as both, at the same moment.
   const values: KnownValue[] = [
-    ...recorded,
     ...pastMonths.flatMap(earlyValuesOf),
+    ...recorded,
   ];
   const byMonth = new Map(ledgerMonths.map((entry) => [entry.month, entry]));
   let kept = 0;
@@ -84,6 +86,7 @@ export function keptInvestments({
       netTraded,
       posture:
         pastMonths.find((past) => past.month === month)?.posture ?? posture,
+      sold: soldIn(month, trades),
     });
     // A buy beyond the month's call may only make up for one missed before, or
     // a loss, so it counts as far as it put the Holdings ahead.
@@ -120,10 +123,12 @@ export function keptInvestments({
         .toSorted(byRecorded)
         .at(-1);
       if (latest === undefined) {
-        // With no trade either, it wasn't held yet.
-        isComplete &&= !trades.some(
+        // Known only by its trades. With none either, it wasn't held yet.
+        const made = trades.filter(
           ({ date, holdingId }) => holdingId === id && counts(date),
         );
+        isComplete &&= made.length === 0;
+        worth += Math.max(0, netOf(made));
         continue;
       }
       isValued = true;
@@ -151,30 +156,34 @@ export function keptInvestments({
  * What a month adds to what is kept (+) or takes off it (−). A sale was of the
  * gain before it was of what is kept, as in the month itself: all of it under
  * Conservative, which sells its gain first, and otherwise what was sold beyond
- * the Ledgers' sale. Conservative also sells a gain by buying that much less.
+ * the Ledgers' sale. Conservative also sells a gain by buying that much less. In
+ * a month the Ledgers called for a sale, a buy made before that doesn't hide what
+ * Conservative sold since.
  */
 function keptIn({
   called,
   gain,
   netTraded,
   posture,
+  sold,
 }: {
   /** What the Ledgers called for: a buy (+) or a sale (−). */
   called: number;
   gain: number;
   netTraded: number;
   posture: Posture;
+  /** What was sold, whatever was bought. */
+  sold: number;
 }): number {
-  const ledgerSale =
-    posture === Posture.Conservative ? 0 : Math.max(0, -called);
+  const sales =
+    posture === Posture.Conservative && called < 0
+      ? sold
+      : -netTraded - Math.max(0, -called);
   const boughtLess =
     posture === Posture.Conservative && netTraded > 0
       ? Math.max(0, called - netTraded)
       : 0;
-  const soldAsGain = Math.min(
-    gain,
-    Math.max(boughtLess, -netTraded - ledgerSale),
-  );
+  const soldAsGain = Math.min(gain, Math.max(boughtLess, sales));
   return netTraded + soldAsGain - called;
 }
 
