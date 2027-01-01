@@ -130,6 +130,11 @@ describe("closedHeldForCards", () => {
     expect(closedHeldForCards(closed({ cardBalances: {}, cards: [] }))).toBe(0);
   });
 
+  it("is zero with no cards even when the Bills don't add up", () => {
+    const month = closed({ cardBalances: {}, cards: [] });
+    expect(closedHeldForCards({ ...month, expenses: [] })).toBe(0);
+  });
+
   it("counts a paid Bill whose cash was still held", () => {
     const month = closed();
     const [paidRent, ...others] = month.expenses;

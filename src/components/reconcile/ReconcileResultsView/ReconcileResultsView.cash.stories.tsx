@@ -80,7 +80,7 @@ export const ExpensesAndReservesTooltip: Story = {
  * cards ($1,100) and Reserves ($3,500, the accounts' floats) out of the $5,000
  * of Everyday and Savings targets; hovering Credit cards says what it is.
  */
-export const ExpensesAndReservesSplit: Story = {
+export const BillsAndCardsSplit: Story = {
   args: {
     ...Buy.args,
     forCards: 1100,
@@ -116,7 +116,7 @@ export const ExpensesAndReservesSplit: Story = {
 
 /** With nothing held for cards there is no Credit cards row. */
 export const NoCreditCards: Story = {
-  args: { ...ExpensesAndReservesSplit.args, forCards: 0 },
+  args: { ...BillsAndCardsSplit.args, forCards: 0 },
   play: async ({ canvasElement }) => {
     await expectCashTermHint(
       canvasElement,
@@ -128,7 +128,7 @@ export const NoCreditCards: Story = {
 
 /** A closed month whose stored Bills and cards can't be told apart. */
 export const BillsAndCardsTogether: Story = {
-  args: { ...ExpensesAndReservesSplit.args, forCards: undefined },
+  args: { ...BillsAndCardsSplit.args, forCards: undefined },
   play: async ({ canvasElement }) => {
     await expectCashTermHint(
       canvasElement,

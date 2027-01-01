@@ -48,8 +48,12 @@ aren't, so a sum can be more than the target beside it.
 
 The Cash card's worked figures show the same money in two rows (`cashBreakdown`): **Bills** is the
 sum of the "Bills" lines, and **Credit cards** is the sum of the "Credit cards" and "Credit card
-reserve" lines. A closed month gets the two rows only when the Bills and cards it kept add up to
-what its result held (`closedHeldForCards`). Otherwise it keeps one row, "Bills and credit cards".
+reserve" lines. With no Everyday account the two rows still count all of it, but Cash tiers lists
+only the "Credit card reserve" line
+([#1430](https://github.com/rmartz/personal-budget/issues/1430)).
+
+A closed month gets the two rows only when the Bills and cards it kept add up to what its result
+held (`closedHeldForCards`). Otherwise it keeps one row, "Bills and credit cards".
 
 How Bills are held and when they count as paid is in the
 [database schema](database-schema.md) ("Holding cash for Bills" and "Which Bills count as paid").

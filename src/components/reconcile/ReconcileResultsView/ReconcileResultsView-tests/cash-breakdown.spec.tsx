@@ -225,9 +225,9 @@ describe("ReconcileResultsView — cash rows", () => {
       ).toBeNull();
     });
 
-    it("shows negative expenses, such as a card's credit balance, below zero", () => {
+    it("shows expenses below zero with their own sign", () => {
       // $5,000 of reserves against $4,600 of targets: the expenses are
-      // -$400, a credit.
+      // -$400.
       const credit = makeResult({
         accountTargets: [
           { ...splitResult.accountTargets![0]!, float: 3000 },

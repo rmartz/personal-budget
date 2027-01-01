@@ -32,9 +32,8 @@ export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
 
 /**
  * The cash in the accounts, less the trade, the Bills, the credit cards and the
- * reserves, down to the
- * free cash, which is then compared with the ledger cash: what is left is the
- * unallocated cash, or the cash gap when the ledgers hold more. With deposits
+ * reserves, down to the free cash, which is then compared with the ledger cash:
+ * what is left is the unallocated cash, or the cash gap when the ledgers hold more. With deposits
  * scheduled (#1359) or Ledger money not invested (#1368) it is the cash left
  * before them, which the card above takes them off. A gap's amount is negative
  * and amber, a warning; its label keeps the normal colour, with an info
@@ -45,10 +44,10 @@ export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
  * one in a closed month that can't tell them apart (`closedHeldForCards`), and
  * with the reserves too in one closed before accounts had targets.
  *
- * A buy, the Bills, the cards and the reserves show their own sign: positive in the
- * normal case, with a "−" before the label saying they are taken away. A
- * negative amount is the unusual case, such as a card refund that leaves a
- * credit balance.
+ * A buy, the Bills, the cards and the reserves show their own sign: positive in
+ * the normal case, with a "−" before the label saying they are taken away. A
+ * negative amount is the unusual case. Cards never reach it: one in credit
+ * after a refund counts as 0 (`splitCardBalances`).
  */
 export function ReconcileCashBreakdown({
   breakdown,

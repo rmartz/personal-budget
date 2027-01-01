@@ -25,6 +25,7 @@ export function heldForCards(
  * The same for a closed month, from the rows it kept. Absent when they don't
  * add up to what its result held for Bills and cards together: the rules for
  * counting either may have changed since it closed, so it can't be told apart.
+ * A month with no cards held nothing for them, whatever its Bills add up to.
  */
 export function closedHeldForCards({
   cards,
@@ -33,6 +34,7 @@ export function closedHeldForCards({
 }: Pick<ClosedMonth, "cards" | "expenses" | "outcome">): number | undefined {
   const split = outcome.result && cashBreakdown(outcome.result).expensesSplit;
   if (split === undefined) return undefined;
+  if (cards.length === 0) return 0;
   const forCards = heldForCards(
     cards,
     Object.fromEntries(cards.map((card) => [card.id, card])),

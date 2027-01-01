@@ -207,7 +207,6 @@ describe("cashBreakdown", () => {
   });
 
   it("keeps expenses below zero when reserves are more than the targets", () => {
-    // A card's credit balance can leave the targets below the reserves:
     // $5,000 of targets ($1,800 and $3,200) against $5,500 of reserves.
     const result = makeReconciliationResult({
       accountTargets: [
