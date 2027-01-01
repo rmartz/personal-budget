@@ -127,8 +127,7 @@ describe("SavingsGoalListView — pinned actions column", () => {
     const cell = row?.querySelector("[data-goals-actions-cell]");
     const panel = row?.querySelector("[data-goal-actions]");
     if (!cell || !panel) throw new Error("Expected the row's actions");
-    // With a mouse the cell holds only the chevron, and the 96px panel of
-    // Edit and ⋯ floats over it.
+    // A panel of Edit and ⋯ wider than its cell counts in full.
     Object.defineProperty(cell, "offsetWidth", { value: 32 });
     Object.defineProperty(panel, "offsetWidth", { value: 96 });
     fireEvent.focus(warning);

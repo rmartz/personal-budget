@@ -40,8 +40,7 @@ const history = holdingHistory(
 );
 
 const handlers = {
-  onDeleteTrade: () => undefined,
-  onDeleteValue: () => undefined,
+  onDelete: () => undefined,
   onEditTrade: () => undefined,
   onRecordValue: () => undefined,
 };

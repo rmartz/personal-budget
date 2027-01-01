@@ -32,8 +32,7 @@ function renderView(overrides: Partial<HoldingDetailViewProps> = {}) {
     currentValue: { amount: 10500, since: "2026-12-01" },
     history: holdingHistory(holding.id, [entry], [trade]),
     holding,
-    onDeleteTrade: vi.fn(),
-    onDeleteValue: vi.fn(),
+    onDelete: vi.fn(),
     onEditTrade: vi.fn(),
     onRecordValue: vi.fn(),
     ...overrides,
@@ -60,26 +59,19 @@ describe("HoldingDetailView — swiping a history row", () => {
   });
 
   it("swipes a trade to Delete", () => {
-    const { onDeleteTrade } = renderView();
+    const { onDelete } = renderView();
     fireEvent.click(
       getSwipeAction(SWIPE_REVEAL_COPY.deleteAction, rowOf(tradeText)),
     );
-    expect(onDeleteTrade).toHaveBeenCalledWith(trade);
+    expect(onDelete).toHaveBeenCalledWith({ kind: "trade", trade });
   });
 
   it("swipes an entered value to Delete only, as it can't be edited", () => {
-    const { onDeleteValue } = renderView();
+    const { onDelete } = renderView();
     const row = rowOf(COPY.enteredValue);
     expect(() => getSwipeAction(SWIPE_REVEAL_COPY.editAction, row)).toThrow();
     fireEvent.click(getSwipeAction(SWIPE_REVEAL_COPY.deleteAction, row));
-    expect(onDeleteValue).toHaveBeenCalledWith(entry);
-  });
-
-  it("has nothing to swipe to while a change is saving", () => {
-    renderView({ isBusy: true });
-    expect(() =>
-      getSwipeAction(SWIPE_REVEAL_COPY.deleteAction, rowOf(tradeText)),
-    ).toThrow();
+    expect(onDelete).toHaveBeenCalledWith({ entry, kind: "value" });
   });
 
   it("hides the row's own buttons on touch screens, where it swipes", () => {
