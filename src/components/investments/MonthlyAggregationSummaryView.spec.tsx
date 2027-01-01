@@ -33,13 +33,6 @@ describe("MonthlyAggregationSummaryView — column headers", () => {
     ).toBeDefined();
   });
 
-  it("renders the Cash column header", () => {
-    render(<MonthlyAggregationSummaryView rows={baseRows} />);
-    expect(
-      screen.getByText(LEDGER_INVESTMENT_TABLE_COPY.columnCash),
-    ).toBeDefined();
-  });
-
   it("renders the Invested column header", () => {
     render(<MonthlyAggregationSummaryView rows={baseRows} />);
     expect(
@@ -56,7 +49,7 @@ describe("MonthlyAggregationSummaryView — column headers", () => {
 });
 
 describe("MonthlyAggregationSummaryView — Bills note", () => {
-  it("says the figures come after the month's Bills", () => {
+  it("says the figures count the month's Bills", () => {
     render(<MonthlyAggregationSummaryView rows={baseRows} />);
     expect(
       screen.getByText(LEDGER_INVESTMENT_TABLE_COPY.billsNote),
@@ -70,9 +63,9 @@ describe("MonthlyAggregationSummaryView — row data", () => {
     expect(screen.getByText("Primary")).toBeDefined();
   });
 
-  it("renders the cash balance formatted as currency", () => {
+  it("leaves out the Ledger's cash (#1421)", () => {
     render(<MonthlyAggregationSummaryView rows={baseRows} />);
-    expect(screen.getByText("$4,200.00")).toBeDefined();
+    expect(screen.queryByText("$4,200.00")).toBeNull();
   });
 
   it("renders the investment balance formatted as currency", () => {

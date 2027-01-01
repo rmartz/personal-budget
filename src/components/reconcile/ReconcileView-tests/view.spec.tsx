@@ -5,6 +5,7 @@ import { PAGE_BREADCRUMB_COPY } from "@/components/breadcrumb/PageBreadcrumb";
 import { CARD_PAYMENT_COPY } from "@/components/credit-cards/copy";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView";
 import { RECONCILE_CARD_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileCardInputsView";
+import { RECONCILE_CASH_TIERS_VIEW_COPY } from "@/components/reconcile/ReconcileCashTiersView/ReconcileCashTiersView.copy";
 import { RECONCILE_CLOSED_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileClosedInputsView.copy";
 import { RECONCILE_INVESTMENT_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileInvestmentInputsView.copy";
 import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/ReconcileMissingInputsView.copy";
@@ -19,6 +20,7 @@ import {
   incomplete,
   renderView,
 } from "@/components/reconcile/ReconcileView-tests/fixtures";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { makeClosedMonth } from "@/lib/reconciliation/fixtures";
 
 afterEach(cleanup);
@@ -42,6 +44,42 @@ describe("ReconcileView", () => {
     expect(
       screen.getByText(
         CARD_PAYMENT_COPY.payment({ account: "Checking", dueDay: undefined }),
+      ),
+    ).toBeDefined();
+  });
+
+  it("sums the cards' pending charges under the account that holds them (#1422)", () => {
+    const tier = ReconciliationAccountTier.ShortTerm;
+    renderView({
+      cardReserves: [
+        { accountId: "a1", amount: 90 },
+        { accountId: "a1", amount: 120 },
+      ],
+      outcome: {
+        ...complete,
+        result: {
+          ...complete.result!,
+          accountTargets: [
+            {
+              accountId: "a1",
+              float: 0,
+              holds: 210,
+              pays: 0,
+              target: 210,
+              tier,
+            },
+          ],
+        },
+      },
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: RECONCILE_RESULTS_VIEW_COPY.shortTerm,
+      }),
+    );
+    expect(
+      screen.getByText(
+        RECONCILE_CASH_TIERS_VIEW_COPY.creditCardReserve({ amount: "$210.00" }),
       ),
     ).toBeDefined();
   });

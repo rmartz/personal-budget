@@ -40,6 +40,10 @@ in the accounts covers, in order: Bills and Reserves, the Ledgers' cash, the dep
 Ledgers, a recommended buy, then the Ledgers' money not invested. What is left is **unallocated
 cash**, never "free" ([Copy style](ux/guidelines.md#copy-style)).
 
+In the Cash tiers table each account lists what its target is for, as sums: an Everyday account its
+"Credit cards" (statements) and "Bills", and the account holding the cards' charges not on a statement yet
+"Credit card reserve". That is a Savings account, or the Primary account when there is none.
+
 How Bills are held and when they count as paid is in the
 [database schema](database-schema.md) ("Holding cash for Bills" and "Which Bills count as paid").
 

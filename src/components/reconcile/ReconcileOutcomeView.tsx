@@ -32,6 +32,8 @@ export interface ReconcileOutcomeViewProps {
   posture: Posture;
   /** The ledger figures or cards shown are the last good ones. */
   refreshFailed?: boolean;
+  /** The cards' pending charges each account holds. Absent once closed. */
+  reserveTotals?: Record<string, number>;
 }
 
 /** The month's recommendation, or what is still needed to work it out. */
@@ -48,6 +50,7 @@ export function ReconcileOutcomeView({
   outcome,
   posture,
   refreshFailed = false,
+  reserveTotals,
 }: ReconcileOutcomeViewProps) {
   const { result } = outcome;
 
@@ -87,6 +90,7 @@ export function ReconcileOutcomeView({
           estimatedBillCount={outcome.estimatedExpenseIds.length}
           holdings={holdings}
           posture={posture}
+          reserveTotals={reserveTotals}
           result={result}
         />
       )}

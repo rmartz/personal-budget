@@ -40,6 +40,8 @@ export interface ReconcileResultsViewProps {
   estimatedBillCount?: number;
   holdings: Pick<InvestmentAccount, "id" | "name">[];
   posture: Posture;
+  /** The cards' pending charges each account holds. Absent once closed. */
+  reserveTotals?: Record<string, number>;
   result: ReconciliationResult;
 }
 
@@ -54,6 +56,7 @@ export function ReconcileResultsView({
   estimatedBillCount = 0,
   holdings,
   posture,
+  reserveTotals,
   result,
 }: ReconcileResultsViewProps) {
   const hasGap = result.cashGap > 0;
@@ -153,6 +156,7 @@ export function ReconcileResultsView({
           describedBy={hasGap ? GAP_NOTE_ID : undefined}
           primaryAccountId={result.primaryAccountId}
           primaryInferred={result.primaryInferred}
+          reserveTotals={reserveTotals}
           tiers={tiers}
         />
         {tradeSentences.length > 0 && (
