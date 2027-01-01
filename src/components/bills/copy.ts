@@ -1,3 +1,12 @@
+/**
+ * What the app calls the feature (#1418): the full name wherever it fits at a
+ * phone's width, else the short one. One record is always a "Bill".
+ */
+export const BILLS_NAME_COPY = {
+  full: "Bills and Subscriptions",
+  short: "Bills",
+} as const;
+
 /** What a Bill costs a month (`costText`). */
 export const BILL_COST_COPY = {
   averages: ({ amount }: { amount: string }) => `Avg. ${amount} a month`,
