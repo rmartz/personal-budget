@@ -259,3 +259,52 @@ describe("deriveLiveMonth — deposits scheduled for Ledgers (#1359)", () => {
     expect(outcome.result?.unallocatedCash).toBe(400);
   });
 });
+
+describe("deriveLiveMonth — cash before a sale (#1432)", () => {
+  const tx = (amount: number, date: string, type: string) => ({
+    amount,
+    createdAt: `${date}T12:00:00.000Z`,
+    date,
+    description: "Sample",
+    order: "V",
+    type,
+  });
+
+  it.each(["aggressive", "balanced", "conservative"])(
+    "keeps what January didn't sell in February under %s",
+    async (posture) => {
+      useUser({
+        budgetLedgers: { everyday: { cashCap: 500, name: "Everyday" } },
+        budgetLedgerTransactions: {
+          everyday: {
+            opening: tx(1500, "2026-12-01", "deposit"),
+            rent: tx(800, "2027-01-10", "expense"),
+          },
+        },
+        investmentAccounts: {
+          stocks: { name: "Rearguard Brokerage", targetPercent: 100 },
+        },
+        reconciliationAccounts: {
+          checking: { name: "Pursue Checking", tier: "short-term" },
+        },
+        reconciliations: {
+          "2027-02": {
+            accountBalances: { checking: 4700 },
+            holdingBalances: { stocks: 1000 },
+          },
+        },
+        settings: { reconciliationPosture: posture },
+      });
+      const bounds = monthBounds("2027-02");
+      if (!bounds) throw new Error("Not a month");
+      const { outcome, posture: used } = await deriveLiveMonth(
+        "uid-1",
+        "2027-02",
+        bounds,
+        "2027-02-01",
+      );
+      expect(used).toBe(posture);
+      expect(outcome.result?.recommendedInvestment).toBe(0);
+    },
+  );
+});

@@ -1,9 +1,9 @@
 import {
   ledgerTradeOf,
   postureTradeOf,
-} from "@/lib/reconciliation/posture-recommendation";
+} from "@/lib/reconciliation/posture-trade";
 import { affordableBuy } from "@/lib/reconciliation/scheduled-deposits";
-import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+import { dollarsToWholeCents, toCents } from "@/lib/reconciliation/to-cents";
 import type {
   TradeBreakdown,
   TradeRule,
@@ -24,8 +24,8 @@ export type TradeLimit =
 
 /**
  * How a month's trade adds up, each step signed so a buy is positive and a
- * sale negative: `ledgers + alreadyInvested + saleAlreadyInCash + posture =
- * planned`, then `planned + plannedDropped + cashShortfall + beyondFreeCash =
+ * sale negative: `ledgers + alreadyInvested + buyAlreadyHeld +
+ * saleAlreadyInCash + saleCovered + posture = planned`, then `planned + plannedDropped + cashShortfall + beyondFreeCash =
  * needed` (#1213). The trade is the needed one unless the holdings' worth caps a sale
  * at less (`limit`): no sale raises more than the holdings are worth.
  */
@@ -43,6 +43,8 @@ export interface TradeSteps {
    * Only when cash isn't short before any trade.
    */
   beyondFreeCash: number;
+  /** What of a buy is already held from an earlier month (#1432): zero or less. */
+  buyAlreadyHeld: number;
   /**
    * The cash missing before any trade (zero or less): when cash is short, the
    * trade covers it in place of the planned one (`plannedDropped`).
@@ -67,6 +69,8 @@ export interface TradeSteps {
   postureUsed: TradeBreakdown["posture"];
   /** How much of the ledgers' sale was already in cash (#1368): zero or more. */
   saleAlreadyInCash: number;
+  /** How much of the ledgers' sale cash covers (#1432): zero or more. */
+  saleCovered: number;
   /**
    * When the cash shortfall alone would sell every holding (#1213), whichever
    * rule set the sale: the shortfall, and what cash is still short after it.
@@ -104,16 +108,22 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   );
   // As stored, since a month closed before #1368 sold the whole of it.
   const saleAlreadyInCash = trade.saleAlreadyInCash ?? 0;
+  const saleCovered = trade.saleCovered ?? 0;
+  const buyAlreadyHeld = trade.buyAlreadyHeld ?? 0;
   const chosen = postureTradeOf({
     ahead: trade.ahead,
     behind: trade.behind,
     freeCash: trade.freeCash,
-    ledgerTrade: askedTrade + saleAlreadyInCash,
+    ledgerTrade: toCents(
+      askedTrade - buyAlreadyHeld + saleAlreadyInCash + saleCovered,
+    ),
     posture: trade.posture,
   }).amount;
   const ledgers = dollarsToWholeCents(trade.ledgerTarget);
   const afterLedgers = dollarsToWholeCents(askedTrade);
   const inCash = dollarsToWholeCents(saleAlreadyInCash);
+  const covered = dollarsToWholeCents(saleCovered);
+  const alreadyHeld = dollarsToWholeCents(buyAlreadyHeld);
   const afterPosture = dollarsToWholeCents(chosen);
   const amount = dollarsToWholeCents(trade.amount);
   const freeCash = dollarsToWholeCents(trade.freeCash);
@@ -145,15 +155,18 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
     beyondFreeCash: dollars(
       short && freeCash >= 0 ? affordable - afterPosture : 0,
     ),
+    buyAlreadyHeld: dollars(-alreadyHeld),
     cashShortfall: dollars(short && freeCash < 0 ? freeCash : 0),
     ledgers: ledgers / 100,
     ...(limit && { limit }),
     needed: dollars(afterCash),
     planned: afterPosture / 100,
     plannedDropped: dollars(short && freeCash < 0 ? -afterPosture : 0),
-    posture: (afterPosture - afterLedgers - inCash) / 100,
+    posture:
+      (afterPosture - afterLedgers + alreadyHeld - inCash - covered) / 100,
     postureUsed: trade.posture,
     saleAlreadyInCash: inCash / 100,
+    saleCovered: covered / 100,
     // Every holding sold (the holdings' worth binds), with cash short by more.
     ...(amount !== afterCash &&
       -freeCash > -amount && {

@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: What Reconcile is for, and what it counts as unallocated
-description: The goal every change to Reconcile must keep (enter balances and upcoming Bills once a month, follow the recommendations and walk away), what "unallocated cash" means, why a Ledger deposit dated after the balances stays scheduled until they are entered again, and what happens when the Holdings are worth less than the Ledgers have invested.
+description: The goal every change to Reconcile must keep (enter balances and upcoming Bills once a month, follow the recommendations and walk away), what "unallocated cash" means, why a Ledger deposit dated after the balances stays scheduled until they are entered again, what happens when the Holdings are worth less than the Ledgers have invested, and when a Ledger's Bill leads to a sale.
 resource: src/lib/reconciliation/
 tags:
   [
@@ -11,6 +11,8 @@ tags:
     scheduled deposits,
     ledger money not invested,
     market drop,
+    selling for a bill,
+    kept investments,
     ledgers,
     bills,
   ]
@@ -120,3 +122,41 @@ unallocated.
 
 The accepted cost: after a market drop, the cash to buy the loss back is kept out of unallocated
 cash under every posture.
+
+## Cash before a sale
+
+A Ledger short of cash for a Bill or an expense draws on what it has invested, which calls for a
+sale. **Nothing is sold while cash nobody needs can cover it**
+([#1432](https://github.com/rmartz/personal-budget/issues/1432), decided by the owner). Another
+Ledger's cash is never used.
+
+- What the Holdings are behind comes off the sale first (above). Then cash covers the rest
+  (`saleCoveredByCash`), and only what it can't cover is sold. A gain Conservative sells counts as
+  cash.
+- It covers every sale the Ledgers call for together: Bills, expenses, Goal purchases and moves
+  back to cash.
+- Example: a Ledger has $500 in cash and $1,000 invested, and its Rent is $800. With $5,000
+  unallocated nothing is sold and $4,700 is left. With $100 the sale is $200, and with none $300.
+
+**Kept investments.** In the example the Holdings are then $300 ahead of the Ledgers, which is no
+market gain. `keptInvestments` works that amount out on each read from the Ledger transactions,
+recorded trades and holding values, and nothing about it is stored, so a trade recorded late or a
+changed Bill simply counts.
+
+- Each month adds a sale the Ledgers called for beyond what was sold, and takes off a buy they
+  called for beyond what was bought. It is never more than the Holdings were ahead at any month's
+  end since, or are now.
+- Conservative doesn't sell it, though it sells any gain beyond it.
+- It takes the place of the Ledgers' next buy, under every posture (`buyAlreadyHeld`). In the
+  example an $800 deposit puts $500 in cash and calls for a $300 buy: nothing is bought, and
+  unallocated cash is $5,000 again. Otherwise each such Bill would turn more cash into
+  investments no Ledger counts.
+- It fills a buy only once every holding's value is entered for the month. An estimate can't show
+  a sale that wasn't recorded, and would make the cash for that buy look unallocated.
+- It counts from January 2027 (`KEPT_SINCE`). Earlier sales were all recommended, so one with no
+  recorded trade was most likely made.
+
+**Known limits:** when a sale isn't recorded and the market rises before the next holding values
+are entered, Conservative can leave a real gain unsold, up to that sale. And a scheduled deposit
+still takes its part to invest out of unallocated cash until it counts, even where kept investments
+will fill that buy, so unallocated cash reads too low until then.

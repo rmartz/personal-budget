@@ -94,8 +94,8 @@ describe("ReconcileResultsView — trade limits (#1213)", () => {
   });
 
   it("caps a planned sale at the holdings' worth with no needed sale", () => {
-    // The Ledgers ask to sell $8,000 of $5,000 of holdings, with cash to spare.
-    renderTrade({ ledgerTarget: -8000 });
+    // The Ledgers ask to sell $8,000 of $5,000 of holdings, and no cash covers it.
+    renderTrade({ freeCash: -8000, ledgerTarget: -8000 });
     openWorkedFigures();
     expect(tradeRows()).toEqual([
       [COPY.ledgerTradesStep, "−$8,000.00"],

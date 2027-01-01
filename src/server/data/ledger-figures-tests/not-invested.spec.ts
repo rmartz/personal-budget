@@ -92,12 +92,12 @@ const cases: Case[] = [
     ],
   },
   {
-    aggressive: { notInvested: 0, trade: -500, unallocated: 500 },
+    aggressive: { notInvested: 0, trade: 0, unallocated: 0 },
     cap: 500,
     cash: 2000,
     holdings: 3000,
-    name: "a buy cut short that a Bill then calls to sell",
-    others: { notInvested: 0, trade: -500, unallocated: 500 },
+    name: "a buy cut short that a Bill then calls to sell, which cash covers",
+    others: { notInvested: 0, trade: 0, unallocated: 0 },
     transactions: [
       makeDeposit(4500, "2026-12-01"),
       makeBill(2000, "2027-01-01"),

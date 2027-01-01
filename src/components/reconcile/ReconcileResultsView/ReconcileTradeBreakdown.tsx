@@ -25,7 +25,8 @@ export interface ReconcileTradeBreakdownProps {
 /**
  * The steps `recommendTrade` took to the month's trade, signed so a buy is
  * positive and a sale negative: the ledgers' trades, then what was already
- * invested, what of a sale is already in cash (#1368) and the posture, each
+ * invested, what of a buy is already held (#1432), what of a sale is already in
+ * cash (#1368) or covered by it (#1432) and the posture, each
  * only when it changed something. What was already invested is taken away from a buy, so
  * it shows with a "−" before its label and its own sign: positive normally,
  * negative after a sale earlier in the month, which adds to the buy. When a limit held the trade back (the
@@ -84,6 +85,15 @@ export function ReconcileTradeBreakdown({
                 value: -steps.alreadyInvested + 0,
               },
           {
+            key: "already-held",
+            label: (
+              <InfoTooltip label={COPY.alreadyHeldHint}>
+                {COPY.alreadyHeldStep}
+              </InfoTooltip>
+            ),
+            value: steps.buyAlreadyHeld,
+          },
+          {
             key: "already-in-cash",
             label: (
               <InfoTooltip label={COPY.alreadyInCashHint}>
@@ -91,6 +101,15 @@ export function ReconcileTradeBreakdown({
               </InfoTooltip>
             ),
             value: steps.saleAlreadyInCash,
+          },
+          {
+            key: "covered-by-cash",
+            label: (
+              <InfoTooltip label={COPY.coveredByCashHint}>
+                {COPY.coveredByCashStep}
+              </InfoTooltip>
+            ),
+            value: steps.saleCovered,
           },
           {
             key: "posture",

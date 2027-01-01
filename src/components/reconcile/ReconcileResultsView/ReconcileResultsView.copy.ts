@@ -8,6 +8,11 @@ const { tierLabels } = ACCOUNTS_PAGE_COPY;
 export const RECONCILE_RESULTS_VIEW_COPY = {
   afterLedgerCash: "Left after Ledger cash",
   allocationsHeading: "Buy by holding",
+  alreadyHeld: ({ amount }: { amount: string }) =>
+    `${amount} of what your Ledgers ask to buy is already invested.`,
+  alreadyHeldHint:
+    "Investments kept when cash covered an earlier sale take the place of this buy.",
+  alreadyHeldStep: "Already held",
   alreadyInCashHint:
     "Your Holdings are behind your Ledgers so this much of the sale is already in cash.",
   alreadyInCashStep: "Already in cash",
@@ -82,6 +87,11 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashShortfallStep: "Cash shortfall",
   cashShortfallStepHint:
     "What cash is short of Bills, credit cards, Reserves and Ledger cash before any trade.",
+  coveredByCash: ({ amount }: { amount: string }) =>
+    `Unallocated cash covers ${amount} of what your Ledgers ask to sell.`,
+  coveredByCashHint:
+    "Cash no Ledger, Bill, credit card or Reserve needs pays for this part so it isn't sold.",
+  coveredByCashStep: "Covered by unallocated cash",
   creditCards: "Credit cards",
   creditCardsHint: "Card statements plus charges not yet billed.",
   deletedHolding: "Deleted holding",

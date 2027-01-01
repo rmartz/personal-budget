@@ -68,6 +68,11 @@ export interface ReconciliationInputs {
   /** Entered actual balances of the holdings, keyed by holding id. */
   holdingBalances: Record<string, number | undefined>;
   holdings: ReconciliationHolding[];
+  /**
+   * The investments earlier months kept because cash covered a sale
+   * (`keptInvestments`, #1432). Absent counts as none.
+   */
+  keptInvestments?: number;
   ledgers: ReconciliationLedgerFigures[];
   /**
    * The user's corrections to which Bill payments count as paid (#1352), by

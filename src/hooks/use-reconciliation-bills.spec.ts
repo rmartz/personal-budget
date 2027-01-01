@@ -98,6 +98,7 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [electric],
       ledgers: [],
+      earlierMonths: [],
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     });
@@ -122,6 +123,7 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [electric],
       ledgers: [],
+      earlierMonths: [],
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     });
@@ -144,6 +146,7 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [{ ...electric, amount: 131.5, estimated: false }],
       ledgers: [],
+      earlierMonths: [],
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     });
@@ -178,11 +181,13 @@ describe("useReconciliation — deposits scheduled for Ledgers (#1359)", () => {
         {
           before: "2026-05-10",
           ledgers: [],
+          earlierMonths: [],
           scheduledDeposits: 300,
           scheduledToInvest: 0,
         },
       ],
       ledgers: [],
+      earlierMonths: [],
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     });

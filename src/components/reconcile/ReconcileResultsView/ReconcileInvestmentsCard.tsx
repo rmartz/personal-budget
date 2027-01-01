@@ -26,7 +26,8 @@ export interface ReconcileInvestmentsCardProps {
 
 /**
  * The month's trade at a glance (to invest, to sell, or none) and how to buy
- * it by holding, with the figures behind it collapsed below: how the
+ * it by holding, whether cash covered part of a sale or a buy was already held
+ * (#1432), with the figures behind it collapsed below: how the
  * investment margin adds up, then the steps that add up to the trade, with the
  * posture just above it.
  */
@@ -102,6 +103,16 @@ export function ReconcileInvestmentsCard({
           </dd>
         </div>
       </dl>
+      {steps !== undefined && steps.saleCovered > 0 && (
+        <p className="px-4 pb-3 text-muted-foreground">
+          {COPY.coveredByCash({ amount: formatCurrency(steps.saleCovered) })}
+        </p>
+      )}
+      {steps !== undefined && steps.buyAlreadyHeld < 0 && (
+        <p className="px-4 pb-3 text-muted-foreground">
+          {COPY.alreadyHeld({ amount: formatCurrency(-steps.buyAlreadyHeld) })}
+        </p>
+      )}
       {allocations.length > 0 && (
         <div className="border-t px-4 py-2">
           <h4 className="mb-1 font-medium">{splitHeading}</h4>

@@ -99,12 +99,42 @@ describe("explainTrade — with recommendTrade's own figures", () => {
     ],
     [
       "a sale smaller by what is already in cash",
-      { ledgerTarget: -500, margin: -200 },
+      { freeCash: -300, ledgerTarget: -500, margin: -200 },
       [
         COPY.ledgersSell("$500.00"),
         COPY.marginBehind("$200.00"),
         COPY.saleAlreadyInCash({ amount: "$200.00" }),
         rule.ledgersOnly.balanced(outcome.sell("$300.00")),
+      ],
+    ],
+    [
+      "a sale cash covers in part",
+      { freeCash: -200, ledgerTarget: -300 },
+      [
+        COPY.ledgersSell("$300.00"),
+        COPY.marginEven,
+        COPY.saleCovered({ amount: "$100.00" }),
+        rule.ledgersOnly.balanced(outcome.sell("$200.00")),
+      ],
+    ],
+    [
+      "a buy investments kept from an earlier sale fill",
+      { kept: 300, keptConfirmed: true, ledgerTarget: 300, margin: 300 },
+      [
+        COPY.ledgersBuy("$300.00"),
+        COPY.marginAhead("$300.00"),
+        COPY.buyAlreadyHeld({ amount: "$300.00" }),
+        rule.ledgersOnly.balanced(outcome.hold),
+      ],
+    ],
+    [
+      "investments Conservative keeps from an earlier sale",
+      { kept: 300, margin: 300, posture: Conservative },
+      [
+        COPY.ledgersNone,
+        COPY.marginAhead("$300.00"),
+        COPY.kept({ amount: "$300.00" }),
+        rule.ledgersOnly.conservative(outcome.hold),
       ],
     ],
     [

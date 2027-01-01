@@ -240,6 +240,9 @@ export function calculateReconciliation(
     freeCash:
       cashAfterRecorded - before.shortTerm - before.reserve - longTermMinimum,
     invested: holdingsTotal,
+    kept: inputs.keptInvestments,
+    // An estimate can't tell that a holding was sold without a record.
+    keptConfirmed: estimatedHoldingIds.length === 0,
     ledgerTarget: inputs.ledgers.length > 0 ? grossInvestmentTarget : undefined,
     margin: investmentMargin,
     posture: inputs.posture,

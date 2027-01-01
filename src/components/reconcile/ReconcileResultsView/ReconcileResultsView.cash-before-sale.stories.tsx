@@ -1,0 +1,76 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+
+import { ReconcileResultsView } from "@/components/reconcile/ReconcileResultsView";
+import { Buy } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.stories";
+import { Posture } from "@/lib/firebase/schema/investments";
+import { makeReconciliationResult } from "@/lib/reconciliation/fixtures";
+import { recommendTrade } from "@/lib/reconciliation/posture-recommendation";
+
+/** Cash covers a sale the Ledgers call for (#1432), and what follows. */
+const meta: Meta<typeof ReconcileResultsView> = {
+  title: "Reconcile/ReconcileResultsView/Cash before a sale",
+  component: ReconcileResultsView,
+};
+
+export default meta;
+
+type Story = StoryObj<typeof ReconcileResultsView>;
+
+const covered = recommendTrade({
+  alreadyInvestedThisMonth: 0,
+  freeCash: 4700,
+  invested: 1000,
+  ledgerTarget: -300,
+  margin: 0,
+  posture: Posture.Balanced,
+});
+const filled = recommendTrade({
+  alreadyInvestedThisMonth: 0,
+  freeCash: 5000,
+  invested: 1000,
+  kept: 300,
+  keptConfirmed: true,
+  ledgerTarget: 300,
+  margin: 300,
+  posture: Posture.Balanced,
+});
+
+/** An $800 Rent takes $500 of Ledger cash, and unallocated cash covers $300. */
+export const SaleCovered: Story = {
+  args: {
+    ...Buy.args,
+    result: makeReconciliationResult({
+      cashBalances: { longTerm: 4700, reserve: 0, shortTerm: 800 },
+      grossInvestmentTarget: -300,
+      holdingAllocations: [],
+      holdingsTotal: 1000,
+      investmentMargin: 0,
+      ledgerCash: 0,
+      recommendedInvestment: covered.amount,
+      tierTargets: { longTerm: 4700, reserve: 0, shortTerm: 800 },
+      tierTransfers: [],
+      trade: covered,
+      unallocatedCash: 4700,
+    }),
+  },
+};
+
+/** The next month's deposit: what wasn't sold fills the Ledger's $300 buy. */
+export const BuyAlreadyHeld: Story = {
+  args: {
+    ...Buy.args,
+    result: makeReconciliationResult({
+      cashBalances: { longTerm: 5500, reserve: 0, shortTerm: 0 },
+      grossInvestmentTarget: 300,
+      holdingAllocations: [],
+      holdingsTotal: 1000,
+      investmentMargin: 300,
+      ledgerCash: 500,
+      recommendedInvestment: filled.amount,
+      tierTargets: { longTerm: 5500, reserve: 0, shortTerm: 0 },
+      tierTransfers: [],
+      trade: filled,
+      unallocatedCash: 5000,
+    }),
+  },
+};

@@ -302,6 +302,42 @@ export const SaleAlreadyInCash: Story = {
   },
 };
 
+/** Unallocated cash covers part of the sale the Ledgers call for. */
+export const SaleCovered: Story = {
+  args: {
+    buysTotal: 0,
+    recommendedAmount: -200,
+    sellsTotal: 300,
+    trade: makeTradeBreakdown({
+      amount: -200,
+      behind: 0,
+      freeCash: -200,
+      ledgerTarget: -300,
+      margin: 0,
+      rule: "ledgersOnly",
+      saleCovered: 100,
+    }),
+  },
+};
+
+/** Investments kept when cash covered an earlier sale fill the whole buy. */
+export const BuyAlreadyHeld: Story = {
+  args: {
+    buysTotal: 300,
+    recommendedAmount: 0,
+    sellsTotal: 0,
+    trade: makeTradeBreakdown({
+      amount: 0,
+      behind: 0,
+      buyAlreadyHeld: 300,
+      freeCash: 5000,
+      ledgerTarget: 300,
+      margin: 300,
+      rule: "ledgersOnly",
+    }),
+  },
+};
+
 /** Conservative keeps the part of a gain that is scheduled for the Ledgers. */
 export const ConservativeKeepsScheduled: Story = {
   args: {

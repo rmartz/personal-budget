@@ -32,6 +32,7 @@ beforeEach(() => {
   vi.mocked(getMonthLedgerFigures).mockResolvedValue({
     billPayments: [],
     ledgers: [],
+    earlierMonths: [],
     scheduledDeposits: 0,
     scheduledToInvest: 0,
   });
@@ -80,6 +81,7 @@ describe("GET /api/ledger-figures", () => {
     const figures = {
       billPayments: [makeBillPayment()],
       ledgers: [makeLedgerMonthFigures()],
+      earlierMonths: [],
       scheduledDeposits: 600,
       scheduledToInvest: 200,
     };

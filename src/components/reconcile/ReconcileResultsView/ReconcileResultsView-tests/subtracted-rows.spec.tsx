@@ -31,6 +31,7 @@ function renderSteps(
     alreadyInvested,
     amount: 400 + alreadyInvested,
     beyondFreeCash: 0,
+    buyAlreadyHeld: 0,
     cashShortfall: 0,
     ledgers: 400,
     needed: 400 + alreadyInvested,
@@ -39,6 +40,7 @@ function renderSteps(
     posture: 0,
     postureUsed: Posture.Balanced,
     saleAlreadyInCash: 0,
+    saleCovered: 0,
     ...overrides,
   };
   render(

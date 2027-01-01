@@ -1,0 +1,192 @@
+import {
+  type BudgetLedgerTransaction,
+  BudgetLedgerTransactionType,
+} from "@/lib/firebase/schema/budget-ledger-transactions";
+import type { HoldingValue } from "@/lib/firebase/schema/holding-values";
+import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
+import type { Posture } from "@/lib/firebase/schema/investments";
+import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { makeBillPayment } from "@/lib/reconciliation/fixtures";
+import { keptInvestments } from "@/lib/reconciliation/kept-investments";
+import { ledgerCounts } from "@/lib/reconciliation/ledger-counts";
+import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
+import { withNetTraded } from "@/lib/reconciliation/net-traded";
+import { calculateReconciliation } from "@/lib/reconciliation/reconciliation-result";
+import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
+import { toCents } from "@/lib/reconciliation/to-cents";
+
+const { Deposit, Expense } = BudgetLedgerTransactionType;
+
+/** What a sample user does with each month's recommended trade. */
+export type Habit = "forgetsToRecord" | "ignores" | "records";
+
+export interface Life {
+  habit: Habit;
+  /** How far the market can move a month, as a share of the Holdings. */
+  market: number;
+  posture: Posture;
+  seed: number;
+}
+
+export interface LivedMonth {
+  /** What the Ledgers have invested once the month's trades are made. */
+  ledgersInvested: number;
+  /** What the Holdings really are worth once the recommended trade is made. */
+  realHoldings: number;
+  result: ReconciliationResult;
+}
+
+/** Repeatable random numbers from 0 to 1 (mulberry32). */
+function randomFrom(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Lives through 2027's first eight months: on each 1st the user enters
+ * balances, makes the recommended trade by `habit` and comes back a month later.
+ * Two Ledgers with a cash cap get deposits, some after the balances, and pay a
+ * Bill and expenses, often from what they have invested.
+ */
+export function liveThrough({
+  habit,
+  market,
+  posture,
+  seed,
+}: Life): LivedMonth[] {
+  const random = randomFrom(seed);
+  const upTo = (max: number) => Math.round(random() * max);
+  const ledgers = [
+    { cashCap: 200 + upTo(800), id: "home", name: "Home" },
+    { cashCap: 200 + upTo(800), id: "travel", name: "Travel" },
+  ];
+  const transactions: BudgetLedgerTransaction[] = [];
+  const add = (
+    type: BudgetLedgerTransactionType,
+    amount: number,
+    date: string,
+    bill?: string,
+  ) => {
+    const tx: BudgetLedgerTransaction = {
+      amount,
+      createdAt: new Date(`${date}T12:00:00.000Z`),
+      date,
+      description: "Sample",
+      id: `tx-${String(transactions.length)}`,
+      ledgerId: bill ?? (random() < 0.5 ? "home" : "travel"),
+      order: "V",
+      type,
+      ...(bill !== undefined && { billDueOn: date, goalId: "rent" }),
+    };
+    transactions.push(tx);
+    return tx;
+  };
+  const trades: InvestmentTrade[] = [];
+  const values: HoldingValue[] = [];
+  const opening = 1000 + upTo(4000);
+  const { ledgerId } = add(Deposit, opening, "2026-12-01");
+  const cap = ledgers.find(({ id }) => id === ledgerId)?.cashCap ?? 0;
+  let holdings = opening - cap;
+  // What the Ledger keeps, plus cash of its own or, now and then, too little.
+  let cash = opening - holdings + upTo(2000) - upTo(300);
+  const months: LivedMonth[] = [];
+  for (let m = 1; m <= 8; m += 1) {
+    const month = `2027-0${String(m)}`;
+    const today = `${month}-01`;
+    const deposit = upTo(1500);
+    add(Deposit, deposit, today);
+    const expense = upTo(900);
+    add(Expense, expense, today);
+    cash += deposit - expense + upTo(400) - upTo(400);
+    const due = add(Expense, upTo(1800), `${month}-10`, "home");
+    const later = random() < 0.4 ? upTo(900) : 0;
+    if (later > 0) add(Deposit, later, `${month}-15`);
+    const enteredAt = new Date(`${today}T12:00:00.000Z`);
+    values.push({
+      date: today,
+      holdingId: "index",
+      id: `${today}_index`,
+      recordedAt: enteredAt,
+      value: holdings,
+    });
+    const bounds = monthBounds(month);
+    if (!bounds) throw new Error(`Not a month: ${month}`);
+    const counts = ledgerCounts({
+      billPaymentIds: new Set([due.id]),
+      bounds,
+      ledgers,
+      postedThrough: today,
+      transactions,
+    });
+    const { result } = calculateReconciliation({
+      ...withNetTraded(
+        {
+          accountBalances: { mm: cash },
+          alreadyInvestedThisMonth: 0,
+          cardBalances: {},
+          holdingBalances: { index: holdings },
+        },
+        month,
+        trades,
+        {
+          cash: { mm: enteredAt },
+          cashDays: { mm: today },
+          holdings: { index: enteredAt },
+        },
+      ),
+      ...counts,
+      accounts: [
+        {
+          id: "mm",
+          name: "Money market",
+          tier: ReconciliationAccountTier.LongTerm,
+        },
+      ],
+      billPayments: [
+        makeBillPayment({ amount: due.amount, date: due.date, id: due.id }),
+      ],
+      cards: [],
+      holdings: [{ id: "index", targetPercent: 100 }],
+      keptInvestments: keptInvestments({
+        holdingIds: ["index"],
+        ledgerMonths: counts.earlierMonths,
+        month,
+        postedThrough: today,
+        trades,
+        values,
+      }),
+      posture,
+    });
+    if (!result) throw new Error("Expected a complete reconciliation");
+    const trade = result.recommendedInvestment;
+    months.push({
+      ledgersInvested: toCents(
+        counts.ledgers.reduce((sum, l) => sum + l.investmentBalance, 0),
+      ),
+      realHoldings: toCents(holdings + trade),
+      result,
+    });
+    if (habit !== "ignores") {
+      holdings += trade;
+      cash -= trade;
+      if (habit === "records" && trade !== 0) {
+        trades.push({
+          amount: Math.abs(trade),
+          createdAt: new Date(`${today}T18:00:00.000Z`),
+          date: today,
+          holdingId: "index",
+          id: `trade-${month}`,
+          kind: trade > 0 ? "buy" : "sell",
+        });
+      }
+    }
+    cash = toCents(cash - due.amount + later);
+    holdings = toCents(holdings * (1 + (random() * 2 - 1) * market));
+  }
+  return months;
+}

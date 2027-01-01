@@ -53,10 +53,20 @@ export interface TradeBreakdown {
    * out `saleAlreadyInCash`. Absent on months closed before #709.
    */
   behind?: number;
+  /**
+   * How much of the buy the Ledgers call for was left out because investments
+   * kept in an earlier month take its place (#1432). Absent when none.
+   */
+  buyAlreadyHeld?: number;
   /** Cash missing before any trade. */
   cashGap: number;
   /** Cash left over before any trade (negative when short). Absent before #709. */
   freeCash?: number;
+  /**
+   * What is still kept from a sale cash covered in an earlier month (#1432)
+   * and so left out of `ahead`. Only under Conservative, which would sell it.
+   */
+  kept?: number;
   /** What the ledgers call for: a buy (+) or a sale (−); absent without ledgers. */
   ledgerTarget?: number;
   /**
@@ -79,6 +89,11 @@ export interface TradeBreakdown {
    * when none, and on months closed before it, whose sale wasn't lowered.
    */
   saleAlreadyInCash?: number;
+  /**
+   * How much of the sale the Ledgers call for was left out because cash nobody
+   * needs covers it (#1432). Absent when none, and on months closed before it.
+   */
+  saleCovered?: number;
   /**
    * What is scheduled for the Ledgers (#1359), only when it lowered the buy
    * (`rule` is then "cashShortfall").

@@ -6,6 +6,9 @@ import {
   resultOf,
 } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 
+/** $150 less than the $2,600 for Everyday, with Rent, and the $2,000 Reserve. */
+const NO_SPARE_CASH = { checking: 2450, mm: 0, savings: 2000 };
+
 describe("calculateReconciliation — investment", () => {
   it("sums the ledgers' investment targets for the month", () => {
     expect(resultOf().grossInvestmentTarget).toBe(200);
@@ -78,6 +81,7 @@ describe("calculateReconciliation — investment", () => {
   it("recommends a sell when the ledgers' investment portions shrank", () => {
     expect(
       resultOf({
+        accountBalances: NO_SPARE_CASH,
         holdingBalances: { bonds: 150, stocks: 300 },
         ledgers: [
           {
@@ -94,6 +98,7 @@ describe("calculateReconciliation — investment", () => {
   it("does not deepen a sell by contributions already made this month", () => {
     expect(
       resultOf({
+        accountBalances: NO_SPARE_CASH,
         alreadyInvestedThisMonth: 50,
         holdingBalances: { bonds: 150, stocks: 350 },
         ledgers: [

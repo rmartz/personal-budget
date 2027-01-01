@@ -13,6 +13,7 @@ import {
   type CountedBills,
   countedBills,
 } from "@/lib/reconciliation/counted-bills";
+import { keptInvestments } from "@/lib/reconciliation/kept-investments";
 import type {
   LedgerMonthFigures,
   MonthBounds,
@@ -163,6 +164,14 @@ export async function deriveLiveMonth(
     ledgersInMonth,
     oldestEntryDay({ ...entries, accounts: setup.accounts }),
   );
+  const kept = keptInvestments({
+    holdingIds: allHoldings.map(({ id }) => id),
+    ledgerMonths: counts.earlierMonths,
+    month,
+    postedThrough,
+    trades,
+    values,
+  });
   const shared = {
     ...setup,
     ...entries,
@@ -175,6 +184,7 @@ export async function deriveLiveMonth(
       estimatedHoldingBalances: holdingEstimates,
       holdings,
       ...counts,
+      keptInvestments: kept,
       posture: p,
     });
   const outcomes: Record<Posture, ReconciliationOutcome> = {

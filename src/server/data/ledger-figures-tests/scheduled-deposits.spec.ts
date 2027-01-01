@@ -232,9 +232,15 @@ describe("getMonthLedgerFigures — deposits scheduled for Ledgers (#1359)", () 
       1000,
     );
     for (const today of ["2026-12-01", "2026-12-12"]) {
-      expect((await cashOf({ holdings: 3000, reserve: 0, today })).buy).toBe(
-        -300,
-      );
+      expect(
+        await cashOf({
+          // The $1,000 in the Ledger and $500 more, which the deposit replaces.
+          entered: { checking: 0, mm: 1500 },
+          holdings: 3000,
+          reserve: 0,
+          today,
+        }),
+      ).toMatchObject({ buy: -300 });
     }
   });
 

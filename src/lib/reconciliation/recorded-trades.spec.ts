@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { Posture } from "@/lib/firebase/schema/investments";
-import {
-  ledgerTradeOf,
-  recommendTrade,
-} from "@/lib/reconciliation/posture-recommendation";
+import { recommendTrade } from "@/lib/reconciliation/posture-recommendation";
+import { ledgerTradeOf } from "@/lib/reconciliation/posture-trade";
 
 const POSTURES = [Posture.Aggressive, Posture.Balanced, Posture.Conservative];
 
@@ -57,7 +55,7 @@ describe("recommendTrade — a sale already made (#721)", () => {
   it.each(POSTURES)("%s sells only what is left of the sale", (posture) => {
     const { amount } = recommendTrade({
       alreadyInvestedThisMonth: -100,
-      freeCash: 5_000,
+      freeCash: -200,
       invested: 900,
       ledgerTarget: -300,
       margin: 0,

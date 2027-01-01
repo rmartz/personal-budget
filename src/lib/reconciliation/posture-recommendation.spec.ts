@@ -30,7 +30,7 @@ describe("recommendTrade — the ledgers' own trades (#709)", () => {
   });
 
   it.each(POSTURES)("%s sells what the ledgers call for", (posture) => {
-    expect(trade({ ledgerTarget: -300, posture })).toBe(-300);
+    expect(trade({ freeCash: -300, ledgerTarget: -300, posture })).toBe(-300);
   });
 
   it.each(POSTURES)(
@@ -205,7 +205,9 @@ describe("recommendTrade — never leaves cash short", () => {
   it.each([Balanced, Conservative])(
     "%s sells no more than the holdings are worth for the ledgers",
     (posture) => {
-      expect(trade({ invested: 100, ledgerTarget: -300, posture })).toBe(-100);
+      expect(
+        trade({ freeCash: -300, invested: 100, ledgerTarget: -300, posture }),
+      ).toBe(-100);
     },
   );
 
@@ -233,7 +235,12 @@ describe("recommendTrade — never leaves cash short", () => {
 describe("recommendTrade — Ledger money not invested (#1368)", () => {
   it.each(POSTURES)("%s sells less by what is behind", (posture) => {
     expect(
-      breakdown({ ledgerTarget: -500, margin: -200, posture }),
+      breakdown({
+        freeCash: -300,
+        ledgerTarget: -500,
+        margin: -200,
+        posture,
+      }),
     ).toMatchObject({ amount: -300, behind: 0, saleAlreadyInCash: 200 });
   });
 

@@ -208,7 +208,9 @@ describe("ReconcileResultsView — Investments card", () => {
   });
 
   it("holds a sale to the holdings' worth, named in the outcome's tooltip", () => {
-    renderResult(withTrade({ invested: 300, ledgerTarget: -800 }));
+    renderResult(
+      withTrade({ freeCash: -800, invested: 300, ledgerTarget: -800 }),
+    );
     openWorkedFigures();
     expect(outcomeHint()).toBe(COPY.cappedByHoldings({ amount: "$300.00" }));
   });
@@ -227,7 +229,9 @@ describe("ReconcileResultsView — Investments card", () => {
   });
 
   it("says there are no holdings to sell rather than a $0.00 worth", () => {
-    renderResult(withTrade({ invested: 0, ledgerTarget: -800 }));
+    renderResult(
+      withTrade({ freeCash: -800, invested: 0, ledgerTarget: -800 }),
+    );
     openWorkedFigures();
     expect(outcomeHint()).toBe(COPY.noHoldingsToSell);
   });
@@ -236,6 +240,31 @@ describe("ReconcileResultsView — Investments card", () => {
     renderResult(withTrade({ freeCash: 0, ledgerTarget: 600 }));
     openWorkedFigures();
     expect(outcomeHint()).toBe(COPY.noFreeCash);
+  });
+
+  it("says how much of a sale cash covers (#1432)", () => {
+    renderResult(withTrade({ ledgerTarget: -300 }));
+    expect(
+      screen.getByText(COPY.coveredByCash({ amount: "$300.00" })),
+    ).toBeDefined();
+    openWorkedFigures();
+    expect(tradeRows()).toContainEqual([COPY.coveredByCashStep, "+$300.00"]);
+  });
+
+  it("says how much of a buy is already invested (#1432)", () => {
+    renderResult(
+      withTrade({
+        kept: 300,
+        keptConfirmed: true,
+        ledgerTarget: 300,
+        margin: 300,
+      }),
+    );
+    expect(
+      screen.getByText(COPY.alreadyHeld({ amount: "$300.00" })),
+    ).toBeDefined();
+    openWorkedFigures();
+    expect(tradeRows()).toContainEqual([COPY.alreadyHeldStep, "−$300.00"]);
   });
 
   it("shows the ledgers' trades and the posture for a month with no steps", () => {
