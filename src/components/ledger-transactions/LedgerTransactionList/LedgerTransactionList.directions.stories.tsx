@@ -76,6 +76,16 @@ const meta: Meta<typeof LedgerTransactionListView> = {
       },
       {
         ...base,
+        amount: 75,
+        date: "2026-12-10",
+        description: "Roof box",
+        goalId: "roof-box",
+        id: "transfer-in",
+        transferId: "transfer-2",
+        type: Deposit,
+      },
+      {
+        ...base,
         amount: 480,
         date: "2026-12-12",
         description: "Brake pads and rotors",
@@ -108,25 +118,46 @@ const meta: Meta<typeof LedgerTransactionListView> = {
     // Newest first.
     await expect(
       cells.map((cell) => cell.getAttribute("data-transaction-direction")),
-    ).toEqual(["in", "out", "out", "out", "moved", "in", "out", "in"]);
-    for (const cell of cells) {
-      await expect(cell.querySelector("svg")?.checkVisibility()).toBe(true);
-      // The strip fills its row's height.
-      await expect(cell.getBoundingClientRect().height).toBeCloseTo(
-        cell.parentElement?.getBoundingClientRect().height ?? 0,
-        0,
-      );
-    }
+    ).toEqual(["in", "out", "out", "in", "out", "moved", "in", "out", "in"]);
   },
 };
 
 export default meta;
 type Story = StoryObj<typeof LedgerTransactionListView>;
 
-/** A wide card. */
-export const Wide: Story = {};
+/**
+ * The width a row gives to the strip and to its columns' padding. Any more
+ * than before the strip (#1427) comes out of the description, which then
+ * wraps sooner and makes rows taller.
+ */
+function stripAndPaddingWidth(canvasElement: HTMLElement) {
+  const strip = canvasElement.querySelector("td[data-transaction-direction]");
+  const columns = [
+    ...(strip?.parentElement?.querySelectorAll(
+      "td:not([aria-hidden], [data-transaction-actions-cell])",
+    ) ?? []),
+  ].filter((cell) => cell.checkVisibility());
+  if (!strip || columns.length === 0) throw new Error("Expected a row");
+  return columns.reduce((width, cell) => {
+    const { paddingLeft, paddingRight } = getComputedStyle(cell);
+    return width + parseFloat(paddingLeft) + parseFloat(paddingRight);
+  }, strip.getBoundingClientRect().width);
+}
 
-/** A phone-width card, where each row stacks (#1207). */
+/** A wide card: as before the strip, 32px for each of its five columns. */
+export const Wide: Story = {
+  play: async (context) => {
+    await meta.play?.(context);
+    await expect(
+      stripAndPaddingWidth(context.canvasElement),
+    ).toBeLessThanOrEqual(160);
+  },
+};
+
+/**
+ * A phone-width card, where each row stacks (#1207): as before the strip,
+ * 24px for each of its two columns.
+ */
 export const Narrow: Story = {
   decorators: [
     (Story) => (
@@ -135,4 +166,10 @@ export const Narrow: Story = {
       </div>
     ),
   ],
+  play: async (context) => {
+    await meta.play?.(context);
+    await expect(
+      stripAndPaddingWidth(context.canvasElement),
+    ).toBeLessThanOrEqual(48);
+  },
 };

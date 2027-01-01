@@ -29,7 +29,7 @@ export interface TransactionDirectionCellProps {
  * A tinted strip down the row's left edge whose icon shows whether the
  * transaction is money in or out (#1427). It fills the row's height, as a
  * swipe's buttons do, but can't be pressed. Its column is hidden from screen
- * readers, which hear the same from the row's type ("Deposit", "Expense").
+ * readers, which hear the same from the row's type and signed amount.
  */
 export function TransactionDirectionCell({
   transaction,

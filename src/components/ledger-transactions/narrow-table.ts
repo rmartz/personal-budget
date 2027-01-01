@@ -16,16 +16,24 @@
  * test id a distinct narrow name (`scheduled-badge-narrow`).
  */
 
-/**
- * A cell's padding. It is tight to make room for the direction icon's strip
- * (#1427): the strip's 28px in a narrow card, or 40px in a wide one, is what
- * the other columns gave up, so the description is as wide as before and the
- * strip wraps no text. Widen one and rows grow taller.
+/*
+ * The direction icon's strip (#1427) takes 28px of a narrow card and 40px of a
+ * wide one. The cells' padding gave up exactly that, so the description is as
+ * wide as before and no row wraps or grows because of the strip. The Directions
+ * stories fail if the strip and the padding together take more.
  */
-export const TRANSACTION_CELL = "px-1 py-3 @2xl:px-3";
 
-/** The description's cell, set a little further off a narrow card's strip. */
-export const TRANSACTION_DESCRIPTION_CELL = `${TRANSACTION_CELL} pl-2 @2xl:pl-3`;
+/** A wide card's cell padding, for every column between the strip and actions. */
+const CELL = "py-3 @2xl:px-3";
+
+/** The description's cell, or its heading. */
+export const TRANSACTION_DESCRIPTION_CELL = `pl-1.5 pr-1 ${CELL}`;
+
+/**
+ * The amount's cell, or its heading. In a narrow card it ends the row when a
+ * pointer can hover, since the actions then take no width.
+ */
+export const TRANSACTION_AMOUNT_CELL = `pl-0.5 pr-2 ${CELL}`;
 
 /**
  * The direction icon's cell (#1427): only as wide as its icon needs, with no
@@ -35,7 +43,7 @@ export const TRANSACTION_DIRECTION_CELL =
   "w-7 min-w-7 p-0 @2xl:w-10 @2xl:min-w-10";
 
 /** A cell, or heading, shown only in a wide card. */
-export const WIDE_ONLY_CELL = `hidden ${TRANSACTION_CELL} @2xl:table-cell`;
+export const WIDE_ONLY_CELL = `hidden ${CELL} @2xl:table-cell`;
 
 /** Content shown only in a narrow card, on a line of its own. */
 export const NARROW_ONLY = "block @2xl:hidden";

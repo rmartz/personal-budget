@@ -149,7 +149,7 @@ describe("LedgerTransactionRow — direction icon (#1427)", () => {
     expect(directionCell()?.childElementCount).toBe(0);
   });
 
-  it("is hidden from screen readers, which hear the type", () => {
+  it("is hidden from screen readers, which hear the type and amount", () => {
     renderRow(makeRow());
     expect(directionCell()?.getAttribute("aria-hidden")).toBe("true");
   });

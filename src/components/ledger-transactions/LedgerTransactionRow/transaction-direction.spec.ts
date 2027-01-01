@@ -32,6 +32,16 @@ describe("transactionDirectionOf", () => {
     ).toBe("in");
   });
 
+  it("counts the starting balance of a Ledger that starts owing as money out", () => {
+    expect(
+      transactionDirectionOf({
+        type: Deposit,
+        amount: -200,
+        kind: "startingBalance",
+      }),
+    ).toBe("out");
+  });
+
   it("gives a $0 starting balance no direction", () => {
     expect(
       transactionDirectionOf({

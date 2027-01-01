@@ -5,7 +5,7 @@ import {
   ACTIONS_CELL_BG,
   NARROW_ONLY,
   TRANSACTION_ACTIONS_CELL,
-  TRANSACTION_CELL,
+  TRANSACTION_AMOUNT_CELL,
   TRANSACTION_DESCRIPTION_CELL,
   TRANSACTION_DIRECTION_CELL,
   WIDE_ONLY_CELL,
@@ -33,7 +33,12 @@ export function LedgerTransactionTableHead() {
         <th className={TRANSACTION_DESCRIPTION_CELL}>
           {LEDGER_TRANSACTION_LIST_COPY.columnDescription}
         </th>
-        <th className={cn(TRANSACTION_CELL, "whitespace-nowrap text-right")}>
+        <th
+          className={cn(
+            TRANSACTION_AMOUNT_CELL,
+            "whitespace-nowrap text-right",
+          )}
+        >
           {LEDGER_TRANSACTION_LIST_COPY.columnAmount}{" "}
           {/* The balance shows under each amount in a narrow card. */}
           <span className={cn(NARROW_ONLY, "font-normal")}>

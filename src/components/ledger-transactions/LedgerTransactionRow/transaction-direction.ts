@@ -9,7 +9,8 @@ export type TransactionDirection = "in" | "moved" | "none" | "out";
 
 /**
  * Which way a transaction moved its Ledger's total: a transfer between
- * Ledgers is out of one and into the other, and a starting balance is in. An
+ * Ledgers is out of one and into the other, and a starting balance is in,
+ * unless the Ledger starts owing money (#1155). An
  * investment move (#1137) is `"moved"`, since the total stays the same. One
  * of $0, such as an empty starting balance, is `"none"`.
  */

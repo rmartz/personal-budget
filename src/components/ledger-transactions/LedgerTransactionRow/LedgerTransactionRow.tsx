@@ -11,7 +11,7 @@ import { TransactionDirectionCell } from "@/components/ledger-transactions/Ledge
 import { TransactionTypeLabel } from "@/components/ledger-transactions/LedgerTransactionRow/TransactionTypeLabel";
 import {
   NARROW_ONLY,
-  TRANSACTION_CELL,
+  TRANSACTION_AMOUNT_CELL,
   TRANSACTION_DESCRIPTION_CELL,
   WIDE_ONLY_CELL,
 } from "@/components/ledger-transactions/narrow-table";
@@ -202,7 +202,7 @@ export function LedgerTransactionRow({
       </td>
       <td
         className={cn(
-          TRANSACTION_CELL,
+          TRANSACTION_AMOUNT_CELL,
           "whitespace-nowrap text-right align-top text-sm @2xl:align-middle",
         )}
       >
