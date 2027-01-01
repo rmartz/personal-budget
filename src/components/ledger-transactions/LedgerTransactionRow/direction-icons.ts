@@ -22,6 +22,6 @@ export const MoneyInIcon = createLucideIcon("money-in", [
 /** An arrow rising out of an open box and curving away: money out. */
 export const MoneyOutIcon = createLucideIcon("money-out", [
   BOX,
-  ["path", { d: "M12 16v-5a6 6 0 0 1 6-6h3", key: "shaft" }],
-  ["path", { d: "m17 1 4 4-4 4", key: "head" }],
+  ["path", { d: "M12 16v-4a6 6 0 0 1 6-6h3", key: "shaft" }],
+  ["path", { d: "m17 2 4 4-4 4", key: "head" }],
 ]);

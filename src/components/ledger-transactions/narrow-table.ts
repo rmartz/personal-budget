@@ -23,7 +23,10 @@
  * stories fail if the strip and the padding together take more.
  */
 
-/** A wide card's cell padding, for every column between the strip and actions. */
+/**
+ * For every column between the strip and the actions: the padding above and
+ * below, and at the sides in a wide card.
+ */
 const CELL = "py-3 @2xl:px-3";
 
 /** The description's cell, or its heading. */
