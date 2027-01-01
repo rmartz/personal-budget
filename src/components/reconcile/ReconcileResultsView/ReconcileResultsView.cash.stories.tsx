@@ -61,8 +61,8 @@ async function expectCashTermHint(
 }
 
 /**
- * A month closed before accounts had targets: hovering its one Expenses
- * and reserves row says what it counts.
+ * A month closed before accounts had targets: hovering its one Bills, credit
+ * cards and Reserves row says what it counts.
  */
 export const ExpensesAndReservesTooltip: Story = {
   args: Buy.args,
@@ -76,13 +76,14 @@ export const ExpensesAndReservesTooltip: Story = {
 };
 
 /**
- * With each account's target, the worked figures split Expenses ($1,500) from
- * Reserves ($3,500, the accounts' floats) out of the $5,000 of Everyday and
- * Savings targets; hovering Reserves says what it is.
+ * With each account's target, the worked figures split Bills ($400), Credit
+ * cards ($1,100) and Reserves ($3,500, the accounts' floats) out of the $5,000
+ * of Everyday and Savings targets; hovering Credit cards says what it is.
  */
-export const ExpensesAndReservesSplit: Story = {
+export const BillsAndCardsSplit: Story = {
   args: {
     ...Buy.args,
+    forCards: 1100,
     result: makeReconciliationResult({
       accountTargets: [
         {
@@ -107,8 +108,32 @@ export const ExpensesAndReservesSplit: Story = {
   play: async ({ canvasElement }) => {
     await expectCashTermHint(
       canvasElement,
-      RECONCILE_RESULTS_VIEW_COPY.reserves,
-      RECONCILE_RESULTS_VIEW_COPY.reservesHint,
+      RECONCILE_RESULTS_VIEW_COPY.creditCards,
+      RECONCILE_RESULTS_VIEW_COPY.creditCardsHint,
+    );
+  },
+};
+
+/** With nothing held for cards there is no Credit cards row. */
+export const NoCreditCards: Story = {
+  args: { ...BillsAndCardsSplit.args, forCards: 0 },
+  play: async ({ canvasElement }) => {
+    await expectCashTermHint(
+      canvasElement,
+      RECONCILE_RESULTS_VIEW_COPY.bills,
+      RECONCILE_RESULTS_VIEW_COPY.billsHint,
+    );
+  },
+};
+
+/** A closed month whose stored Bills and cards can't be told apart. */
+export const BillsAndCardsTogether: Story = {
+  args: { ...BillsAndCardsSplit.args, forCards: undefined },
+  play: async ({ canvasElement }) => {
+    await expectCashTermHint(
+      canvasElement,
+      RECONCILE_RESULTS_VIEW_COPY.billsAndCards,
+      RECONCILE_RESULTS_VIEW_COPY.billsAndCardsHint,
     );
   },
 };

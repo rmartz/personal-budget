@@ -36,9 +36,24 @@ such as a Bill's Paid box, are optional.
 
 `calculateReconciliation` works a month out, in the browser for /reconcile and on the server for
 the dashboard's data, /investments, the MCP tools and closing a month, so all of them agree. Cash
-in the accounts covers, in order: Bills and Reserves, the Ledgers' cash, the deposits scheduled for
-Ledgers, a recommended buy, then the Ledgers' money not invested. What is left is **unallocated
-cash**, never "free" ([Copy style](ux/guidelines.md#copy-style)).
+in the accounts covers, in order: Bills, credit cards and Reserves, the Ledgers' cash, the deposits
+scheduled for Ledgers, a recommended buy, then the Ledgers' money not invested. What is left is
+**unallocated cash**, never "free" ([Copy style](ux/guidelines.md#copy-style)).
+
+In an open month the Cash tiers table lists, under each account, sums its target includes:
+"Credit cards" (statements) and "Bills" under an Everyday account, and "Credit card reserve" under
+the account holding the cards' charges that aren't on a statement yet. That is a Savings account,
+or the Primary account when there is none. In a cash gap the targets are lowered but these sums
+aren't, so a sum can be more than the target beside it.
+
+The Cash card's worked figures show the same money in two rows (`cashBreakdown`): **Bills** is the
+sum of the "Bills" lines, and **Credit cards** is the sum of the "Credit cards" and "Credit card
+reserve" lines. With no Everyday account the two rows still count all of it, but Cash tiers lists
+only the "Credit card reserve" line
+([#1430](https://github.com/rmartz/personal-budget/issues/1430)).
+
+A closed month gets the two rows only when the Bills and cards it kept add up to what its result
+held (`closedHeldForCards`). Otherwise it keeps one row, "Bills and credit cards".
 
 How Bills are held and when they count as paid is in the
 [database schema](database-schema.md) ("Holding cash for Bills" and "Which Bills count as paid").
