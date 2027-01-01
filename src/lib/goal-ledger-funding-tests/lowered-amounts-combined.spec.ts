@@ -54,6 +54,27 @@ describe("computeLedgerGoalFunding — several changes in a row (#1376)", () => 
     });
   });
 
+  it("moves the same money with a lower amount waiting as without", () => {
+    const cadence = weeksCadence(1, "2027-01-03", "2027-01-07");
+    const moved = { amount: 100, cadence };
+    const scenario: Scenario = {
+      changes: [["2027-01-07", moved]],
+      deposits: [["2027-01-05", 2000]],
+      first: weekly(100),
+    };
+    const putBack: Scenario = {
+      ...scenario,
+      changes: [
+        ["2027-01-06", weekly(50)],
+        ["2027-01-07", { ...moved, amount: 50 }],
+        ["2027-01-08", moved],
+      ],
+    };
+    expect(figuresOn("2027-01-31", putBack)).toEqual(
+      figuresOn("2027-01-31", scenario),
+    );
+  });
+
   it("shows next month with all it can take while a lower amount waits", () => {
     const first = weekly(100);
     const scenario: Scenario = {

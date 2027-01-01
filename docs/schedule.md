@@ -205,7 +205,7 @@ them is stored:
    (`spreadLowered`), so those months collect less from deposits. What next month has
    set aside (`aheadCents`) counts that from the day of the change. What is unspent carries over, and
    only the carryover cap gives any of it back. Lowering and putting it back within one period
-   changes nothing.
+   changes nothing, unless a deposit comes in between: it is shared by the lower amount.
 4. **Raising moves nothing.** Later deposits fill the higher amount, and a deposit that pays part of
    it adds that much at once: $100 a week raised to $140 has $125 after a $25 deposit. Until deposits
    have paid for the raise, undoing it changes nothing, and the Budget's own leftover pays for none
