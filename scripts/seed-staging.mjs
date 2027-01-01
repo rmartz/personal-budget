@@ -117,7 +117,7 @@ async function main() {
 
   const auth = getAuth(app);
   const db = getDatabase(app);
-  const profiles = buildProfiles();
+  const profiles = buildProfiles(new Date());
 
   for (const account of TEST_ACCOUNTS) {
     const uid = await ensureUser(auth, account.email, password);
@@ -135,7 +135,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // `--dump-profiles` prints the profile data as JSON and exits without touching
   // Firebase — used by the test suite to assert the seed shapes.
   if (process.argv.includes("--dump-profiles")) {
-    console.log(JSON.stringify(buildProfiles(), null, 2));
+    console.log(JSON.stringify(buildProfiles(new Date()), null, 2));
     process.exit(0);
   }
   main()
