@@ -7,10 +7,12 @@ import {
   LedgerTransactionGoalNote,
 } from "@/components/ledger-transactions/LedgerTransactionGoalNote";
 import { LedgerTransactionActionsCell } from "@/components/ledger-transactions/LedgerTransactionRow/LedgerTransactionActionsCell";
+import { TransactionDirectionCell } from "@/components/ledger-transactions/LedgerTransactionRow/TransactionDirectionCell";
 import { TransactionTypeLabel } from "@/components/ledger-transactions/LedgerTransactionRow/TransactionTypeLabel";
 import {
   NARROW_ONLY,
   TRANSACTION_CELL,
+  TRANSACTION_DESCRIPTION_CELL,
   WIDE_ONLY_CELL,
 } from "@/components/ledger-transactions/narrow-table";
 import type { TransactionWithBalance } from "@/components/ledger-transactions/running-balances";
@@ -60,6 +62,8 @@ export interface LedgerTransactionRowProps {
  * An investment move (#1137) shows which way it went and how much moved, in
  * muted text: it changes the split, not the running balance. Its Edit opens
  * the Move money dialog (#1154).
+ *
+ * An icon down its left edge shows whether it is money in or out (#1427).
  *
  * A scheduled transaction (#1157) is marked "Scheduled" beside its date.
  *
@@ -122,6 +126,7 @@ export function LedgerTransactionRow({
       )}
       data-starting-balance={isStart || undefined}
     >
+      <TransactionDirectionCell transaction={tx} />
       <td
         className={cn(
           WIDE_ONLY_CELL,
@@ -140,7 +145,12 @@ export function LedgerTransactionRow({
       >
         <TransactionTypeLabel transaction={tx} />
       </td>
-      <td className={cn(TRANSACTION_CELL, "w-full text-sm wrap-anywhere")}>
+      <td
+        className={cn(
+          TRANSACTION_DESCRIPTION_CELL,
+          "w-full text-sm wrap-anywhere",
+        )}
+      >
         <span
           className={cn(isStart && "font-semibold @2xl:font-normal")}
           data-transaction-description

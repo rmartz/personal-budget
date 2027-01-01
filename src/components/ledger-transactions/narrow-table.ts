@@ -16,8 +16,23 @@
  * test id a distinct narrow name (`scheduled-badge-narrow`).
  */
 
-/** A cell's padding: tighter in a narrow card. */
-export const TRANSACTION_CELL = "px-3 py-3 @2xl:px-4";
+/**
+ * A cell's padding. It is tight to make room for the direction icon's strip
+ * (#1427): the strip's 28px in a narrow card, or 40px in a wide one, is what
+ * the other columns gave up, so the description is as wide as before and the
+ * strip wraps no text. Widen one and rows grow taller.
+ */
+export const TRANSACTION_CELL = "px-1 py-3 @2xl:px-3";
+
+/** The description's cell, set a little further off a narrow card's strip. */
+export const TRANSACTION_DESCRIPTION_CELL = `${TRANSACTION_CELL} pl-2 @2xl:pl-3`;
+
+/**
+ * The direction icon's cell (#1427): only as wide as its icon needs, with no
+ * padding above or below, so it never makes a row taller.
+ */
+export const TRANSACTION_DIRECTION_CELL =
+  "w-7 min-w-7 p-0 @2xl:w-10 @2xl:min-w-10";
 
 /** A cell, or heading, shown only in a wide card. */
 export const WIDE_ONLY_CELL = `hidden ${TRANSACTION_CELL} @2xl:table-cell`;
