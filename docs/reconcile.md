@@ -133,6 +133,10 @@ Ledger's cash is never used.
 - What the Holdings are behind comes off the sale first (above). Then cash covers the rest
   (`saleCoveredByCash`), and only what it can't cover is sold. A gain Conservative sells counts as
   cash.
+- **Deposits scheduled for the Ledgers don't come off that cash first** (decided by the owner on
+  2027-01-01), even when the cash then doesn't cover all of them (`notCovered`). A sale waits until
+  it is needed, and the app doesn't project income, so a shortfall that is only projected never
+  causes one. Scheduling or raising a deposit never adds to a sale.
 - It covers every sale the Ledgers call for together: Bills, expenses, Goal purchases and moves
   back to cash.
 - Example: a Ledger has $500 in cash and $1,000 invested, and its Rent is $800. With $5,000

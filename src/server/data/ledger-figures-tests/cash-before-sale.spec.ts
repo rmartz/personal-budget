@@ -73,6 +73,31 @@ describe("getMonthLedgerFigures — cash before a sale (#1432)", () => {
       },
     );
 
+    it("sells nothing for a deposit that takes the cash after it", async () => {
+      store(
+        [
+          ...rent,
+          makeTransaction(Deposit, 4900, "2027-01-20", { ledgerId: "other" }),
+        ],
+        500,
+        [{ cashCap: undefined, id: "other", name: "Other" }],
+      );
+      const result = await planOf({
+        entered: { checking: 0, mm: 5500 },
+        enteredAt: "2027-01-01",
+        holdings: 1000,
+        month: "2027-01",
+        posture,
+        today: "2027-01-01",
+      });
+      expect(result).toMatchObject({
+        cashGap: 0,
+        recommendedInvestment: 0,
+        scheduledDeposits: { amount: 4900, notCovered: 200 },
+        unallocatedCash: 0,
+      });
+    });
+
     it("keeps what wasn't sold the next month", async () => {
       store(rent, 500);
       expect(

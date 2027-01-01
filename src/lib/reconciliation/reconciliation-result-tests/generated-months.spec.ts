@@ -90,6 +90,28 @@ describe("calculateReconciliation — generated months (#1432)", () => {
     ).toEqual([]);
   });
 
+  it("never sells more for a deposit scheduled or raised", () => {
+    expect(
+      breaking(
+        moving,
+        ({ sales: { early, late, none, raised } }) =>
+          early > none || late > none || raised > late,
+      ),
+    ).toEqual([]);
+  });
+
+  // Conservative keeps the part of a gain a deposit is to invest (#1359), which
+  // depends on its day, so moving one can release that gain.
+  it("sells the same on whichever day a deposit is scheduled, but for a gain", () => {
+    expect(
+      breaking(
+        moving,
+        ({ posture, sales: { early, late } }) =>
+          posture !== Conservative && early !== late,
+      ),
+    ).toEqual([]);
+  });
+
   it("finds no gain to sell in a market that never moves", () => {
     expect(
       breaking(livesWith(0), ({ result }) => (result.trade?.ahead ?? 0) > 0),

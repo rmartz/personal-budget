@@ -34,7 +34,15 @@ export interface LivedMonth {
   /** What the Holdings really are worth once the recommended trade is made. */
   realHoldings: number;
   result: ReconciliationResult;
+  /**
+   * What the month would sell with no scheduled deposit, with one before or
+   * after the Bill, and with the one after it doubled.
+   */
+  sales: Record<"early" | "late" | "none" | "raised", number>;
 }
+
+const saleOf = ({ recommendedInvestment }: ReconciliationResult) =>
+  Math.max(0, toCents(-recommendedInvestment));
 
 /** Repeatable random numbers from 0 to 1 (mulberry32). */
 function randomFrom(seed: number): () => number {
@@ -116,53 +124,79 @@ export function liveThrough({
     });
     const bounds = monthBounds(month);
     if (!bounds) throw new Error(`Not a month: ${month}`);
-    const counts = ledgerCounts({
-      billPaymentIds: new Set([due.id]),
-      bounds,
-      ledgers,
-      postedThrough: today,
-      transactions,
-    });
-    const { result } = calculateReconciliation({
-      ...withNetTraded(
-        {
-          accountBalances: { mm: cash },
-          alreadyInvestedThisMonth: 0,
-          cardBalances: {},
-          holdingBalances: { index: holdings },
-        },
-        month,
-        trades,
-        {
-          cash: { mm: enteredAt },
-          cashDays: { mm: today },
-          holdings: { index: enteredAt },
-        },
-      ),
-      ...counts,
-      accounts: [
-        {
-          id: "mm",
-          name: "Money market",
-          tier: ReconciliationAccountTier.LongTerm,
-        },
-      ],
-      billPayments: [
-        makeBillPayment({ amount: due.amount, date: due.date, id: due.id }),
-      ],
-      cards: [],
-      holdings: [{ id: "index", targetPercent: 100 }],
-      keptInvestments: keptInvestments({
-        holdingIds: ["index"],
-        ledgerMonths: counts.earlierMonths,
-        month,
+    const planWith = (counted: BudgetLedgerTransaction[]) => {
+      const counts = ledgerCounts({
+        billPaymentIds: new Set([due.id]),
+        bounds,
+        ledgers,
         postedThrough: today,
-        trades,
-        values,
-      }),
-      posture,
-    });
-    if (!result) throw new Error("Expected a complete reconciliation");
+        transactions: counted,
+      });
+      const { result } = calculateReconciliation({
+        ...withNetTraded(
+          {
+            accountBalances: { mm: cash },
+            alreadyInvestedThisMonth: 0,
+            cardBalances: {},
+            holdingBalances: { index: holdings },
+          },
+          month,
+          trades,
+          {
+            cash: { mm: enteredAt },
+            cashDays: { mm: today },
+            holdings: { index: enteredAt },
+          },
+        ),
+        ...counts,
+        accounts: [
+          {
+            id: "mm",
+            name: "Money market",
+            tier: ReconciliationAccountTier.LongTerm,
+          },
+        ],
+        billPayments: [
+          makeBillPayment({ amount: due.amount, date: due.date, id: due.id }),
+        ],
+        cards: [],
+        holdings: [{ id: "index", targetPercent: 100 }],
+        keptInvestments: keptInvestments({
+          holdingIds: ["index"],
+          ledgerMonths: counts.earlierMonths,
+          month,
+          postedThrough: today,
+          trades,
+          values,
+        }),
+        posture,
+      });
+      if (!result) throw new Error("Expected a complete reconciliation");
+      return { counts, result };
+    };
+    const { counts, result } = planWith(transactions);
+    // The same month with one scheduled deposit in place of its own, or none.
+    const unscheduled = transactions.filter(
+      (tx) => tx.date <= today || tx.id === due.id,
+    );
+    const ledgerId = random() < 0.5 ? "home" : "travel";
+    const amount = upTo(2000);
+    const saleWith = (deposited: number, day: string) =>
+      saleOf(
+        planWith([
+          ...unscheduled,
+          {
+            amount: deposited,
+            createdAt: enteredAt,
+            date: `${month}-${day}`,
+            description: "Sample",
+            id: "scheduled",
+            ledgerId,
+            order: "V",
+            type: Deposit,
+          },
+        ]).result,
+      );
     const trade = result.recommendedInvestment;
     months.push({
       ledgersInvested: toCents(
@@ -170,6 +204,12 @@ export function liveThrough({
       ),
       realHoldings: toCents(holdings + trade),
       result,
+      sales: {
+        early: saleWith(amount, "05"),
+        late: saleWith(amount, "20"),
+        none: saleOf(planWith(unscheduled).result),
+        raised: saleWith(amount * 2, "20"),
+      },
     });
     if (habit !== "ignores") {
       holdings += trade;
