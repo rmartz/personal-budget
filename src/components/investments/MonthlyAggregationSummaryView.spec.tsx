@@ -63,9 +63,15 @@ describe("MonthlyAggregationSummaryView — row data", () => {
     expect(screen.getByText("Primary")).toBeDefined();
   });
 
-  it("leaves out the Ledger's cash (#1421)", () => {
+  it("has no column for the Ledger's cash (#1421)", () => {
     render(<MonthlyAggregationSummaryView rows={baseRows} />);
-    expect(screen.queryByText("$4,200.00")).toBeNull();
+    expect(
+      screen.getAllByRole("columnheader").map((th) => th.textContent),
+    ).toEqual([
+      LEDGER_INVESTMENT_TABLE_COPY.columnLedger,
+      LEDGER_INVESTMENT_TABLE_COPY.columnInvested,
+      LEDGER_INVESTMENT_TABLE_COPY.columnNetBuySell,
+    ]);
   });
 
   it("renders the investment balance formatted as currency", () => {

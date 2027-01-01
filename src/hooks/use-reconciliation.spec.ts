@@ -154,18 +154,18 @@ describe("useReconciliation", () => {
       error: undefined,
       isLoading: false,
       isFetching: false,
-      loadedCards: [],
+      loadedCards: creditCards,
       refreshFailed: false,
     });
   }
 
-  function withLaterAccount(monthEntries = entries) {
+  function withLaterAccount(monthEntries = entries, tier = checking.tier) {
     mockAccounts.mockReturnValue({
       error: undefined,
       isLoading: false,
       reconciliationAccounts: [
         checking,
-        { ...checking, createdMonth: "2026-06", id: "savings" },
+        { ...checking, createdMonth: "2026-06", id: "savings", tier },
       ],
     });
     mockGetLedgerMonthFigures.mockResolvedValue({
@@ -207,14 +207,19 @@ describe("useReconciliation", () => {
     ]);
   });
 
-  it("lists a card's pending charges under the inferred Primary account with no Savings (#1422)", async () => {
+  it("lists a card's pending charges under the Primary account when Savings came later (#1422)", async () => {
     mockLoadedCards([{ id: "rewards", name: "Rewards Card" }]);
-    const { result } = withLaterAccount({
-      ...entries,
-      cardBalances: { rewards: { statementBalance: 210, totalBalance: 300 } },
-    });
+    const cardBalances = {
+      rewards: { statementBalance: 210, totalBalance: 300 },
+    };
+    const { result } = withLaterAccount(
+      { ...entries, cardBalances },
+      ReconciliationAccountTier.Reserve,
+    );
     await waitFor(() => {
-      expect(result.current.cardReserves[0]?.accountId).toBe("checking");
+      expect(result.current.cardReserves).toEqual([
+        { accountId: "checking", amount: 90 },
+      ]);
     });
   });
 
@@ -455,14 +460,7 @@ describe("useReconciliation", () => {
   });
 
   it("reports a card with a balance missing", () => {
-    mockCards.mockReturnValue({
-      creditCards: [{ id: "rewards", name: "Rewards Card" }],
-      error: undefined,
-      isLoading: false,
-      isFetching: false,
-      loadedCards: [{ id: "rewards", name: "Rewards Card" }],
-      refreshFailed: false,
-    });
+    mockLoadedCards([{ id: "rewards", name: "Rewards Card" }]);
     mockGetLedgerMonthFigures.mockResolvedValue({
       ...nothingScheduled,
       billPayments: [],
