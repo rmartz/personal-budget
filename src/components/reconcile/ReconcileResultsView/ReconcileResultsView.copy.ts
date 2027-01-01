@@ -21,7 +21,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     "A buy can't spend more than the cash left after Bills, credit cards, Reserves and Ledger cash.",
   beyondUnallocatedCashStep: "Beyond your unallocated cash",
   beyondUnallocatedCashStepHint:
-    "A buy can't spend cash scheduled for Ledgers.",
+    "A buy can't spend cash scheduled for Ledgers or held for Bills.",
   bills: "Bills",
   /** One row for both, in a closed month that can't tell them apart. */
   billsAndCards: "Bills and credit cards",
@@ -111,15 +111,22 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   investmentValue: "Investment value",
   investmentValueHint: "The Holding balances entered on this page.",
   ledgerCash: "Ledger cash",
-  ledgerCashHint: "Your Ledgers' cash after the month's Bills.",
+  ledgerCashHint: "Your Ledgers' cash after the Bills this month covers.",
   ledgerTradesHint: "Every Ledger's trades this month added together.",
   ledgerTradesStep: "Total ledger trades",
   longTerm: tierLabels[ReconciliationAccountTier.LongTerm],
   marginBreakdown: "How the margin adds up",
+  /** Below the card's figures, when a Ledger has a nearby Bill's money invested. */
+  nearbyInvested: ({ amount }: { amount: string }) =>
+    `${amount} for Bills just outside the month is invested in their Ledgers.`,
+  /** Below the card's figures, when they can't cover the Bills just outside. */
+  nearbyNotCovered: ({ amount }: { amount: string }) =>
+    `${amount} of the Bills just outside the month isn't covered.`,
   neededSaleStep: "Needed sale",
   neededSaleStepHint:
     "The sale the steps above call for, before the Holdings' worth.",
-  noCashAfterDeposits: "All the cash left is scheduled for Ledgers.",
+  noCashAfterSetAside:
+    "The cash left is all scheduled for Ledgers or held for Bills.",
   noFreeCash: "No cash is free for a buy this month.",
   noHoldingsToSell: "There are no holdings to sell.",
   /** Below the card's figures, when the accounts can't cover every deposit. */
@@ -225,7 +232,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   setByFreeCash: ({ amount }: { amount: string }) =>
     `Set by the ${amount} of free cash.`,
   setByUnallocatedCash: ({ amount }: { amount: string }) =>
-    `Set by the ${amount} not scheduled for Ledgers.`,
+    `Set by the ${amount} not scheduled for Ledgers or held for Bills.`,
   shortTerm: tierLabels[ReconciliationAccountTier.ShortTerm],
   tierTargetsHeading: "Cash tiers",
   toInvest: "To invest",

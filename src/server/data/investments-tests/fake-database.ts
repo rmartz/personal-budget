@@ -45,6 +45,8 @@ export function resetFakeDatabase() {
   vi.mocked(getMonthLedgerFigures).mockResolvedValue({
     billPayments: [],
     ledgers: [],
+    nearbyBillPayments: [],
+    scheduledCash: {},
     scheduledDeposits: 0,
     scheduledToInvest: 0,
   });

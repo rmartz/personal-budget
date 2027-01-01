@@ -1,7 +1,3 @@
-import {
-  type ReconciliationAccount,
-  ReconciliationAccountTier,
-} from "@/lib/firebase/schema/reconciliation-accounts";
 import { calculateAccountPlan } from "@/lib/reconciliation/account-plan";
 import { distributeInvestmentAllocation } from "@/lib/reconciliation/allocation-distribution";
 import {
@@ -14,8 +10,17 @@ import {
   countedBills,
   heldPayments,
 } from "@/lib/reconciliation/counted-bills";
+import { countedHoldings } from "@/lib/reconciliation/counted-holdings";
 import { checkDataCompleteness } from "@/lib/reconciliation/data-completeness";
+import { inferredPrimaryId } from "@/lib/reconciliation/inferred-primary";
 import { calculateInvestmentMargin } from "@/lib/reconciliation/investment-margin";
+import {
+  coveredExpenses,
+  holdNearbyBills,
+  leaveInLedgers,
+  nearbyBillsResult,
+  nearbyClaims,
+} from "@/lib/reconciliation/nearby-bills";
 import { plannedTierTargets } from "@/lib/reconciliation/planned-tier-targets";
 import { recommendTrade } from "@/lib/reconciliation/posture-recommendation";
 import type {
@@ -23,7 +28,6 @@ import type {
   ReconciliationOutcome,
 } from "@/lib/reconciliation/reconciliation-types";
 import {
-  holdingsAfterRecorded,
   recordedSettlementsOf,
   tradesSinceCashEntered,
 } from "@/lib/reconciliation/recorded-trade-cash";
@@ -32,25 +36,13 @@ import {
   scheduledAfterBuys,
   unallocatedAfterDeposits,
 } from "@/lib/reconciliation/scheduled-deposits";
+import { tierCashBalances } from "@/lib/reconciliation/tier-cash-balances";
 import {
   calculateLongTermMinimum,
   calculateTierTargets,
 } from "@/lib/reconciliation/tier-targets";
-import {
-  calculateTierTransfers,
-  type TierCurrentBalances,
-} from "@/lib/reconciliation/tier-transfers";
+import { calculateTierTransfers } from "@/lib/reconciliation/tier-transfers";
 import { toCents } from "@/lib/reconciliation/to-cents";
-
-function sumTier(
-  accounts: ReconciliationAccount[],
-  accountBalances: Record<string, number | undefined>,
-  tier: ReconciliationAccountTier,
-): number {
-  return accounts
-    .filter((a) => a.tier === tier)
-    .reduce((sum, a) => sum + (accountBalances[a.id] ?? 0), 0);
-}
 
 /**
  * What every change here must keep is in `docs/reconcile.md`.
@@ -60,6 +52,11 @@ function sumTier(
  * Everyday's target while it is held (`heldPayments`), and the ledgers'
  * figures count it as paid either way, so the two never keep the same dollar.
  * A held one still at its Bill's estimate is listed in `estimatedExpenseIds`.
+ * Those due just outside the month are held too (#1360). What its Ledger covered
+ * of one due before the month counts like the month's own Bills
+ * (`coveredExpenses`). The rest is held as far as the cash goes, and adds to no
+ * sale or gap while it is held (`nearbyClaims`). Once its money has left the
+ * balances, only what no unallocated cash covered is short.
  *
  * The investment margin compares the holdings' actual balances, less this
  * month's contributions, with the ledgers' investment portions at the month's
@@ -74,36 +71,14 @@ export function calculateReconciliation(
   inputs: ReconciliationInputs,
 ): ReconciliationOutcome {
   const { accountBalances, accounts, alreadyInvestedThisMonth } = inputs;
-  // An entered holding balance counts the trades of it recorded since
-  // (#1210); an estimate already counts them (#1202).
-  const enteredHoldings = holdingsAfterRecorded(
-    inputs.holdingBalances,
-    inputs.holdingEnteredAt ?? {},
-    inputs.recordedTradesThisMonth ?? [],
-  );
-  // A holding with no balance entered counts at its estimate, if it has one.
-  const estimatedHoldingIds = inputs.holdings
-    .filter(
-      ({ id }) =>
-        inputs.holdingBalances[id] === undefined &&
-        inputs.estimatedHoldingBalances?.[id] !== undefined,
-    )
-    .map(({ id }) => id);
-  const holdingBalances: Record<string, number | undefined> = {
-    ...enteredHoldings.balances,
-    ...Object.fromEntries(
-      estimatedHoldingIds.map((id) => [
-        id,
-        inputs.estimatedHoldingBalances?.[id],
-      ]),
-    ),
-  };
-  const estimatedHoldings =
-    estimatedHoldingIds.length > 0 ? { estimatedHoldingIds } : {};
+  const { enteredHoldings, estimatedHoldings, holdingBalances } =
+    countedHoldings(inputs);
   const completeness = checkDataCompleteness({ accountBalances, accounts });
-  const bills = countedBills(inputs);
+  const bills = countedBills({ ...inputs, earlyBills: inputs.earlyBills });
   const held = heldPayments(bills);
-  const estimatedExpenseIds = held
+  const estimatedExpenseIds = heldPayments({
+    payments: [...bills.payments, ...bills.nearby],
+  })
     .filter(({ estimated }) => estimated)
     .map(({ id }) => id);
   const missingHoldingIds = inputs.holdings
@@ -159,23 +134,7 @@ export function calculateReconciliation(
   });
   const investmentMargin = margin - alreadyInvestedThisMonth;
 
-  const cashBalances: TierCurrentBalances = {
-    longTerm: sumTier(
-      accounts,
-      accountBalances,
-      ReconciliationAccountTier.LongTerm,
-    ),
-    reserve: sumTier(
-      accounts,
-      accountBalances,
-      ReconciliationAccountTier.Reserve,
-    ),
-    shortTerm: sumTier(
-      accounts,
-      accountBalances,
-      ReconciliationAccountTier.ShortTerm,
-    ),
-  };
+  const cashBalances = tierCashBalances(accounts, accountBalances);
   const totalCash =
     cashBalances.longTerm + cashBalances.reserve + cashBalances.shortTerm;
   // Trades recorded since the balances were entered have already moved cash
@@ -194,35 +153,6 @@ export function calculateReconciliation(
     recordedSettlements.reduce((sum, { amount }) => sum + amount, 0),
   );
   const cashAfterRecorded = totalCash - recordedTrades;
-  // One ledger's overspending doesn't free up cash another holds. The
-  // ledgers' cash already leaves out the month's Bill payments, which
-  // Everyday holds (#1291) or the balances are already without (#1352).
-  const ledgerCash = inputs.ledgers.reduce(
-    (sum, l) => sum + Math.max(0, l.cashBalance),
-    0,
-  );
-  const longTermMinimum = calculateLongTermMinimum(accounts, ledgerCash);
-  const expenses = [
-    ...held.map(billExpense),
-    ...cardExpenses(inputs.cards, inputs.cardBalances),
-  ];
-  const targetsWith = (cash: number) =>
-    calculateTierTargets({
-      accounts,
-      expenses,
-      longTermMinimum,
-      totalCash: cash,
-    });
-  const gapWith = (cash: number) => {
-    const { reserve, shortTerm } = targetsWith(cash);
-    return calculateCashGap({
-      availableCash: cash,
-      longTermMinimum,
-      reserveTarget: reserve,
-      shortTermTarget: shortTerm,
-    });
-  };
-
   const scheduled = scheduledAfterBuys({
     alreadyInvestedThisMonth,
     holdingsTotal,
@@ -231,6 +161,43 @@ export function calculateReconciliation(
     scheduledDeposits: inputs.scheduledDeposits,
     scheduledToInvest: inputs.scheduledToInvest,
   });
+  // The Bills due just outside the month (#1360): what their Ledgers hold for
+  // them moves to Everyday, which changes no total.
+  const nearby = nearbyClaims({
+    ...(inputs.earlyBills && { earlyBills: inputs.earlyBills }),
+    ledgers: inputs.ledgers,
+    nearby: bills.nearby,
+    scheduledCash: inputs.scheduledCash,
+    scheduledCashTotal:
+      scheduled.scheduledDeposits - scheduled.scheduledToInvest,
+  });
+  const scheduledDeposits = toCents(
+    scheduled.scheduledDeposits - nearby.fromScheduled,
+  );
+  // One ledger's overspending doesn't free up cash another holds. The ledgers'
+  // cash already leaves out the month's Bill payments, which Everyday holds
+  // (#1291) or the balances are already without (#1352).
+  const ledgerCashBefore = toCents(
+    inputs.ledgers.reduce((sum, l) => sum + Math.max(0, l.cashBalance), 0) -
+      nearby.paidFromLedgers,
+  );
+  const longTermMinimum = calculateLongTermMinimum(accounts, ledgerCashBefore);
+  // The early Bills their Ledgers covered count like the month's own. Holding
+  // the rest of the nearby ones changes no total, so the trade and the gap are
+  // worked out without them.
+  const early = coveredExpenses(nearby);
+  const monthExpenses = [
+    ...held.map(billExpense),
+    ...cardExpenses(inputs.cards, inputs.cardBalances),
+  ];
+  const ownExpenses = [...monthExpenses, ...early];
+  const targetsWith = (cash: number) =>
+    calculateTierTargets({
+      accounts,
+      expenses: ownExpenses,
+      longTermMinimum,
+      totalCash: cash,
+    });
 
   const before = targetsWith(cashAfterRecorded);
   const trade = recommendTrade({
@@ -242,16 +209,40 @@ export function calculateReconciliation(
     invested: holdingsTotal,
     ledgerTarget: inputs.ledgers.length > 0 ? grossInvestmentTarget : undefined,
     margin: investmentMargin,
+    nearbyBills: nearby.missing,
     posture: inputs.posture,
-    ...scheduled,
+    scheduledDeposits,
+    scheduledToInvest: scheduled.scheduledToInvest,
     ...(inputs.soldThisMonth !== undefined && {
       soldThisMonth: inputs.soldThisMonth,
     }),
   });
   const recommendedInvestment = trade.amount;
   const availableCash = cashAfterRecorded - recommendedInvestment;
-  const tierTargets = targetsWith(availableCash);
-  const cashGap = gapWith(availableCash);
+  const own = targetsWith(availableCash);
+  const cashGap = calculateCashGap({
+    availableCash,
+    longTermMinimum,
+    reserveTarget: own.reserve,
+    shortTermTarget: own.shortTerm,
+  });
+  // A gap comes out of the Ledgers' cash before Reserves, so what the rest of
+  // that cash can't cover comes out of what they hold for the nearby Bills.
+  const claims = leaveInLedgers(
+    nearby,
+    cashGap - (longTermMinimum - nearby.fromLedgers),
+  );
+  const ledgerCash = toCents(ledgerCashBefore - claims.fromLedgers);
+  // What is left after the trade also covers the nearby Bills, down to $0.
+  const spare = own.longTerm - longTermMinimum;
+  const nearbyHeld = holdNearbyBills(claims, spare);
+  const earlyTotal = early.reduce((sum, { amount }) => sum + amount, 0);
+  const heldNearby = nearbyHeld.reduce((sum, { amount }) => sum + amount, 0);
+  const tierTargets = {
+    longTerm: toCents(own.longTerm - heldNearby),
+    reserve: own.reserve,
+    shortTerm: toCents(own.shortTerm + heldNearby),
+  };
   // The targets to plan around: lowered by any gap, so they add up to the cash
   // there is. The stored targets stay full.
   const plannedTargets = plannedTierTargets({ cashGap, tierTargets });
@@ -293,11 +284,17 @@ export function calculateReconciliation(
         accountBalances,
         accounts,
         chosenPrimaryAccountId: inputs.chosenPrimaryAccountId,
-        expenses,
-        // Worked out from every payment of the month, so what is paid
-        // never moves it (#1352).
-        ...(bills.primaryAccountId !== undefined && {
-          inferredPrimaryAccountId: bills.primaryAccountId,
+        expenses: [...ownExpenses, ...nearbyHeld.map(billExpense)],
+        inferredPrimaryAccountId: inferredPrimaryId({
+          accountBalances,
+          accounts,
+          everydayPrimaryId: bills.primaryAccountId,
+          expenses: monthExpenses,
+          tierTargets: {
+            longTerm: toCents(own.longTerm + earlyTotal),
+            reserve: own.reserve,
+            shortTerm: toCents(own.shortTerm - earlyTotal),
+          },
         }),
         plannedTargets,
         recommendedInvestment,
@@ -330,6 +327,14 @@ export function calculateReconciliation(
       investmentMargin,
       ledgerCash,
       ledgerInvestedTotal,
+      ...(nearbyHeld.length > 0 && {
+        nearbyBills: nearbyBillsResult({
+          held: nearbyHeld,
+          holdingsWorth: holdingsTotal + recommendedInvestment,
+          ledgers: inputs.ledgers,
+          nearby: claims,
+        }),
+      }),
       recommendedInvestment,
       ...(enteredHoldings.recorded.length > 0 && {
         recordedHoldingTrades: enteredHoldings.recorded,
@@ -337,8 +342,9 @@ export function calculateReconciliation(
       ...(recordedSettlements.length > 0 && { recordedSettlements }),
       ...unallocatedAfterDeposits({
         notInvested: trade.notInvested,
-        outsideLedgers: tierTargets.longTerm - longTermMinimum,
-        scheduledDeposits: scheduled.scheduledDeposits,
+        outsideLedgers:
+          tierTargets.longTerm - calculateLongTermMinimum(accounts, ledgerCash),
+        scheduledDeposits,
       }),
       tierTargets,
       tierTransfers: calculateTierTransfers({

@@ -75,6 +75,16 @@ describe("keepBalances", () => {
     ).toEqual({ a: 200, b: 0 });
   });
 
+  it("takes what Bills due before the month need last", () => {
+    expect(
+      keep({
+        anchorId: "a",
+        members: [{ ...member("a", 0, 700), early: 600 }, member("b", 0, 500)],
+        target: 650,
+      }),
+    ).toEqual({ a: 600, b: 50 });
+  });
+
   it("starts an overdrawn account at zero", () => {
     expect(
       keep({

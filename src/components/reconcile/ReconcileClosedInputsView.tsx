@@ -12,6 +12,7 @@ import {
   cardTotalBalance,
   isCardTotalAssumed,
 } from "@/lib/reconciliation/card-expenses";
+import { nearbyHeldById } from "@/lib/reconciliation/month-bills";
 
 export interface ReconcileClosedInputsViewProps {
   closed: ClosedMonth;
@@ -67,6 +68,13 @@ export function ReconcileClosedInputsView({
       )}
       {closed.expenses.length > 0 && (
         <ReconcileClosedBills heading={billsHeading} rows={closed.expenses} />
+      )}
+      {closed.nearbyExpenses !== undefined && (
+        <ReconcileClosedBills
+          heading={COPY.nearbyBillsHeading}
+          held={nearbyHeldById(closed.outcome.result?.nearbyBills)}
+          rows={closed.nearbyExpenses}
+        />
       )}
       {closed.cards.length > 0 && (
         <section>

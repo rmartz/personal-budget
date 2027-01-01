@@ -166,15 +166,16 @@ export async function deriveLiveMonth(
   const shared = {
     ...setup,
     ...entries,
+    ...counts,
     ...(chosenPrimaryAccountId !== undefined ? { chosenPrimaryAccountId } : {}),
     billPayments: ledgersInMonth.billPayments,
+    nearbyBillPayments: ledgersInMonth.nearbyBillPayments,
   };
   const outcomeUnder = (p: Posture) =>
     calculateReconciliation({
       ...shared,
       estimatedHoldingBalances: holdingEstimates,
       holdings,
-      ...counts,
       posture: p,
     });
   const outcomes: Record<Posture, ReconciliationOutcome> = {
@@ -187,7 +188,7 @@ export async function deriveLiveMonth(
   const balanced = outcomes[Posture.Balanced].result;
   const conservative = outcomes[Posture.Conservative].result;
   return {
-    bills: countedBills(shared),
+    bills: countedBills({ ...shared, earlyBills: counts.earlyBills }),
     entries,
     hasCashAccounts: setup.accounts.length > 0,
     holdingEstimates,
@@ -196,9 +197,11 @@ export async function deriveLiveMonth(
     ledgerFigures: counts.ledgers,
     outcome: outcomes[posture],
     posture,
-    // As Reconcile shows it, once there is a result.
+    // As Reconcile shows it, once there is a result. While no Ledger counts yet,
+    // all of it, so a nearby Bill it pays for (#1360) never makes the Ledgers
+    // look unused.
     scheduledDeposits:
-      result === undefined
+      result === undefined || counts.ledgers.length === 0
         ? counts.scheduledDeposits
         : result.scheduledDeposits?.amount,
     setup,

@@ -3,20 +3,24 @@ import { RECONCILE_CLOSED_BILLS_COPY as COPY } from "@/components/reconcile/Reco
 import { formatCalendarDayNoYear } from "@/lib/dates";
 import type { ClosedMonthExpenseRow } from "@/lib/firebase/schema/closed-months";
 import { formatCurrency } from "@/lib/formatters";
+import type { NearbyHold } from "@/lib/reconciliation/reconciliation-types";
 
 export interface ReconcileClosedBillsProps {
   heading: string;
+  /** What the month held for each payment, by its id, where it may be less. */
+  held?: Record<string, NearbyHold>;
   rows: ClosedMonthExpenseRow[];
 }
 
 const ROW = "flex items-center gap-3 text-sm";
 
 interface PaymentFiguresProps {
+  held: NearbyHold | undefined;
   row: ClosedMonthExpenseRow;
 }
 
 /** What follows a row's name: its date, its marks and its amount. */
-function PaymentFigures({ row }: PaymentFiguresProps) {
+function PaymentFigures({ held, row }: PaymentFiguresProps) {
   return (
     <>
       {row.dueOn !== undefined && (
@@ -40,23 +44,29 @@ function PaymentFigures({ row }: PaymentFiguresProps) {
           {COPY.paidMarker}
         </InfoTooltip>
       )}
+      {held !== undefined && held.amount < row.amount && (
+        <span className="text-xs text-muted-foreground">
+          {COPY.heldMarker({ held: formatCurrency(held.amount) })}
+        </span>
+      )}
       <span>{formatCurrency(row.amount)}</span>
     </>
   );
 }
 
 interface ClosedBillProps {
+  held: Record<string, NearbyHold>;
   payments: ClosedMonthExpenseRow[];
 }
 
 /** A Bill's name with its payment beside it, or its payments under it. */
-function ClosedBill({ payments }: ClosedBillProps) {
+function ClosedBill({ held, payments }: ClosedBillProps) {
   const [first] = payments;
   if (first === undefined) return undefined;
   return payments.length === 1 ? (
     <li className={ROW}>
       <span className="min-w-0 flex-1 break-words">{first.name}</span>
-      <PaymentFigures row={first} />
+      <PaymentFigures held={held[first.id]} row={first} />
     </li>
   ) : (
     <li>
@@ -64,7 +74,7 @@ function ClosedBill({ payments }: ClosedBillProps) {
       <ul aria-label={first.name} className="mt-1 space-y-1">
         {payments.map((payment) => (
           <li key={payment.id} className={`${ROW} justify-end`}>
-            <PaymentFigures row={payment} />
+            <PaymentFigures held={held[payment.id]} row={payment} />
           </li>
         ))}
       </ul>
@@ -78,6 +88,7 @@ function ClosedBill({ payments }: ClosedBillProps) {
  */
 export function ReconcileClosedBills({
   heading,
+  held = {},
   rows,
 }: ReconcileClosedBillsProps) {
   const bills = Map.groupBy(rows, ({ billId, id }) => billId ?? id);
@@ -86,7 +97,7 @@ export function ReconcileClosedBills({
       <h3 className="text-sm font-semibold">{heading}</h3>
       <ul aria-label={heading} className="mt-3 space-y-2">
         {[...bills].map(([billId, payments]) => (
-          <ClosedBill key={billId} payments={payments} />
+          <ClosedBill key={billId} held={held} payments={payments} />
         ))}
       </ul>
     </section>

@@ -43,14 +43,17 @@ export interface NotInvestedInput {
   freeCash: number;
   ledgerTarget: number;
   margin: number;
+  /** What the Bills due just outside the month still need (#1360). */
+  nearbyBills: number;
   scheduledDeposits: number;
 }
 
 /**
  * What the Ledgers count as invested that the holdings still won't be worth
- * after the month's trade (#1368), as far as the cash goes once the scheduled
- * deposits have theirs. It is the Ledgers' money, so it isn't unallocated, but
- * nothing is sold, moved or short for it.
+ * after the month's trade (#1368), as far as the cash goes once the Bills
+ * due just outside the month and the scheduled deposits have theirs. It is the
+ * Ledgers' money, so it isn't unallocated, but nothing is sold, moved or short
+ * for it.
  */
 export function notInvestedAfter({
   alreadyInvestedThisMonth,
@@ -58,9 +61,10 @@ export function notInvestedAfter({
   freeCash,
   ledgerTarget,
   margin,
+  nearbyBills,
   scheduledDeposits,
 }: NotInvestedInput): number {
   const behind = ledgerTarget - margin - alreadyInvestedThisMonth - amount;
-  const cashLeft = freeCash - amount - scheduledDeposits;
+  const cashLeft = freeCash - amount - nearbyBills - scheduledDeposits;
   return Math.max(0, toCents(Math.min(behind, cashLeft)));
 }

@@ -4,9 +4,9 @@
  */
 import {
   type CalendarDay,
+  calendarDayFromNumber,
   calendarDayMonth,
-  firstCalendarDayOfMonth,
-  lastCalendarDayOfIsoMonth,
+  calendarDayNumber,
   shiftIsoMonth,
 } from "@/lib/dates";
 import {
@@ -21,6 +21,7 @@ import {
   isGoalOpen,
 } from "@/lib/firebase/schema/savings-goals";
 import { orderKeyAtEndOfDay } from "@/lib/ledgers/transaction-order";
+import { lastNearbyDay } from "@/lib/reconciliation/bill-payments";
 import { dueDaysBetween, nextDueDay } from "@/lib/schedule";
 
 /** The key of a Bill's payment for one due day: written once, ever. */
@@ -58,21 +59,23 @@ export function writesPayments(goal: BudgetLedgerSavingsGoal): boolean {
   );
 }
 
-/** The last day payments are written through: the end of next month. */
+/**
+ * The last day payments are written through: the last whose Bills next month,
+ * the furthest one Reconcile opens, holds cash for (`lastNearbyDay`, #1360).
+ */
 export function billHorizon(today: CalendarDay): CalendarDay {
-  return lastCalendarDayOfIsoMonth(shiftIsoMonth(calendarDayMonth(today), 1));
+  return lastNearbyDay(shiftIsoMonth(calendarDayMonth(today), 1));
 }
 
 /**
  * The multi-path update, relative to `users/{uid}`, that writes every Bill
- * payment due from its Bill's `nextDueOn` through the end of the month after
- * `today`, and moves each `nextDueOn` past that. Each payment is an expense
- * dated on its due day for the Bill's period amount, whose `goalId` names the
- * Bill, under its own key (`billPaymentId`): one already stored is left as
- * it is, so writing twice changes nothing. A varying Bill's payments are
- * estimated. A closed or deleted Bill writes nothing, and a due day before a
- * Bill was created, or while it was closed, is passed over. Empty when
- * nothing is due.
+ * payment due from its Bill's `nextDueOn` through `billHorizon`, and moves each
+ * `nextDueOn` past that. Each payment is an expense dated on its due day for
+ * the Bill's period amount, whose `goalId` names the Bill, under its own key
+ * (`billPaymentId`): one already stored is left as it is, so writing twice
+ * changes nothing. A varying Bill's payments are estimated. A closed or deleted
+ * Bill writes nothing, and a due day before a Bill was created, or while it was
+ * closed, is passed over. Empty when nothing is due.
  *
  * @param goals - Every ledger's records.
  * @param transactions - The transactions of each ledger, by ledger id.
@@ -89,9 +92,7 @@ export function duePaymentWrites(
   now: Date,
 ): Record<string, unknown> {
   const horizon = billHorizon(today);
-  const afterHorizon = firstCalendarDayOfMonth(
-    shiftIsoMonth(calendarDayMonth(today), 2),
-  );
+  const afterHorizon = calendarDayFromNumber(calendarDayNumber(horizon) + 1);
   const writes: Record<string, unknown> = {};
   const placed = new Map<string, BudgetLedgerTransaction[]>();
   for (const goal of goals) {

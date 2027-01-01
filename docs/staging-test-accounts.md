@@ -81,13 +81,13 @@ Good to know:
   to the rewards card, so Reconcile never lists it). Household has the Phone and
   Water Bills. A Ledger's page lists its Bills on their own tab
   (`/ledgers/[id]?tab=bills`). The app writes their payments on its first server
-  read. On `/reconcile` Thrift Checking holds the month's Rent and Pursue
-  Checking the rest of its Bills. Each is held unless it is dated before the
-  day that account's balance was entered (the sample enters Pursue Checking's on
-  the 1st), or it is checked as Paid and that balance was entered or confirmed
-  that day or later. Older closed months have only their old monthly bills, so
-  `/reconcile` shows them closed with no result. To see the load error, on
-  `/bills` make `window.fetch` reject URLs containing
+  read. On `/reconcile` Thrift Checking holds the month's Rent and next month's,
+  due on the 1st, and Pursue Checking the rest of its Bills. Each is held unless
+  it is dated before the day that account's balance was entered (the sample
+  enters Pursue Checking's on the 1st), or it is checked as Paid and that balance
+  was entered or confirmed that day or later. Older closed months have only their
+  old monthly bills, so `/reconcile` shows them closed with no result. To see the
+  load error, on `/bills` make `window.fetch` reject URLs containing
   `/api/bills`, click a Bill and wait about 10 seconds for the retries.
 - **To make Reconcile's pick of Primary change with a Bill's amount,** leave
   Primary unchosen. On `/bills` add two monthly varying Bills to Home, paid from
@@ -107,6 +107,12 @@ Good to know:
   `/reconcile` open across it. To enter the same amount again, press its digits as
   separate keys: a browser tool that types the whole number at once changes
   nothing.
+- **To see Bills just outside the month on Reconcile,** open this month: Rent is due on the 1st
+  of the next, from Thrift Checking, and Home holds enough for it. Set Rent to **Varies** on its
+  page to change that payment's amount on `/reconcile`, and raise it until part isn't covered. To
+  have part invested, give Home a cash cap, then add a deposit: the cap moves nothing already
+  there. For one due before a month starts, open next month, enter its balances today and add a
+  Bill due today or tomorrow.
 - **To see a balance go out of date,** reset and, on any day after the 1st, enter
   Thrift Checking 3,000, Alley Savings 20,000, 0 for the Store Card, Bonds 4,450
   and US Stocks 7,200, so that unallocated cash shows. Leave Pursue Checking,

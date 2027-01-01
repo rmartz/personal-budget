@@ -43,7 +43,12 @@ export function closedHeldForCards({
   const bills = expenses
     .filter(({ held, paid }) => paid !== true || held === true)
     .reduce((sum, { amount }) => sum + dollarsToWholeCents(amount), 0);
-  return bills + dollarsToWholeCents(forCards) ===
+  // Everyday held what it could of those due just outside the month too (#1360).
+  const nearby = (outcome.result?.nearbyBills?.held ?? []).reduce(
+    (sum, { amount }) => sum + dollarsToWholeCents(amount),
+    0,
+  );
+  return bills + nearby + dollarsToWholeCents(forCards) ===
     dollarsToWholeCents(split.expenses)
     ? forCards
     : undefined;

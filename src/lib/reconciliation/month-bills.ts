@@ -5,6 +5,10 @@ import {
   holdingAccountId,
   type PlacedBillPayment,
 } from "@/lib/reconciliation/counted-bills";
+import type {
+  NearbyBills,
+  NearbyHold,
+} from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 
 /** The paid Bills an account's balance must be entered after. */
@@ -53,15 +57,33 @@ function toMarkedPaidBills(
   );
 }
 
-/** What Everyday holds for each account's Bills, by account id. */
+/**
+ * What Everyday holds for each account's Bills, by account id: the month's own
+ * in full, and those due just outside it as far as `held` says (#1360).
+ */
 export function heldByAccount(
   bills: readonly MonthBill[],
+  nearbyBills: readonly MonthBill[] = [],
+  held: Record<string, NearbyHold> = {},
 ): Record<string, number> {
-  return sumByAccount(
-    heldPayments({ payments: paymentsOf(bills) }).map((payment) => ({
+  return sumByAccount([
+    ...heldPayments({ payments: paymentsOf(bills) }).map((payment) => ({
       accountId: holdingAccountId(payment),
       amount: payment.amount,
     })),
+    ...heldPayments({ payments: paymentsOf(nearbyBills) }).map((payment) => ({
+      accountId: holdingAccountId(payment),
+      amount: held[payment.id]?.amount ?? payment.amount,
+    })),
+  ]);
+}
+
+/** What the plan holds for each nearby payment, by its id (#1360). */
+export function nearbyHeldById(
+  nearbyBills: NearbyBills | undefined,
+): Record<string, NearbyHold> {
+  return Object.fromEntries(
+    (nearbyBills?.held ?? []).map((hold) => [hold.id, hold]),
   );
 }
 
@@ -96,7 +118,10 @@ export interface MonthBill {
 
 /** The month's Bills as /reconcile lists them, by first due date (#1291). */
 export function monthBills(
-  { payments, primaryAccountId }: CountedBills,
+  {
+    payments,
+    primaryAccountId,
+  }: Pick<CountedBills, "payments"> & { primaryAccountId?: string | undefined },
   accounts: readonly Pick<ReconciliationAccount, "id" | "name">[],
 ): MonthBill[] {
   // The payments come by date, so each Bill takes its first one's place.
@@ -121,4 +146,15 @@ export function monthBills(
       ];
     },
   );
+}
+
+/** The month's Bills, and those due just outside it (#1360), as listed. */
+export function listedBills(
+  { nearby, payments, primaryAccountId }: CountedBills,
+  accounts: readonly Pick<ReconciliationAccount, "id" | "name">[],
+): { bills: MonthBill[]; nearbyBills: MonthBill[] } {
+  return {
+    bills: monthBills({ payments, primaryAccountId }, accounts),
+    nearbyBills: monthBills({ payments: nearby, primaryAccountId }, accounts),
+  };
 }

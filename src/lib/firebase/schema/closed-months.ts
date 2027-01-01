@@ -77,6 +77,20 @@ const resultSchema = z.object({
   recordedSettlements: z
     .array(z.object({ accountId: z.string(), amount: z.number() }))
     .optional(),
+  // Absent when there were none, and on months closed before #1360.
+  nearbyBills: z
+    .object({
+      held: listOf(
+        z.object({
+          amount: z.number(),
+          id: z.string(),
+          invested: z.number().optional(),
+        }),
+      ),
+      invested: z.number().optional(),
+      notCovered: z.number(),
+    })
+    .optional(),
   // Absent when nothing was scheduled, and on months closed before #1359.
   scheduledDeposits: z
     .object({ amount: z.number(), notCovered: z.number() })
@@ -95,6 +109,7 @@ const resultSchema = z.object({
       freeCash: z.number().optional(),
       ledgerTarget: z.number().optional(),
       margin: z.number(),
+      nearbyBills: z.number().optional(),
       notInvested: z.number().optional(),
       posture: z.enum(Posture),
       rule: z.enum(TRADE_RULES),
@@ -150,6 +165,8 @@ const FirebaseClosedMonthSchema = z.object({
   ),
   closedAt: z.iso.datetime(),
   expenses: listOf(expenseRowSchema),
+  // Absent when there were none, and on months closed before #1360.
+  nearbyExpenses: z.array(expenseRowSchema).optional(),
   holdings: listOf(
     z.object({
       ...rowSchema,
@@ -220,12 +237,19 @@ export interface ClosedMonth {
   closedAt: Date;
   /**
    * Since #1291, every Bill payment dated in the month, each held in
-   * Everyday unless it is `paid` and not `held`. A month that holds another
-   * month's Bills (#1342) can say so in an optional field of its own: absent
-   * means this month's.
+   * Everyday unless it is `paid` and not `held`. Those due just outside it are
+   * in `nearbyExpenses`. A month that holds all of the next month's Bills
+   * (#1342) can say so in an optional field of its own: absent means this
+   * month's.
    */
   expenses: ClosedMonthExpenseRow[];
   holdings: ClosedMonthHoldingRow[];
+  /**
+   * The Bill payments due just outside the month that it held or counted as
+   * paid too (#1360). What it held for each is in the outcome's `nearbyBills`.
+   * Absent when there were none, and on months closed before.
+   */
+  nearbyExpenses?: ClosedMonthExpenseRow[];
   outcome: ReconciliationOutcome;
   /** The posture the outcome was worked out under. */
   posture: Posture;
@@ -273,6 +297,9 @@ export function firebaseToClosedMonth(data: unknown): ClosedMonth {
       ...row,
       estimated: estimated === true,
     })),
+    ...(parsed.nearbyExpenses !== undefined && {
+      nearbyExpenses: parsed.nearbyExpenses.map(expenseFromFirebase),
+    }),
     outcome: {
       ...parsed.outcome,
       result:
@@ -312,6 +339,9 @@ export function closedMonthToFirebase(
       ...definedOnly(row),
       ...(estimated ? { estimated: true as const } : {}),
     })),
+    ...(closed.nearbyExpenses !== undefined && {
+      nearbyExpenses: closed.nearbyExpenses.map(expenseToFirebase),
+    }),
     outcome: definedOnly({
       ...outcome,
       result:

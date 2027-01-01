@@ -1,8 +1,10 @@
 import { isPaymentOf } from "@/lib/bills/bill-row";
 import {
   type CalendarDay,
+  calendarDayInIsoMonth,
   firstCalendarDayOfMonth,
   lastCalendarDayOfIsoMonth,
+  shiftIsoMonth,
 } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
@@ -35,6 +37,23 @@ export interface LedgerBillPayment {
   payingAccountId?: string;
 }
 
+/** A Bill's payment due just outside the month, which it holds too (#1360). */
+export interface NearbyBillPayment extends LedgerBillPayment {
+  /** Whether it is due before the month starts or after it ends. */
+  due: "after" | "before";
+}
+
+/** How many days of the next month a month holds Bills for. */
+const NEARBY_DAYS_AFTER = 5;
+
+/**
+ * The last day whose Bills `month` holds: the next month's 5th, since a user
+ * who reconciles once a month may not be back before then (#1360).
+ */
+export function lastNearbyDay(month: string): CalendarDay {
+  return calendarDayInIsoMonth(shiftIsoMonth(month, 1), NEARBY_DAYS_AFTER);
+}
+
 export interface LedgerBillPaymentsInput {
   cards: readonly Pick<CreditCard, "id">[];
   /** Every Ledger's records, deleted Bills included. */
@@ -52,15 +71,53 @@ export interface LedgerBillPaymentsInput {
  * account paid them. A Bill charged to a card that no longer exists counts as
  * charged to none.
  */
-export function ledgerBillPayments({
-  cards,
-  goals,
-  ledgers,
-  month,
-  transactions,
-}: LedgerBillPaymentsInput): LedgerBillPayment[] {
-  const from = firstCalendarDayOfMonth(month);
-  const to = lastCalendarDayOfIsoMonth(month);
+export function ledgerBillPayments(
+  input: LedgerBillPaymentsInput,
+): LedgerBillPayment[] {
+  return paymentsBetween(
+    input,
+    firstCalendarDayOfMonth(input.month),
+    lastCalendarDayOfIsoMonth(input.month),
+  );
+}
+
+/**
+ * The Bill payments due around `month` that it may hold too (#1360): those of
+ * the next month's first days, and those of the month before, the earliest a
+ * month's balances can be entered. `countedBills` keeps of the latter only those
+ * the balances still hold (`LedgerCounts.earlyBills`).
+ */
+export function nearbyBillPayments(
+  input: LedgerBillPaymentsInput,
+): NearbyBillPayment[] {
+  const { month } = input;
+  const monthBefore = shiftIsoMonth(month, -1);
+  return [
+    ...paymentsBetween(
+      input,
+      firstCalendarDayOfMonth(monthBefore),
+      lastCalendarDayOfIsoMonth(monthBefore),
+    ).map((payment) => ({
+      ...payment,
+      due: "before" as const,
+    })),
+    ...paymentsBetween(
+      input,
+      firstCalendarDayOfMonth(shiftIsoMonth(month, 1)),
+      lastNearbyDay(month),
+    ).map((payment) => ({
+      ...payment,
+      due: "after" as const,
+    })),
+  ];
+}
+
+/** The Bill payments dated `from` through `to`, card-charged ones left out. */
+function paymentsBetween(
+  { cards, goals, ledgers, transactions }: LedgerBillPaymentsInput,
+  from: CalendarDay,
+  to: CalendarDay,
+): LedgerBillPayment[] {
   return transactions.flatMap((tx): LedgerBillPayment[] => {
     const billId = tx.goalId;
     const ledger = ledgers.find(({ id }) => id === tx.ledgerId);

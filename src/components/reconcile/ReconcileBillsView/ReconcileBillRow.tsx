@@ -15,8 +15,11 @@ import { ReconcileBillName } from "@/components/reconcile/ReconcileBillsView/Rec
 import { ReconcileBillPaid } from "@/components/reconcile/ReconcileBillsView/ReconcileBillPaid";
 import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/ReconcileBillsView/ReconcileBillsView.copy";
 import { formatCalendarDayNoYear } from "@/lib/dates";
+import { formatCurrency } from "@/lib/formatters";
 import type { PlacedBillPayment } from "@/lib/reconciliation/counted-bills";
 import type { MonthBill } from "@/lib/reconciliation/month-bills";
+import type { NearbyHold } from "@/lib/reconciliation/reconciliation-types";
+import { toCents } from "@/lib/reconciliation/to-cents";
 import { cn } from "@/lib/utils";
 
 export interface ReconcileBillRowProps {
@@ -25,7 +28,31 @@ export interface ReconcileBillRowProps {
     payment: PlacedBillPayment,
   ) => Omit<ReconcileBillAmountProps, "day" | "payment">;
   bill: MonthBill;
+  /** What the plan holds for each payment, by its id, where it may be less. */
+  held?: Record<string, NearbyHold>;
   onPaidChange: (payment: PlacedBillPayment, isPaid: boolean) => void;
+}
+
+/** What is held of a payment, and where the rest of its money is. */
+function partlyHeldText(
+  { amount: heldAmount, invested = 0 }: NearbyHold,
+  amount: number,
+): string {
+  const held = formatCurrency(heldAmount);
+  const notCovered = toCents(amount - heldAmount - invested);
+  if (invested === 0) {
+    return COPY.partlyHeld.notCovered({
+      held,
+      notCovered: formatCurrency(notCovered),
+    });
+  }
+  return notCovered > 0
+    ? COPY.partlyHeld.investedAndNotCovered({
+        held,
+        invested: formatCurrency(invested),
+        notCovered: formatCurrency(notCovered),
+      })
+    : COPY.partlyHeld.invested({ held, invested: formatCurrency(invested) });
 }
 
 /**
@@ -40,6 +67,7 @@ export interface ReconcileBillRowProps {
 export function ReconcileBillRow({
   amountProps,
   bill,
+  held = {},
   onPaidChange,
 }: ReconcileBillRowProps) {
   const { accountName, ledgerName, payments } = bill;
@@ -62,6 +90,15 @@ export function ReconcileBillRow({
       }}
     />
   );
+  const partlyHeldOf = ({ amount, id }: PlacedBillPayment) => {
+    const own = held[id];
+    return (
+      own !== undefined &&
+      own.amount < amount && (
+        <p className="text-xs">{partlyHeldText(own, amount)}</p>
+      )
+    );
+  };
   const costNoteOf = (payment: PlacedBillPayment) => {
     if (payment.isFixed) return null;
     const { isEdited, onAmountChange, onLeave } = amountProps(payment);
@@ -93,6 +130,7 @@ export function ReconcileBillRow({
         <ReconcileBillDetail
           parts={[formatCalendarDayNoYear(first.date), ledgerName, accountName]}
         />
+        {partlyHeldOf(first)}
       </div>
       <div className="col-span-full">{costNoteOf(first)}</div>
     </li>
@@ -123,6 +161,7 @@ export function ReconcileBillRow({
               </div>
               {amountOf(payment)}
             </div>
+            <div className="sm:pl-4">{partlyHeldOf(payment)}</div>
             {costNoteOf(payment)}
           </li>
         ))}

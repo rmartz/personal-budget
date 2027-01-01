@@ -14,7 +14,10 @@ import {
   outdatedAccountOf,
   standsAsNotPaid,
 } from "@/lib/reconciliation/bill-paid-marks";
-import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
+import type {
+  LedgerBillPayment,
+  NearbyBillPayment,
+} from "@/lib/reconciliation/bill-payments";
 import { cardExpenses } from "@/lib/reconciliation/card-expenses";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 import {
@@ -22,8 +25,8 @@ import {
   type TierExpense,
 } from "@/lib/reconciliation/tier-targets";
 
-/** A payment on the account that keeps the cash for it. */
-export interface PlacedBillPayment extends LedgerBillPayment {
+/** The account that keeps the cash for a payment, and whether it is paid. */
+interface Placement {
   accountId: string;
   /**
    * The Everyday account that holds its cash, when that isn't its payer: the
@@ -50,14 +53,30 @@ export interface PlacedBillPayment extends LedgerBillPayment {
   stillInAccountId?: string;
 }
 
+/** A payment on the account that keeps the cash for it. */
+export interface PlacedBillPayment extends LedgerBillPayment, Placement {}
+
+/** A payment due just outside the month (#1360), on its account. */
+export interface PlacedNearbyPayment extends NearbyBillPayment, Placement {}
+
 export interface CountedBills {
+  /**
+   * The payments due just outside the month that it holds too (#1360), by date:
+   * the next month's first days', and in a month opened before it starts, those
+   * the balances still hold. The Ledger figures count only what is in
+   * `earlyBills` of them, whether or not they have posted.
+   */
+  nearby: PlacedNearbyPayment[];
   /** Every payment of the month, paid or not, each on one account, by date. */
   payments: PlacedBillPayment[];
   /** The account that pays the Bills that name none. */
   primaryAccountId?: string;
 }
 
-export type CountedBillsInputs = Pick<
+/** `earlyBills` can't be left out: without it, the early Bills held go missing. */
+export type CountedBillsInputs = {
+  earlyBills: ReconciliationInputs["earlyBills"];
+} & Pick<
   ReconciliationInputs,
   | "accountBalances"
   | "accounts"
@@ -66,6 +85,7 @@ export type CountedBillsInputs = Pick<
   | "cards"
   | "cashEnteredOn"
   | "chosenPrimaryAccountId"
+  | "nearbyBillPayments"
   | "paidBillPayments"
 >;
 
@@ -91,43 +111,57 @@ export type CountedBillsInputs = Pick<
  * account, so the targets can't put it anywhere else. Paid payments count here
  * too, each on its payer: what is paid, or held on the account it left (#1384),
  * never moves Primary to another account, and Primary can be settled before the
- * entry day of the account it lands on.
+ * entry day of the account it lands on. The payments due just outside the month
+ * never count here.
  */
 export function countedBills(inputs: CountedBillsInputs): CountedBills {
   const primaryId = billPrimaryId(inputs);
+  // The Ledger figures say which are held, since they count those by it.
+  const { earlyBills = {} } = inputs;
   return {
-    payments: placedOn(inputs, primaryId).toSorted(
-      (a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name),
-    ),
+    nearby: placedOn(inputs, inputs.nearbyBillPayments, primaryId)
+      .filter(({ due, id }) => due === "after" || id in earlyBills)
+      .toSorted(byDate),
+    payments: placedOn(inputs, inputs.billPayments, primaryId).toSorted(byDate),
     ...(primaryId !== undefined ? { primaryAccountId: primaryId } : {}),
   };
 }
 
+function byDate(a: LedgerBillPayment, b: LedgerBillPayment): number {
+  return a.date.localeCompare(b.date) || a.name.localeCompare(b.name);
+}
+
 /**
- * The payments Everyday still holds cash for: those that don't count as paid,
- * and those paid since their account's balance was entered (#1384).
+ * Whether Everyday still holds cash for a payment: it doesn't count as paid, or
+ * it was paid since its account's balance was entered (#1384).
  */
+export function isHeld({
+  isPaid,
+  outdatedAccountId,
+}: Pick<Placement, "isPaid" | "outdatedAccountId">): boolean {
+  return !isPaid || outdatedAccountId !== undefined;
+}
+
+/** The payments Everyday still holds cash for (`isHeld`). */
 export function heldPayments({
   payments,
 }: Pick<CountedBills, "payments">): PlacedBillPayment[] {
-  return payments.filter(
-    ({ isPaid, outdatedAccountId }) =>
-      !isPaid || outdatedAccountId !== undefined,
-  );
+  return payments.filter(isHeld);
 }
 
 /** Each payment on its account, the unassigned ones on `primaryId`. */
-function placedOn(
-  {
+function placedOn<Payment extends LedgerBillPayment>(
+  inputs: CountedBillsInputs,
+  payments: readonly Payment[],
+  primaryId: string | undefined,
+): (Payment & Placement)[] {
+  const {
     accountBalances,
     accounts,
-    billPayments,
     cashEnteredOn = {},
     paidBillPayments = {},
-  }: CountedBillsInputs,
-  primaryId: string | undefined,
-): PlacedBillPayment[] {
-  return billPayments.flatMap((payment) => {
+  } = inputs;
+  return payments.flatMap((payment) => {
     const accountId =
       tierBillAccountId(
         payment,
@@ -192,7 +226,7 @@ function billPrimaryId(inputs: CountedBillsInputs): string | undefined {
   if (chosen !== undefined || everyday.length === 0) return first?.id;
 
   const expenses = [
-    ...placedOn(inputs, first?.id).map((payment) =>
+    ...placedOn(inputs, inputs.billPayments, first?.id).map((payment) =>
       expenseOn(payment, payment.accountId),
     ),
     ...cardExpenses(inputs.cards, inputs.cardBalances),

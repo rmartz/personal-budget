@@ -40,13 +40,13 @@ const write = (
   );
 
 describe("billHorizon", () => {
-  it("is the end of next month", () => {
-    expect(billHorizon("2026-12-28")).toBe("2027-01-31");
+  it("is the last day whose Bills next month holds cash for (#1360)", () => {
+    expect(billHorizon("2026-12-28")).toBe("2027-02-05");
   });
 });
 
 describe("duePaymentWrites (#1291)", () => {
-  it("writes each payment due through the end of next month, and moves nextDueOn on", () => {
+  it("writes each payment due through the horizon, and moves nextDueOn on", () => {
     expect(write([makeBill()])).toEqual({
       "budgetLedgerSavingsGoals/ledger-1/phone/bill/nextDueOn": "2027-02-12",
       ...Object.fromEntries(
@@ -66,6 +66,20 @@ describe("duePaymentWrites (#1291)", () => {
         ]),
       ),
     });
+  });
+
+  it("writes one due on the last day next month holds, and none after", () => {
+    const daysFrom = (anchorOn: string) =>
+      Object.keys(
+        write([
+          makeBill({
+            bill: { nextDueOn: anchorOn },
+            cadence: { anchorOn, every: 1, unit: "month" },
+          }),
+        ]),
+      ).filter((path) => path.startsWith("budgetLedgerTransactions/"));
+    expect(daysFrom("2027-02-05")).toHaveLength(1);
+    expect(daysFrom("2027-02-06")).toHaveLength(0);
   });
 
   it("never estimates a fixed Bill's payment", () => {

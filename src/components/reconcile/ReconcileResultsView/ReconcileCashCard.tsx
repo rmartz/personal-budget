@@ -29,6 +29,7 @@ export interface ReconcileCashCardProps {
  * deposits scheduled for the Ledgers (#1359) it also shows them: taken off the
  * cash no Ledger holds yet, down to what is unallocated, or under the gap.
  * The Ledgers' money not invested (#1368) is taken off the same way.
+ * It says what the Bills just outside the month still need (#1360).
  */
 export function ReconcileCashCard({
   forCards,
@@ -39,6 +40,8 @@ export function ReconcileCashCard({
   const { notInvested, remainder, scheduled, unallocated } = breakdown;
   const left = remainderTerm(breakdown);
   const hasOwnLines = scheduled !== undefined || notInvested !== undefined;
+  const nearbyInvested = result.nearbyBills?.invested ?? 0;
+  const nearbyNotCovered = result.nearbyBills?.notCovered ?? 0;
   const isGap = remainder.kind === "gap";
   const scheduledRow = scheduled !== undefined && (
     <WorkedFigureRow
@@ -111,6 +114,16 @@ export function ReconcileCashCard({
       {scheduled !== undefined && scheduled.notCovered > 0 && (
         <p className="px-4 pb-3 text-muted-foreground">
           {COPY.notCovered({ amount: formatCurrency(scheduled.notCovered) })}
+        </p>
+      )}
+      {nearbyInvested > 0 && (
+        <p className="px-4 pb-3 text-muted-foreground">
+          {COPY.nearbyInvested({ amount: formatCurrency(nearbyInvested) })}
+        </p>
+      )}
+      {nearbyNotCovered > 0 && (
+        <p className="px-4 pb-3 text-muted-foreground">
+          {COPY.nearbyNotCovered({ amount: formatCurrency(nearbyNotCovered) })}
         </p>
       )}
       <ReconcileWorkedFigures headingId={headingId}>

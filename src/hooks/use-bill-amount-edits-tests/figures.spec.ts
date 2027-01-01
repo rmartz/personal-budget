@@ -72,6 +72,8 @@ describe("useBillAmountEdits — once saved", () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [{ ...electric, amount: 131.5 }],
       ledgers: [],
+      nearbyBillPayments: [],
+      scheduledCash: {},
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     });
@@ -102,6 +104,8 @@ describe("useBillAmountEdits — once saved", () => {
     reading.resolve({
       billPayments: [electric],
       ledgers: [],
+      nearbyBillPayments: [],
+      scheduledCash: {},
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     });

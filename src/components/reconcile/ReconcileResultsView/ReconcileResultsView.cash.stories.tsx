@@ -198,3 +198,24 @@ export const ScheduledInACashGap: Story = {
     }),
   },
 };
+
+/**
+ * All the cash left goes to a Bill due on the 1st. Its Ledger has $250 more of it
+ * invested, and $400 isn't covered.
+ */
+export const NearbyBillNotCovered: Story = {
+  args: {
+    ...Buy.args,
+    result: makeReconciliationResult({
+      nearbyBills: {
+        held: [{ amount: 11180, id: "rent_2027-01-01", invested: 250 }],
+        invested: 250,
+        notCovered: 400,
+      },
+      ledgerCash: 0,
+      tierTargets: { longTerm: 0, reserve: 3200, shortTerm: 12980 },
+      tierTransfers: [],
+      unallocatedCash: 0,
+    }),
+  },
+};

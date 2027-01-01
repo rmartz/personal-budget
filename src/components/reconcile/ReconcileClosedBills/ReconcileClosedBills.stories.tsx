@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
+import { RECONCILE_BILLS_VIEW_COPY } from "@/components/reconcile/ReconcileBillsView";
 import { ReconcileClosedBills } from "@/components/reconcile/ReconcileClosedBills";
 
 const phone = (dueOn: string) => ({
@@ -58,5 +59,16 @@ export const BeforeLedgers: Story = {
       { amount: 1750, estimated: false, id: "rent", name: "Rent" },
       { amount: 110, estimated: true, id: "electric", name: "Electric" },
     ],
+  },
+};
+
+/** A Bill due just after the month, which it held only part of (#1360). */
+export const HeldInPart: Story = {
+  args: {
+    heading: RECONCILE_BILLS_VIEW_COPY.nearbyHeading,
+    held: {
+      [phone("2027-02-01").id]: { amount: 25, id: phone("2027-02-01").id },
+    },
+    rows: [phone("2027-02-01")],
   },
 };

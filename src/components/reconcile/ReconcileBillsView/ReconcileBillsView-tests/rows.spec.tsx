@@ -233,3 +233,96 @@ describe("ReconcileBillsView — Paid (#1352)", () => {
     expect(onRetrySave).toHaveBeenCalledOnce();
   });
 });
+
+describe("ReconcileBillsView — Bills just outside the month (#1360)", () => {
+  const nextRent = { ...rent, date: "2027-02-01", id: "rent_2027-02-01" };
+
+  it("lists them apart from the month's own", () => {
+    renderView({ nearbyBills: [billOf(nextRent)] });
+    expect(itemsIn(COPY.heading)).toHaveLength(1);
+    expect(itemsIn(COPY.nearbyHeading)[0]?.textContent).toContain("Feb 1");
+  });
+
+  it("shows no second list without any", () => {
+    renderView();
+    expect(screen.queryByText(COPY.nearbyHeading)).toBeNull();
+  });
+
+  it("shows only that list when the month has no Bills of its own", () => {
+    renderView({ bills: [], nearbyBills: [billOf(nextRent)] });
+    expect(screen.queryByRole("list", { name: COPY.heading })).toBeNull();
+    expect(itemsIn(COPY.nearbyHeading)).toHaveLength(1);
+  });
+
+  it.each([
+    ["the month's own", [billOf(rent)]],
+    ["the nearby ones, with none of its own", []],
+  ])("explains the Paid boxes once, above %s", (_, bills) => {
+    renderView({ bills, nearbyBills: [billOf(nextRent)] });
+    expect(screen.getAllByText(COPY.holdsUntilPaid)).toHaveLength(1);
+  });
+
+  /** What the row says under Rent, $1,900, with `hold` held for it. */
+  function rentNote(
+    hold: { amount: number; invested?: number },
+    payment = nextRent,
+  ) {
+    renderView({
+      nearbyBills: [billOf(payment)],
+      nearbyHeld: { [nextRent.id]: { id: nextRent.id, ...hold } },
+    });
+    return screen.getByText(/^Everyday holds \$/).textContent;
+  }
+
+  it("says what isn't covered of one held in part", () => {
+    expect(rentNote({ amount: 700 })).toBe(
+      COPY.partlyHeld.notCovered({ held: "$700.00", notCovered: "$1,200.00" }),
+    );
+  });
+
+  it("says when the rest is invested", () => {
+    expect(rentNote({ amount: 700, invested: 1200 })).toBe(
+      COPY.partlyHeld.invested({ held: "$700.00", invested: "$1,200.00" }),
+    );
+  });
+
+  it("says both when only some of the rest is invested", () => {
+    expect(rentNote({ amount: 700, invested: 500 })).toBe(
+      COPY.partlyHeld.investedAndNotCovered({
+        held: "$700.00",
+        invested: "$500.00",
+        notCovered: "$700.00",
+      }),
+    );
+  });
+
+  it("says it under the one payment of several held in part", () => {
+    const later = { ...nextRent, date: "2027-02-05", id: "rent_2027-02-05" };
+    renderView({
+      nearbyBills: [{ ...billOf(nextRent), payments: [nextRent, later] }],
+      nearbyHeld: {
+        [later.id]: { amount: 700, id: later.id },
+        [nextRent.id]: { amount: 1900, id: nextRent.id },
+      },
+    });
+    const notes = screen.getAllByText(/^Everyday holds \$/);
+    expect(notes.map((note) => note.closest("li")?.textContent)).toEqual([
+      expect.stringContaining("Feb 5"),
+    ]);
+  });
+
+  it("says what isn't covered of one paid but still held (#1384)", () => {
+    const paid = { ...nextRent, isPaid: true, outdatedAccountId: "a" };
+    expect(rentNote({ amount: 700 }, paid)).toBe(
+      COPY.partlyHeld.notCovered({ held: "$700.00", notCovered: "$1,200.00" }),
+    );
+  });
+
+  it("says nothing more for one held in full", () => {
+    renderView({
+      nearbyBills: [billOf(nextRent)],
+      nearbyHeld: { [nextRent.id]: { amount: 1900, id: nextRent.id } },
+    });
+    expect(screen.queryByText(/^Everyday holds \$/)).toBeNull();
+  });
+});

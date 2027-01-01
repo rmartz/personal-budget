@@ -1,11 +1,37 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { LedgerBillPayment } from "@/lib/reconciliation/bill-payments";
+import type {
+  LedgerBillPayment,
+  NearbyBillPayment,
+} from "@/lib/reconciliation/bill-payments";
 import type { LedgerMonthFigures } from "@/lib/reconciliation/ledger-month-figures";
 import type { ReconciliationInputs } from "@/lib/reconciliation/reconciliation-types";
 
+/** A Ledger's cash, by its id. */
+export type LedgerCashFigures = Pick<
+  LedgerMonthFigures,
+  "cashBalance" | "ledgerId"
+>;
+
+/** What a Ledger has invested, by its id. */
+export type LedgerInvestedFigures = Pick<
+  LedgerMonthFigures,
+  "investmentBalance" | "ledgerId"
+>;
+
 /** The Ledgers' figures, and what is still scheduled for them (#1359). */
 export interface LedgerCounts {
+  /**
+   * The Bill payments from before the month that the balances still hold
+   * (#1360), by id, each with what its Ledger's cash covers of it on its due
+   * day. `ledgers` count that much as spent. Absent with none.
+   */
+  earlyBills?: Record<string, number>;
   ledgers: LedgerMonthFigures[];
+  /**
+   * What the scheduled deposits add to each Ledger's cash, by its id (#1360).
+   * A Ledger they add none to isn't listed.
+   */
+  scheduledCash: Record<string, number>;
   /**
    * What the deposits `ledgers` don't count yet will take by the month's end
    * (`ledgerCounts`).
@@ -15,9 +41,12 @@ export interface LedgerCounts {
   scheduledToInvest: number;
 }
 
-/** The counts for balances entered before a deposit's date. */
+/** The counts for balances entered before a day. */
 export interface EarlierLedgerCounts extends LedgerCounts {
-  /** The deposit's date: these are for balances entered before it. */
+  /**
+   * These are for balances entered before this day: a deposit's date, or the
+   * day after a Bill payment's from before the month.
+   */
   before: CalendarDay;
 }
 
@@ -30,12 +59,18 @@ export interface LedgersInMonth extends LedgerCounts {
   /** The month's Bill payments, held or paid (`ledgerBillPayments`, #1291). */
   billPayments: LedgerBillPayment[];
   enteredEarlier?: EarlierLedgerCounts[];
+  /**
+   * The Bill payments due around the month, which it may hold too
+   * (`nearbyBillPayments`, #1360).
+   */
+  nearbyBillPayments: NearbyBillPayment[];
 }
 
 /**
- * The day the oldest of the month's cash balances was entered. A deposit
+ * The day the oldest of the month's cash balances was entered. A Bill payment
+ * from before the month dated on it or later is held (`earlyBills`). A deposit
  * dated after it may not be in the accounts yet, and nothing says which one it
- * goes into, so it stays scheduled until every balance is newer (#1359).
+ * goes into, so the deposit stays scheduled until every balance is newer (#1359).
  * Undefined with no balance, or one whose day isn't known.
  */
 export function oldestEntryDay({
@@ -61,6 +96,18 @@ export function countsOnEntryDay(
     enteredOn === undefined
       ? undefined
       : month.enteredEarlier?.find(({ before }) => enteredOn < before);
-  const { ledgers, scheduledDeposits, scheduledToInvest } = earlier ?? month;
-  return { ledgers, scheduledDeposits, scheduledToInvest };
+  const {
+    earlyBills,
+    ledgers,
+    scheduledCash,
+    scheduledDeposits,
+    scheduledToInvest,
+  } = earlier ?? month;
+  return {
+    ...(earlyBills !== undefined && { earlyBills }),
+    ledgers,
+    scheduledCash,
+    scheduledDeposits,
+    scheduledToInvest,
+  };
 }

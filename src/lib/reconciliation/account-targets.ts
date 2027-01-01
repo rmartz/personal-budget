@@ -1,5 +1,6 @@
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import {
+  earlyCents,
   highestTarget,
   type Slot,
   TIER_KEYS,
@@ -45,18 +46,18 @@ export const TIERS_ABOVE = {
  *
  * The primary account is the one the user chose (`chosenPrimaryAccountId`),
  * while it is an Everyday account or there is none. Otherwise it is inferred:
- * the Everyday account with the highest full target, ties broken by name; with
- * no Everyday account, the account with the highest full target of any tier.
- * `inferredPrimaryAccountId` names the inferred Everyday one, when the caller
- * has worked it out. Either way, in Everyday it is also the anchor, so it
- * carries the bills no account is chosen for. A tier with a target but no
- * accounts keeps it in the nearest tier above with accounts (Long-term, then
- * Savings, then Everyday): on the primary account in Everyday, else on that
- * tier's anchor. With no such tier, it goes on the primary account. The trade
- * settles where Long-term's target is kept, unless a holding names its own
- * account (`tradeShares`); each account's balance counts after its part of the
- * trade. In a gap month, once every balance above its floor is given, the
- * floors are taken one account at a time, highest first, each down to $0.
+ * the one the caller worked out (`inferredPrimaryAccountId`), or else the
+ * Everyday account with the highest full target, ties broken by name; with no
+ * Everyday account, the account with the highest full target of any tier.
+ * Either way, in Everyday it is also the anchor, so it carries the bills no
+ * account is chosen for. A tier with a target but no accounts keeps it in the
+ * nearest tier above with accounts (Long-term, then Savings, then Everyday): on
+ * the primary account in Everyday, else on that tier's anchor. With no such
+ * tier, it goes on the primary account. The trade settles where Long-term's
+ * target is kept, unless a holding names its own account (`tradeShares`); each
+ * account's balance counts after its part of the trade. In a gap month, once
+ * every balance above its floor is given, the floors are taken one account at a
+ * time, highest first, each down to $0.
  *
  * Needs at least one account.
  */
@@ -90,7 +91,7 @@ export function calculateAccountTargets({
     (slot) => slot.accountId === chosenPrimaryAccountId,
   );
   const inferred =
-    everyday.find((slot) => slot.accountId === inferredPrimaryAccountId) ??
+    candidates.find((slot) => slot.accountId === inferredPrimaryAccountId) ??
     highestTarget(candidates);
   const primaryId = (chosen ?? inferred)?.accountId;
   if (primaryId === undefined) {
@@ -124,6 +125,8 @@ export function calculateAccountTargets({
     slots.push({
       ...keeper,
       cents,
+      early:
+        tier === ReconciliationAccountTier.ShortTerm ? earlyCents(expenses) : 0,
       float: 0,
       holds: tier === ReconciliationAccountTier.ShortTerm ? 0 : cents,
       pays: tier === ReconciliationAccountTier.ShortTerm ? cents : 0,
@@ -180,6 +183,7 @@ export function calculateAccountTargets({
           // needs before the trade, and a sale's proceeds land in it.
           balance:
             dollarsToWholeCents(accountBalances[a.id] ?? 0) - settledBy(a.id),
+          early: owned(a.id).reduce((sum, s) => sum + s.early, 0),
           floor: floorOf(a.id),
           name: a.name,
         })),

@@ -6,6 +6,7 @@ import {
   heldByAccount,
   markedPaidByAccount,
   monthBills,
+  nearbyHeldById,
 } from "@/lib/reconciliation/month-bills";
 
 const accounts = [
@@ -106,5 +107,40 @@ describe("the Bills by account (#1352)", () => {
 
   it("adds up what is held", () => {
     expect(heldByAccount(month)).toEqual({ a: 30 });
+  });
+});
+
+describe("the Bills just outside the month, by account (#1360)", () => {
+  it("adds what the plan holds for each, not its whole amount", () => {
+    const own = listed([payment("water", "2027-01-20", { amount: 30 })]);
+    const nearby = listed([
+      payment("rent", "2027-02-01", { amount: 1800 }),
+      payment("gas", "2027-02-02", { accountId: "b", amount: 45 }),
+      payment("phone", "2027-02-03", { amount: 60, isPaid: true }),
+    ]);
+    const held = nearbyHeldById({
+      held: [
+        { amount: 700, id: "rent_2027-02-01" },
+        { amount: 45, id: "gas_2027-02-02" },
+      ],
+      notCovered: 1100,
+    });
+    expect(heldByAccount(own, nearby, held)).toEqual({ a: 730, b: 45 });
+  });
+
+  it("adds one marked paid to the account that still holds it (#1384)", () => {
+    const nearby = listed([
+      payment("rent", "2027-02-01", {
+        amount: 1800,
+        heldOnAccountId: "b",
+        isPaid: true,
+        outdatedAccountId: "b",
+      }),
+    ]);
+    const held = nearbyHeldById({
+      held: [{ amount: 700, id: "rent_2027-02-01" }],
+      notCovered: 1100,
+    });
+    expect(heldByAccount([], nearby, held)).toEqual({ b: 700 });
   });
 });

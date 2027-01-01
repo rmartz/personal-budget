@@ -84,6 +84,8 @@ describe("getInvestmentsSummary — recommendation", () => {
     };
     vi.mocked(getMonthLedgerFigures).mockResolvedValue({
       billPayments: [],
+      nearbyBillPayments: [],
+      scheduledCash: {},
       scheduledDeposits: 0,
       scheduledToInvest: 0,
       ledgers: [
@@ -160,6 +162,8 @@ describe("getInvestmentsSummary — recommendation", () => {
     storeEntries("2026-12");
     vi.mocked(getMonthLedgerFigures).mockResolvedValue({
       billPayments: [],
+      nearbyBillPayments: [],
+      scheduledCash: {},
       scheduledDeposits: 0,
       scheduledToInvest: 0,
       ledgers: [

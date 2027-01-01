@@ -29,6 +29,8 @@ function counted(overrides: Partial<CountedBillsInputs> = {}) {
     cardBalances: {},
     cards: [],
     chosenPrimaryAccountId: "early",
+    earlyBills: undefined,
+    nearbyBillPayments: [],
     ...overrides,
   });
 }
@@ -293,6 +295,46 @@ describe("countedBills — the entry day (#1352)", () => {
         chosenPrimaryAccountId: undefined,
       }).payments,
     ).toMatchObject([{ accountId: "late", isPaid: false }]);
+  });
+});
+
+describe("countedBills — just outside the month (#1360)", () => {
+  const nearby = (id: string, date: string, due: "after" | "before") => ({
+    ...payment(id, date, 100),
+    due,
+  });
+  const nearbyWith = (overrides: Parameters<typeof counted>[0]) =>
+    counted({
+      nearbyBillPayments: [
+        nearby("next", "2027-02-01", "after"),
+        nearby("28th", "2026-12-28", "before"),
+        nearby("29th", "2026-12-29", "before"),
+      ],
+      ...overrides,
+    }).nearby.map(({ id, isPaid }) => [id, isPaid]);
+
+  it("lists those before it that the Ledger figures say it holds", () => {
+    expect(nearbyWith({ earlyBills: { "29th": 0 } })).toEqual([
+      ["29th", false],
+      ["next", false],
+    ]);
+  });
+
+  it("counts one as paid by the payer's own entry day", () => {
+    expect(
+      nearbyWith({
+        cashEnteredOn: { early: "2026-12-29", late: "2026-12-28" },
+        earlyBills: { "28th": 100, "29th": 100 },
+      }),
+    ).toEqual([
+      ["28th", true],
+      ["29th", false],
+      ["next", false],
+    ]);
+  });
+
+  it("lists none before it when the figures name none", () => {
+    expect(nearbyWith({})).toEqual([["next", false]]);
   });
 });
 

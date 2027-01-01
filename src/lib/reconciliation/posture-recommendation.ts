@@ -35,6 +35,12 @@ export interface TradeRecommendationInput {
    * investment portions: the market movement.
    */
   margin: number;
+  /**
+   * What the Bills due just outside the month need beyond what their Ledgers
+   * hold (#1360): a buy leaves that much cash too. It never adds to a sale.
+   * Absent counts as none.
+   */
+  nearbyBills?: number;
   posture: Posture;
   /**
    * What is still scheduled for the Ledgers this month (#1359): a buy leaves
@@ -72,9 +78,10 @@ export interface TradeRecommendationInput {
  * - Whatever the posture, a trade never leaves cash short of what
  *   reconciliation needs: when it would, it buys less or sells enough to cover
  *   the shortfall, up to what the holdings are worth.
- * - A buy also leaves the cash scheduled for the Ledgers (#1359), down to no
- *   buy. That never adds to a sale. Conservative doesn't sell the part of a
- *   lead that is scheduled to invest.
+ * - A buy also leaves the cash scheduled for the Ledgers (#1359) and for Bills
+ *   due just outside the month (#1360), down to no buy. That never adds to a
+ *   sale. Conservative doesn't sell the part of a lead that is scheduled to
+ *   invest.
  *
  * Without any ledgers there is nothing to be ahead of, so no posture trades.
  */
@@ -84,6 +91,7 @@ export function recommendTrade({
   invested,
   ledgerTarget: exactLedgerTarget,
   margin: exactMargin,
+  nearbyBills = 0,
   posture,
   scheduledDeposits = 0,
   scheduledToInvest = 0,
@@ -135,9 +143,9 @@ export function recommendTrade({
   });
   // A trade never leaves cash short: buy less, or sell to cover, as far as the
   // holdings allow.
-  const affordable = affordableBuy(freeCash, scheduledDeposits);
+  const affordable = affordableBuy(freeCash, scheduledDeposits + nearbyBills);
   const short = chosen > affordable;
-  const loweredByDeposits = short && affordable < freeCash;
+  const loweredBySetAside = short && affordable < freeCash;
   // No sale can raise more than the holdings are worth.
   const floor = invested > 0 ? -toCents(invested) : 0;
   const amount = Math.max(short ? affordable : chosen, floor);
@@ -148,6 +156,7 @@ export function recommendTrade({
     freeCash,
     ledgerTarget,
     margin,
+    nearbyBills,
     scheduledDeposits,
   });
   return {
@@ -158,8 +167,13 @@ export function recommendTrade({
     ledgerTarget,
     ...(notInvested > 0 && { notInvested }),
     rule,
+    ...(loweredBySetAside &&
+      nearbyBills > 0 && { nearbyBills: toCents(nearbyBills) }),
+    ...(loweredBySetAside &&
+      scheduledDeposits > 0 && {
+        scheduledDeposits: toCents(scheduledDeposits),
+      }),
     ...(saleAlreadyInCash > 0 && { saleAlreadyInCash }),
-    ...(loweredByDeposits && { scheduledDeposits: toCents(scheduledDeposits) }),
     ...(posture === Posture.Conservative &&
       leadScheduled > 0 && { scheduledToInvest: leadScheduled }),
   };

@@ -110,7 +110,23 @@ describe("tradeSteps", () => {
     ).toMatchObject({
       amount: 500,
       beyondFreeCash: -300,
-      limit: { amount: 500, by: "scheduledDeposits" },
+      limit: { amount: 500, by: "setAside" },
+    });
+  });
+
+  it("limits a buy to the cash not held for nearby Bills either (#1360)", () => {
+    expect(
+      tradeSteps(
+        tradeOf({
+          freeCash: 2000,
+          ledgerTarget: 800,
+          nearbyBills: 1000,
+          scheduledDeposits: 500,
+        }),
+      ),
+    ).toMatchObject({
+      amount: 500,
+      limit: { amount: 500, by: "setAside" },
     });
   });
 

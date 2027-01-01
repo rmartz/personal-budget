@@ -38,6 +38,7 @@ describe("notInvestedAfter", () => {
     freeCash: 2000,
     ledgerTarget: 0,
     margin: -1000,
+    nearbyBills: 0,
     scheduledDeposits: 0,
   };
 
@@ -46,6 +47,8 @@ describe("notInvestedAfter", () => {
     ["is 0 when they are ahead", { margin: 500 }, 0],
     ["is no more than the cash left", { freeCash: 600 }, 600],
     ["leaves the scheduled deposits theirs", { scheduledDeposits: 1700 }, 300],
+    ["leaves the nearby Bills theirs", { nearbyBills: 1700 }, 300],
+    ["leaves both theirs", { nearbyBills: 900, scheduledDeposits: 800 }, 300],
     ["is 0 when cash is short", { freeCash: -200 }, 0],
     ["leaves out what the trade buys", { amount: 700 }, 300],
     ["leaves out what was bought", { alreadyInvestedThisMonth: 400 }, 600],

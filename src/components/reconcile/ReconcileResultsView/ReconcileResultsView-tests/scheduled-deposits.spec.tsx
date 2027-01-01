@@ -131,7 +131,7 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
 
   it.each([
     ["part of", 1500, COPY.setByUnallocatedCash({ amount: "$500.00" })],
-    ["all", 2000, COPY.noCashAfterDeposits],
+    ["all", 2000, COPY.noCashAfterSetAside],
   ])(
     "says why when deposits take %s the buy's cash",
     (_name, scheduled, hint) => {
@@ -150,7 +150,7 @@ describe("ReconcileResultsView — deposits scheduled for Ledgers (#1359)", () =
       const result = screen
         .getByRole("region", { name: COPY.investmentsHeading })
         .querySelector("dl dd");
-      expect(termHint(result)).toBe(COPY.noCashAfterDeposits);
+      expect(termHint(result)).toBe(COPY.noCashAfterSetAside);
     },
   );
 });

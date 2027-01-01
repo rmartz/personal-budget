@@ -80,10 +80,16 @@ export interface TradeBreakdown {
    */
   saleAlreadyInCash?: number;
   /**
-   * What is scheduled for the Ledgers (#1359), only when it lowered the buy
-   * (`rule` is then "cashShortfall").
+   * What is scheduled for the Ledgers (#1359), only when that or the nearby
+   * Bills lowered the buy (`rule` is then "cashShortfall").
    */
   scheduledDeposits?: number;
+  /**
+   * What Bills due just outside the month still need from the cash left
+   * (#1360), only when that or the scheduled deposits lowered the buy (`rule`
+   * is then "cashShortfall").
+   */
+  nearbyBills?: number;
   /**
    * How much of the lead is scheduled to invest (#1359) and so left out of
    * `ahead`. Only under Conservative, which would sell it.

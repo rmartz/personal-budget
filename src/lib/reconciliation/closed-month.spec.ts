@@ -37,7 +37,7 @@ function makeSource(
     accounts: [
       { id: "a1", name: "Checking", tier: ReconciliationAccountTier.ShortTerm },
     ],
-    bills: { payments: [rent, electric] },
+    bills: { nearby: [], payments: [rent, electric] },
     cards: [{ id: "card-a", name: "Rewards Card" }],
     entries: {
       accountBalances: { a1: 5000 },
@@ -92,7 +92,9 @@ describe("buildClosedMonth", () => {
       { held: true, paid: true },
     ],
   ])("keeps that a payment was %s", (_name, state, kept) => {
-    const source = makeSource({ bills: { payments: [{ ...rent, ...state }] } });
+    const source = makeSource({
+      bills: { nearby: [], payments: [{ ...rent, ...state }] },
+    });
     expect(buildClosedMonth(source, CLOSED_AT).expenses).toMatchObject([kept]);
   });
 
@@ -167,6 +169,7 @@ describe("buildClosedMonth", () => {
       {
         ...source,
         bills: {
+          nearby: [],
           payments: source.bills.payments.map((payment, index) => ({
             ...payment,
             isPaid: index === 0,
@@ -176,5 +179,30 @@ describe("buildClosedMonth", () => {
       CLOSED_AT,
     );
     expect(closed.expenses.map(({ paid }) => paid)).toEqual([true, undefined]);
+  });
+});
+
+describe("buildClosedMonth — Bills just outside the month (#1360)", () => {
+  const nearby = {
+    ...rent,
+    date: "2027-01-01",
+    due: "after" as const,
+    id: "rent_2027-01-01",
+  };
+  it("keeps them apart from the month's own", () => {
+    const closed = buildClosedMonth(
+      makeSource({ bills: { nearby: [nearby], payments: [rent] } }),
+      CLOSED_AT,
+    );
+    expect(closed.expenses.map(({ id }) => id)).toEqual(["rent_2026-12-01"]);
+    expect(closed.nearbyExpenses).toMatchObject([
+      { amount: 1900, dueOn: "2027-01-01", id: "rent_2027-01-01" },
+    ]);
+  });
+
+  it("keeps no such list when there are none", () => {
+    expect(buildClosedMonth(makeSource(), CLOSED_AT)).not.toHaveProperty(
+      "nearbyExpenses",
+    );
   });
 });

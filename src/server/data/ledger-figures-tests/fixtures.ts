@@ -7,7 +7,10 @@ import {
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
-import { countsOnEntryDay } from "@/lib/reconciliation/ledgers-in-month";
+import {
+  countsOnEntryDay,
+  oldestEntryDay,
+} from "@/lib/reconciliation/ledgers-in-month";
 import { resultOf } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
 import { getMonthLedgerFigures } from "@/server/data/ledger-figures";
 import { listLedgerRecords } from "@/server/data/ledgers";
@@ -69,12 +72,18 @@ export interface Plan {
   enteredAt?: string;
   entered?: { checking: number; mm: number };
   holdings?: number;
+  /** When the money market's was, if on another day. */
+  mmEnteredAt?: string;
   posture?: Posture;
+  /** The balance of "bills", a second Everyday account that isn't Primary. */
+  otherEveryday?: number;
   /** What the Everyday account always keeps. */
   reserve?: number;
   month?: string;
   /** The payments marked paid, by transaction id (#1352). */
   paid?: string[];
+  /** The day they were marked paid, from "checking". Absent for an older mark. */
+  paidOn?: string;
   today: string;
 }
 
@@ -84,8 +93,11 @@ export async function planOf({
   entered = { checking: 2000, mm: 3000 },
   enteredAt = "2026-12-01",
   holdings = 0,
+  mmEnteredAt = enteredAt,
   month = "2026-12",
   paid = [],
+  paidOn,
+  otherEveryday,
   posture = Posture.Balanced,
   reserve = 0,
   today,
@@ -93,7 +105,38 @@ export async function planOf({
   const bounds = monthBounds(month);
   if (!bounds) throw new Error(`Not a month: ${month}`);
   const inMonth = await getMonthLedgerFigures("uid-1", bounds, today);
-  const at = new Date(`${enteredAt}T12:00:00.000Z`);
+  const noonOn = (day: string) => new Date(`${day}T12:00:00.000Z`);
+  const accountBalances = {
+    ...entered,
+    ...(otherEveryday !== undefined && { bills: otherEveryday }),
+  };
+  const cashEnteredOn = {
+    bills: enteredAt,
+    checking: enteredAt,
+    mm: mmEnteredAt,
+  };
+  const accounts = [
+    {
+      id: "checking",
+      name: "Checking",
+      targetFloat: reserve,
+      tier: ReconciliationAccountTier.ShortTerm,
+    },
+    {
+      id: "mm",
+      name: "Money market",
+      tier: ReconciliationAccountTier.LongTerm,
+    },
+    ...(otherEveryday !== undefined
+      ? [
+          {
+            id: "bills",
+            name: "Bills",
+            tier: ReconciliationAccountTier.ShortTerm,
+          },
+        ]
+      : []),
+  ];
   return resultOf({
     alreadyInvestedThisMonth: bought,
     recordedTradesThisMonth:
@@ -107,27 +150,31 @@ export async function planOf({
               holdingId: "index",
             },
           ],
-    accountBalances: entered,
-    accounts: [
-      {
-        id: "checking",
-        name: "Checking",
-        targetFloat: reserve,
-        tier: ReconciliationAccountTier.ShortTerm,
-      },
-      {
-        id: "mm",
-        name: "Money market",
-        tier: ReconciliationAccountTier.LongTerm,
-      },
-    ],
+    accountBalances,
+    accounts,
+    chosenPrimaryAccountId: "checking",
     billPayments: inMonth.billPayments,
-    cashEnteredAt: { checking: at, mm: at },
-    cashEnteredOn: { checking: enteredAt, mm: enteredAt },
+    nearbyBillPayments: inMonth.nearbyBillPayments,
+    cashEnteredAt: {
+      bills: noonOn(enteredAt),
+      checking: noonOn(enteredAt),
+      mm: noonOn(mmEnteredAt),
+    },
+    cashEnteredOn,
     holdingBalances: { index: holdings },
     holdings: [{ id: "index", targetPercent: 100 }],
-    ...countsOnEntryDay(inMonth, enteredAt),
-    paidBillPayments: Object.fromEntries(paid.map((id) => [id, true as const])),
+    ...countsOnEntryDay(
+      inMonth,
+      oldestEntryDay({ accountBalances, accounts, cashEnteredOn }),
+    ),
+    paidBillPayments: Object.fromEntries(
+      paid.map((id) => [
+        id,
+        paidOn === undefined
+          ? (true as const)
+          : { accountId: "checking", paidOn },
+      ]),
+    ),
     posture,
   });
 }

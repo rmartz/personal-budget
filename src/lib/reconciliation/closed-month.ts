@@ -18,8 +18,8 @@ import type { ReconciliationEntryValues } from "@/lib/reconciliation/stored-entr
 /** What a month was worked out from as it closes, and the outcome. */
 export interface ClosedMonthSource {
   accounts: ReconciliationAccount[];
-  /** The month's Bill payments, held or paid (`countedBills`). */
-  bills: Pick<CountedBills, "payments">;
+  /** The month's Bill payments, and those nearby, held or paid (`countedBills`). */
+  bills: Pick<CountedBills, "nearby" | "payments">;
   cards: CreditCard[];
   entries: ReconciliationEntryValues;
   holdings: InvestmentAccount[];
@@ -36,7 +36,8 @@ export interface ClosedMonthSource {
  * The month as fixed history: each row it listed, with its name and the value
  * it counted at, and its outcome. Every Bill payment dated in the month is
  * kept as it was, with whether it counted as paid (#1352) and was held even so
- * (#1384), so later changes to a payment or its Bill don't reach it.
+ * (#1384), so later changes to a payment or its Bill don't reach it. So is each
+ * one due just outside the month that it held too (#1360).
  */
 export function buildClosedMonth(
   {
@@ -77,6 +78,9 @@ export function buildClosedMonth(
         id,
         name,
       };
+    }),
+    ...(bills.nearby.length > 0 && {
+      nearbyExpenses: bills.nearby.map(paymentRow),
     }),
     outcome,
     posture,

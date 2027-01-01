@@ -1,10 +1,16 @@
 import {
   type CalendarDay,
+  calendarDayFromNumber,
   calendarDayMonth,
+  calendarDayNumber,
   firstCalendarDayOfMonth,
   shiftIsoMonth,
 } from "@/lib/dates";
-import { ledgerBillPayments } from "@/lib/reconciliation/bill-payments";
+import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
+import {
+  ledgerBillPayments,
+  nearbyBillPayments,
+} from "@/lib/reconciliation/bill-payments";
 import { ledgerCounts } from "@/lib/reconciliation/ledger-counts";
 import {
   isInMonthFigures,
@@ -40,8 +46,15 @@ import { listAllTransactions } from "@/server/data/transactions";
  * A deposit dated after the balances were entered stays scheduled until newer
  * ones are (#1359). Only the caller knows when that was, and it changes as a
  * balance is typed, so `enteredEarlier` has the counts for balances entered
- * before each deposit since the month before, the earliest a month's balances
+ * before each deposit, and before the day after each Bill payment from before
+ * the month (#1360), since the month before, the earliest a month's balances
  * can be entered. `countsOnEntryDay` picks from them.
+ *
+ * `nearbyBillPayments` are the ones due around the month, which it may hold too
+ * (#1360). The figures count one from before the month in full only for
+ * balances entered after its date, which are without it. For older ones the
+ * month holds it, so its posting changes nothing: they count what its Ledger
+ * covers on its due day (`coverEarlyBills`), and the rest never makes it sell.
  */
 export async function getMonthLedgerFigures(
   uid: string,
@@ -54,38 +67,66 @@ export async function getMonthLedgerFigures(
     listLedgerRecords(uid),
     listAllTransactions(uid),
   ]);
-  const billPayments = ledgerBillPayments({
+  const billsInput = {
     cards,
     goals,
     ledgers,
     month: calendarDayMonth(bounds.start),
     transactions,
-  });
+  };
+  const billPayments = ledgerBillPayments(billsInput);
   const counting = {
     bounds,
     billPaymentIds: new Set(billPayments.map(({ id }) => id)),
     postedThrough,
   };
-  const countsWith = (depositsBefore?: CalendarDay) =>
-    ledgerCounts({ ...counting, depositsBefore, ledgers, transactions });
+  const nearby = nearbyBillPayments(billsInput);
+  // By payment, the first day a balance is entered without its money in it.
+  const paidFrom = new Map(
+    nearby
+      .filter(({ due }) => due === "before")
+      .map(({ date, id }) => [
+        id,
+        calendarDayFromNumber(calendarDayNumber(date) + 1),
+      ]),
+  );
+  /**
+   * For balances entered before a day, or for ones entered today. Those still
+   * hold the payments from before the month that are due since.
+   */
+  const countsWith = (enteredBefore?: CalendarDay) => {
+    const isEarly = (tx: BudgetLedgerTransaction) => {
+      const day = paidFrom.get(tx.id);
+      if (day === undefined) return false;
+      return enteredBefore === undefined
+        ? !isInMonthFigures(tx, counting)
+        : day >= enteredBefore;
+    };
+    return ledgerCounts({
+      ...counting,
+      depositsBefore: enteredBefore,
+      early: transactions.filter(isEarly),
+      ledgers,
+      transactions: transactions.filter((tx) => !isEarly(tx)),
+    });
+  };
   const earliestEntry = firstCalendarDayOfMonth(
     shiftIsoMonth(calendarDayMonth(bounds.start), -1),
   );
-  const depositDays = new Set(
+  const changeDays = new Set(
     transactions
-      .filter(
-        (tx) =>
-          tx.date > earliestEntry &&
-          waitsForBalances(tx) &&
-          isInMonthFigures(tx, counting),
-      )
-      .map(({ date }) => date),
+      .filter((tx) => isInMonthFigures(tx, counting))
+      .flatMap((tx) => {
+        const day = waitsForBalances(tx) ? tx.date : paidFrom.get(tx.id);
+        return day !== undefined && day > earliestEntry ? [day] : [];
+      }),
   );
   return {
     billPayments,
     ...countsWith(),
-    enteredEarlier: [...depositDays]
+    enteredEarlier: [...changeDays]
       .toSorted()
       .map((before) => ({ before, ...countsWith(before) })),
+    nearbyBillPayments: nearby,
   };
 }

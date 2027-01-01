@@ -98,6 +98,8 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [electric],
       ledgers: [],
+      nearbyBillPayments: [],
+      scheduledCash: {},
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     });
@@ -118,10 +120,42 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     expect(result.current.outcome.estimatedExpenseIds).toEqual([electric.id]);
   });
 
+  it("lists the Bills just outside the month apart, as far as it held them (#1360)", async () => {
+    const rent = {
+      ...makeBillPayment({ date: "2026-06-01", id: "rent_2026-06-01" }),
+      due: "after" as const,
+    };
+    vi.mocked(getLedgerMonthFigures).mockResolvedValue({
+      billPayments: [electric],
+      ledgers: [],
+      nearbyBillPayments: [rent],
+      scheduledCash: {},
+      scheduledDeposits: 0,
+      scheduledToInvest: 0,
+    });
+    const { result } = renderHook(
+      () => useReconciliation("uid-1", "2026-05", entries),
+      { wrapper: sharedWrapper() },
+    );
+    await waitFor(() => {
+      expect(result.current.nearbyBills).toMatchObject([
+        { payments: [{ id: rent.id }] },
+      ]);
+    });
+    expect(result.current.bills).toHaveLength(1);
+    // $1,000 in the account, $120 of it for Electric, and Rent is $1,600.
+    expect(result.current.outcome.result?.nearbyBills).toEqual({
+      held: [{ amount: 880, id: rent.id }],
+      notCovered: 720,
+    });
+  });
+
   it("counts an entered amount only once it is saved", async () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [electric],
       ledgers: [],
+      nearbyBillPayments: [],
+      scheduledCash: {},
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     });
@@ -144,6 +178,8 @@ describe("useReconciliation — Bill payments (#1291)", () => {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [{ ...electric, amount: 131.5, estimated: false }],
       ledgers: [],
+      nearbyBillPayments: [],
+      scheduledCash: {},
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     });
@@ -178,11 +214,14 @@ describe("useReconciliation — deposits scheduled for Ledgers (#1359)", () => {
         {
           before: "2026-05-10",
           ledgers: [],
+          scheduledCash: {},
           scheduledDeposits: 300,
           scheduledToInvest: 0,
         },
       ],
       ledgers: [],
+      nearbyBillPayments: [],
+      scheduledCash: {},
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     });

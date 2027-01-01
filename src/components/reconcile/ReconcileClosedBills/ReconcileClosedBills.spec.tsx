@@ -58,3 +58,27 @@ describe("ReconcileClosedBills", () => {
     expect(screen.getByText(COPY.paidHeldHint)).toBeDefined();
   });
 });
+
+describe("ReconcileClosedBills — a Bill just outside the month (#1360)", () => {
+  function rowText(amount: number) {
+    const payment = phone("2027-02-01");
+    render(
+      <ReconcileClosedBills
+        heading="Bills"
+        held={{ [payment.id]: { amount, id: payment.id } }}
+        rows={[payment]}
+      />,
+    );
+    return screen.getByRole("listitem").textContent;
+  }
+
+  it("shows what the month held beside its amount", () => {
+    expect(rowText(25)).toContain(
+      `${COPY.heldMarker({ held: "$25.00" })}$60.00`,
+    );
+  });
+
+  it("shows only its amount when held in full", () => {
+    expect(rowText(60)).not.toContain(COPY.heldMarker({ held: "$60.00" }));
+  });
+});

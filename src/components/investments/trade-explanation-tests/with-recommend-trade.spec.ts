@@ -68,6 +68,17 @@ describe("explainTrade — with recommendTrade's own figures", () => {
       ],
     ],
     [
+      "a buy lowered by Bills due just outside the month",
+      { freeCash: 2000, ledgerTarget: 800, nearbyBills: 1500 },
+      [
+        COPY.ledgersBuy("$800.00"),
+        COPY.marginEven,
+        COPY.cashLeft("$2,000.00"),
+        COPY.nearbyBills({ amount: "$1,500.00" }),
+        rule.cashShortfall(outcome.buy("$500.00")),
+      ],
+    ],
+    [
       "a gain Conservative keeps for deposits scheduled to invest",
       { margin: 800, posture: Conservative, scheduledToInvest: 800 },
       [

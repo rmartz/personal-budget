@@ -121,6 +121,26 @@ const cases: Case[] = [
     others: { notInvested: 600, trade: 0, unallocated: 0 },
     transactions: [ledger],
   },
+  // The Bill, due in the next month (#1360), needs $1,500 more than the
+  // Ledger's $500 cash, and that comes first.
+  {
+    aggressive: { notInvested: 0, trade: 1000, unallocated: 500 },
+    cap: 500,
+    cash: 3500,
+    holdings: 3000,
+    name: "a market drop beside a Bill due just after the month",
+    others: { notInvested: 1000, trade: 0, unallocated: 500 },
+    transactions: [ledger, makeBill(2000, "2027-02-01")],
+  },
+  {
+    aggressive: { notInvested: 0, trade: 500, unallocated: 0 },
+    cap: 500,
+    cash: 2500,
+    holdings: 3000,
+    name: "a market drop bigger than the cash that Bill leaves",
+    others: { notInvested: 500, trade: 0, unallocated: 0 },
+    transactions: [ledger, makeBill(2000, "2027-02-01")],
+  },
 ];
 
 describe("getMonthLedgerFigures — Ledger money not invested (#1368)", () => {
