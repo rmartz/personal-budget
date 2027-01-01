@@ -52,7 +52,10 @@ export function heldPastCaps(
   });
 }
 
-/** The budgets and goals lowered on `date`. Bills don't follow this yet. */
+/**
+ * The goals with a lower target, and budgets that repeat another way, from
+ * `date` (`isLoweredOn`). Bills don't follow this yet.
+ */
 export function loweredGoals(
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
