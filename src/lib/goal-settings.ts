@@ -1,3 +1,7 @@
+import {
+  paymentDropCents,
+  withPaymentChangesBefore,
+} from "@/lib/budgets/payment-changes";
 import type { CalendarDay } from "@/lib/calendar-day";
 import {
   type BudgetLedgerSavingsGoal,
@@ -5,10 +9,13 @@ import {
   isBudget,
   type SavingsGoalSettings,
 } from "@/lib/firebase/schema/savings-goals";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 import { settingsInForceOn, withPriorSettings } from "@/lib/settings-history";
 
 /** A goal, stored or not, with the settings that steer its funding. */
 interface GoalWithSettings extends SavingsGoalSettings {
+  /** A Bill's changes to single payments (#1404). */
+  paymentChanges?: BudgetLedgerSavingsGoal["paymentChanges"];
   priorSettings?: Record<CalendarDay, SavingsGoalSettings>;
 }
 
@@ -60,14 +67,15 @@ export function sameCadence(
 }
 
 /**
- * The goal with the settings it had before a change on `day`, for what
- * settles before the change. A target or cap raised or removed that day
- * applies already, as it does all day.
+ * The goal with the settings, and the changes to its payments, it had before
+ * a change on `day`, for what settles before the change. A target or cap
+ * raised or removed that day applies already, as it does all day.
  */
 export function goalBeforeChange<T extends GoalWithSettings>(
-  goal: T,
+  current: T,
   day: CalendarDay,
 ): T {
+  const goal = withPaymentChangesBefore(current, day);
   const before = goal.priorSettings?.[day];
   const target = goalSettingsOn(goal, day).targetAmount;
   return before === undefined
@@ -119,6 +127,34 @@ export function isLoweredOn(
       isLess(after.monthlyAmount, before.monthlyAmount) ||
       isLess(after.periodAmount, before.periodAmount))
   );
+}
+
+/**
+ * How much less the payments of a Bill changed on `day` cost than before, in
+ * cents (`paymentDropCents`): the most a skipped or lowered payment gives
+ * back. One changed on the day the Bill was created was always like that.
+ */
+export function paymentsLoweredBy(
+  goal: GoalWithSettings & { createdAt?: CalendarDay },
+  day: CalendarDay,
+): number {
+  if (goal.paymentChanges === undefined || goal.createdAt === day) return 0;
+  return paymentDropCents(goal, day, (dueOn) => {
+    // One already due keeps the amount in force on its due day (`monthNeed`).
+    const then = dueOn < day ? dueOn : day;
+    const before =
+      then === goal.createdAt ? undefined : goal.priorSettings?.[then];
+    const { periodAmount = 0 } = before ?? goalSettingsOn(goal, then);
+    return dollarsToWholeCents(periodAmount);
+  });
+}
+
+/** Whether a record may need less from `day` on, so it may give money back. */
+export function mayGiveBackOn(
+  goal: GoalWithSettings & { createdAt?: CalendarDay },
+  day: CalendarDay,
+): boolean {
+  return isLoweredOn(goal, day) || paymentsLoweredBy(goal, day) > 0;
 }
 
 /**

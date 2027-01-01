@@ -1,4 +1,4 @@
-import { isPaymentOf } from "@/lib/bills/bill-row";
+import { isPaymentOf } from "@/lib/bills/payment-of";
 import {
   type CalendarDay,
   firstCalendarDayOfMonth,

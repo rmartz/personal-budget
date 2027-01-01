@@ -1,4 +1,5 @@
 import { formatIsoTimestamp, parseIsoTimestamp } from "@/lib/dates";
+import type { SavingsGoalBill } from "@/lib/firebase/schema/savings-goals/bill-types";
 import {
   type FirebaseBudgetLedgerSavingsGoal,
   FirebaseBudgetLedgerSavingsGoalSchema,
@@ -7,7 +8,6 @@ import {
 } from "@/lib/firebase/schema/savings-goals/firebase";
 import type {
   BudgetLedgerSavingsGoal,
-  SavingsGoalBill,
   SavingsGoalPurchase,
 } from "@/lib/firebase/schema/savings-goals/types";
 
@@ -96,6 +96,10 @@ export function budgetLedgerSavingsGoalToFirebase(
     ...(goal.bill !== undefined
       ? { bill: savingsGoalBillToFirebase(goal.bill) }
       : {}),
+    ...(goal.paymentChanges !== undefined &&
+    Object.keys(goal.paymentChanges).length > 0
+      ? { paymentChanges: goal.paymentChanges }
+      : {}),
     ...(goal.openingAmount !== undefined
       ? { openingAmount: goal.openingAmount }
       : {}),
@@ -169,6 +173,9 @@ export function firebaseToBudgetLedgerSavingsGoal(
       : {}),
     ...(parsed.bill !== undefined
       ? { bill: firebaseToSavingsGoalBill(parsed.bill) }
+      : {}),
+    ...(parsed.paymentChanges !== undefined
+      ? { paymentChanges: parsed.paymentChanges }
       : {}),
     ...(parsed.openingAmount !== undefined
       ? { openingAmount: parsed.openingAmount }

@@ -87,8 +87,8 @@ export function BillListItemView({
   const repeat = repeatText(bill);
   // A 36-month projection: worked out again only when what it reads changes.
   const monthly = useMemo(
-    () => monthlyText(bill, facts.projectedFromAmount, hintMonth),
-    [bill, facts.projectedFromAmount, hintMonth],
+    () => monthlyText(bill, facts, hintMonth),
+    [bill, facts, hintMonth],
   );
   const dueLine = <BillDueLine facts={facts} />;
   const schedule = (

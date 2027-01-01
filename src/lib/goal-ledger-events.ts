@@ -1,3 +1,4 @@
+import { paymentChangeDays } from "@/lib/budgets/payment-changes";
 import type { CalendarDay } from "@/lib/calendar-day";
 import { formatIsoTimestamp } from "@/lib/dates";
 import {
@@ -289,6 +290,8 @@ export function ledgerEventDays(
       dayOf(goal.deletedAt).deletedGoalIds.push(goal.id);
     // A lowered target gives back its excess on the day it changed.
     for (const date of Object.keys(goal.priorSettings ?? {})) dayOf(date);
+    // So does a skipped or lowered payment of a Bill (#1404).
+    for (const date of paymentChangeDays(goal)) dayOf(date);
     // A record with an opening amount takes it on the day it was created.
     if (goal.openingAmount !== undefined && goal.createdAt !== undefined)
       dayOf(goal.createdAt);

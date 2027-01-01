@@ -1,5 +1,6 @@
 import { editBillIn } from "@/lib/bills/bill-edit";
 import { billInputAfterPaymentEdit } from "@/lib/bills/bill-input";
+import { withEditRecorded } from "@/lib/bills/payment-records";
 import { type CalendarDay, isCalendarDay } from "@/lib/dates";
 import { readOrReport } from "@/lib/firebase/read-or-report";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -60,7 +61,8 @@ export function laterPaymentsFollow(
  * Bill's payment, its amount changes and no later payment holds an actual
  * yet, the Bill takes the new amount as its own from `today` on, and its
  * payments after `tx` that the user hasn't edited follow it
- * (`billInputAfterPaymentEdit`, `editBillIn`), in the same write.
+ * (`billInputAfterPaymentEdit`, `editBillIn`), in the same write. So is the
+ * record of the change, for a payment still to come (`withEditRecorded`).
  * `undefined` when the payment is no longer stored.
  */
 export function paymentEditIn(
@@ -106,14 +108,18 @@ export function paymentEditIn(
           today,
           followingFrom(tx, fields),
         ) ?? data);
-  return withPathWrites(
-    withBill,
-    Object.fromEntries(
-      Object.entries(fields).map(([field, value]) => [
-        `budgetLedgerTransactions/${ledgerId}/${id}/${field}`,
-        value,
-      ]),
+  return withEditRecorded(
+    withPathWrites(
+      withBill,
+      Object.fromEntries(
+        Object.entries(fields).map(([field, value]) => [
+          `budgetLedgerTransactions/${ledgerId}/${id}/${field}`,
+          value,
+        ]),
+      ),
     ),
+    tx,
+    today,
   );
 }
 

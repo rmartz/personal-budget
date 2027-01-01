@@ -1,4 +1,4 @@
-import { bookBill, lowerBill } from "@/lib/budgets/bill-lowering";
+import { bookBill, settleBillChange } from "@/lib/budgets/bill-lowering";
 import { paidDueDays } from "@/lib/budgets/bill-payments";
 import {
   budgetHeadroomCents,
@@ -33,6 +33,7 @@ import { fixedOpenings, ledgerOpenings } from "@/lib/goal-ledger-opening";
 import { unassignedPool } from "@/lib/goal-ledger-pool";
 import { fundUpTo, goalCapCents } from "@/lib/goal-ledger-recipients";
 import {
+  changedBills,
   dayReleases,
   heldPastCaps,
   loweredGoals,
@@ -50,11 +51,13 @@ import { goalBeforeChange } from "@/lib/goal-settings";
  * funding.
  *
  * Each day, in order:
- * 1. A record whose change may give money back (`isLoweredOn`) first settles
+ * 1. A record whose change may give money back (`mayGiveBackOn`) first settles
  *    as it stood before: money past its cap leaves, then it spends what it
  *    spent that day (`takeSpendingBeforeChange`), which steps 3 and 4 leave
  *    out. Then a goal whose cap came down that day below its funding keeps only
- *    its new cap, and a bill only what its new amount needs (`lowerBill`, #1376).
+ *    its new cap, and a bill only what its new amount needs
+ *    (`settleBillChange`, #1376). A bill whose payment was skipped or lowered that
+ *    day gives back at most what that payment no longer costs (#1404).
  *    The rest, like money past a carryover cap as a month or period begins,
  *    comes back to the ledger as a deposit would (step 3), except that the
  *    record it came from takes none. A budget's lower amount gives
@@ -228,8 +231,8 @@ export function computeLedgerGoalFunding(
         spend(day.date, goal.id, cents);
     }
     changeBudgets(collected, goals, day.date, balances);
-    for (const goal of lowered)
-      if (isBill(goal)) lowerBill(collected, goal, day.date, balances, release);
+    for (const { goal, mostCents } of changedBills(goals, day.date))
+      settleBillChange(collected, goal, day.date, balances, release, mostCents);
     monthStart.applyCaps(day.date);
     releasePastCaps(goals);
     // The goals created later than part `part` of the day take no share of it.

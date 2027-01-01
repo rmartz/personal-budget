@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { cadenceOn, monthNeed } from "@/lib/budgets/bill-need";
+import { monthNeed } from "@/lib/budgets/bill-need";
 import { paidDueDays } from "@/lib/budgets/bill-payments";
+import { cadenceOn } from "@/lib/budgets/bill-schedule";
 import { fundingTier } from "@/lib/budgets/cadence-allowance";
 import type { CalendarDay } from "@/lib/dates";
 import {

@@ -57,6 +57,24 @@ const FirebaseSavingsGoalBillSchema = z.object({
   cardId: z.string().optional(),
 });
 
+// One payment as the user left it on a day (#1404), kept under its due day and
+// the day of the change.
+const FirebaseBillPaymentChangeSchema = z.union([
+  z.object({ followsBill: z.literal(true) }),
+  z.object({
+    amount: z.number(),
+    date: calendarDaySchema,
+    skipped: z
+      .object({
+        description: z.string(),
+        estimated: z.literal(true).optional(),
+        isEdited: z.literal(true).optional(),
+        notes: z.string().optional(),
+      })
+      .optional(),
+  }),
+]);
+
 // A setting added later goes in as an optional field: older entries lack it,
 // and the settings in force then are its default.
 const FirebaseSavingsGoalSettingsSchema = z.object({
@@ -101,6 +119,14 @@ export const FirebaseBudgetLedgerSavingsGoalSchema = z
     periodAmount: z.number().positive().optional(),
     // Present only on a Bill (#1291).
     bill: FirebaseSavingsGoalBillSchema.optional(),
+    // Beside `bill`, not in it: an older version of the app drops a field of
+    // `bill` it doesn't know when it saves the record, but keeps one here.
+    paymentChanges: z
+      .record(
+        calendarDaySchema,
+        z.record(calendarDaySchema, FirebaseBillPaymentChangeSchema),
+      )
+      .optional(),
     // What it takes from the ledger's free money when created (#1068).
     openingAmount: z.number().positive().optional(),
     closedAt: z

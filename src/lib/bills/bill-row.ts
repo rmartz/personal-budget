@@ -3,10 +3,14 @@
  * 6), from its replayed funding and the Ledger's transactions, scheduled ones
  * included.
  */
-import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
+import {
+  editedUpcomingPayments,
+  upcomingPayments,
+} from "@/lib/bills/bill-edit";
+import { isPaymentOf } from "@/lib/bills/payment-of";
 import { type PaidDueDay, paidDueDays } from "@/lib/budgets/bill-payments";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
-import { projectedFromCents } from "@/lib/budgets/cadence-allowance";
+import { changesOf, projectionStart } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type {
@@ -17,6 +21,7 @@ import type { LedgerCashCaps } from "@/lib/ledgers/cash-cap";
 import { postedTransactions } from "@/lib/ledgers/scheduled";
 import { calculateLedgerBalance } from "@/lib/reconciliation/ledger-balance";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+import type { MonthChanges } from "@/lib/schedule";
 
 /** A Bill's next payment: the first one that hasn't posted yet. */
 export interface BillPayment {
@@ -56,9 +61,15 @@ export interface BillRowFacts {
    * What its hint and monthly target project from, from this month on: what
    * it still has of what it held when this month began
    * (`monthStartTracker`), plus what the month costs less than its schedule
-   * says (`projectedFromCents`). Below zero when it owed.
+   * says (`projectionStart`). Below zero when it owed.
    */
   projectedFromAmount: number;
+  /**
+   * What each month from this one on costs beyond the schedule, for the
+   * payments the user changed (#1404), in cents: the projection counts it.
+   * Absent when they changed none.
+   */
+  projectedChangesCents?: MonthChanges;
   nextPayment: BillPayment;
   /**
    * Its payments made or due since last month began, which an edit's hint
@@ -66,19 +77,16 @@ export interface BillRowFacts {
    */
   recentPayments: PaidDueDay[];
   /**
+   * Its payments not posted yet, which the same hint counts as the edit would
+   * leave them (`changesOnEdit`). Absent when none is written.
+   */
+  upcomingPayments?: BudgetLedgerTransaction[];
+  /**
    * Its next payment would take the Ledger's cash below zero on its due
    * day, counting every transaction written up to then (the amber rule,
    * the owner's question 4). Being behind its pace alone never sets it.
    */
   overdraws: boolean;
-}
-
-/** Whether `tx` is a payment of the Bill `billId`. */
-export function isPaymentOf(
-  tx: Pick<BudgetLedgerTransaction, "billDueOn" | "goalId">,
-  billId: string,
-): boolean {
-  return tx.billDueOn !== undefined && tx.goalId === billId;
 }
 
 /**
@@ -153,11 +161,18 @@ export function billRowFacts(
     .filter((collection) => collection.month === shiftIsoMonth(month, 1))
     .reduce((sum, { amount }) => sum + dollarsToWholeCents(amount), 0);
   const heldAtMonthStart = dollarsToWholeCents(bill.heldAtMonthStart ?? 0);
+  const projected = projectionStart(
+    bill,
+    postedThrough,
+    payments,
+    heldAtMonthStart,
+  );
   const { writtenId, ...nextPayment } = nextPaymentOf(
     bill,
     transactions,
     postedThrough,
   );
+  const upcoming = upcomingPayments(bill, transactions, postedThrough);
   return {
     collectingAmount: collectingCents / 100,
     editedUpcomingCount: editedUpcomingPayments(
@@ -167,12 +182,13 @@ export function billRowFacts(
     ).length,
     heldAmount: Math.max(0, heldCents) / 100,
     heldBeforeAmount: heldAtMonthStart / 100,
-    projectedFromAmount:
-      projectedFromCents(bill, postedThrough, payments, heldAtMonthStart) / 100,
+    ...changesOf(projected),
+    projectedFromAmount: projected.held / 100,
     nextPayment,
     recentPayments: payments.filter(({ date, dueOn }) =>
       [date, dueOn].some((day) => calendarDayMonth(day) >= lastMonth),
     ),
+    ...(upcoming.length > 0 ? { upcomingPayments: upcoming } : {}),
     overdraws:
       writtenId !== undefined &&
       ledger !== undefined &&

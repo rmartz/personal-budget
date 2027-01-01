@@ -1,20 +1,9 @@
 import type { CalendarDay } from "@/lib/calendar-day";
+import type {
+  BillPaymentHistory,
+  SavingsGoalBill,
+} from "@/lib/firebase/schema/savings-goals/bill-types";
 import type { Cadence } from "@/lib/schedule";
-
-/**
- * What makes a Budget a Bill (#1291): a Budget record that writes its own
- * Ledger Expense on each due day of its cadence (`writeDueBills`).
- */
-export interface SavingsGoalBill {
-  /** The amount is the same every time, so a payment is never estimated. */
-  isFixed?: true;
-  /** The first due day whose payment hasn't been written yet. */
-  nextDueOn: CalendarDay;
-  /** The Everyday account that pays it; never set with `cardId`. */
-  payingAccountId?: string;
-  /** The credit card it is charged to; never set with `payingAccountId`. */
-  cardId?: string;
-}
 
 /** Money spent on a goal: one piece of paying for it. */
 export interface SavingsGoalPurchase {
@@ -118,6 +107,13 @@ export interface BudgetLedgerSavingsGoal {
   periodAmount?: number;
   /** Present only on a Bill (#1291), which is a budget with a cadence. */
   bill?: SavingsGoalBill;
+  /**
+   * On a Bill: the changes the user made to its payments still to come
+   * (#1404), by due day. Each counts only from the day it was made
+   * (`paymentChangeOn`), so money already deposited stays where it went. A
+   * due day that isn't here follows the Bill.
+   */
+  paymentChanges?: Record<CalendarDay, BillPaymentHistory>;
   /**
    * What it takes when it is created, at most (#1068): a new budget starts
    * funded for its first month from the ledger's free money, never below zero
