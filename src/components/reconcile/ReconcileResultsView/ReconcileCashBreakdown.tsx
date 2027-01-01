@@ -31,8 +31,8 @@ export const TOTAL_ROW = "border-t-2 font-semibold [&>dt]:text-foreground";
 export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
 
 /**
- * The cash in the accounts, less the trade, the expenses and the reserves (one
- * combined row for a month closed before accounts had targets), down to the
+ * The cash in the accounts, less the trade, the Bills, the credit cards and the
+ * reserves, down to the
  * free cash, which is then compared with the ledger cash: what is left is the
  * unallocated cash, or the cash gap when the ledgers hold more. With deposits
  * scheduled (#1359) or Ledger money not invested (#1368) it is the cash left
@@ -41,7 +41,11 @@ export const GAP_AMOUNT = "text-amber-700 dark:text-amber-400";
  * tooltip saying what it is. Red stays for
  * the "bad" state, a negative ledger balance.
  *
- * A buy, the expenses and the reserves show their own sign: positive in the
+ * Credit cards have no row when nothing is held for them. Bills and cards share
+ * one in a closed month that can't tell them apart (`closedHeldForCards`), and
+ * with the reserves too in one closed before accounts had targets.
+ *
+ * A buy, the Bills, the cards and the reserves show their own sign: positive in the
  * normal case, with a "−" before the label saying they are taken away. A
  * negative amount is the unusual case, such as a card refund that leaves a
  * credit balance.
@@ -50,6 +54,7 @@ export function ReconcileCashBreakdown({
   breakdown,
 }: ReconcileCashBreakdownProps) {
   const { expensesSplit, remainder, trade } = breakdown;
+  const byKind = expensesSplit?.byKind;
   const left = remainderTerm(breakdown);
   const rows: CashRow[] = [
     {
@@ -102,16 +107,45 @@ export function ReconcileCashBreakdown({
           },
         ]
       : [
-          {
-            key: "expenses",
-            label: (
-              <InfoTooltip label={COPY.expensesHint}>
-                {COPY.expenses}
-              </InfoTooltip>
-            ),
-            subtracted: true,
-            value: formatCurrency(expensesSplit.expenses),
-          },
+          ...(byKind === undefined
+            ? [
+                {
+                  key: "bills-and-cards",
+                  label: (
+                    <InfoTooltip label={COPY.billsAndCardsHint}>
+                      {COPY.billsAndCards}
+                    </InfoTooltip>
+                  ),
+                  subtracted: true,
+                  value: formatCurrency(expensesSplit.expenses),
+                },
+              ]
+            : [
+                {
+                  key: "bills",
+                  label: (
+                    <InfoTooltip label={COPY.billsHint}>
+                      {COPY.bills}
+                    </InfoTooltip>
+                  ),
+                  subtracted: true,
+                  value: formatCurrency(byKind.bills),
+                },
+                ...(byKind.cards === 0
+                  ? []
+                  : [
+                      {
+                        key: "cards",
+                        label: (
+                          <InfoTooltip label={COPY.creditCardsHint}>
+                            {COPY.creditCards}
+                          </InfoTooltip>
+                        ),
+                        subtracted: true,
+                        value: formatCurrency(byKind.cards),
+                      },
+                    ]),
+              ]),
           {
             key: "reserves",
             label: (

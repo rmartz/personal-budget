@@ -22,6 +22,8 @@ export interface ReconcileOutcomeViewProps {
   /** The card statements each account pays. Absent for a closed month. */
   cardTotals?: Record<string, number>;
   cards: Pick<CreditCard, "id" | "name">[];
+  /** What the targets hold for cards. Absent when a closed month can't tell. */
+  forCards?: number;
   hasNoLedgers?: boolean;
   /** A holding couldn't be read, so there is no recommendation. */
   hasUnreadableHolding?: boolean;
@@ -43,6 +45,7 @@ export function ReconcileOutcomeView({
   billTotals,
   cardTotals,
   cards,
+  forCards,
   hasNoLedgers = false,
   hasUnreadableHolding = false,
   holdings,
@@ -88,6 +91,7 @@ export function ReconcileOutcomeView({
           billTotals={billTotals}
           cardTotals={cardTotals}
           estimatedBillCount={outcome.estimatedExpenseIds.length}
+          forCards={forCards}
           holdings={holdings}
           posture={posture}
           reserveTotals={reserveTotals}

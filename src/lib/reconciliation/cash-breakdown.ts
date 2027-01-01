@@ -20,10 +20,16 @@ export interface CashBreakdown {
   expensesAndReserves: number;
   /**
    * `expensesAndReserves` split into the accounts' reserves (their floats) and
-   * the expenses (bills and card charges), which add up to it. Absent from a
+   * the expenses (Bills and card balances), which add up to it. Absent from a
    * month closed before accounts had targets, which shows the one figure.
+   * `byKind` splits the expenses in turn, and adds up to them: absent when a
+   * closed month can't tell its cards from its Bills.
    */
-  expensesSplit?: { expenses: number; reserves: number };
+  expensesSplit?: {
+    byKind?: { bills: number; cards: number };
+    expenses: number;
+    reserves: number;
+  };
   /**
    * What the accounts hold beyond the trade, bills and reserves; negative in
    * a gap month. Not the `freeCash` that `recommendTrade` takes and a closed
@@ -67,8 +73,14 @@ export interface CashBreakdown {
  * the scheduled deposits it covers (#1359). The
  * remainder is then that cash when there is no gap and `cashGap` when there is
  * one.
+ *
+ * `forCards` is the part of the expenses held for cards (`heldForCards`). The
+ * Bills are the rest, so the two always add up to what the targets count.
  */
-export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
+export function cashBreakdown(
+  result: ReconciliationResult,
+  forCards?: number,
+): CashBreakdown {
   const { cashBalances, tierTargets } = result;
   // Whole cents, so the rows add up exactly.
   const accountCash =
@@ -101,6 +113,9 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
     (sum, account) => sum + dollarsToWholeCents(account.float),
     0,
   );
+  const expenses = expensesAndReserves - (reserves ?? 0);
+  const cards =
+    forCards === undefined ? undefined : dollarsToWholeCents(forCards);
   const freeCash = accountCash - trade - expensesAndReserves;
   const remainder = freeCash - ledgerCash;
 
@@ -109,7 +124,10 @@ export function cashBreakdown(result: ReconciliationResult): CashBreakdown {
     expensesAndReserves: expensesAndReserves / 100,
     ...(reserves !== undefined && {
       expensesSplit: {
-        expenses: (expensesAndReserves - reserves) / 100,
+        ...(cards !== undefined && {
+          byKind: { bills: (expenses - cards) / 100, cards: cards / 100 },
+        }),
+        expenses: expenses / 100,
         reserves: reserves / 100,
       },
     }),

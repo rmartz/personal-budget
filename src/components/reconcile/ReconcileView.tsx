@@ -32,6 +32,7 @@ import type { CardBalances } from "@/lib/firebase/schema/reconciliations";
 import type { HoldingEstimate } from "@/lib/investment-trades/holding-estimate";
 import type { CardPayment } from "@/lib/reconciliation/card-payments";
 import type { CardReserve } from "@/lib/reconciliation/card-reserves";
+import { heldForCards } from "@/lib/reconciliation/held-for-cards";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import type { InputFieldKey } from "@/lib/reconciliation/input-fields";
 import {
@@ -285,6 +286,7 @@ export function ReconcileView({
             billTotals={heldByAccount(bills.bills)}
             cardTotals={sumByAccount(cardPayments)}
             cards={cards}
+            forCards={heldForCards(cards, cardBalances)}
             hasNoLedgers={hasNoLedgers}
             hasUnreadableHolding={hasUnreadableHolding}
             holdings={holdings}

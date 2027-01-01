@@ -198,12 +198,12 @@ describe("ReconcileResultsView — cash rows", () => {
 
     it("splits expenses and reserves into two rows", () => {
       expect(rows(renderResult(splitResult)).slice(2, 4)).toEqual([
-        [COPY.expenses, format(1100)],
+        [COPY.billsAndCards, format(1100)],
         [COPY.reserves, format(3500)],
       ]);
     });
 
-    it.each([COPY.expenses, COPY.reserves])(
+    it.each([COPY.billsAndCards, COPY.reserves])(
       "marks %s as taken away before its label",
       (label) => {
         const term = Array.from(
@@ -235,13 +235,13 @@ describe("ReconcileResultsView — cash rows", () => {
         ],
       });
       expect(rows(renderResult(credit)).slice(2, 4)).toEqual([
-        [COPY.expenses, "−$400.00"],
+        [COPY.billsAndCards, "−$400.00"],
         [COPY.reserves, format(5000)],
       ]);
     });
 
     it.each([
-      [COPY.expenses, COPY.expensesHint],
+      [COPY.billsAndCards, COPY.billsAndCardsHint],
       [COPY.reserves, COPY.reservesHint],
     ])("explains %s in a tooltip", (label, hint) => {
       const term = Array.from(

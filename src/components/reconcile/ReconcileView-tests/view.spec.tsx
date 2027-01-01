@@ -12,6 +12,8 @@ import { RECONCILE_MISSING_INPUTS_VIEW_COPY } from "@/components/reconcile/Recon
 import { RECONCILE_MONTH_PICKER_VIEW_COPY } from "@/components/reconcile/ReconcileMonthPickerView.copy";
 import { RECONCILE_OUTCOME_VIEW_COPY } from "@/components/reconcile/ReconcileOutcomeView.copy";
 import { RECONCILE_RESULTS_VIEW_COPY } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView.copy";
+import { openWorkedFigures } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/open-worked-figures";
+import { termValue } from "@/components/reconcile/ReconcileResultsView/ReconcileResultsView-tests/term-text";
 import { RECONCILE_SAVE_STATUS_VIEW_COPY } from "@/components/reconcile/ReconcileSaveStatusView.copy";
 import type { ReconcileViewProps } from "@/components/reconcile/ReconcileView";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
@@ -82,6 +84,36 @@ describe("ReconcileView", () => {
         RECONCILE_CASH_TIERS_VIEW_COPY.creditCardReserve({ amount: "$210.00" }),
       ),
     ).toBeDefined();
+  });
+
+  it("splits the cards' balances from Bills on the Cash card", () => {
+    renderView({
+      cardBalances: { rewards: { statementBalance: 300, totalBalance: 390 } },
+      cards: [{ id: "rewards", name: "Rewards Card" }],
+      outcome: {
+        ...complete,
+        result: {
+          ...complete.result!,
+          accountTargets: [
+            {
+              accountId: "a1",
+              float: 0,
+              holds: 90,
+              pays: 410,
+              target: 500,
+              tier: ReconciliationAccountTier.ShortTerm,
+            },
+          ],
+        },
+      },
+    });
+    openWorkedFigures();
+    expect(
+      [
+        RECONCILE_RESULTS_VIEW_COPY.bills,
+        RECONCILE_RESULTS_VIEW_COPY.creditCards,
+      ].map(termValue),
+    ).toEqual(["$110.00", "$390.00"]);
   });
 
   it("has a breadcrumb back to the dashboard", () => {
