@@ -45,14 +45,14 @@ import { goalBeforeChange } from "@/lib/goal-settings";
  * funding.
  *
  * Each day, in order:
- * 1. A budget or goal lowered that day (`isLoweredOn`) first settles as it
- *    stood before: money past its cap leaves, then it spends what it spent
- *    that day (`takeSpendingBeforeChange`), which steps 3 and 4 leave out.
- *    Then a goal whose cap came down that day below its funding keeps only its
- *    new cap, and a budget whose amount came down only what the new one needs
- *    (`changeBudgets`, #1376). The rest, like money past a carryover
- *    cap as a month or period begins, comes back to the ledger as a deposit
- *    would (step 3), except that the record it came from takes none.
+ * 1. A record whose change may give money back (`isLoweredOn`) first settles
+ *    as it stood before: money past its cap leaves, then it spends what it
+ *    spent that day (`takeSpendingBeforeChange`), which steps 3 and 4 leave
+ *    out. Then a goal whose cap came down that day below its funding keeps only
+ *    its new cap. The rest, like money past a carryover cap as a month or
+ *    period begins, comes back to the ledger as a deposit would (step 3), except
+ *    that the record it came from takes none. A budget's lower amount gives
+ *    nothing back: it applies from its next period (`changeBudgets`, #1376).
  *    A goal's cap is its target, or what it has spent if that is more: a
  *    goal bought ahead of its funding is owed the difference, and the stored
  *    target never changes, so deleting a purchase brings the cap back down.
@@ -183,7 +183,7 @@ export function computeLedgerGoalFunding(
   const days = ledgerEventDays(goals, transactions, throughMonth, throughDay);
   for (const day of days) {
     rate.startDay();
-    // What a lower amount, or money past a cap, gives back (#1376).
+    // What a lower target, or money past a cap, gives back (#1376).
     const { release, released } = dayReleases(funded);
     const releasePastCaps = (records: BudgetLedgerSavingsGoal[]) => {
       for (const record of records)
