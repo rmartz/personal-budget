@@ -130,14 +130,19 @@ type Story = StoryObj<typeof LedgerTransactionListView>;
  * than before the strip (#1427) comes out of the description, which then
  * wraps sooner and makes rows taller.
  */
-function stripAndPaddingWidth(canvasElement: HTMLElement) {
+async function stripAndPaddingWidth(
+  canvasElement: HTMLElement,
+  columnCount: number,
+) {
   const strip = canvasElement.querySelector("td[data-transaction-direction]");
   const columns = [
     ...(strip?.parentElement?.querySelectorAll(
       "td:not([aria-hidden], [data-transaction-actions-cell])",
     ) ?? []),
   ].filter((cell) => cell.checkVisibility());
-  if (!strip || columns.length === 0) throw new Error("Expected a row");
+  if (!strip) throw new Error("Expected a row");
+  // The card is as wide as the story means it to be.
+  await expect(columns).toHaveLength(columnCount);
   return columns.reduce((width, cell) => {
     const { paddingLeft, paddingRight } = getComputedStyle(cell);
     return width + parseFloat(paddingLeft) + parseFloat(paddingRight);
@@ -149,7 +154,7 @@ export const Wide: Story = {
   play: async (context) => {
     await meta.play?.(context);
     await expect(
-      stripAndPaddingWidth(context.canvasElement),
+      await stripAndPaddingWidth(context.canvasElement, 5),
     ).toBeLessThanOrEqual(160);
   },
 };
@@ -169,7 +174,7 @@ export const Narrow: Story = {
   play: async (context) => {
     await meta.play?.(context);
     await expect(
-      stripAndPaddingWidth(context.canvasElement),
+      await stripAndPaddingWidth(context.canvasElement, 2),
     ).toBeLessThanOrEqual(48);
   },
 };
