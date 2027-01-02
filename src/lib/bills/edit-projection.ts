@@ -7,7 +7,12 @@
  */
 import type { BillRowFacts } from "@/lib/bills/bill-row";
 import { heldOnceLowered } from "@/lib/budgets/bill-lowering";
-import { projectedFromCents } from "@/lib/budgets/cadence-allowance";
+import type { PaidDueDay } from "@/lib/budgets/bill-payments";
+import {
+  beyondCapCents,
+  cadenceCapCents,
+  projectedFromCents,
+} from "@/lib/budgets/cadence-allowance";
 import type { CalendarDay } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import { isLoweredOn, withSettingsRecorded } from "@/lib/goal-settings";
@@ -24,9 +29,47 @@ export interface BillScheduleEdit {
 export type ProjectedFrom = (edit: BillScheduleEdit) => number;
 
 /**
+ * The most a Bill created on `day` can open with, in cents: its cap, and what
+ * the payments made that day cost beyond its schedule. An opening is taken
+ * before they settle (`monthStartTracker`).
+ */
+function mostOpenedCents(
+  bill: BudgetLedgerSavingsGoal,
+  day: CalendarDay,
+  paid: readonly PaidDueDay[],
+): number {
+  const payments = {
+    paid: new Map([[bill.id, [...paid]]]),
+    spentOn: new Map(),
+  };
+  return (
+    (cadenceCapCents(bill, day) ?? Infinity) +
+    beyondCapCents(bill, day, payments)
+  );
+}
+
+/**
+ * What an edited Bill held when the month of `day` began, in cents. One
+ * changed on the day it was created always had its new settings, so it gives
+ * nothing back, but opens with no more than they let it.
+ */
+function heldOnceEdited(
+  edited: BudgetLedgerSavingsGoal,
+  day: CalendarDay,
+  paid: readonly PaidDueDay[],
+  before: number,
+): number {
+  if (isLoweredOn(edited, day))
+    return heldOnceLowered(edited, day, paid, before);
+  return edited.createdAt === day
+    ? Math.min(before, mostOpenedCents(edited, day, paid))
+    : before;
+}
+
+/**
  * What the hint projects from once `edit` is saved on `day`: what the Bill
  * held when this month began, less what a lower amount would give back
- * (`heldOnceLowered`), and what the month would cost with the Bill as the
+ * (`heldOnceEdited`), and what the month would cost with the Bill as the
  * save would record it (`withSettingsRecorded`). The replay does the same
  * once it is saved, except for a second edit on one day (#1363).
  */
@@ -41,8 +84,6 @@ export function projectedFromAfterEdit(
 ): number {
   const edited = withSettingsRecorded(bill, { ...bill, ...edit }, day);
   const before = dollarsToWholeCents(heldBeforeAmount);
-  const held = isLoweredOn(edited, day)
-    ? heldOnceLowered(edited, day, recentPayments, before)
-    : before;
+  const held = heldOnceEdited(edited, day, recentPayments, before);
   return projectedFromCents(edited, day, recentPayments, held) / 100;
 }

@@ -129,4 +129,26 @@ describe("projectedFromAfterEdit against the saved Bill's replay", () => {
       expect(hint).toBe(factsOf(saved, transactions).projectedFromAmount);
     }
   });
+
+  // $400 already set aside covers $325, all a payment in April needs.
+  it("matches for an amount below what a new Bill opened with", () => {
+    const bill = {
+      ...rent(),
+      cadence: { anchorOn: "2027-04-03", every: 6, unit: "month" } as const,
+      createdAt: TODAY,
+      openingAmount: 400,
+      periodAmount: 650,
+    };
+    const transactions = [makeDeposit("2026-12-01", 1000)];
+    const edit = { cadence: bill.cadence, periodAmount: 325 };
+    const saved = withSettingsRecorded(bill, { ...bill, ...edit }, TODAY);
+    const hint = projectedFromAfterEdit(
+      bill,
+      factsOf(bill, transactions),
+      edit,
+      TODAY,
+    );
+    expect(hint).toBe(325);
+    expect(hint).toBe(factsOf(saved, transactions).projectedFromAmount);
+  });
 });

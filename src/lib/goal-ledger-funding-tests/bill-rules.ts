@@ -14,6 +14,8 @@ import {
   stillToPay,
 } from "@/lib/goal-ledger-funding-tests/random-bills";
 import { addDays } from "@/lib/goal-ledger-funding-tests/random-histories";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+import { capCents } from "@/lib/schedule";
 
 type BillRule = (history: BillHistory) => string | undefined;
 
@@ -248,5 +250,38 @@ export const BILL_RULES: Record<string, BillRule> = {
       billOn(today, lowered(history), transactions).facts.projectedFromAmount,
       "projects from",
     );
+  },
+
+  // A change that day is how the Bill was set up, so nothing is given back.
+  // The form never lets it open with more than its cap.
+  "the Edit dialog matches the saved Bill on the day it is created": ({
+    bill: { priorSettings: _, ...bill },
+    lower,
+    transactions,
+  }) => {
+    const { cadence, createdAt: day, periodAmount = 0 } = bill;
+    if (cadence === undefined || day === undefined) return "has no cadence";
+    if (
+      dollarsToWholeCents(bill.openingAmount ?? 0) >
+      capCents(cadence, dollarsToWholeCents(periodAmount))
+    )
+      return undefined;
+    const byThen = transactions.filter(({ date }) => date <= day);
+    const before = billOn(day, bill, byThen);
+    return [lower, periodAmount * 2]
+      .map((amount) =>
+        differs(
+          projectedFromAfterEdit(
+            before.funded,
+            before.facts,
+            { cadence, periodAmount: amount },
+            day,
+          ),
+          billOn(day, editBill(bill, day, { periodAmount: amount }), byThen)
+            .facts.projectedFromAmount,
+          `at ${String(amount)}, projects from`,
+        ),
+      )
+      .find((why) => why !== undefined);
   },
 };
