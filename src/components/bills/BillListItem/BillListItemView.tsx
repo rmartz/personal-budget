@@ -102,7 +102,7 @@ export function BillListItemView({
       })}
       open={swipe.open}
       onOpenChange={swipe.onOpenChange}
-      className="group border-b last:border-b-0 hover:bg-muted/30"
+      className="group border-b last:border-b-0 alternating-row hoverable-row"
     >
       <td className={cn(GOALS_CELL, "font-medium")}>
         <span className="inline-flex items-center gap-2">

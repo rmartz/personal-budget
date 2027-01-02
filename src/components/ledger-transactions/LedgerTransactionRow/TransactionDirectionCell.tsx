@@ -41,7 +41,9 @@ export function TransactionDirectionCell({
       aria-hidden="true"
       className={cn(
         TRANSACTION_DIRECTION_CELL,
-        "bg-muted/50 text-muted-foreground",
+        "text-muted-foreground",
+        // A starting balance's row has a tint of its own, which this darkens.
+        transaction.kind === "startingBalance" ? "bg-muted/50" : "row-strip",
       )}
       data-transaction-direction={direction}
     >

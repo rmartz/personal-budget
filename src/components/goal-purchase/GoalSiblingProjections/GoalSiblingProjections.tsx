@@ -98,7 +98,10 @@ export function GoalSiblingProjections({
           </thead>
           <tbody>
             {rows.map(({ goal, newEta, priorEta }) => (
-              <tr key={goal.id} className="border-b last:border-b-0">
+              <tr
+                key={goal.id}
+                className="alternating-row border-b last:border-b-0"
+              >
                 <td className="px-4 py-2 font-medium">{goal.name}</td>
                 <td className="px-4 py-2 text-muted-foreground">
                   {renderEta(priorEta)}

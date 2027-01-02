@@ -102,7 +102,7 @@ export function AnnuityPaymentHistoryTable({
   const rows = buildRows(annuity, payments);
 
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <div className="px-4 py-3">
         <h3 className="text-sm font-semibold">
           {ANNUITY_CARD_COPY.paymentHistoryTitle(annuity.name.toUpperCase())}
@@ -141,7 +141,10 @@ export function AnnuityPaymentHistoryTable({
               </tr>
             ) : (
               rows.map((row) => (
-                <tr key={row.id} className="border-b last:border-0">
+                <tr
+                  key={row.id}
+                  className="alternating-row border-b last:border-0"
+                >
                   <td className="px-4 py-2">{row.month}</td>
                   <td className="px-4 py-2 text-right">{row.payment}</td>
                   <td className="px-4 py-2 text-right">{row.principal}</td>

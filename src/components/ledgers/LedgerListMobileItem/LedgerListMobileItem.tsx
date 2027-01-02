@@ -65,7 +65,7 @@ export function LedgerListMobileItem({
   // shows that it does (#1207). On touch screens a left swipe reveals Edit
   // and Delete in place of the "…" menu.
   return (
-    <li className={cn(!isLast && "border-b")}>
+    <li className={cn("alternating-row hoverable-row", !isLast && "border-b")}>
       <SwipeReveal
         actions={editDeleteActions({
           onDelete: () => {
@@ -77,7 +77,7 @@ export function LedgerListMobileItem({
         })}
         {...swipe}
       >
-        <div className="flex items-center justify-between gap-2 px-4 py-3 hover:bg-muted/50">
+        <div className="flex items-center justify-between gap-2 px-4 py-3">
           <div className="flex min-w-0 flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <Link

@@ -32,12 +32,13 @@ export const GOALS_NARROW_ONLY = "mt-1.5 flex @3xl:hidden";
 /**
  * The actions cells, the heading included: pinned to the card's right edge,
  * should a wide table be wider than its card (#826), and opaque, so the
- * cells scrolled under them don't show through. On touch screens, where a
+ * cells scrolled under them don't show through: a row's own colour, or the
+ * card's under the heading. On touch screens, where a
  * swipe reveals the row's actions and a narrow row fits its card, they hold
  * no more than a goal's chevron, so they need no edge shadow.
  */
 export const GOALS_ACTIONS_CELL =
-  "sticky right-0 bg-card shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] pointer-coarse:shadow-none";
+  "sticky right-0 bg-(--row-bg) shadow-[-6px_0_6px_-6px_rgb(0_0_0/0.2)] pointer-coarse:shadow-none";
 
 /**
  * With a mouse or trackpad, the width of a row's hover actions: two 32px

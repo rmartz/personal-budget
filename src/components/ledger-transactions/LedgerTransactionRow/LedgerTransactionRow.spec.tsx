@@ -108,7 +108,7 @@ describe("LedgerTransactionRow — actions cell background", () => {
     expect(actionsCell()?.className).toContain(ACTIONS_CELL_BG.startingBalance);
   });
 
-  it("gives a transaction's actions cell the card's background", () => {
+  it("gives a transaction's actions cell its row's own colour", () => {
     renderRow(makeRow());
     expect(actionsCell()?.className).toContain(ACTIONS_CELL_BG.row);
   });

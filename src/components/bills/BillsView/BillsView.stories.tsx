@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { BillsView } from "@/components/bills/BillsView";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
@@ -87,7 +87,19 @@ const meta: Meta<typeof BillsView> = {
 export default meta;
 type Story = StoryObj<typeof BillsView>;
 
-export const ManyBills: Story = {};
+export const ManyBills: Story = {
+  // The layer a swipe slides is its row's colour, so it never hides the shade.
+  play: async ({ canvasElement }) => {
+    const rows = [...canvasElement.querySelectorAll("li")];
+    const shades = rows.map((row) => getComputedStyle(row).backgroundColor);
+    const layers = rows.map((row) => {
+      const layer = row.querySelector("[data-swipe-content]");
+      return layer === null ? "" : getComputedStyle(layer).backgroundColor;
+    });
+    await expect(layers).toEqual(shades);
+    await expect(new Set(shades).size).toBe(2);
+  },
+};
 
 /** On a phone each row's due date and monthly cost sit under its amount. */
 export const ManyBillsOnPhone: Story = {
