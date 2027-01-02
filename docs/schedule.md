@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Cadences and smoothed funding (src/lib/schedule)
-description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; the rules a Budget's money follows when its amount is lowered or raised or its days or repeat change, with examples; who shares the money a lower Goal target, a cap or a closed record gives back; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
+description: How a Bill's or Budget's cadence turns into due days, and how its monthly funding is smoothed — the steady amount, the catch-up spread, the horizon, the cap and the prorated "Already set aside" default — in the pure src/lib/schedule module; and how the ledger replay uses it, with the funding order (Bills due first), Bill caps, and writeDueBills writing Bill payments ahead on every read of Ledger data, with no daily job, safe to run at once; what a Budget that repeats weekly, every 2 weeks or twice a month collects, has left in its current period and carries over; why a late deposit never fills a week that ended short or was overspent; the rules a Budget's money follows when its amount is lowered or raised or its days or repeat change, with examples; who shares the money a lower Goal target, a cap or a closed record gives back; and what editing a Bill (same or new schedule), deleting it, or editing one payment does to the payments written ahead; which due day the Edit dialog shows; what the Ledger page's "Estimated set-aside" lines total; why a Bill's average monthly cost can differ from what it is collecting; and how a payment the Ledger couldn't cover is owed and repaid.
 resource: src/lib/schedule/
 tags: [bills, budgets, cadence, funding, ledgers, schedule]
 ---
@@ -93,7 +93,8 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
   allowances, projected from what it held when the month began. A Budget adds its monthly amount,
   or its steady one with a cadence, even at its carryover cap; one saved with neither is left
   out. So the Budgets line leaves out what a Budget with a cadence collects beyond that: its
-  buffer in its first month, and its catch-up after a month that ended short. Deposits never move a target. Next month's keeps its value when the month turns, unless a
+  buffer in its first month, or what a short month left the buffer without. Deposits never move a
+  target. Next month's keeps its value when the month turns, unless a
   Bill's month ended short (the next one then makes up what is missing) or its amount changed
   after a payment (#1321). Neither line shows while a record of the Ledger can't be read.
 - **What a Bill held when the month began** (`monthStartTracker`) is recorded by the replay,
@@ -123,13 +124,13 @@ A Budget repeats weekly, every 2 weeks, twice a month or monthly (#1307). A mont
 each of them the replay keeps one record of how much money is in each period (`PeriodMoney`, in
 `src/lib/budgets/period-money.ts`), and a monthly one's period is its month. The record is filled in
 `period-money-fill.ts`, changed in `period-money-change.ts` and `period-money-move.ts`, and run
-through the replay by `budget-periods.ts` and the `budget-period-*.ts` files beside it. Every change
-starts from `ownMoney` (`period-money-own.ts`): what the current period has of its own money, less
-what already covered earlier spending ahead.
+through the replay by `budget-periods.ts` and the `budget-period-*.ts` files beside it. It keeps no
+period that has ended, since nothing fills one (rule 2).
 
-- **It collects what its periods are short of.** This month's come first, with the buffer, then
-  next month's. Overspending never raises that. Money left over never lowers it, except what is past
-  the carryover cap, which first fills its own short periods. A Budget that isn't behind collects S in a month.
+- **It collects what its current and later periods are short of,** never one that has ended (#1453).
+  This month's come first, with the buffer, then next month's. Overspending never raises that. Money left
+  over never lowers it, except what is past the carryover cap, which first fills those same periods.
+  A Budget that isn't behind collects S in a month.
 - **It keeps a buffer** for months with more periods (5 weeks, or 3 fortnights): what it must
   still hold after the month's last period. The buffer isn't shown as money to spend, unless a
   move uses it to begin a period early.
@@ -148,11 +149,8 @@ what already covered earlier spending ahead.
   - Changing how the Budget repeats begins one that day, a monthly one included. Spending on that day
     counts as made before the change, so it comes off it.
   - Moving its days can begin one too. Spending since that period's first day counts in it, so it
-    doesn't come off.
-
-  For now a late deposit that also pays this month's earlier periods raises it. #1453 stops deposits
-  paying them.
-
+    doesn't come off. What the ended period was short of is left for a deposit to fill, so part of
+    what the Budget had left can count as the new period's own money, not as carried over.
 - **A period belongs to the month it starts in,** so a week that runs past the month's end is
   paid for by the month it began in.
 - **The carryover cap means what it does on a monthly Budget:** the most it carries over unspent.
@@ -176,9 +174,13 @@ what already covered earlier spending ahead.
   #1376). What is left never goes down, even past the new amount, and the rest is kept for later
   periods (`restartPeriods`). A lower carryover cap still waits for the next of the new periods.
 - **Moving it to other days** (weeks from Sunday, not Monday) keeps what it had left, spent ahead
-  included. Each month's money stays in its month: a move can start a period early, but only with
-  money this month already has, or the buffer kept for a month with a period more. If some of
-  the current period was already spent, a move that begins a new one gives it a whole period's money,
+  included. A move that begins a new period ends the running one that day, and so does a new repeat.
+  What was spent ahead then stays, and only a deposit before that day makes it up (rule 5). With
+  nothing spent ahead, a deposit just after a move leaves what one just before it would: with $50
+  left and the ended week $70 short, either leaves $120. After a new repeat, a deposit fills the
+  whole new period instead. Each month's money stays in its month: a move can start a period early,
+  but only with money this month already has, or the buffer kept for a month with a period more. If
+  some of the current period was already spent, a move that begins a new one gives it a whole period's money,
   and moving back keeps it: with $100 spent on January 5 and $80 on the 12th, moving to weeks from
   the 13th and back the next day leaves $100, not $20. That comes from later periods and the buffer,
   which a month gives at most once. A new Budget nothing was spent from is rewritten as if created
@@ -199,11 +201,16 @@ what already covered earlier spending ahead.
 
 ### The rules a Budget's money follows
 
-The owner's five rules (#1376), which the replay applies to every past change too, so nothing about
+The owner's five rules (#1376, #1453), which the replay applies to every past change too, so nothing about
 them is stored:
 
 1. **A Budget's money comes only from deposits**, its opening and what other records give back.
-2. **Each period may use up to its amount,** from money the Budget holds.
+2. **Each period may use up to its amount,** from money the Budget holds. **One that has ended takes
+   no more:** a deposit, or money another record gives back, fills the current period, whenever in it
+   that arrives, then later ones. A week that ended short stays short, and the Budget never asks for
+   that money again, so it goes on to the Ledger's other records. Moving money into a Budget by hand,
+   to cover it on purpose, is planned
+   ([#1167](https://github.com/rmartz/personal-budget/issues/1167)).
 3. **Lowering changes what is added, from the next period on,** and gives nothing back. The amount is
    what each period adds. The current period keeps what it was given, and a deposit tops it up only
    if it was given less than the new amount. As the next period begins, each later one is brought
@@ -212,24 +219,28 @@ them is stored:
    set aside (`aheadCents`) counts that from the day of the change. What is unspent carries over, and
    only the carryover cap gives any of it back. Lowering and putting it back within one period
    changes nothing, unless a deposit comes in between: it is shared by the lower amount.
-4. **Raising moves nothing.** Later deposits fill the higher amount, and a deposit that pays part of
-   it adds that much at once: $100 a week raised to $140 has $125 after a $25 deposit. Until deposits
-   have paid for the raise, undoing it changes nothing, and the Budget's own leftover pays for none
-   of it (`paidAmount`). Once they fill one period at the higher amount, the raise counts as paid
-   for in later ones too, so what is left over past the cap may fill those.
-5. **Spending ahead stays** until a period's own money or a deposit covers it.
+4. **Raising moves nothing.** Later deposits fill the higher amount, from the current period on, and a
+   deposit that pays part of it adds that much at once: $100 a week raised to $140 has $125 after a
+   $25 deposit. Until deposits have paid for the raise, undoing it changes nothing, and the Budget's
+   own leftover pays for none of it (`paidAmount`). Once they fill one period at the higher amount,
+   the raise counts as paid for in later ones too, so what is left over past the cap may fill those.
+5. **Spending ahead comes off the next periods' own money.** A deposit after the period has ended
+   never makes it up; one before then fills that period, up to its amount. $50 a week that spends $80
+   in its first week has $20 in the second. After $130 it is $30 short in the second, and has $20 in
+   the third.
 
 Seven cases need a rule of their own. Each example is a $100 weekly Budget from Monday, January 4,
 which opens with $482.16. `amount-examples.spec.ts` and `lowered-amounts.spec.ts` in
 `goal-ledger-funding-tests/` pin them:
 
-- **A late deposit also covers this month's earlier periods, up to the carryover cap.** Raised to
-  $140 on January 5, it has $300 left on January 19. A deposit on the 20th adds $40 for each of the
-  three weeks, so $420. With a $50 cap, already full, only the current week gets its $40.
-- **Money past the cap first fills the Budget's own short periods** (`keepPastCap`), never a raise.
-  With a $0 cap and no deposits, the $100 unspent on January 31 stays, since February holds only
-  $82.16 for its first week. A monthly Budget's covers nothing of its own new month: all of it is
-  shared.
+- **A late deposit pays for the current period, not the ones before it.** If it opens with only $30,
+  a large deposit on January 12 leaves $130 when the first week spent nothing, and $30 when it spent
+  $100 (`late-deposits.spec.ts`). Raised to $140 on January 5 instead, it has $300 left on January 19,
+  and a deposit on the 20th adds this week's $40: $340.
+- **Money past the cap first fills the Budget's own short periods, current and later**
+  (`keepPastCap`), never a raise. With a $0 cap and no deposits, the $100 unspent on January 31
+  stays, since February holds only $82.16 for its first week. A monthly Budget's covers
+  nothing of its own new month: all of it is shared.
 - **A period spends its own amount before money carried over.** With $100 carried over and $80 spent
   this week, $120 is left. Lowering to $60 leaves the $120, and the next week has $180.
 - **A lower amount with a carryover cap gives back only what is past the cap.** Lowered to $60 on

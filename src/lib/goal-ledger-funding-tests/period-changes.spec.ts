@@ -44,7 +44,13 @@ function leftOn(
   const { periods } = computeLedgerGoalFunding(
     [
       targetAmount === undefined ? budget : { ...budget, targetAmount },
-      makeGoal({ id: "trip", priority: 2, targetAmount: 50_000 }),
+      // Created later, so the Budget opens with all it needs.
+      makeGoal({
+        createdAt: "2027-01-05",
+        id: "trip",
+        priority: 2,
+        targetAmount: 50_000,
+      }),
     ],
     [
       makeDeposit("2027-01-01", 5000),
@@ -127,10 +133,10 @@ describe("computeLedgerGoalFunding — weeks moved to start on another day (#130
   });
 
   it("has a whole week when one has started since with nothing spent in it", () => {
-    // From Wednesday the 13th, after both. The $10 is the first week's.
+    // From Wednesday the 13th, after both. Its $100 tops up the $20 left.
     expect(
       leftOn("2027-01-14", startingOn("2027-01-13"), spending),
-    ).toMatchObject({ availableAmount: 110, carriedInAmount: 10 });
+    ).toMatchObject({ availableAmount: 100, carriedInAmount: 0 });
   });
 
   it("starts a whole period and keeps what it carried over when it repeats another way", () => {

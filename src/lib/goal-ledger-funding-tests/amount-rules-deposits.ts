@@ -58,6 +58,42 @@ export const DEPOSIT_RULES: Record<string, Rule> = {
       (before, after) => !isSame(before.left, after.left),
     );
   },
+  "a deposit never adds more than one period's amount to what is left": (
+    history,
+  ) => {
+    const { base, changesOn, now } = history;
+    return compare(
+      history,
+      base,
+      { ...base, deposits: [...base.deposits, [changesOn, 9000]] },
+      [0],
+      (before, after) =>
+        isMore(before.left, after.left) ||
+        isMore(after.left, before.left + now.amount),
+    );
+  },
+  "a second deposit on a day adds nothing to what is left": (history) => {
+    const { base, changesOn } = history;
+    const deposit = [changesOn, 9000] as const;
+    const once = { ...base, deposits: [...base.deposits, deposit] };
+    return compare(
+      history,
+      once,
+      { ...once, deposits: [...once.deposits, deposit] },
+      [0],
+      (before, after) => !isSame(before.left, after.left),
+    );
+  },
+  "a deposit never changes what it carried into its period": (history) => {
+    const { base, changesOn } = history;
+    return compare(
+      history,
+      base,
+      { ...base, deposits: [...base.deposits, [changesOn, 9000]] },
+      [0],
+      (before, after) => !isSame(before.carriedIn, after.carriedIn),
+    );
+  },
   "a deposit after spending leaves what it does before in the same period, within its cap":
     (history) => {
       const { base, changesOn, now } = history;

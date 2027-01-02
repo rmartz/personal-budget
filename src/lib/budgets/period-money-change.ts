@@ -5,17 +5,13 @@
  * later periods down to it as the next begins (`spreadLowered`).
  */
 import {
-  currentPeriod,
   emptyPeriods,
+  type Holding,
   laterCents,
+  ownBalanceCents,
   type PeriodMoney,
 } from "@/lib/budgets/period-money";
 import { fillLater } from "@/lib/budgets/period-money-fill";
-import {
-  endCurrent,
-  type Holding,
-  ownMoney,
-} from "@/lib/budgets/period-money-own";
 import type { CalendarDay } from "@/lib/dates";
 
 /**
@@ -31,21 +27,15 @@ export function restartPeriods(
   { held, spent }: Holding,
 ): PeriodMoney {
   const later = laterCents(money);
-  const { kept, owed } = ownMoney(money, held - later, spent);
+  // What earlier periods spent ahead came out of the current one's own money.
+  const own = Math.min(ownBalanceCents(money, spent), held - later);
+  const kept = Math.max(0, own);
   const pool = later + kept;
   const restarted = emptyPeriods(cadence, amount, date, spent);
   restarted.cap = money.cap;
   const filled = Math.max(kept, Math.min(amount, pool));
-  const { start } = currentPeriod(restarted);
-  endCurrent(money, date, spent, owed);
-  restarted.begun = [
-    ...money.begun,
-    {
-      filled,
-      start,
-      ...(filled > amount ? { hasMoreThanAmount: true as const } : {}),
-    },
-  ];
+  restarted.current.filled = filled;
+  if (filled > amount) restarted.current.hasMoreThanAmount = true;
   fillLater(restarted, date, pool - filled);
   return restarted;
 }

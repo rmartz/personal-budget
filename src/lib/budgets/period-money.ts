@@ -12,13 +12,11 @@ import {
 } from "@/lib/dates";
 import { type Cadence, periodStartOn } from "@/lib/schedule";
 
-/** A period that has begun: its money is left to spend, or already spent. */
-export interface BegunPeriod {
+/** The period that is running: its money is left to spend, or already spent. */
+export interface CurrentPeriod {
   start: CalendarDay;
   /** What it was given of its amount. */
   filled: number;
-  /** The amount it had when it ended. The current one has the amount now. */
-  amountAtEnd?: number;
   /**
    * Set when another repeat left it with more than its amount, so what it has
    * says nothing about how much of a later raise was paid for (`notePaid`).
@@ -47,8 +45,8 @@ export interface PeriodMoney {
    */
   isLowered: boolean;
   cadence: Cadence;
-  /** The current period, and this month's before it, oldest first. */
-  begun: BegunPeriod[];
+  /** Periods that ended aren't kept: nothing that comes in later fills them. */
+  current: CurrentPeriod;
   /** What each later period was already given, by its first day. */
   later: Map<CalendarDay, number>;
   /** What the Budget had spent when the current period began. */
@@ -59,15 +57,14 @@ export interface PeriodMoney {
   bufferTaken: { cents: number; month: string };
 }
 
+/** What the Budget holds unspent, and all it has spent, in cents. */
+export interface Holding {
+  held: number;
+  spent: number;
+}
+
 export const sum = (cents: Iterable<number>) =>
   [...cents].reduce((total, each) => total + each, 0);
-
-/** The current period. */
-export function currentPeriod({ begun }: PeriodMoney): BegunPeriod {
-  const current = begun.at(-1);
-  if (current === undefined) throw new RangeError("No period has begun");
-  return current;
-}
 
 /** A Budget with no money in any period yet, its period of `date` begun. */
 export function emptyPeriods(
@@ -80,9 +77,9 @@ export function emptyPeriods(
   return {
     amount,
     paidAmount: amount,
-    begun: [{ filled: 0, start }],
     cadence,
     cap: 0,
+    current: { filled: 0, start },
     isLowered: false,
     later: new Map(),
     spentBefore: spent,
@@ -98,10 +95,10 @@ export function laterCents({ later }: PeriodMoney): number {
 
 /** What the current period was given and hasn't spent, below zero past it. */
 export function ownBalanceCents(money: PeriodMoney, spent: number): number {
-  return currentPeriod(money).filled - (spent - money.spentBefore);
+  return money.current.filled - (spent - money.spentBefore);
 }
 
-/** Begins the periods that start through `date`, which end the ones before. */
+/** Begins the period that starts by `date`, which ends the one before. */
 export function beginPeriods(
   money: PeriodMoney,
   date: CalendarDay,
@@ -113,17 +110,9 @@ export function beginPeriods(
     if (day < recent) money.spentByDay.delete(day);
   money.spentByDay.set(date, spent);
   const start = periodStartOn(money.cadence, date);
-  const current = currentPeriod(money);
-  if (start !== undefined && start > current.start) {
-    current.amountAtEnd = money.amount;
-    money.begun.push({ filled: money.later.get(start) ?? 0, start });
+  if (start !== undefined && start > money.current.start) {
+    money.current = { filled: money.later.get(start) ?? 0, start };
     money.later.delete(start);
     money.spentBefore = spent;
   }
-  const month = calendarDayMonth(date);
-  money.begun = money.begun.filter(
-    (period, index) =>
-      index === money.begun.length - 1 ||
-      calendarDayMonth(period.start) === month,
-  );
 }

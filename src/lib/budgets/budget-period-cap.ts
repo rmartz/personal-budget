@@ -5,15 +5,14 @@ import {
   type PeriodState,
 } from "@/lib/budgets/budget-period-state";
 import {
+  type Holding,
   laterCents,
   ownBalanceCents,
   type PeriodMoney,
 } from "@/lib/budgets/period-money";
 import { fillPeriods, periodRooms } from "@/lib/budgets/period-money-fill";
-import type { Holding } from "@/lib/budgets/period-money-own";
 import { type CalendarDay, dayBefore } from "@/lib/dates";
 import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
-import type { GoalBalances } from "@/lib/goal-ledger-recipients";
 import { goalSettingsOn } from "@/lib/goal-settings";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
@@ -71,18 +70,6 @@ export function carriedInCents(
   return held - laterCents(money) - ownBalanceCents(money, spent);
 }
 
-/** What a Budget's ended periods may still take without passing its cap. */
-export function earlierLimit(
-  goalId: string,
-  money: PeriodMoney,
-  balances: GoalBalances,
-): number {
-  // Spending past the period's own money doesn't count, since filling the
-  // period frees what it took again.
-  const carried = carriedInCents(money, holdingOf(goalId, balances));
-  return Math.max(0, money.cap - carried);
-}
-
 /**
  * Puts what `goalId` has left past its carryover cap in its own periods that
  * are still short, before the rest leaves. A monthly Budget's all leaves.
@@ -101,9 +88,9 @@ export function keepPastCap(
     amount: Math.min(money.amount, money.paidAmount),
   };
   const pastCap = () => held - periodHeadroomCents(money, spent) - money.cap;
-  const canKeep = () => Math.min(pastCap(), periodRooms(paidFor, date, 0).now);
+  const canKeep = () => Math.min(pastCap(), periodRooms(paidFor, date).now);
   // Filling a period that has spent ahead frees money carried over, which can
   // be past the cap in turn.
   for (let keep = canKeep(); keep > 0; keep = canKeep())
-    fillPeriods(paidFor, date, keep, 0);
+    fillPeriods(paidFor, date, keep);
 }
