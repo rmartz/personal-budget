@@ -13,6 +13,7 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { formatCurrency } from "@/lib/formatters";
+import { isShortfallSale } from "@/lib/reconciliation/posture-trade";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import { tradeSteps } from "@/lib/reconciliation/trade-steps";
@@ -112,11 +113,14 @@ export function ReconcileInvestmentsCard({
           {COPY.coveredByCash({ amount: formatCurrency(steps.saleCovered) })}
         </p>
       )}
-      {steps !== undefined && steps.buyAlreadyHeld < 0 && (
-        <p className="px-4 pb-3 text-muted-foreground">
-          {COPY.alreadyHeld({ amount: formatCurrency(-steps.buyAlreadyHeld) })}
-        </p>
-      )}
+      {result.trade?.buyAlreadyHeld !== undefined &&
+        !isShortfallSale(result.trade) && (
+          <p className="px-4 pb-3 text-muted-foreground">
+            {COPY.alreadyHeld({
+              amount: formatCurrency(result.trade.buyAlreadyHeld),
+            })}
+          </p>
+        )}
       {result.trade?.buyMayBeHeld !== undefined && (
         <p className="px-4 pb-3 text-muted-foreground">
           {(isClosed ? COPY.alreadyHeldUnsureClosed : COPY.alreadyHeldUnsure)({

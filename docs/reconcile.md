@@ -169,10 +169,12 @@ recorded late or a changed Bill simply counts.
   every holding's value was entered. Unlike an estimate (`estimateHoldingValues`), that counts a
   trade recorded after a value entered the same day, which is how a recommended trade is made.
 - Conservative doesn't sell it, though it sells any gain beyond it. Only a cash shortfall sells it,
-  after any gain. While that sale is recommended, Reconcile and Investments say nothing of what is
-  kept or already held, since the sale can change both. Once it is recorded they say what is left.
-  That is by design: with $300 kept and a $600 sale of a larger gain, nothing is said until the
-  sale is recorded, then that $300 stays invested.
+  after any gain. While that sale is recommended, Reconcile and Investments have no note of what is
+  kept or already held (`isShortfallSale`), since the sale can change both. Once it is recorded they
+  say what is left. That is by design. With $300 kept, a $700 gain, a $700 buy the Ledgers call for
+  and cash $600 short, Conservative sells $600 and no note mentions the $300. Once that is recorded
+  the page says it stays invested, or is already held when every holding's value is entered. The
+  worked figures still list what is already held, as a step of the planned trade.
 - It takes the place of the Ledgers' next buy, under every posture (`buyAlreadyHeld`). In the
   example an $800 deposit puts $500 in cash and calls for a $300 buy: nothing is bought, and
   unallocated cash is $5,000 again. Otherwise each such Bill would turn more cash into

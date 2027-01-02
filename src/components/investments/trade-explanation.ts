@@ -1,5 +1,6 @@
 import { TRADE_EXPLANATION_COPY as COPY } from "@/components/investments/copy";
 import { formatCurrency } from "@/lib/formatters";
+import { isShortfallSale } from "@/lib/reconciliation/posture-trade";
 import type { TradeBreakdown } from "@/lib/reconciliation/trade-breakdown";
 
 const money = (amount: number) => formatCurrency(Math.abs(amount));
@@ -152,14 +153,11 @@ function alreadyTradedSentences({
  * already in cash (#1368) or covered by it, or what of a buy is, or may be,
  * already held (#1432).
  */
-function lessLedgerTradeSentences({
-  buyAlreadyHeld,
-  buyMayBeHeld,
-  saleAlreadyInCash,
-  saleCovered,
-}: TradeBreakdown): string[] {
+function lessLedgerTradeSentences(trade: TradeBreakdown): string[] {
+  const { buyAlreadyHeld, buyMayBeHeld, saleAlreadyInCash, saleCovered } =
+    trade;
   return [
-    ...(buyAlreadyHeld === undefined
+    ...(buyAlreadyHeld === undefined || isShortfallSale(trade)
       ? []
       : [COPY.buyAlreadyHeld({ amount: money(buyAlreadyHeld) })]),
     ...(buyMayBeHeld === undefined

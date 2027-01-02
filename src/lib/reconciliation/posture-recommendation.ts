@@ -5,6 +5,7 @@ import {
   notInvestedAfter,
 } from "@/lib/reconciliation/not-invested";
 import {
+  isShortfallSale,
   ledgerTradeOf,
   postureTradeOf,
   splitLead,
@@ -198,9 +199,7 @@ export function recommendTrade({
   const floor = invested > 0 ? -toCents(invested) : 0;
   const amount = Math.max(short ? affordable : chosen, floor);
   const rule: TradeRule = short ? "cashShortfall" : chosenRule;
-  // A cash shortfall's sale may be of what is kept and drops the buy it would
-  // fill, so what is kept or held goes unsaid.
-  const isShortfallSale = rule === "cashShortfall" && amount < 0;
+  const saysKept = !isShortfallSale({ amount, rule });
   const keptAfter = toCents(kept - buyAlreadyHeld);
   const notInvested = notInvestedAfter({
     alreadyInvestedThisMonth,
@@ -215,11 +214,11 @@ export function recommendTrade({
     ahead,
     amount,
     behind,
-    ...(!isShortfallSale && buyAlreadyHeld > 0 && { buyAlreadyHeld }),
-    ...(!isShortfallSale &&
+    ...(buyAlreadyHeld > 0 && { buyAlreadyHeld }),
+    ...(saysKept &&
       !keptConfirmed &&
       keptForBuy > 0 && { buyMayBeHeld: keptForBuy }),
-    ...(!isShortfallSale &&
+    ...(saysKept &&
       posture === Posture.Conservative &&
       keptAfter > 0 && { kept: keptAfter }),
     ledgerTarget,

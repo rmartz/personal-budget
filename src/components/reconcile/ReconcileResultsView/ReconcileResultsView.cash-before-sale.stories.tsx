@@ -161,6 +161,7 @@ export const ShortfallSells: Story = {
       cashGap: 250,
       grossInvestmentTarget: 0,
       holdingAllocations: [],
+      holdingSales: [{ accountId: "stocks", allocatedAmount: 250 }],
       holdingsTotal: 1000,
       investmentMargin: 300,
       ledgerCash: 0,

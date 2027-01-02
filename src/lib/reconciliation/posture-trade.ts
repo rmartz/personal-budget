@@ -1,6 +1,9 @@
 import { Posture } from "@/lib/firebase/schema/investments";
 import { toCents } from "@/lib/reconciliation/to-cents";
-import type { TradeRule } from "@/lib/reconciliation/trade-breakdown";
+import type {
+  TradeBreakdown,
+  TradeRule,
+} from "@/lib/reconciliation/trade-breakdown";
 
 /**
  * The trades the ledgers call for, less what was already traded this month in
@@ -45,6 +48,18 @@ export function splitLead({
     kept: stillKept,
     leadScheduled,
   };
+}
+
+/**
+ * Whether a cash shortfall makes the trade a sale, which may be of what earlier
+ * months kept (#1432) and drops the buy it would fill. Nothing is said then of
+ * what is kept or already held.
+ */
+export function isShortfallSale({
+  amount,
+  rule,
+}: Pick<TradeBreakdown, "amount" | "rule">): boolean {
+  return rule === "cashShortfall" && amount < 0;
 }
 
 export interface PostureTradeInput {

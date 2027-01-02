@@ -56,8 +56,9 @@ export interface TradeBreakdown {
   behind?: number;
   /**
    * How much of the buy the Ledgers call for was left out because investments
-   * kept in an earlier month take its place (#1432). Absent when none, and
-   * when a cash shortfall makes the trade a sale, which drops the buy.
+   * kept in an earlier month take its place (#1432). Absent when none. A step
+   * of the trade (`tradeSteps`), so it is here even when the pages say nothing
+   * of it (`isShortfallSale`).
    */
   buyAlreadyHeld?: number;
   /**

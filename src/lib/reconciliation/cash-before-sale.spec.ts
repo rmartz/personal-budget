@@ -5,6 +5,7 @@ import {
   recommendTrade,
   type TradeRecommendationInput,
 } from "@/lib/reconciliation/posture-recommendation";
+import { tradeSteps } from "@/lib/reconciliation/trade-steps";
 
 const { Aggressive, Balanced, Conservative } = Posture;
 const POSTURES = [Aggressive, Balanced, Conservative];
@@ -150,7 +151,6 @@ describe("recommendTrade — investments kept from an earlier sale (#1432)", () 
   // What a shortfall's sale leaves of them isn't said, whichever way it arises.
   it.each([
     ["no Ledger buy", {}],
-    ["a buy they would fill", { keptConfirmed: true, ledgerTarget: 300 }],
     ["a buy they may fill", { ledgerTarget: 300 }],
   ])("says nothing of them when a cash shortfall sells with %s", (_, input) => {
     const result = breakdown({
@@ -160,12 +160,11 @@ describe("recommendTrade — investments kept from an earlier sale (#1432)", () 
       posture: Conservative,
       ...input,
     });
-    expect([
-      result.amount,
-      result.buyAlreadyHeld,
-      result.buyMayBeHeld,
-      result.kept,
-    ]).toEqual([-250, undefined, undefined, undefined]);
+    expect([result.amount, result.buyMayBeHeld, result.kept]).toEqual([
+      -250,
+      undefined,
+      undefined,
+    ]);
   });
 
   // $600 comes out of a $700 gain, and $250 out of $200 and then the $300 kept.
@@ -189,6 +188,33 @@ describe("recommendTrade — investments kept from an earlier sale (#1432)", () 
           freeCash: 0,
         }),
       ).toMatchObject({ amount: 0, kept });
+    },
+  );
+
+  // Only the cash differs from a month that plans the same trade.
+  it.each([
+    [300, -250, 0],
+    [1000, -900, -700],
+  ])(
+    "plans the same beside a $%d lead when $%d of cash drops it (#1432)",
+    (margin, freeCash, planned) => {
+      expect(
+        tradeSteps(
+          breakdown({
+            freeCash,
+            kept: 300,
+            keptConfirmed: true,
+            ledgerTarget: 300,
+            margin,
+            posture: Conservative,
+          }),
+        ),
+      ).toMatchObject({
+        amount: freeCash,
+        buyAlreadyHeld: -300,
+        planned,
+        plannedDropped: -planned + 0,
+      });
     },
   );
 
