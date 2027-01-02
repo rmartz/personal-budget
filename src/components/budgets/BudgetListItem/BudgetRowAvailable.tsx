@@ -66,17 +66,16 @@ export function BudgetRowAvailable({
               : COPY.comesOffNextPeriod({ day: nextOn })}
         </span>
       )}
-      {/* The part it carried over, which its carryover cap limits
-          (#1156). */}
-      {figures.carriedOverAmount > 0 && (
+      {/* What it brought in, which spending never lowers (#1451). */}
+      {figures.carriedInAmount > 0 && (
         <span className={NOTE}>
           {COPY.carriedOverLabel({
-            amount: formatCurrency(figures.carriedOverAmount),
+            amount: formatCurrency(figures.carriedInAmount),
           })}
         </span>
       )}
       {/* A cap that was lowered waits for the next period (#1398). */}
-      {figures.carriedOverAmount > targetAmount && (
+      {figures.carriedOverLeftAmount > targetAmount && (
         <span className={NOTE}>{COPY.capAppliesOn({ day: nextOn })}</span>
       )}
     </div>

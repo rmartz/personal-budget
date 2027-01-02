@@ -24,7 +24,7 @@ function makeWeekly(overrides: Partial<FundedBudget> = {}): FundedBudget {
     owedAmount: 0,
     period: {
       availableAmount: 64,
-      carriedOverAmount: 44,
+      carriedInAmount: 44,
       end: "2027-03-14",
       nextMonthTarget: 434.82,
       start: "2027-03-08",
@@ -66,7 +66,7 @@ const twoWeeks: Partial<FundedBudget> = {
 };
 const ahead = {
   availableAmount: -50,
-  carriedOverAmount: 0,
+  carriedInAmount: 0,
   end: "2027-03-14",
   nextMonthTarget: 434.82,
   start: "2027-03-08",
@@ -99,6 +99,36 @@ describe("BudgetListItemView — a Budget that repeats faster (#1307)", () => {
     expect(
       screen.getByText(COPY.carriedOverLabel({ amount: "$44.00" })),
     ).toBeDefined();
+  });
+
+  describe("once it has spent from what it carried over (#1451)", () => {
+    // It started the week with $80 from before, and $40 of that is left.
+    const spentFrom: FundedBudget["period"] = {
+      availableAmount: 40,
+      carriedInAmount: 80,
+      end: "2027-03-14",
+      nextMonthTarget: 434.82,
+      start: "2027-03-08",
+    };
+
+    it("still shows all it carried over", () => {
+      renderRow(makeWeekly({ period: spentFrom }));
+      expect(
+        screen.getByText(COPY.carriedOverLabel({ amount: "$80.00" })),
+      ).toBeDefined();
+    });
+
+    it("still shows it once the week is spent ahead", () => {
+      renderRow(makeWeekly({ period: { ...spentFrom, availableAmount: -20 } }));
+      expect(
+        screen.getByText(COPY.carriedOverLabel({ amount: "$80.00" })),
+      ).toBeDefined();
+    });
+
+    it("compares a lowered cap with what is left of it", () => {
+      renderRow(makeWeekly({ period: spentFrom, targetAmount: 50 }));
+      expect(screen.queryByText(/cap applies/)).toBeNull();
+    });
   });
 
   it("says when a cap below what it carried over applies (#1398)", () => {

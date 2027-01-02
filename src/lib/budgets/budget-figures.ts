@@ -1,5 +1,6 @@
 import {
   type BudgetFigures,
+  carriedOverLeftCents,
   collectingCentsAfter,
   collectingCentsFor,
   wholePercent,
@@ -70,19 +71,21 @@ export function computeBudgetFigures(
   const keptCents = collectingCentsAfter(budget, month) - collectingCents;
   const availableCents = heldCents - collectingCents - keptCents;
   const spentAheadCents = Math.max(0, -availableCents);
-  // This month's allowance, less this month's spending, is spent first; the
-  // rest of what it can spend is carried over.
   const allowanceCents = (budget.collected ?? [])
     .filter((collection) => collection.month === month)
     .reduce(
       (sum, collection) => sum + dollarsToWholeCents(collection.amount),
       0,
     );
-  const allowanceLeftCents = Math.min(
-    Math.max(0, availableCents),
-    Math.max(0, allowanceCents - dollarsToWholeCents(spentThisMonth)),
+  // What it had before this month's money and spending (#1451), from the
+  // signed amount, so spending past everything doesn't change it. This relies
+  // on no deposit being earmarked for a budget: that money is in no month's
+  // collections, so it would count as carried in. One saved without a monthly
+  // amount is only approximate in a month its cap was lowered.
+  const carriedInCents = Math.max(
+    0,
+    availableCents + dollarsToWholeCents(spentThisMonth) - allowanceCents,
   );
-  const carriedOverCents = Math.max(0, availableCents - allowanceLeftCents);
   // Its carryover cap doesn't bound what it collects for a month: a budget
   // with a monthly amount measures against that.
   const againstCap = budget.monthlyAmount === undefined;
@@ -93,7 +96,9 @@ export function computeBudgetFigures(
   return {
     spentAmount,
     availableAmount: availableCents / 100,
-    carriedOverAmount: carriedOverCents / 100,
+    carriedInAmount: carriedInCents / 100,
+    carriedOverLeftAmount:
+      carriedOverLeftCents(availableCents, carriedInCents) / 100,
     collectingAmount: collectingCents / 100,
     keptAmount: keptCents / 100,
     spentAheadAmount: spentAheadCents / 100,
