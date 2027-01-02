@@ -24,7 +24,7 @@ export interface SavingsGoalListBudgets {
   /** Their targets for this month and the next, Bills' apart (#1354). */
   monthlyTargets?: MonthlyTargets;
   onEdit: (id: string, data: BudgetInput) => Promise<void>;
-  /** Its Bills' row facts and edit (#1291): a budget among them is a Bill's row. */
+  /** Its Bills' row facts and edit (#1291). */
   bills?: SavingsGoalListBills;
 }
 

@@ -210,7 +210,7 @@ export const Narrow: Story = {
     );
     await expect(rows).toHaveLength(2);
     for (const row of rows) {
-      const cells = row.querySelectorAll("td");
+      const cells = row.querySelectorAll("td:not([aria-hidden])");
       // Date, Type and Balance are hidden; the description and amount show.
       await expect(
         [0, 1, 4].map((index) => cells[index]?.checkVisibility()),

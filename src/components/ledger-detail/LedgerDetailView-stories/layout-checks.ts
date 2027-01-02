@@ -21,11 +21,12 @@ export function getGoalsScroller(canvasElement: HTMLElement) {
   return scroller;
 }
 
-/** The goals table's # column, shown only when the goals card is wide (#826). */
-export function getGoalPriorityDisplay(canvasElement: HTMLElement) {
-  // The drag handles' column comes first (#1171).
-  const header =
-    getGoalsScroller(canvasElement).querySelector("th:nth-child(2)");
+/** The table's last figures, shown in a column only when its card is wide. */
+export function getWideColumnDisplay(canvasElement: HTMLElement) {
+  // Target, Amount or Repeats, which every tab has; the actions come last.
+  const header = getGoalsScroller(canvasElement).querySelector(
+    "th:nth-last-child(2)",
+  );
   if (!header) throw new Error("Expected a goals table header");
   return getComputedStyle(header).display;
 }
@@ -66,11 +67,37 @@ async function expectRowActionsVisible(scroller: HTMLElement) {
 }
 
 /**
+ * With a mouse, a Budgets & Goals or Bills row's actions sit in their own
+ * column, so they never cover the row's last figure (#1302).
+ */
+async function expectActionsClearOfFigures(scroller: HTMLElement) {
+  const cells = scroller.querySelectorAll<HTMLTableCellElement>(
+    "td[data-goals-actions-cell]",
+  );
+  if (cells.length === 0) throw new Error("Expected row action cells");
+  for (const cell of cells) {
+    const panel = cell.querySelector("button")?.parentElement;
+    const figureCell = [...(cell.parentElement?.children ?? [])]
+      .slice(0, cell.cellIndex)
+      .findLast((other) => getComputedStyle(other).display !== "none");
+    if (!panel || !figureCell) throw new Error("Expected a row's actions");
+    // Where the figure ends: the cell's padding may slide under the panel.
+    const figureRight =
+      figureCell.getBoundingClientRect().right -
+      parseFloat(getComputedStyle(figureCell).paddingRight);
+    await expect(panel.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      figureRight,
+    );
+  }
+}
+
+/**
  * Both tables pin their actions to the card's right edge when they scroll:
  * the goals (#826) and the transactions (#850).
  */
 export async function expectActionsVisible(canvasElement: HTMLElement) {
   await expectRowActionsVisible(getGoalsScroller(canvasElement));
+  await expectActionsClearOfFigures(getGoalsScroller(canvasElement));
   await expectRowActionsVisible(getTransactionTable(canvasElement).scroller);
 }
 
@@ -96,7 +123,7 @@ export async function expectTransactionsFit(canvasElement: HTMLElement) {
   const { scroller, table } = getTransactionTable(canvasElement);
   await expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
   const card = scroller.getBoundingClientRect();
-  const amounts = table.querySelectorAll("tbody td:nth-child(4) > span");
+  const amounts = table.querySelectorAll("tbody td:nth-child(5) > span");
   if (amounts.length === 0) throw new Error("Expected transaction amounts");
   for (const amount of amounts) {
     await expect(amount.getBoundingClientRect().right).toBeLessThanOrEqual(
@@ -105,9 +132,9 @@ export async function expectTransactionsFit(canvasElement: HTMLElement) {
   }
 }
 
-/** A full-width goals card fits its whole table and keeps the # column. */
+/** A full-width goals card fits its whole table and keeps its wide columns. */
 export async function expectGoalsTableFits(canvasElement: HTMLElement) {
   const scroller = getGoalsScroller(canvasElement);
   await expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
-  await expect(getGoalPriorityDisplay(canvasElement)).toBe("table-cell");
+  await expect(getWideColumnDisplay(canvasElement)).toBe("table-cell");
 }

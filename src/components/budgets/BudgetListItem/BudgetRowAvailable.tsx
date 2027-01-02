@@ -12,8 +12,7 @@ import {
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { formatCurrency } from "@/lib/formatters";
 
-const WRAPPING_NOTE = "text-right text-xs text-muted-foreground";
-const NOTE = `${WRAPPING_NOTE} @3xl:whitespace-nowrap`;
+const NOTE = "text-xs text-muted-foreground";
 
 export interface BudgetRowAvailableProps {
   budget: Pick<
@@ -46,7 +45,7 @@ export function BudgetRowAvailable({
   );
   return (
     <div className="flex flex-col items-end gap-1">
-      <span className="@3xl:whitespace-nowrap">
+      <span>
         {period === undefined
           ? amount
           : isAhead
@@ -76,12 +75,9 @@ export function BudgetRowAvailable({
           })}
         </span>
       )}
-      {/* A cap that was lowered waits for the next period (#1398). It wraps,
-          so the table still fits a tablet. */}
+      {/* A cap that was lowered waits for the next period (#1398). */}
       {figures.carriedOverAmount > targetAmount && (
-        <span className={WRAPPING_NOTE}>
-          {COPY.capAppliesOn({ day: nextOn })}
-        </span>
+        <span className={NOTE}>{COPY.capAppliesOn({ day: nextOn })}</span>
       )}
     </div>
   );

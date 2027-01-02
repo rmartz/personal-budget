@@ -28,8 +28,8 @@ other.
 2. Open the page you want to test at an address nobody else is using, such as
    `http://pr-700-review.localhost:3000/accounts`. The name is 1–63 lowercase
    letters, digits and hyphens, and can't start or end with a hyphen.
-3. When you are signed out, any page except the sign-in, sign-up and password reset
-   pages opens the address's test user page. Click one:
+3. When you are signed out, any page except the sign-in, sign-up, password reset,
+   `/privacy` and `/terms` pages opens the address's test user page. Click one:
    - **Start with sample data** replaces the user's data with the `active` profile
      below.
    - **Start empty** clears the user's data, like a new user's. The app then
@@ -53,7 +53,9 @@ Good to know:
   port.
 - **Test users stay in staging** until someone deletes them. Any `local-test:` user
   is safe to delete.
-- **Plain `localhost` is unchanged** and keeps the normal sign-in page.
+- **Plain `localhost` is unchanged** and keeps the normal sign-in page. Use it, or
+  `127.0.0.1`, to see the signed-out landing page: on a `<name>.localhost` address `/`
+  opens the test user page.
 - **The sample data's current month is only partly entered,** so `/investments`
   asks you to enter this month's balances in place of a recommendation
   until the rest are entered on `/reconcile`. Each value saves as it is
@@ -129,6 +131,11 @@ Good to know:
   them lower a buy, choose it for Pursue Checking (3,200), enter Thrift Checking 3,000, Alley Savings
   20,000, 0 for the Store Card, Bonds 4,450 and US Stocks 7,200 (a $450 buy), then schedule
   $7,000 for tomorrow to lower it to $260, or $8,000 to remove it.
+- **To see the credit card reserve on Reconcile,** enter Thrift Checking 3,000, Alley Savings
+  20,000 and 0 for the Store Card's statement, then expand Savings under Cash tiers: Alley Savings
+  lists "Credit card reserve $110.00", and the Cash card's worked figures show $520.00 of Credit
+  cards apart from Bills. Set Alley Savings to Long-term on `/accounts` to see the
+  line move to the Primary account.
 - **To see Ledger money not invested on Reconcile,** the Holdings must be worth less than the
   sample Ledgers have invested, about $2,200. Choose it for Pursue Checking (3,200), enter Thrift
   Checking 3,000, Alley Savings 20,000, 0 for the Store Card, Bonds 700 and US Stocks 1,500, then
@@ -188,13 +195,14 @@ Good to know:
 - **To see the cash-cap warning locally,** move the sample data's Three-month
   buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
   The test-user page offers only the sample data, not the seeded `edge` profile.
-- **To fill both tabs on a Ledger,** add a Budget and a Goal to Home, which has
-  only Bills. For the warning mark on its Bills tab, add a $5,000 monthly Bill.
+- **To fill both tabs on a Ledger,** add a Goal to Household, which has a Budget
+  and Bills. For the warning mark on a Bills tab, add a $5,000 monthly Bill to
+  Home.
 - **To test a Budget that repeats weekly,** use Groceries on Household. Its weeks
   start on the weekday of the month's 1st.
 - **To see a yearly Bill partly paid for by earlier months,** add one on Home
   due next month with "Already set aside" filled in.
-- **To reorder rows with the keyboard,** focus a "Reorder <name>" button, press
+- **To reorder Budgets or Goals with the keyboard,** focus a "Reorder <name>" button, press
   Space, the arrow keys, then Space, and wait a second after each key.
 - **To test a record that can't be read,** use **Export my data** on `/profile`,
   break a value in a copy of the file (a string for an amount, say), and load the
@@ -211,6 +219,12 @@ Good to know:
   refuse a "-", and Reconcile's inputs that take negatives save as you type.
   Type into a positive-only field without the sign: the built-in browser's
   `type` sends "-12.5" whole, so the field refuses all of it.
+- **To replace an amount in the built-in browser,** select it with
+  `triple_click`: `cmd+a` doesn't select a field's text there, so what you type
+  joins the old amount and is refused.
+- **Don't record New Account in Chrome:** its Name field can open the browser's
+  own suggestions, which may show personal data. Record a negative amount on
+  `/reconcile` instead.
 - **Each browser signs in separately:** Chrome and the app's built-in browser each
   need their own click on **Keep existing data**.
 - **There is no dark theme,** so there is nothing to check in dark mode.

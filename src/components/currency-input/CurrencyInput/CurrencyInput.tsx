@@ -3,7 +3,12 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 
 import { AMOUNT_TEXT_INSET } from "@/components/currency-input/amount-text-inset";
-import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput.copy";
+import { CURRENCY_INPUT_COPY } from "@/components/currency-input/CurrencyInput/CurrencyInput.copy";
+import {
+  formatAmount,
+  hasOwnPrefix,
+  plainAmount,
+} from "@/components/currency-input/format-amount";
 import {
   type AmountText,
   parseAmountText,
@@ -14,7 +19,6 @@ import {
 } from "@/components/currency-input/plain-selection";
 import { selectionBeforeEdit } from "@/components/currency-input/selection-before-edit";
 import { Input, type InputProps } from "@/components/ui/input";
-import { formatAmountDigits } from "@/lib/formatters";
 import { dollarsToWholeCents, toCents } from "@/lib/reconciliation/to-cents";
 import { cn } from "@/lib/utils";
 
@@ -48,22 +52,6 @@ export interface CurrencyInputProps extends Omit<
   placeholderAmount?: number;
 }
 
-/**
- * Away from focus: thousands separators and always two decimal places, rounded
- * with `toCents` like the reconciliation figures, so a stored amount with more
- * decimals reads the same here as in the results.
- */
-function formatAmount(amount: number | undefined): string {
-  return amount === undefined ? "" : formatAmountDigits(toCents(amount) + 0);
-}
-
-/** While focused: the plain number, for editing. */
-function plainAmount(amount: number | undefined): string {
-  // In cents, so a stored amount with more decimals (from the API, or float
-  // dust) is still editable rather than refused as a third decimal digit.
-  return amount === undefined ? "" : toCents(amount).toString();
-}
-
 function amountOf(parsed: AmountText): number | undefined {
   return parsed.kind === "amount" ? parsed.amount : undefined;
 }
@@ -88,8 +76,9 @@ function stepAmount(amount: number | undefined, direction: 1 | -1): number {
  * pasted commas are accepted. A third decimal digit can't be typed, and a
  * pasted amount with more is rounded to cents, so the input always shows
  * exactly what is saved. The arrow keys step the amount by a cent. The `$` is
- * decoration only, never part of the value. Screen readers hear the currency
- * through a hidden description instead.
+ * decoration only, never part of the amount: a negative amount shown away from
+ * focus has it in its text instead, after the sign ("−$1,250.00"). Screen
+ * readers hear the currency through a hidden description.
  */
 export function CurrencyInput({
   amount,
@@ -138,6 +127,12 @@ export function CurrencyInput({
     }
   }
 
+  const value = draft ?? formatAmount(textAmount);
+  const placeholder = formatAmount(
+    placeholderAmount ?? (emptyIsZero ? 0 : undefined),
+  );
+  const showsPrefix = !hasOwnPrefix(value === "" ? placeholder : value);
+
   function enter(text: string, next: number | undefined) {
     setDraft(text);
     if (next !== amount) onAmountChange(next);
@@ -145,12 +140,14 @@ export function CurrencyInput({
 
   return (
     <div className="relative">
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-base text-muted-foreground pointer-fine:text-sm"
-      >
-        {CURRENCY_INPUT_COPY.prefix}
-      </span>
+      {showsPrefix && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-base text-muted-foreground pointer-fine:text-sm"
+        >
+          {CURRENCY_INPUT_COPY.prefix}
+        </span>
+      )}
       <span id={currencyId} className="sr-only">
         {CURRENCY_INPUT_COPY.currencyDescription}
       </span>
@@ -162,18 +159,17 @@ export function CurrencyInput({
         autoComplete="off"
         // The shared inset comes first, so plain amounts beside the input
         // line up with its text (`AMOUNT_TEXT_CLASS`). `pl-6` comes last so a
-        // caller's padding can't slide text under the `$`.
+        // caller's padding can't slide text under the `$`. It stays when the
+        // `$` is hidden: were it to change on focus, the text would move while
+        // the browser places the caret, which would miss the click (#1301).
         className={cn(AMOUNT_TEXT_INSET, className, "pl-6")}
         aria-describedby={
           ariaDescribedBy === undefined
             ? currencyId
             : `${currencyId} ${ariaDescribedBy}`
         }
-        placeholder={
-          formatAmount(placeholderAmount ?? (emptyIsZero ? 0 : undefined)) ||
-          undefined
-        }
-        value={draft ?? formatAmount(textAmount)}
+        placeholder={placeholder || undefined}
+        value={value}
         onFocus={(e) => {
           const input = e.currentTarget;
           const { selectionEnd, selectionStart, value } = input;

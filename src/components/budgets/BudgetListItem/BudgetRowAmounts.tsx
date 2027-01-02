@@ -69,9 +69,10 @@ export function BudgetRowAmounts({
               {COPY.monthlyLabel(formatCurrency(perPeriod.monthly))}
             </span>
           ) : (
+            // A trigger is a button, which centres its text when it wraps.
             <InfoTooltip
               label={COPY.steadyHints[perPeriod.repeat]}
-              className={NOTE}
+              className={cn(NOTE, narrow ? "text-left" : "text-right")}
             >
               <span>
                 {COPY.steadyLabel({

@@ -78,11 +78,11 @@ read [what it is for](../docs/reconcile.md).
   variable assigned once, not through a helper or an array `.join()`, so don't route around it
   that way. Tests, stories and fixtures are exempt.
 - **Format amounts only through `@/lib/formatters`** (`no-restricted-syntax`): `formatCurrency`,
-  `formatSignedCurrency` for a change, `formatAmountDigits` for the digits beside a separate `$`,
-  or `formatWholeCurrency` for an approximate amount, which takes `"cost"` (rounds up) or
-  `"funds"` (rounds down). Each writes a negative amount with a true minus sign, which `Intl`
-  does not. Add any new number format there. How figures look on screen is in
-  [the UX guidelines](../docs/ux/guidelines.md#figures-and-states).
+  `formatSignedCurrency` for a change, `formatAmountDigits` for the digits beside a separate `$`
+  (never a negative amount, whose sign goes before the `$`), or `formatWholeCurrency` for an
+  approximate amount, which takes `"cost"` (rounds up) or `"funds"` (rounds down). Each writes a
+  negative amount with a true minus sign, which `Intl` does not. Add any new number format there.
+  How figures look on screen is in [the UX guidelines](../docs/ux/guidelines.md#figures-and-states).
 - **No spurious variables** (`local/no-immediate-return`, auto-fixes where safe): return the
   expression directly.
 - **No IIFEs** (ESLint-enforced): extract a named helper, or compute the value with a plain
@@ -97,6 +97,16 @@ read [what it is for](../docs/reconcile.md).
   or computed member, and objects with a spread or a computed key. Where order is meaningful at
   runtime (`Object.values` building a dropdown), disable the rule on that line with a reason.
 - **Redux slices**: file suffix `-slice.ts`.
+
+## Privacy Policy
+
+- **A change to what happens to users' data updates the privacy policy**
+  ([`PrivacyPolicy.copy.ts`](components/legal/PrivacyPolicy/PrivacyPolicy.copy.ts)) and its
+  "Last updated" date in the same PR. That covers storing a new kind of data, sending data to
+  another service, backups, and any change to cookies, browser storage, Sentry reports, MCP
+  access, export or account deletion. The policy states only what is true today. The terms
+  ([`TermsOfService.copy.ts`](components/legal/TermsOfService/TermsOfService.copy.ts)) repeat
+  some of its claims, such as backups: update those too, with the terms' own date.
 
 ## Tests
 

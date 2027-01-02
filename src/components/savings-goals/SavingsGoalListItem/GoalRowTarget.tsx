@@ -8,8 +8,7 @@ const PINNED_ACTIONS_SHADOW_PX = 8;
 /**
  * How far a focused control in a scrolling cell must stay from the goals
  * table's right edge to clear what its row pins there: the actions cell, or
- * with a mouse the Edit and ⋯ panel that floats over it on keyboard focus,
- * whichever is wider.
+ * the Edit and ⋯ panel that shows in it on keyboard focus, whichever is wider.
  */
 function pinnedActionsClearance(control: Element): number {
   const row = control.closest("tr");

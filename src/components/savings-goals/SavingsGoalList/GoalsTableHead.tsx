@@ -4,6 +4,7 @@ import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actio
 import { SAVINGS_GOAL_LIST_COPY as COPY } from "@/components/savings-goals/copy";
 import {
   GOALS_ACTIONS_CELL,
+  GOALS_ACTIONS_SPACE,
   GOALS_CELL,
   GOALS_WIDE_ONLY_CELL,
 } from "@/components/savings-goals/goals-table";
@@ -39,21 +40,26 @@ const COLUMNS = {
 
 /**
  * The headings of a Ledger's Budgets & Goals table, or of its Bills table
- * (#1346). In a narrow card the Priority column and the last two are hidden
- * (#1262).
+ * (#1346). Bills can't be dragged, so theirs has no column for the handles or
+ * for Priority (#1446). In a narrow card the Priority column and the last two
+ * are hidden (#1262).
  */
 export function GoalsTableHead({ lists }: GoalsTableHeadProps) {
   const columns = COLUMNS[lists];
   return (
     <thead>
       <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {/* The drag handles' column (#1171). */}
-        <th className="w-0 p-0 pl-1">
-          <span className="sr-only">{COPY.columnReorder}</span>
-        </th>
-        <th className={cn(GOALS_WIDE_ONLY_CELL, "text-center")}>
-          {COPY.columnPriority}
-        </th>
+        {lists !== "bills" && (
+          <>
+            {/* The drag handles' column (#1171). */}
+            <th className="w-0 p-0 pl-1">
+              <span className="sr-only">{COPY.columnReorder}</span>
+            </th>
+            <th className={cn(GOALS_WIDE_ONLY_CELL, "text-center")}>
+              {COPY.columnPriority}
+            </th>
+          </>
+        )}
         <th className={GOALS_CELL}>{columns.name}</th>
         <th className={cn(GOALS_CELL, "text-right")}>{columns.amount}</th>
         <th className={GOALS_WIDE_ONLY_CELL}>{columns.progress}</th>
@@ -62,10 +68,10 @@ export function GoalsTableHead({ lists }: GoalsTableHeadProps) {
         <th className={cn(GOALS_WIDE_ONLY_CELL, "text-right")}>
           {columns.target}
         </th>
-        {/* The actions take no column width with a pointer that can hover:
-            they float over the row's end (#826 UAT). So the heading is for
-            screen readers only. Opaque, like the actions cells, so scrolled
-            cells don't show through. */}
+        {/* With a pointer that can hover, the heading holds the column open
+            for the rows' actions, so they never cover a figure (#1302). Its
+            text is for screen readers only. On touch screens it is opaque, as
+            the actions cells are. */}
         <th
           className={cn(
             GOALS_ACTIONS_CELL,
@@ -74,6 +80,7 @@ export function GoalsTableHead({ lists }: GoalsTableHeadProps) {
           )}
         >
           <span className="sr-only">{COPY.columnActions}</span>
+          <div aria-hidden="true" className={GOALS_ACTIONS_SPACE} />
         </th>
       </tr>
     </thead>

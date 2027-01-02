@@ -19,6 +19,10 @@ describe("plainSelection", () => {
     expect(plainSelection("1,250.00", "1250", [7, 7])).toEqual([4, 4]);
   });
 
+  it("moves a caret past a negative amount's $ back by one", () => {
+    expect(plainSelection("\u2212$50.25", "-50.25", [3, 3])).toEqual([2, 2]);
+  });
+
   it("maps a selection across several separators", () => {
     expect(plainSelection("1,234,567.80", "1234567.8", [2, 9])).toEqual([1, 7]);
   });

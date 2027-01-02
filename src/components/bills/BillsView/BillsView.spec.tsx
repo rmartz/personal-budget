@@ -14,7 +14,11 @@ import {
   BillsView,
   type BillsViewProps,
 } from "@/components/bills/BillsView";
-import { BILL_COST_COPY, BILL_PAID_FROM_COPY } from "@/components/bills/copy";
+import {
+  BILL_COST_COPY,
+  BILL_PAID_FROM_COPY,
+  BILLS_NAME_COPY,
+} from "@/components/bills/copy";
 import { HIDDEN_ON_TOUCH_SCREENS } from "@/components/swipe-reveal/SwipeReveal";
 import { stubSwipeActionsWidth } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/stub-actions-width";
 import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
@@ -55,13 +59,23 @@ const rowOf = (name: string) =>
   screen.getByRole("link", { name }).closest("li")?.textContent ?? "";
 
 describe("BillsView", () => {
-  it("lists every Ledger's Bills together, by next due date, then name", () => {
-    renderView();
+  it("lists every Ledger's Bills together, the costliest a month first, then by name", () => {
+    // Due last, and the costliest: its due date doesn't count.
+    const gym = makeBillEntry({
+      bill: {
+        cadence: { anchorOn: "2027-06-01", every: 1, unit: "month" },
+        id: "gym",
+        name: "Gym",
+        periodAmount: 200,
+      },
+      facts: dueOn("2027-06-01"),
+    });
+    renderView({ bills: [vet, rent, insurance, gym] });
     expect(
       within(screen.getByRole("list", { name: COPY.title }))
         .getAllByRole("link")
         .map((link) => link.getAttribute("href")),
-    ).toEqual(["/bills/vet", "/bills/insurance", "/bills/rent"]);
+    ).toEqual(["/bills/gym", "/bills/insurance", "/bills/rent", "/bills/vet"]);
   });
 
   it.each([
@@ -176,6 +190,17 @@ describe("BillsView", () => {
   it("offers no Add with no Ledger to add to", () => {
     renderView({ bills: [], onAdd: undefined });
     expect(screen.queryByRole("button", { name: COPY.addButton })).toBeNull();
+  });
+
+  it("is headed by the feature's full name", () => {
+    renderView();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      BILLS_NAME_COPY.full,
+    );
+  });
+
+  it("starts its browser title with the feature's full name", () => {
+    expect(COPY.pageTitle.startsWith(`${BILLS_NAME_COPY.full} |`)).toBe(true);
   });
 
   it("says when there are no Bills", () => {

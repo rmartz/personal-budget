@@ -7,6 +7,7 @@ import { useSwipeOpenRow } from "@/components/swipe-reveal/SwipeReveal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { BillEntry } from "@/lib/bills/bill-entry";
+import { compareMonthlyCost } from "@/lib/budgets/monthly-cost-order";
 import type { CalendarDay } from "@/lib/dates";
 import type { CreditCard } from "@/lib/firebase/schema/credit-cards";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -30,7 +31,7 @@ export interface BillsViewProps {
   today: CalendarDay;
 }
 
-/** Every Ledger's Bills in one list (#1291), by next due date. */
+/** Every Ledger's Bills in one list (#1291), the highest monthly cost first (#1446). */
 export function BillsView({
   accounts,
   bills,
@@ -44,10 +45,8 @@ export function BillsView({
 }: BillsViewProps) {
   const isReady = !isLoading && !hasError;
   const swipeRow = useSwipeOpenRow();
-  const byNextDue = bills.toSorted(
-    (a, b) =>
-      a.facts.nextPayment.dueOn.localeCompare(b.facts.nextPayment.dueOn) ||
-      a.bill.name.localeCompare(b.bill.name),
+  const byMonthlyCost = bills.toSorted((a, b) =>
+    compareMonthlyCost(a.bill, b.bill),
   );
 
   return (
@@ -81,7 +80,7 @@ export function BillsView({
       {isReady && bills.length > 0 && (
         <Card className="overflow-hidden py-0">
           <ul aria-label={COPY.title} className="divide-y">
-            {byNextDue.map((entry) => (
+            {byMonthlyCost.map((entry) => (
               <BillsViewRow
                 key={entry.bill.id}
                 accounts={accounts}

@@ -5,24 +5,17 @@ import { useMemo } from "react";
 
 import { BillDeleteDialog } from "@/components/bills/BillDeleteDialog";
 import { BillDueLine } from "@/components/bills/BillDueLine";
-import { monthlyText } from "@/components/bills/BillListItem/bill-row-text";
+import { scheduleText } from "@/components/bills/BillListItem/bill-row-text";
 import { BILL_LIST_ITEM_COPY as COPY } from "@/components/bills/BillListItem/BillListItem.copy";
 import { EditBillDialog } from "@/components/bills/EditBillDialog";
-import { repeatText } from "@/components/bills/repeat-text";
-import {
-  HOVER_ROW_ACTIONS_CELL,
-  HOVER_ROW_ACTIONS_PANEL,
-} from "@/components/row-actions/hover-row-actions";
+import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import {
   GOALS_ACTIONS_CELL,
+  GOALS_ACTIONS_PANEL,
   GOALS_CELL,
   GOALS_NARROW_ONLY,
   GOALS_WIDE_ONLY_CELL,
 } from "@/components/savings-goals/goals-table";
-import {
-  DRAGGING_ROW,
-  type RowDrag,
-} from "@/components/savings-goals/row-drag";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import {
   editDeleteActions,
@@ -46,9 +39,6 @@ export interface BillListItemViewProps {
   facts: BillRowFacts;
   /** The month its monthly hint starts from, as `YYYY-MM` (`hintMonth`). */
   hintMonth: string;
-  /** Its place among the ledger's budgets, 1 the first (#1064). */
-  rank: number;
-  drag?: RowDrag;
   /** Whether a swipe has revealed its actions, kept by its list. */
   swipe: SwipeOpenRowProps;
   /** For the edit dialog's "Paid from"; undefined until they load. */
@@ -64,7 +54,8 @@ export interface BillListItemViewProps {
 
 /**
  * A Bill's row on a Ledger's Bills tab (#1291, #1346): what it has set aside,
- * its next payment and how often it repeats, with what it collects a month.
+ * its next payment, and how often it repeats with what it collects a month
+ * (`scheduleText`).
  * Amber only when its next payment would take the Ledger's cash below zero;
  * being behind its pace alone is neutral.
  */
@@ -72,8 +63,6 @@ export function BillListItemView({
   bill,
   facts,
   hintMonth,
-  rank,
-  drag,
   swipe,
   accounts,
   cards,
@@ -84,24 +73,25 @@ export function BillListItemView({
   onDeleteConfirm,
   onEdit,
 }: BillListItemViewProps) {
-  const repeat = repeatText(bill);
   // A 36-month projection: worked out again only when what it reads changes.
-  const monthly = useMemo(
-    () => monthlyText(bill, facts.projectedFromAmount, hintMonth),
-    [bill, facts.projectedFromAmount, hintMonth],
+  const { projectedFromAmount } = facts;
+  const nextAmount = facts.nextPayment.amount;
+  const scheduleLine = useMemo(
+    () => scheduleText(bill, { nextAmount, projectedFromAmount }, hintMonth),
+    [bill, nextAmount, projectedFromAmount, hintMonth],
   );
   const dueLine = <BillDueLine facts={facts} />;
+  // It never squeezes the other columns. Under the name it wraps to the width
+  // the name and due date set. In its own column it is as wide as it needs up
+  // to 9rem, which fits "Yearly, about $5 a month".
   const schedule = (
-    <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-      {repeat !== undefined && <span>{repeat}</span>}
-      {monthly !== undefined && <span>{monthly}</span>}
+    <div className="w-0 min-w-full text-xs text-balance text-muted-foreground @3xl:ml-auto @3xl:w-max @3xl:max-w-36 @3xl:min-w-0">
+      {scheduleLine}
     </div>
   );
 
   return (
     <SwipeRevealRow
-      ref={drag?.setRowRef}
-      style={drag?.rowStyle}
       actions={editDeleteActions({
         onEdit: () => {
           onEditDialogOpenChange(true);
@@ -112,20 +102,8 @@ export function BillListItemView({
       })}
       open={swipe.open}
       onOpenChange={swipe.onOpenChange}
-      className={cn(
-        "group border-b last:border-b-0 hover:bg-muted/30",
-        drag?.isDragging === true && DRAGGING_ROW,
-      )}
+      className="group border-b last:border-b-0 hover:bg-muted/30"
     >
-      <td className="w-0 p-0 pl-1">{drag?.handle}</td>
-      <td
-        className={cn(
-          GOALS_WIDE_ONLY_CELL,
-          "text-center text-sm text-muted-foreground",
-        )}
-      >
-        {rank}
-      </td>
       <td className={cn(GOALS_CELL, "font-medium")}>
         <span className="inline-flex items-center gap-2">
           <Receipt
@@ -170,7 +148,7 @@ export function BillListItemView({
         )}
         data-goals-actions-cell
       >
-        <div className={cn("flex items-center gap-1", HOVER_ROW_ACTIONS_PANEL)}>
+        <div className={cn("flex items-center gap-1", GOALS_ACTIONS_PANEL)}>
           <Button
             variant="ghost"
             size="icon"
