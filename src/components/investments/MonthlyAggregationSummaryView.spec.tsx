@@ -100,7 +100,7 @@ describe("MonthlyAggregationSummaryView — net buy/sell colour", () => {
 
   it("shows a net buy in green", () => {
     render(<MonthlyAggregationSummaryView rows={baseRows} />);
-    expect(screen.getByText("$800.00").className).toContain("text-green-600");
+    expect(screen.getByText("$800.00").className).toContain("text-green-700");
   });
 });
 

@@ -19,5 +19,11 @@ export interface RowDrag {
   handle: ReactNode;
 }
 
-/** The classes a row takes while it is the one dragged. */
-export const DRAGGING_ROW = "relative z-10 bg-card shadow-md";
+/**
+ * The classes a row takes while it is the one dragged. Its background is the
+ * row's own opaque colour (`alternating-row`), or the card's, over any hover
+ * tint: the pointer is on the row, and the rows it passes must not show
+ * through (#1450).
+ */
+export const DRAGGING_ROW =
+  "relative z-10 bg-[var(--row-bg,var(--card))]! shadow-md";

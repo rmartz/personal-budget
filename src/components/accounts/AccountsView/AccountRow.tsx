@@ -45,7 +45,7 @@ export function AccountRow({
   // On touch screens a left swipe reveals Edit and Delete in place of their
   // buttons. Update balance, the row's everyday action, stays on the row.
   return (
-    <li>
+    <li className="alternating-row">
       <SwipeReveal actions={editDeleteActions({ onDelete, onEdit })} {...swipe}>
         <div className="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div className="flex min-w-0 flex-col gap-0.5">

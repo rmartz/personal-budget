@@ -81,9 +81,9 @@ export function BillsViewRow({
     <span>{dueText}</span>
   );
   return (
-    <li>
+    <li className="alternating-row hoverable-row">
       <SwipeReveal actions={editDeleteActions({ onDelete, onEdit })} {...swipe}>
-        <div className="group relative flex items-center gap-3 px-4 py-2 text-sm hover:bg-muted/30">
+        <div className="group relative flex items-center gap-3 px-4 py-2 text-sm">
           <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto_auto] gap-x-1.5 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_7.5rem_8rem] sm:gap-x-3">
             <div className="truncate">
               <Link

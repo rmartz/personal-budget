@@ -127,7 +127,7 @@ export function SavingsGoalListItemView({
       open={swipe.open}
       onOpenChange={swipe.onOpenChange}
       className={cn(
-        "group cursor-pointer border-b last:border-b-0 hover:bg-muted/30",
+        "group cursor-pointer border-b last:border-b-0 alternating-row hoverable-row",
         drag?.isDragging === true && DRAGGING_ROW,
       )}
       onClick={(event) => {

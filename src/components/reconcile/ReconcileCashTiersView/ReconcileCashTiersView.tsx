@@ -48,13 +48,14 @@ export interface ReconcileCashTiersViewProps {
   tiers: CashTier[];
 }
 
-const AMOUNT_CELL = "py-1 pl-2 text-right";
+const AMOUNT_CELL = "py-1 pl-2 text-right last:pr-2";
 
 /**
  * The cash tiers' current balances and targets, as a table. A tier with
  * accounts has a button that shows them, each with its balance and its target.
  * Tiers start collapsed. A collapsible panel
- * can't hold table rows, so the button shows and hides the rows itself.
+ * can't hold table rows, so the button shows and hides the rows itself. A tier
+ * and its accounts share one alternate shade, so opening one changes no other.
  */
 export function ReconcileCashTiersView({
   accountBalances,
@@ -101,12 +102,15 @@ export function ReconcileCashTiersView({
   };
 
   return (
-    <table aria-describedby={describedBy} className="w-full text-sm">
+    <table
+      aria-describedby={describedBy}
+      className="-mx-2 w-[calc(100%+1rem)] text-sm"
+    >
       <thead className="text-left text-muted-foreground">
         <tr>
-          <th className="py-1 font-normal">{COPY.tier}</th>
+          <th className="py-1 pl-2 font-normal">{COPY.tier}</th>
           <th className="py-1 text-right font-normal">{COPY.current}</th>
-          <th className="py-1 text-right font-normal">{COPY.target}</th>
+          <th className="py-1 pr-2 text-right font-normal">{COPY.target}</th>
         </tr>
       </thead>
       {tiers.map((tier) => {
@@ -117,9 +121,9 @@ export function ReconcileCashTiersView({
         const isOpen = open.has(tier.tier);
         const rowId = (accountId: string) => `${rowsId}-${accountId}`;
         return (
-          <tbody key={tier.tier}>
+          <tbody key={tier.tier} className="alternating-row">
             <tr className="border-t">
-              <td className="py-1">
+              <td className="py-1 pl-2">
                 {tierAccounts.length === 0 ? (
                   tier.label
                 ) : (
@@ -157,7 +161,7 @@ export function ReconcileCashTiersView({
                 const balance = accountBalances[target.accountId];
                 return (
                   <tr key={target.accountId} id={rowId(target.accountId)}>
-                    <td className="py-1 pl-5">
+                    <td className="py-1 pl-7">
                       <span>{nameOf(target.accountId)}</span>
                       {target.accountId === primaryAccountId && (
                         <>

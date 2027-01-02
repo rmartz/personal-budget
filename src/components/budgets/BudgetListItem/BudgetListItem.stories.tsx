@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { fn } from "storybook/test";
+import { expect, fn } from "storybook/test";
 
 import { BudgetListItemView } from "@/components/budgets/BudgetListItem";
 import { CLOSED_SWIPE } from "@/components/swipe-reveal/SwipeReveal/SwipeReveal-tests/closed-swipe";
@@ -98,6 +98,31 @@ export const DeleteUsed: Story = { args: { deleteDialogOpen: true } };
 
 export const DeleteUnused: Story = {
   args: { deleteDialogOpen: true, removedOutright: true, spentAmount: 0 },
+};
+
+/**
+ * Dragged: opaque, so the rows it passes don't show through it, even under a
+ * translucent hover tint (#1450).
+ */
+export const Dragging: Story = {
+  args: {
+    drag: {
+      handle: undefined,
+      isDragging: true,
+      rowStyle: {},
+      setRowRef: () => undefined,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector("tbody tr");
+    const background = () =>
+      row === null ? "" : getComputedStyle(row).backgroundColor;
+    const own = background();
+    await expect(own).toMatch(/^(oklab|oklch|rgb)\([^/]+\)$/);
+    row?.classList.add("bg-muted/30");
+    await expect(background()).toBe(own);
+    row?.classList.remove("bg-muted/30");
+  },
 };
 
 /** $100 a week, in the week from Monday March 9 (#1307). */

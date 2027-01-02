@@ -65,7 +65,7 @@ export function LedgerListItemView({
 
   return (
     <tr
-      className="cursor-pointer border-b last:border-b-0 hover:bg-muted/50"
+      className="cursor-pointer border-b last:border-b-0 alternating-row hoverable-row"
       onAuxClick={openLedgerFromRowInNewTab}
       onClick={openLedgerFromRow}
     >

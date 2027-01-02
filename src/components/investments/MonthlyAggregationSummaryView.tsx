@@ -61,7 +61,10 @@ export function MonthlyAggregationSummaryView({
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.ledgerId} className="border-b last:border-b-0">
+                  <tr
+                    key={row.ledgerId}
+                    className="alternating-row border-b last:border-b-0"
+                  >
                     <td className="py-2 pr-2 pl-4 font-medium sm:pr-4">
                       {row.ledgerName}
                     </td>
@@ -72,7 +75,7 @@ export function MonthlyAggregationSummaryView({
                       className={cn(
                         "py-2 pr-4 pl-2 text-right sm:pl-4",
                         row.monthlyInvestmentTarget >= 0 &&
-                          "text-green-600 dark:text-green-400",
+                          "text-green-700 dark:text-green-400",
                       )}
                     >
                       {formatCurrency(row.monthlyInvestmentTarget)}

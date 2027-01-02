@@ -112,7 +112,7 @@ export function BudgetListItemView({
       open={swipe.open}
       onOpenChange={swipe.onOpenChange}
       className={cn(
-        "group border-b last:border-b-0 hover:bg-muted/30",
+        "group border-b last:border-b-0 alternating-row hoverable-row",
         drag?.isDragging === true && DRAGGING_ROW,
       )}
     >

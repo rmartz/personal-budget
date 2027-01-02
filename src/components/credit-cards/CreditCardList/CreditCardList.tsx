@@ -102,7 +102,7 @@ export function CreditCardList({
             {cards.map((card) => (
               // On touch screens a left swipe reveals Edit and Delete in
               // place of their buttons; Update balance stays on the row.
-              <li key={card.id}>
+              <li key={card.id} className="alternating-row">
                 <SwipeReveal
                   actions={editDeleteActions({
                     onDelete: () => {

@@ -52,7 +52,7 @@ export function TradesThisMonthCard({
               return (
                 // On touch screens a left swipe reveals Delete in place of
                 // its button.
-                <li key={trade.id}>
+                <li key={trade.id} className="alternating-row">
                   <SwipeReveal
                     actions={editDeleteActions({
                       onDelete: () => {

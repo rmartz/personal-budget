@@ -122,7 +122,7 @@ export function LedgerTransactionRow({
       onOpenChange={swipe.onOpenChange}
       className={cn(
         "group border-b last:border-b-0",
-        isStart ? "border-t bg-muted/40" : "hover:bg-muted/30",
+        isStart ? "border-t bg-muted/40" : "alternating-row hoverable-row",
       )}
       data-starting-balance={isStart || undefined}
     >

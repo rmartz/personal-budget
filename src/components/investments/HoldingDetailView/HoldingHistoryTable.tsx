@@ -52,12 +52,13 @@ export function HoldingHistoryTable({
   const swipeRow = useSwipeOpenRow();
   return (
     // Clips the cells a swipe slides past the table's left edge, and only
-    // that edge, so the end buttons' focus rings still show.
-    <div className="[clip-path:inset(-4px_-4px_-4px_0)]">
+    // that edge, so the end buttons' focus rings still show. It reaches past
+    // the text beside it, so the rows' shade has room around their own text.
+    <div className="-mx-2 [clip-path:inset(-4px_-4px_-4px_0)]">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b text-left text-xs text-muted-foreground">
-            <th className="py-2 font-medium">{COPY.historyDateColumn}</th>
+            <th className="py-2 pl-2 font-medium">{COPY.historyDateColumn}</th>
             <th className="py-2 font-medium">{COPY.historyEntryColumn}</th>
             <th className="py-2 text-right font-medium">
               {COPY.historyValueColumn}
@@ -86,10 +87,10 @@ export function HoldingHistoryTable({
                   onEdit: editTrade,
                   onDelete: deleteEntry,
                 })}
-                className="border-b last:border-b-0"
+                className="alternating-row border-b last:border-b-0"
                 {...swipeRow(rowKey(event))}
               >
-                <td className="py-2 whitespace-nowrap">{date}</td>
+                <td className="py-2 pl-2 whitespace-nowrap">{date}</td>
                 <td className="py-2">{entryText(event)}</td>
                 <td
                   className={
@@ -102,7 +103,7 @@ export function HoldingHistoryTable({
                     ? COPY.unknownValue
                     : formatCurrency(value)}
                 </td>
-                <td className="py-1 text-right whitespace-nowrap">
+                <td className="py-1 pr-2 text-right whitespace-nowrap">
                   {editTrade !== undefined && (
                     <Button
                       type="button"
