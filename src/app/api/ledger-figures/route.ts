@@ -11,7 +11,9 @@ import { withIdentity } from "@/server/http/with-identity";
  * `postedThrough`, the browser's today (#1157), and the month's Bill payments,
  * held or paid (`billPayments`, #1291). Deposits it doesn't count yet are in
  * `scheduledDeposits`, and `enteredEarlier` has the counts for balances entered
- * before a deposit's day (#1359).
+ * before a deposit's day (#1359). `earlierMonths` is what the Ledgers called for
+ * in the months before, and `pastMonths` what was stored for them, to work out
+ * what investments were kept (#1432).
  */
 export const GET = withIdentity(async (uid, request) => {
   const month = request.nextUrl.searchParams.get("month") ?? "";

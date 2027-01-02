@@ -3,6 +3,8 @@ import {
   type BudgetLedgerTransaction,
   startingInvestedOf,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
+import { KEPT_SINCE } from "@/lib/reconciliation/kept-investments";
+import { ledgerInvestedMonths } from "@/lib/reconciliation/ledger-invested-months";
 import {
   calculateLedgerMonthFigures,
   isInMonthFigures,
@@ -72,8 +74,17 @@ export function ledgerCounts({
       ? invested(landed) - invested(figures) - arrivedInvested
       : 0;
   const toCash = waiting.length > 0 ? cash(landed) - cash(figures) : 0;
+  const used = counted.some((tx) => tx.billDueOn === undefined);
   return {
-    ledgers: counted.some((tx) => tx.billDueOn === undefined) ? figures : [],
+    earlierMonths: used
+      ? ledgerInvestedMonths({
+          before: bounds.start,
+          ledgers,
+          since: KEPT_SINCE,
+          transactions: counted,
+        })
+      : [],
+    ledgers: used ? figures : [],
     scheduledDeposits: Math.max(0, toCents(toCash + toInvest)),
     scheduledToInvest: Math.max(0, toCents(toInvest)),
   };

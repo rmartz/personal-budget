@@ -53,17 +53,20 @@ describe("countsOnEntryDay", () => {
       {
         before: "2026-12-05",
         ledgers: [],
+        earlierMonths: [],
         scheduledDeposits: 300,
         scheduledToInvest: 0,
       },
       {
         before: "2026-12-10",
         ledgers: [],
+        earlierMonths: [],
         scheduledDeposits: 200,
         scheduledToInvest: 0,
       },
     ],
     ledgers: [],
+    earlierMonths: [],
     scheduledDeposits: 100,
   };
 

@@ -79,6 +79,7 @@ describe("getInvestmentsSummary", () => {
   it("summarizes the ledger figures", async () => {
     vi.mocked(getMonthLedgerFigures).mockResolvedValue({
       billPayments: [],
+      earlierMonths: [],
       scheduledDeposits: 0,
       scheduledToInvest: 0,
       ledgers: [makeLedgerMonthFigures({ monthlyInvestmentTarget: 275 })],

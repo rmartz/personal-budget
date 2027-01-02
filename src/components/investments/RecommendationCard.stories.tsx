@@ -293,7 +293,7 @@ export const SaleAlreadyInCash: Story = {
     trade: makeTradeBreakdown({
       amount: -500,
       behind: 0,
-      freeCash: 500,
+      freeCash: -500,
       ledgerTarget: -1500,
       margin: -1000,
       rule: "ledgersOnly",

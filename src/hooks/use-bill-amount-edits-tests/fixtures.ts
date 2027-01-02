@@ -29,6 +29,7 @@ export function setUpEdits() {
     vi.mocked(getLedgerMonthFigures).mockResolvedValue({
       billPayments: [electric, water],
       ledgers: [],
+      earlierMonths: [],
       scheduledDeposits: 0,
       scheduledToInvest: 0,
     });

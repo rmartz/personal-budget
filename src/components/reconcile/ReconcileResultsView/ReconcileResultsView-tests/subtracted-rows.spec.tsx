@@ -31,6 +31,7 @@ function renderSteps(
     alreadyInvested,
     amount: 400 + alreadyInvested,
     beyondFreeCash: 0,
+    buyAlreadyHeld: 0,
     cashShortfall: 0,
     ledgers: 400,
     needed: 400 + alreadyInvested,
@@ -39,6 +40,7 @@ function renderSteps(
     posture: 0,
     postureUsed: Posture.Balanced,
     saleAlreadyInCash: 0,
+    saleCovered: 0,
     ...overrides,
   };
   render(
@@ -134,6 +136,11 @@ describe("ReconcileResultsView — subtracted rows", () => {
     it("shows a sale earlier in the month taking a sale down (#1080)", () => {
       renderSteps(75);
       expect(row(COPY.alreadySoldStep)).toEqual(["+$75.00", false]);
+    });
+
+    it("shows what is already held as a positive amount taken off the buy", () => {
+      renderSteps(0, { amount: 100, buyAlreadyHeld: -300 });
+      expect(row(COPY.alreadyHeldStep)).toEqual(["$300.00", true]);
     });
 
     it("shows what is already in cash taking a sale down (#1368)", () => {

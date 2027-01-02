@@ -99,12 +99,103 @@ describe("explainTrade — with recommendTrade's own figures", () => {
     ],
     [
       "a sale smaller by what is already in cash",
-      { ledgerTarget: -500, margin: -200 },
+      { freeCash: -300, ledgerTarget: -500, margin: -200 },
       [
         COPY.ledgersSell("$500.00"),
         COPY.marginBehind("$200.00"),
         COPY.saleAlreadyInCash({ amount: "$200.00" }),
         rule.ledgersOnly.balanced(outcome.sell("$300.00")),
+      ],
+    ],
+    [
+      "a sale cash covers in part",
+      { freeCash: -200, ledgerTarget: -300 },
+      [
+        COPY.ledgersSell("$300.00"),
+        COPY.marginEven,
+        COPY.saleCovered({ amount: "$100.00" }),
+        rule.ledgersOnly.balanced(outcome.sell("$200.00")),
+      ],
+    ],
+    [
+      "a buy investments kept from an earlier sale fill",
+      { kept: 300, keptConfirmed: true, ledgerTarget: 300, margin: 300 },
+      [
+        COPY.ledgersBuy("$300.00"),
+        COPY.marginAhead("$300.00"),
+        COPY.buyAlreadyHeld({ amount: "$300.00" }),
+        rule.ledgersOnly.balanced(outcome.hold),
+      ],
+    ],
+    [
+      "a sale a cash shortfall makes of a buy they would fill",
+      {
+        freeCash: -250,
+        kept: 300,
+        keptConfirmed: true,
+        ledgerTarget: 300,
+        margin: 300,
+      },
+      [
+        COPY.ledgersBuy("$300.00"),
+        COPY.marginAhead("$300.00"),
+        COPY.cashShort("$250.00"),
+        rule.cashShortfall(outcome.sell("$250.00")),
+      ],
+    ],
+    [
+      "a Conservative sale of a gain beside a buy they fill",
+      {
+        kept: 300,
+        keptConfirmed: true,
+        ledgerTarget: 300,
+        margin: 1000,
+        posture: Conservative,
+      },
+      [
+        COPY.ledgersBuy("$300.00"),
+        COPY.marginAhead("$1,000.00"),
+        COPY.buyAlreadyHeld({ amount: "$300.00" }),
+        COPY.aheadAfterLedgers("$700.00"),
+        rule.conservativeAhead(outcome.sell("$700.00")),
+      ],
+    ],
+    [
+      "a buy cut to the cash left, with investments Conservative keeps",
+      {
+        freeCash: 100,
+        kept: 300,
+        ledgerTarget: 300,
+        margin: 300,
+        posture: Conservative,
+      },
+      [
+        COPY.ledgersBuy("$300.00"),
+        COPY.marginAhead("$300.00"),
+        COPY.buyMayBeHeld({ amount: "$300.00" }),
+        COPY.kept({ amount: "$300.00" }),
+        COPY.cashLeft("$100.00"),
+        rule.cashShortfall(outcome.buy("$100.00")),
+      ],
+    ],
+    [
+      "a buy they may fill, with a Holding's value not entered",
+      { kept: 300, ledgerTarget: 300, margin: 300 },
+      [
+        COPY.ledgersBuy("$300.00"),
+        COPY.marginAhead("$300.00"),
+        COPY.buyMayBeHeld({ amount: "$300.00" }),
+        rule.ledgersOnly.balanced(outcome.buy("$300.00")),
+      ],
+    ],
+    [
+      "investments Conservative keeps from an earlier sale",
+      { kept: 300, margin: 300, posture: Conservative },
+      [
+        COPY.ledgersNone,
+        COPY.marginAhead("$300.00"),
+        COPY.kept({ amount: "$300.00" }),
+        rule.ledgersOnly.conservative(outcome.hold),
       ],
     ],
     [

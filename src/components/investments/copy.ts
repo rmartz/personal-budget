@@ -68,10 +68,16 @@ export const TRADE_EXPLANATION_COPY = {
     `You've already sold ${amount} of your investments this month.`,
   behindAfterLedgers: (amount: string) =>
     `Counting this month's ledger buys and sells, your investments are ${amount} behind.`,
+  buyAlreadyHeld: ({ amount }: { amount: string }) =>
+    `${amount} of what your Ledgers ask to buy is already held.`,
+  buyMayBeHeld: ({ amount }: { amount: string }) =>
+    `Up to ${amount} of what your Ledgers ask to buy may already be held. Enter every Holding's balance to count it.`,
   cashCovered: "You aren't short of cash.",
   cashLeft: (amount: string) =>
     `Once everything you need is set aside, you have ${amount} of cash left over.`,
   cashShort: (amount: string) => `You're ${amount} short of cash.`,
+  kept: ({ amount }: { amount: string }) =>
+    `${amount} of your Investments stays invested because cash covered an earlier sale.`,
   leadScheduled: ({ amount }: { amount: string }) =>
     `${amount} of any gain is scheduled for your Ledgers so it isn't sold.`,
   ledgersBuy: (amount: string) =>
@@ -128,6 +134,8 @@ export const TRADE_EXPLANATION_COPY = {
   },
   saleAlreadyInCash: ({ amount }: { amount: string }) =>
     `${amount} of what your Ledgers ask to sell is already in cash.`,
+  saleCovered: ({ amount }: { amount: string }) =>
+    `Cash covers ${amount} of what your Ledgers ask to sell.`,
   scheduledDeposits: ({ amount }: { amount: string }) =>
     `${amount} is scheduled for your Ledgers.`,
 } as const;

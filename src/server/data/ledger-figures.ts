@@ -5,15 +5,18 @@ import {
   shiftIsoMonth,
 } from "@/lib/dates";
 import { ledgerBillPayments } from "@/lib/reconciliation/bill-payments";
+import { KEPT_SINCE } from "@/lib/reconciliation/kept-investments";
 import { ledgerCounts } from "@/lib/reconciliation/ledger-counts";
 import {
   isInMonthFigures,
   type MonthBounds,
 } from "@/lib/reconciliation/ledger-month-figures";
 import type { LedgersInMonth } from "@/lib/reconciliation/ledgers-in-month";
+import { pastMonthOf } from "@/lib/reconciliation/past-months";
 import { waitsForBalances } from "@/lib/reconciliation/waiting-transactions";
 import { listCreditCards } from "@/server/data/credit-cards";
 import { listLedgerRecords } from "@/server/data/ledgers";
+import { listReconciliations } from "@/server/data/reconciliations";
 import { listAllSavingsGoals } from "@/server/data/savings-goals";
 import { listAllTransactions } from "@/server/data/transactions";
 
@@ -42,23 +45,30 @@ import { listAllTransactions } from "@/server/data/transactions";
  * balance is typed, so `enteredEarlier` has the counts for balances entered
  * before each deposit since the month before, the earliest a month's balances
  * can be entered. `countsOnEntryDay` picks from them.
+ *
+ * `pastMonths` is what was stored for the months since `KEPT_SINCE`, which say
+ * with `earlierMonths` what investments they kept (#1432).
  */
 export async function getMonthLedgerFigures(
   uid: string,
   bounds: MonthBounds,
   postedThrough: CalendarDay,
 ): Promise<LedgersInMonth> {
-  const [cards, goals, ledgers, transactions] = await Promise.all([
+  const month = calendarDayMonth(bounds.start);
+  const [cards, goals, ledgers, pastMonths, transactions] = await Promise.all([
     listCreditCards(uid),
     listAllSavingsGoals(uid),
     listLedgerRecords(uid),
+    month > KEPT_SINCE
+      ? listReconciliations(uid, KEPT_SINCE, shiftIsoMonth(month, -1))
+      : [],
     listAllTransactions(uid),
   ]);
   const billPayments = ledgerBillPayments({
     cards,
     goals,
     ledgers,
-    month: calendarDayMonth(bounds.start),
+    month,
     transactions,
   });
   const counting = {
@@ -68,9 +78,7 @@ export async function getMonthLedgerFigures(
   };
   const countsWith = (depositsBefore?: CalendarDay) =>
     ledgerCounts({ ...counting, depositsBefore, ledgers, transactions });
-  const earliestEntry = firstCalendarDayOfMonth(
-    shiftIsoMonth(calendarDayMonth(bounds.start), -1),
-  );
+  const earliestEntry = firstCalendarDayOfMonth(shiftIsoMonth(month, -1));
   const depositDays = new Set(
     transactions
       .filter(
@@ -87,5 +95,6 @@ export async function getMonthLedgerFigures(
     enteredEarlier: [...depositDays]
       .toSorted()
       .map((before) => ({ before, ...countsWith(before) })),
+    pastMonths: pastMonths.map(pastMonthOf),
   };
 }

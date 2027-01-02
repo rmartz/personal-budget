@@ -28,6 +28,7 @@ describe("tradeSteps", () => {
       alreadyInvested: 0,
       amount: 500,
       beyondFreeCash: 0,
+      buyAlreadyHeld: 0,
       cashShortfall: 0,
       ledgers: 500,
       needed: 500,
@@ -36,12 +37,13 @@ describe("tradeSteps", () => {
       posture: 0,
       postureUsed: Balanced,
       saleAlreadyInCash: 0,
+      saleCovered: 0,
     });
   });
 
   it("takes what is already in cash off a sale (#1368)", () => {
     expect(
-      tradeSteps(tradeOf({ ledgerTarget: -500, margin: -200 })),
+      tradeSteps(tradeOf({ freeCash: -300, ledgerTarget: -500, margin: -200 })),
     ).toMatchObject({
       amount: -300,
       ledgers: -500,
@@ -53,7 +55,7 @@ describe("tradeSteps", () => {
 
   it("replays a month closed before #1368 with its whole sale", () => {
     const closed = {
-      ...tradeOf({ ledgerTarget: -500 }),
+      ...tradeOf({ freeCash: -500, ledgerTarget: -500 }),
       behind: 200,
       margin: -200,
     };
@@ -61,6 +63,64 @@ describe("tradeSteps", () => {
       amount: -500,
       planned: -500,
       saleAlreadyInCash: 0,
+    });
+  });
+
+  it("takes what cash covers off a sale (#1432)", () => {
+    expect(
+      tradeSteps(tradeOf({ freeCash: -200, ledgerTarget: -300 })),
+    ).toMatchObject({
+      amount: -200,
+      ledgers: -300,
+      planned: -200,
+      posture: 0,
+      saleCovered: 100,
+    });
+  });
+
+  // A $300 gain sold, beside a buy before it or of another holding.
+  it.each([
+    [-300, 300],
+    [-100, 100],
+    [0, 0],
+  ])(
+    "shows sales net of buys when $%d was traded and a gain sold (#1432)",
+    (alreadyInvestedThisMonth, netSold) => {
+      expect(
+        tradeSteps(
+          tradeOf({
+            alreadyInvestedThisMonth,
+            ledgerTarget: -400,
+            margin: 300,
+            posture: Conservative,
+            soldThisMonth: 300,
+          }),
+        ),
+      ).toMatchObject({
+        alreadyInvested: netSold,
+        amount: 0,
+        planned: 0,
+        posture: -netSold + 0,
+        saleCovered: 400,
+      });
+    },
+  );
+
+  it("takes what is already held off a buy (#1432)", () => {
+    expect(
+      tradeSteps(
+        tradeOf({
+          kept: 300,
+          keptConfirmed: true,
+          ledgerTarget: 500,
+          margin: 300,
+        }),
+      ),
+    ).toMatchObject({
+      amount: 200,
+      buyAlreadyHeld: -300,
+      planned: 200,
+      posture: 0,
     });
   });
 
@@ -128,7 +188,9 @@ describe("tradeSteps", () => {
   it("limits a sale to the holdings' worth", () => {
     // The ledgers call for an $800 sale, but the holdings are worth $500.
     expect(
-      tradeSteps(tradeOf({ invested: 500, ledgerTarget: -800 })),
+      tradeSteps(
+        tradeOf({ freeCash: -800, invested: 500, ledgerTarget: -800 }),
+      ),
     ).toMatchObject({
       amount: -500,
       limit: { amount: 500, by: "holdings" },
@@ -146,7 +208,10 @@ describe("tradeSteps", () => {
   it.each([
     ["a buy cut to the free cash", { freeCash: 150, ledgerTarget: 500 }],
     ["a buy turned into a sale", { freeCash: -2565, ledgerTarget: 600 }],
-    ["a sale capped by the holdings", { invested: 500, ledgerTarget: -800 }],
+    [
+      "a sale capped by the holdings",
+      { freeCash: -800, invested: 500, ledgerTarget: -800 },
+    ],
     ["a capped sale covering a shortfall", { freeCash: -900, invested: 500 }],
   ])(
     "adds up row by row to the needed trade for %s (#1213)",
@@ -165,7 +230,7 @@ describe("tradeSteps", () => {
     ["a buy cut to the free cash", { freeCash: 150, ledgerTarget: 500 }, 150],
     [
       "a sale capped by the holdings",
-      { invested: 500, ledgerTarget: -800 },
+      { freeCash: -800, invested: 500, ledgerTarget: -800 },
       -500,
     ],
     [
@@ -275,7 +340,9 @@ describe("tradeSteps", () => {
   });
 
   it("gives an empty holdings floor as zero, not −0", () => {
-    const steps = tradeSteps(tradeOf({ invested: 0, ledgerTarget: -800 }));
+    const steps = tradeSteps(
+      tradeOf({ freeCash: -800, invested: 0, ledgerTarget: -800 }),
+    );
     expect(Object.is(steps?.limit?.amount, 0)).toBe(true);
   });
 });

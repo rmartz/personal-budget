@@ -19,6 +19,7 @@ import type { BalanceEntryTimes } from "@/lib/reconciliation/balance-entry-times
 import { cardPayments } from "@/lib/reconciliation/card-payments";
 import { cardReserves } from "@/lib/reconciliation/card-reserves";
 import { countedBills } from "@/lib/reconciliation/counted-bills";
+import { keptInvestments } from "@/lib/reconciliation/kept-investments";
 import {
   countsOnEntryDay,
   oldestEntryDay,
@@ -109,6 +110,31 @@ export function useReconciliation(
     ],
   );
 
+  // The investments an earlier month kept because cash covered a sale (#1432).
+  const kept = useMemo(
+    () =>
+      keptInvestments({
+        holdingIds: holdings.map(({ id }) => id),
+        ledgerMonths: counts?.earlierMonths ?? [],
+        month,
+        pastMonths: inMonth?.pastMonths,
+        postedThrough,
+        posture,
+        trades: tradesQuery.trades,
+        values: valuesQuery.values,
+      }),
+    [
+      counts,
+      holdings,
+      inMonth,
+      month,
+      postedThrough,
+      posture,
+      tradesQuery.trades,
+      valuesQuery.values,
+    ],
+  );
+
   const inputs = useMemo(
     () => ({
       // What was already traded comes from the month's recorded trades once
@@ -126,6 +152,7 @@ export function useReconciliation(
         ]),
       ),
       ...(counts ?? { ledgers: [] }),
+      keptInvestments: kept,
       posture,
     }),
     [
@@ -135,6 +162,7 @@ export function useReconciliation(
       enteredAt,
       entries,
       holdingEstimates,
+      kept,
       month,
       monthSetup,
       posture,

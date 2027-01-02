@@ -1,34 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { getAdminDatabase } from "@/lib/firebase/admin";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { deriveLiveMonth } from "@/server/data/live-month";
+import { storeUser } from "@/server/data/live-month-tests/fixtures";
 
 vi.mock("@/lib/firebase/admin", () => ({ getAdminDatabase: vi.fn() }));
-
-/** A read-only stand-in for the Admin SDK over `root`. */
-function refAt(root: unknown, path: string): unknown {
-  let value: unknown = root;
-  for (const key of path.split("/").filter(Boolean)) {
-    value =
-      value !== null && typeof value === "object"
-        ? ((value as Record<string, unknown>)[key] ?? null)
-        : null;
-  }
-  return {
-    child: (child: string) => refAt(root, `${path}/${child}`),
-    get: () =>
-      Promise.resolve({ exists: () => value !== null, val: () => value }),
-  };
-}
-
-/** Stores `user` with one ledger, so reading the ledgers creates none. */
-function useUser(user: Record<string, unknown>) {
-  const stored = { budgetLedgers: { everyday: { name: "Everyday" } }, ...user };
-  vi.mocked(getAdminDatabase).mockReturnValue({
-    ref: (path: string) => refAt({ users: { "uid-1": stored } }, path),
-  } as never);
-}
 
 const NOVEMBER = "2026-11";
 
@@ -40,7 +16,7 @@ async function deriveNovember() {
 
 describe("deriveLiveMonth", () => {
   it("works a month out without an account added after it", async () => {
-    useUser({
+    storeUser({
       reconciliationAccounts: {
         checking: { name: "Pursue Checking", tier: "short-term" },
         later: {
@@ -60,7 +36,7 @@ describe("deriveLiveMonth", () => {
   });
 
   it("leaves out an account added after it from the month's setup", async () => {
-    useUser({
+    storeUser({
       reconciliationAccounts: {
         checking: { name: "Pursue Checking", tier: "short-term" },
         later: {
@@ -80,7 +56,7 @@ describe("deriveLiveMonth", () => {
   });
 
   it("works a month out without a first holding added after it", async () => {
-    useUser({
+    storeUser({
       investmentAccounts: {
         stocks: {
           createdMonth: "2026-12",
@@ -112,7 +88,7 @@ describe("deriveLiveMonth — the chosen Primary account (#1212)", () => {
   };
 
   it("works the month out through the chosen Primary", async () => {
-    useUser({
+    storeUser({
       reconciliationAccounts: twoCheckings,
       reconciliations: balances,
       settings: { primaryAccountId: "thrift" },
@@ -124,7 +100,7 @@ describe("deriveLiveMonth — the chosen Primary account (#1212)", () => {
   });
 
   it("infers it from the balances when none is chosen", async () => {
-    useUser({
+    storeUser({
       reconciliationAccounts: twoCheckings,
       reconciliations: balances,
     });
@@ -170,7 +146,7 @@ describe("deriveLiveMonth — paid Bills (#1352)", () => {
   ])(
     "holds the cash of a Bill payment only until its balance is without it: %s",
     async (_name, inputs, held) => {
-      useUser({
+      storeUser({
         budgetLedgerTransactions: {
           everyday: {
             "rent_2026-11-05": {
@@ -240,7 +216,7 @@ describe("deriveLiveMonth — deposits scheduled for Ledgers (#1359)", () => {
   });
 
   it("keeps a posted deposit dated after the stored balances scheduled", async () => {
-    useUser(novemberEnteredOn("2026-11-01"));
+    storeUser(novemberEnteredOn("2026-11-01"));
     const { ledgerFigures, outcome, scheduledDeposits } =
       await deriveNovember();
     expect(scheduledDeposits).toBe(600);
@@ -252,7 +228,7 @@ describe("deriveLiveMonth — deposits scheduled for Ledgers (#1359)", () => {
   });
 
   it("counts it once the stored balances are newer", async () => {
-    useUser(novemberEnteredOn("2026-11-12"));
+    storeUser(novemberEnteredOn("2026-11-12"));
     const { ledgerFigures, outcome } = await deriveNovember();
     expect(ledgerFigures.map((f) => f.cashBalance)).toEqual([1600]);
     expect(outcome.result?.scheduledDeposits).toBeUndefined();

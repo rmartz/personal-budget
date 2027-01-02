@@ -1,5 +1,6 @@
 import { TRADE_EXPLANATION_COPY as COPY } from "@/components/investments/copy";
 import { formatCurrency } from "@/lib/formatters";
+import { isShortfallSale } from "@/lib/reconciliation/posture-trade";
 import type { TradeBreakdown } from "@/lib/reconciliation/trade-breakdown";
 
 const money = (amount: number) => formatCurrency(Math.abs(amount));
@@ -44,6 +45,11 @@ function leadScheduledSentences({ scheduledToInvest }: TradeBreakdown) {
     : [COPY.leadScheduled({ amount: money(scheduledToInvest) })];
 }
 
+/** What Conservative leaves unsold because cash covered an earlier sale (#1432). */
+function keptSentences({ kept }: TradeBreakdown) {
+  return kept === undefined ? [] : [COPY.kept({ amount: money(kept) })];
+}
+
 /** The Ledgers' money a posture that doesn't buy it back leaves in cash (#1368). */
 function notInvestedSentences({ notInvested }: TradeBreakdown) {
   return notInvested === undefined
@@ -67,6 +73,7 @@ function ruleSentences(trade: TradeBreakdown): string[] {
       ];
     case "cashShortfall":
       return [
+        ...keptSentences(trade),
         freeCash < 0
           ? COPY.cashShort(money(freeCash))
           : COPY.cashLeft(money(freeCash)),
@@ -81,12 +88,14 @@ function ruleSentences(trade: TradeBreakdown): string[] {
       ];
     case "conservativeAhead":
       return [
+        ...keptSentences(trade),
         ...leadScheduledSentences(trade),
         aheadSentence(trade),
         COPY.rule.conservativeAhead(result),
       ];
     case "ledgersOnly":
       return [
+        ...keptSentences(trade),
         ...leadScheduledSentences(trade),
         ...notInvestedSentences(trade),
         COPY.rule.ledgersOnly[trade.posture](result),
@@ -124,7 +133,7 @@ export function explainTradeRule(trade: TradeBreakdown): string[] {
     ? [COPY.noLedgers]
     : [
         ...alreadyTradedSentences(trade),
-        ...saleInCashSentences(trade),
+        ...lessLedgerTradeSentences(trade),
         ...ruleSentences(trade),
       ];
 }
@@ -139,11 +148,28 @@ function alreadyTradedSentences({
   return [];
 }
 
-/** Why the sale is smaller than the one the Ledgers call for (#1368). */
-function saleInCashSentences({ saleAlreadyInCash }: TradeBreakdown): string[] {
-  return saleAlreadyInCash === undefined
-    ? []
-    : [COPY.saleAlreadyInCash({ amount: money(saleAlreadyInCash) })];
+/**
+ * Why the trade is smaller than the one the Ledgers call for: what of a sale is
+ * already in cash (#1368) or covered by it, or what of a buy is, or may be,
+ * already held (#1432).
+ */
+function lessLedgerTradeSentences(trade: TradeBreakdown): string[] {
+  const { buyAlreadyHeld, buyMayBeHeld, saleAlreadyInCash, saleCovered } =
+    trade;
+  return [
+    ...(buyAlreadyHeld === undefined || isShortfallSale(trade)
+      ? []
+      : [COPY.buyAlreadyHeld({ amount: money(buyAlreadyHeld) })]),
+    ...(buyMayBeHeld === undefined
+      ? []
+      : [COPY.buyMayBeHeld({ amount: money(buyMayBeHeld) })]),
+    ...(saleAlreadyInCash === undefined
+      ? []
+      : [COPY.saleAlreadyInCash({ amount: money(saleAlreadyInCash) })]),
+    ...(saleCovered === undefined
+      ? []
+      : [COPY.saleCovered({ amount: money(saleCovered) })]),
+  ];
 }
 
 /**
@@ -157,7 +183,7 @@ export function explainTrade(trade: TradeBreakdown): string[] {
     ledgersSentence(ledgerTarget),
     marginSentence(margin),
     ...alreadyTradedSentences(trade),
-    ...saleInCashSentences(trade),
+    ...lessLedgerTradeSentences(trade),
     ...ruleSentences(trade),
   ];
 }

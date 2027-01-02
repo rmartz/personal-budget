@@ -39,8 +39,9 @@ export interface TradeBreakdown {
   /**
    * How far investments are ahead of the ledgers' invested balances once the
    * ledgers' own trades are made, less what was sold this month beyond a sale
-   * they call for and what is scheduled to invest (#1359), and leaving out
-   * what was bought; zero when not ahead.
+   * they call for (or, under Conservative, `soldAsGain`), what is `kept` and
+   * what is scheduled to invest (#1359), and leaving out what was bought; zero
+   * when not ahead.
    */
   ahead: number;
   /** As given: the month's buys less its sales, negative when more was sold. */
@@ -53,10 +54,30 @@ export interface TradeBreakdown {
    * out `saleAlreadyInCash`. Absent on months closed before #709.
    */
   behind?: number;
+  /**
+   * How much of the buy the Ledgers call for was left out because investments
+   * kept in an earlier month take its place (#1432). Absent when none. A step
+   * of the trade (`tradeSteps`), so it is here even when no note mentions it
+   * (`isShortfallSale`).
+   */
+  buyAlreadyHeld?: number;
+  /**
+   * How much of the buy investments kept in an earlier month may already be
+   * (#1432), when a holding with no value entered leaves that unsure. It is
+   * still in the buy. Absent when none, and when a cash shortfall makes the
+   * trade a sale.
+   */
+  buyMayBeHeld?: number;
   /** Cash missing before any trade. */
   cashGap: number;
   /** Cash left over before any trade (negative when short). Absent before #709. */
   freeCash?: number;
+  /**
+   * What is still kept from a sale cash covered in an earlier month (#1432)
+   * and so left out of `ahead`. Only under Conservative, which would sell it.
+   * Absent when a cash shortfall makes the trade a sale, which may sell it too.
+   */
+  kept?: number;
   /** What the ledgers call for: a buy (+) or a sale (−); absent without ledgers. */
   ledgerTarget?: number;
   /**
@@ -80,6 +101,11 @@ export interface TradeBreakdown {
    */
   saleAlreadyInCash?: number;
   /**
+   * How much of the sale the Ledgers call for was left out because cash nobody
+   * needs covers it (#1432). Absent when none, and on months closed before it.
+   */
+  saleCovered?: number;
+  /**
    * What is scheduled for the Ledgers (#1359), only when it lowered the buy
    * (`rule` is then "cashShortfall").
    */
@@ -89,4 +115,11 @@ export interface TradeBreakdown {
    * `ahead`. Only under Conservative, which would sell it.
    */
   scheduledToInvest?: number;
+  /**
+   * How much of what was sold this month was the gain Conservative sells, not
+   * the sale the Ledgers call for (#1432), which counts only what was sold
+   * beyond it. Only under Conservative. Absent when none, and on months
+   * closed before it, which counted every sale towards the Ledgers' first.
+   */
+  soldAsGain?: number;
 }

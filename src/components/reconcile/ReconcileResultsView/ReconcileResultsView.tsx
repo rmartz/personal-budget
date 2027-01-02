@@ -41,6 +41,8 @@ export interface ReconcileResultsViewProps {
   /** What the targets hold for cards. Absent when a closed month can't tell. */
   forCards?: number;
   holdings: Pick<InvestmentAccount, "id" | "name">[];
+  /** The month has closed, so nothing more can be entered for it. */
+  isClosed?: boolean;
   posture: Posture;
   /** The cards' pending charges each account holds. Absent once closed. */
   reserveTotals?: Record<string, number>;
@@ -58,6 +60,7 @@ export function ReconcileResultsView({
   estimatedBillCount = 0,
   forCards,
   holdings,
+  isClosed = false,
   posture,
   reserveTotals,
   result,
@@ -133,6 +136,7 @@ export function ReconcileResultsView({
       <div className="@container">
         <div className="grid gap-4 @3xl:grid-cols-2">
           <ReconcileInvestmentsCard
+            isClosed={isClosed}
             holdings={holdings}
             posture={posture}
             result={result}

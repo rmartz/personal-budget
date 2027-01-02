@@ -208,7 +208,9 @@ describe("ReconcileResultsView — Investments card", () => {
   });
 
   it("holds a sale to the holdings' worth, named in the outcome's tooltip", () => {
-    renderResult(withTrade({ invested: 300, ledgerTarget: -800 }));
+    renderResult(
+      withTrade({ freeCash: -800, invested: 300, ledgerTarget: -800 }),
+    );
     openWorkedFigures();
     expect(outcomeHint()).toBe(COPY.cappedByHoldings({ amount: "$300.00" }));
   });
@@ -227,7 +229,9 @@ describe("ReconcileResultsView — Investments card", () => {
   });
 
   it("says there are no holdings to sell rather than a $0.00 worth", () => {
-    renderResult(withTrade({ invested: 0, ledgerTarget: -800 }));
+    renderResult(
+      withTrade({ freeCash: -800, invested: 0, ledgerTarget: -800 }),
+    );
     openWorkedFigures();
     expect(outcomeHint()).toBe(COPY.noHoldingsToSell);
   });

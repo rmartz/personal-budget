@@ -140,8 +140,16 @@ Good to know:
   sample Ledgers have invested, about $2,200. Choose it for Pursue Checking (3,200), enter Thrift
   Checking 3,000, Alley Savings 20,000, 0 for the Store Card, Bonds 700 and US Stocks 1,500, then
   lower US Stocks to 500: Balanced and Conservative show $1,000 not invested and Aggressive buys
-  it. Alley Savings 13,890 covers only $400 of it. For a sale that is partly in cash already, add a
-  $2,800 expense dated today to Long-term Savings.
+  it. Alley Savings 13,890 covers only $400 of it. For a sale that is partly in cash already, put
+  Alley Savings back to 20,000 and add a $2,800 expense dated today to Long-term Savings: of the
+  $1,200 sale $1,000 is already in cash and cash covers the other $200.
+- **To see cash cover part of a sale on Reconcile,** keep that expense and lower Alley Savings to
+  13,630: cash covers $100 and $100 is sold. These figures are for balances entered on the 1st; on
+  a later day the Bills due before it count as Paid, which leaves more cash.
+- **To see cash cover a whole sale with simple figures,** choose **Start empty** and add a cash
+  account, one Holding at 100% and a Ledger with a $500 cash cap. Deposit $1,500 dated last month,
+  then add an $800 Bill due later this month. With the Holding at 1,000, a balance of 5,500 sells
+  nothing, 600 sells $200 and 500 sells $300. The Account's Reserve must be 0.
 - **Balances settle once per day**: a day's deposits and expenses net out before
   the ledger's cash and investments change, so the order of transactions within
   a day never changes a balance.

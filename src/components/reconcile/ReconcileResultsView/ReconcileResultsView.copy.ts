@@ -8,6 +8,15 @@ const { tierLabels } = ACCOUNTS_PAGE_COPY;
 export const RECONCILE_RESULTS_VIEW_COPY = {
   afterLedgerCash: "Left after Ledger cash",
   allocationsHeading: "Buy by holding",
+  alreadyHeld: ({ amount }: { amount: string }) =>
+    `${amount} of what your Ledgers ask to buy is already held.`,
+  alreadyHeldHint:
+    "Investments kept when cash covered an earlier sale take the place of this buy.",
+  alreadyHeldStep: "Already held",
+  alreadyHeldUnsure: ({ amount }: { amount: string }) =>
+    `Up to ${amount} of what your Ledgers ask to buy may already be held. Enter every Holding's balance to count it.`,
+  alreadyHeldUnsureClosed: ({ amount }: { amount: string }) =>
+    `Up to ${amount} of what your Ledgers asked to buy may already have been held.`,
   alreadyInCashHint:
     "Your Holdings are behind your Ledgers so this much of the sale is already in cash.",
   alreadyInCashStep: "Already in cash",
@@ -82,6 +91,11 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashShortfallStep: "Cash shortfall",
   cashShortfallStepHint:
     "What cash is short of Bills, credit cards, Reserves and Ledger cash before any trade.",
+  coveredByCash: ({ amount }: { amount: string }) =>
+    `Cash covers ${amount} of what your Ledgers ask to sell.`,
+  coveredByCashHint:
+    "Cash nothing else needs pays for this part. Any gain you sell counts as cash.",
+  coveredByCashStep: "Covered by cash",
   creditCards: "Credit cards",
   creditCardsHint: "Card statements plus charges not yet billed.",
   deletedHolding: "Deleted holding",
@@ -110,6 +124,8 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   investmentsHeading: "Investments",
   investmentValue: "Investment value",
   investmentValueHint: "The Holding balances entered on this page.",
+  kept: ({ amount }: { amount: string }) =>
+    `${amount} of your Investments stays invested because cash covered an earlier sale.`,
   ledgerCash: "Ledger cash",
   ledgerCashHint: "Your Ledgers' cash after the month's Bills.",
   ledgerTradesHint: "Every Ledger's trades this month added together.",

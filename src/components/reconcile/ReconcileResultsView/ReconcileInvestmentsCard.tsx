@@ -13,6 +13,7 @@ import type {
   Posture,
 } from "@/lib/firebase/schema/investments";
 import { formatCurrency } from "@/lib/formatters";
+import { isShortfallSale } from "@/lib/reconciliation/posture-trade";
 import type { ReconciliationResult } from "@/lib/reconciliation/reconciliation-types";
 import { toCents } from "@/lib/reconciliation/to-cents";
 import { tradeSteps } from "@/lib/reconciliation/trade-steps";
@@ -20,18 +21,23 @@ import { cn } from "@/lib/utils";
 
 export interface ReconcileInvestmentsCardProps {
   holdings: Pick<InvestmentAccount, "id" | "name">[];
+  /** The month has closed, so a missing balance can no longer be entered. */
+  isClosed?: boolean;
   posture: Posture;
   result: ReconciliationResult;
 }
 
 /**
  * The month's trade at a glance (to invest, to sell, or none) and how to buy
- * it by holding, with the figures behind it collapsed below: how the
- * investment margin adds up, then the steps that add up to the trade, with the
- * posture just above it.
+ * it by holding, with the figures behind it collapsed below: how the investment
+ * margin adds up, then the steps that add up to the trade, with the posture
+ * just above it. A note says when cash covered a sale or part of one, when a buy
+ * is or may be already held, and what Conservative leaves for that reason
+ * (#1432).
  */
 export function ReconcileInvestmentsCard({
   holdings,
+  isClosed = false,
   posture,
   result,
 }: ReconcileInvestmentsCardProps) {
@@ -102,6 +108,31 @@ export function ReconcileInvestmentsCard({
           </dd>
         </div>
       </dl>
+      {steps !== undefined && steps.saleCovered > 0 && (
+        <p className="px-4 pb-3 text-muted-foreground">
+          {COPY.coveredByCash({ amount: formatCurrency(steps.saleCovered) })}
+        </p>
+      )}
+      {result.trade?.buyAlreadyHeld !== undefined &&
+        !isShortfallSale(result.trade) && (
+          <p className="px-4 pb-3 text-muted-foreground">
+            {COPY.alreadyHeld({
+              amount: formatCurrency(result.trade.buyAlreadyHeld),
+            })}
+          </p>
+        )}
+      {result.trade?.buyMayBeHeld !== undefined && (
+        <p className="px-4 pb-3 text-muted-foreground">
+          {(isClosed ? COPY.alreadyHeldUnsureClosed : COPY.alreadyHeldUnsure)({
+            amount: formatCurrency(result.trade.buyMayBeHeld),
+          })}
+        </p>
+      )}
+      {result.trade?.kept !== undefined && (
+        <p className="px-4 pb-3 text-muted-foreground">
+          {COPY.kept({ amount: formatCurrency(result.trade.kept) })}
+        </p>
+      )}
       {allocations.length > 0 && (
         <div className="border-t px-4 py-2">
           <h4 className="mb-1 font-medium">{splitHeading}</h4>

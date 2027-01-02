@@ -6,6 +6,7 @@ import {
 } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { Posture } from "@/lib/firebase/schema/investments";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
+import { keptInvestments } from "@/lib/reconciliation/kept-investments";
 import { monthBounds } from "@/lib/reconciliation/ledger-month-figures";
 import { countsOnEntryDay } from "@/lib/reconciliation/ledgers-in-month";
 import { resultOf } from "@/lib/reconciliation/reconciliation-result-tests/fixtures";
@@ -73,6 +74,8 @@ export interface Plan {
   /** What the Everyday account always keeps. */
   reserve?: number;
   month?: string;
+  /** What the Holdings were worth on earlier days, by day (#1432). */
+  earlierHoldings?: Record<string, number>;
   /** The payments marked paid, by transaction id (#1352). */
   paid?: string[];
   today: string;
@@ -82,6 +85,7 @@ export interface Plan {
 export async function planOf({
   bought = 0,
   entered = { checking: 2000, mm: 3000 },
+  earlierHoldings = {},
   enteredAt = "2026-12-01",
   holdings = 0,
   month = "2026-12",
@@ -94,6 +98,7 @@ export async function planOf({
   if (!bounds) throw new Error(`Not a month: ${month}`);
   const inMonth = await getMonthLedgerFigures("uid-1", bounds, today);
   const at = new Date(`${enteredAt}T12:00:00.000Z`);
+  const counts = countsOnEntryDay(inMonth, enteredAt);
   return resultOf({
     alreadyInvestedThisMonth: bought,
     recordedTradesThisMonth:
@@ -126,7 +131,22 @@ export async function planOf({
     cashEnteredOn: { checking: enteredAt, mm: enteredAt },
     holdingBalances: { index: holdings },
     holdings: [{ id: "index", targetPercent: 100 }],
-    ...countsOnEntryDay(inMonth, enteredAt),
+    ...counts,
+    keptInvestments: keptInvestments({
+      holdingIds: ["index"],
+      ledgerMonths: counts.earlierMonths,
+      month,
+      postedThrough: today,
+      posture,
+      trades: [],
+      values: Object.entries(earlierHoldings).map(([date, value]) => ({
+        date,
+        holdingId: "index",
+        id: `${date}_index`,
+        recordedAt: new Date(`${date}T12:00:00.000Z`),
+        value,
+      })),
+    }),
     paidBillPayments: Object.fromEntries(paid.map((id) => [id, true as const])),
     posture,
   });
