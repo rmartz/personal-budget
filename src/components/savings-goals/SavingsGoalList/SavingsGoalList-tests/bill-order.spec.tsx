@@ -95,11 +95,7 @@ describe("SavingsGoalListView — the order of Bills (#1446)", () => {
 
   it("gives Bills no way to reorder them", () => {
     render(listOf(bills));
-    expect(
-      screen.queryByRole("button", {
-        name: COPY.dragHandleLabel({ name: "Rent" }),
-      }),
-    ).toBeNull();
+    expect(document.querySelector("[data-reorder-handle]")).toBeNull();
     expect(screen.queryByText(COPY.columnReorder)).toBeNull();
     expect(screen.queryByText(COPY.columnPriority)).toBeNull();
     expect(screen.queryByText(COPY.dragInstructions)).toBeNull();

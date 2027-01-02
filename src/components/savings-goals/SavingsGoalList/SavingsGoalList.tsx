@@ -9,6 +9,11 @@ import type { LoadAlreadySaved } from "@/components/savings-goals/EditSavingsGoa
 import { BillRows } from "@/components/savings-goals/SavingsGoalList/BillRows";
 import { GoalsTableHead } from "@/components/savings-goals/SavingsGoalList/GoalsTableHead";
 import { listedBills } from "@/components/savings-goals/SavingsGoalList/listed-bills";
+import {
+  byPriority,
+  type PendingMove,
+  withPendingMove,
+} from "@/components/savings-goals/SavingsGoalList/pending-move";
 import type { SavingsGoalListBudgets } from "@/components/savings-goals/SavingsGoalList/savings-goal-list-types";
 import { SortableGroup } from "@/components/savings-goals/SavingsGoalList/SortableGroup";
 import { SavingsGoalListItem } from "@/components/savings-goals/SavingsGoalListItem";
@@ -20,7 +25,7 @@ import {
   type FundedGoal,
   isBill,
 } from "@/lib/firebase/schema/savings-goals";
-import { groupRanks, reorderedPriorities } from "@/lib/goal-reorder";
+import { groupRanks } from "@/lib/goal-reorder";
 import type { GoalEtas } from "@/lib/ledger-goal-etas";
 
 export interface SavingsGoalListViewProps {
@@ -63,46 +68,6 @@ export interface SavingsGoalListViewProps {
    * ids, budgets or goals, in their new order (#1171).
    */
   onReorder: (goalId: string, order: readonly string[]) => Promise<void>;
-}
-
-/**
- * `items` by priority. Among those that share one, the rows `isShown` keeps
- * come first, so a row dropped above them never lands after a hidden one.
- */
-function byPriority<T extends { priority: number }>(
-  items: T[],
-  isShown: (item: T) => boolean = () => true,
-): T[] {
-  return [...items].sort(
-    (a, b) =>
-      a.priority - b.priority || Number(isShown(b)) - Number(isShown(a)),
-  );
-}
-
-/** A move still saving: the dropped id and its group's order (#864). */
-interface PendingMove {
-  movedId: string;
-  order: readonly string[];
-}
-
-/**
- * `items` with the priorities `pending` will save, when it moves one of
- * them, so the rows and their numbers show the result before it lands.
- */
-function withPendingMove<T extends { id: string; priority: number }>(
-  items: T[],
-  pending: PendingMove | undefined,
-): T[] {
-  const priorities =
-    pending === undefined
-      ? undefined
-      : reorderedPriorities(items, pending.movedId, pending.order);
-  return priorities === undefined
-    ? items
-    : items.map((item) => ({
-        ...item,
-        priority: priorities.get(item.id) ?? item.priority,
-      }));
 }
 
 export function SavingsGoalListView({

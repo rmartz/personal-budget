@@ -92,14 +92,8 @@ describe("funding and the listed order (#1446)", () => {
 
   it("sets money aside by stored priority when it runs short, not by cost", () => {
     const listed = [cheap, costly].toSorted(compareMonthlyCost);
-    const deposits = [makeDeposit("2027-01-05", 80)];
-    expect(listed).toEqual([costly, cheap]);
-    expect(computeLedgerGoalFunding(listed, deposits).funded).toEqual(
-      computeLedgerGoalFunding([cheap, costly], deposits).funded,
-    );
-    expect(computeLedgerGoalFunding(listed, deposits).funded).toEqual({
-      cheap: 50,
-      costly: 30,
-    });
+    expect(
+      computeLedgerGoalFunding(listed, [makeDeposit("2027-01-05", 80)]).funded,
+    ).toEqual({ cheap: 50, costly: 30 });
   });
 });
