@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { LANDING_PAGE_COPY } from "@/components/home/LandingPage.copy";
 import { PublicHeader } from "@/components/home/PublicHeader";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { buttonVariants } from "@/components/ui";
 
 export function LandingPage() {
@@ -25,6 +26,7 @@ export function LandingPage() {
           </Link>
         </div>
       </main>
+      <LegalLinks />
     </div>
   );
 }

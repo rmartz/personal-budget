@@ -6,6 +6,7 @@ import {
   AUTHENTICATED_HOME_PATH,
   SESSION_COOKIE_NAME,
 } from "@/lib/auth-constants";
+import { PRIVACY_PATH, TERMS_PATH } from "@/lib/legal-paths";
 import {
   TEST_USER_PATH,
   testUserNameFromHost,
@@ -53,6 +54,11 @@ export async function middleware(request: NextRequest) {
   }
 
   if (process.env.NODE_ENV === "development" && pathname === TEST_USER_PATH) {
+    return NextResponse.next();
+  }
+
+  // The same page signed in or out, so there is no session to check.
+  if (pathname === PRIVACY_PATH || pathname === TERMS_PATH) {
     return NextResponse.next();
   }
 

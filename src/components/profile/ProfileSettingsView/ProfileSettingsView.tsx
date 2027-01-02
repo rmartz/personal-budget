@@ -1,6 +1,7 @@
 "use client";
 
 import { PageBreadcrumb } from "@/components/breadcrumb/PageBreadcrumb";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { AccountDeletionCard } from "@/components/profile/AccountDeletionCard";
 import { PROFILE_SETTINGS_COPY } from "@/components/profile/copy";
 import { DataBackupCard } from "@/components/profile/DataBackupCard";
@@ -66,6 +67,8 @@ export function ProfileSettingsView({
         onReauthenticate={onReauthenticate}
         onSignInAgain={onSignOut}
       />
+
+      <LegalLinks />
     </div>
   );
 }

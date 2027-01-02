@@ -15,3 +15,5 @@ export default meta;
 type Story = StoryObj<typeof PublicHeader>;
 
 export const Default: Story = {};
+
+export const BrandOnly: Story = { args: { hideNav: true } };

@@ -28,8 +28,8 @@ other.
 2. Open the page you want to test at an address nobody else is using, such as
    `http://pr-700-review.localhost:3000/accounts`. The name is 1–63 lowercase
    letters, digits and hyphens, and can't start or end with a hyphen.
-3. When you are signed out, any page except the sign-in, sign-up and password reset
-   pages opens the address's test user page. Click one:
+3. When you are signed out, any page except the sign-in, sign-up, password reset,
+   `/privacy` and `/terms` pages opens the address's test user page. Click one:
    - **Start with sample data** replaces the user's data with the `active` profile
      below.
    - **Start empty** clears the user's data, like a new user's. The app then
@@ -53,7 +53,9 @@ Good to know:
   port.
 - **Test users stay in staging** until someone deletes them. Any `local-test:` user
   is safe to delete.
-- **Plain `localhost` is unchanged** and keeps the normal sign-in page.
+- **Plain `localhost` is unchanged** and keeps the normal sign-in page. Use it, or
+  `127.0.0.1`, to see the signed-out landing page: on a `<name>.localhost` address `/`
+  opens the test user page.
 - **The sample data's current month is only partly entered,** so `/investments`
   asks you to enter this month's balances in place of a recommendation
   until the rest are entered on `/reconcile`. Each value saves as it is
