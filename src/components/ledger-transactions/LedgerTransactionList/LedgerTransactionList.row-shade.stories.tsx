@@ -119,6 +119,9 @@ function hoverShade(rules: Iterable<CSSRule>, inHover = false): string {
   return "";
 }
 
+const pageHoverShade = () =>
+  hoverShade([...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]));
+
 /**
  * Every row hovered: one shade for all, which the actions' panel takes too. A
  * test can't hold the pointer over a row, so it sets what the hover rule does.
@@ -127,9 +130,7 @@ export const ActionsPanelHovered: Story = {
   play: async ({ canvasElement }) => {
     const rows = transactionRows(canvasElement);
     const atRest = rows.map(backgroundOf);
-    const shade = hoverShade(
-      [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]),
-    );
+    const shade = pageHoverShade();
     await expect(shade).not.toBe("");
     for (const row of rows) {
       await expect(row).toHaveClass("hoverable-row");
@@ -149,6 +150,24 @@ const oklchOf = (row: Element) => {
   return { lightness, chroma, hue };
 };
 
+const OWN_COLOUR = "oklch(0.96 0.03 95)";
+
+const colourRows = (rows: readonly HTMLElement[]) => {
+  for (const row of rows) row.style.setProperty("--row-color", OWN_COLOUR);
+};
+
+/** Fails unless `darker` is `lighter`'s hue, darker and more colourful. */
+async function expectDarkerShade(
+  darker: Element | null | undefined,
+  lighter: Element | null | undefined,
+) {
+  if (!darker || !lighter) throw new Error("Nothing to compare.");
+  const [dark, light] = [oklchOf(darker), oklchOf(lighter)];
+  await expect(dark.hue).toBeCloseTo(light.hue, 1);
+  await expect(dark.lightness).toBeLessThan(light.lightness);
+  await expect(dark.chroma).toBeGreaterThan(light.chroma);
+}
+
 /**
  * Rows with a colour of their own (#1456): the alternate one is darker in the
  * same hue and at least as colourful, never greyer.
@@ -156,12 +175,31 @@ const oklchOf = (row: Element) => {
 export const OwnColour: Story = {
   play: async ({ canvasElement }) => {
     const rows = transactionRows(canvasElement);
+    colourRows(rows);
+    await expectDarkerShade(rows[1], rows[0]);
+  },
+};
+
+/** The direction icon's strip is a darker shade of its row's colour too. */
+export const OwnColourStrip: Story = {
+  play: async ({ canvasElement }) => {
+    const rows = transactionRows(canvasElement);
+    colourRows(rows);
     for (const row of rows) {
-      row.style.setProperty("--row-color", "oklch(0.96 0.03 95)");
+      await expectDarkerShade(
+        row.querySelector("[data-transaction-direction]"),
+        row,
+      );
     }
-    const [plain, alternate] = rows.map(oklchOf);
-    await expect(alternate?.hue).toBeCloseTo(95, 1);
-    await expect(alternate?.lightness).toBeLessThan(plain?.lightness ?? 0);
-    await expect(alternate?.chroma).toBeGreaterThan(plain?.chroma ?? 1);
+  },
+};
+
+/** So is a row under the pointer, next to another alternate row that is not. */
+export const OwnColourHovered: Story = {
+  play: async ({ canvasElement }) => {
+    const rows = transactionRows(canvasElement);
+    colourRows(rows);
+    rows[1]?.style.setProperty("--row-hover", pageHoverShade());
+    await expectDarkerShade(rows[1], rows[4]);
   },
 };
