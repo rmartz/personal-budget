@@ -36,13 +36,21 @@ function rent() {
   return bill;
 }
 
+const paidOn = (day: string, cents = 10_000) => ({
+  cents,
+  date: day,
+  dueOn: day,
+});
+const PAID_NOV_1 = paidOn("2026-11-01");
+const PAID_DEC_1 = paidOn("2026-12-01");
+
 describe("projectedFromAfterEdit (#1291)", () => {
   // Moved on Dec 15 to the 20th: December pays Dec 1 and Dec 20.
   it("takes off the old schedule's payment this month", () => {
     expect(
       projectedFromAfterEdit(
         rent(),
-        { heldBeforeAmount: 0, paidThisMonthAmount: 100 },
+        { heldBeforeAmount: 0, recentPayments: [PAID_NOV_1, PAID_DEC_1] },
         { cadence: monthlyOn("2026-10-20"), periodAmount: 100 },
         "2026-12-15",
       ),
@@ -53,21 +61,27 @@ describe("projectedFromAfterEdit (#1291)", () => {
     expect(
       projectedFromAfterEdit(
         rent(),
-        { heldBeforeAmount: 40, paidThisMonthAmount: 100 },
+        { heldBeforeAmount: 40, recentPayments: [PAID_NOV_1, PAID_DEC_1] },
         { cadence: monthlyOn("2026-10-01"), periodAmount: 100 },
         "2026-12-15",
       ),
     ).toBe(40);
   });
 
+  // At $50 a month it would have held nothing over from November. The $100
+  // payment made cost $50 more than that, and $20 of it was held.
   it.each([
-    ["gives back what a lower amount leaves over", 0, 50],
-    ["leaves room for what it paid this month", 30, 80],
-  ])("%s", (_, paidThisMonthAmount, expected) => {
+    [
+      "gives back what a lower amount leaves over",
+      [PAID_NOV_1, paidOn("2026-12-01", 5000)],
+      0,
+    ],
+    ["counts what it paid at the old amount", [PAID_NOV_1, PAID_DEC_1], -30],
+  ])("%s", (_, recentPayments, expected) => {
     expect(
       projectedFromAfterEdit(
         rent(),
-        { heldBeforeAmount: 100, paidThisMonthAmount },
+        { heldBeforeAmount: 20, recentPayments },
         { cadence: monthlyOn("2026-10-01"), periodAmount: 50 },
         "2026-12-15",
       ),
@@ -114,5 +128,27 @@ describe("projectedFromAfterEdit against the saved Bill's replay", () => {
       const saved = withSettingsRecorded(rent(), { ...rent(), ...edit }, TODAY);
       expect(hint).toBe(factsOf(saved, transactions).projectedFromAmount);
     }
+  });
+
+  // $400 already set aside covers $325, all a payment in April needs.
+  it("matches for an amount below what a new Bill opened with", () => {
+    const bill = {
+      ...rent(),
+      cadence: { anchorOn: "2027-04-03", every: 6, unit: "month" } as const,
+      createdAt: TODAY,
+      openingAmount: 400,
+      periodAmount: 650,
+    };
+    const transactions = [makeDeposit("2026-12-01", 1000)];
+    const edit = { cadence: bill.cadence, periodAmount: 325 };
+    const saved = withSettingsRecorded(bill, { ...bill, ...edit }, TODAY);
+    const hint = projectedFromAfterEdit(
+      bill,
+      factsOf(bill, transactions),
+      edit,
+      TODAY,
+    );
+    expect(hint).toBe(325);
+    expect(hint).toBe(factsOf(saved, transactions).projectedFromAmount);
   });
 });

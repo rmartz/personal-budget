@@ -57,6 +57,27 @@ describe("EditBillDialog", () => {
     });
   });
 
+  it.each([
+    ["shows for a lower amount", -1, true],
+    ["stays away for the same amount", 0, false],
+    ["stays away for a higher amount", 1, false],
+  ])("the note on money going back %s", (_, change, isShown) => {
+    renderDialog();
+    enterAmount(String((bill.periodAmount ?? 0) + change));
+    expect(screen.queryByText(BILL_DIALOG_COPY.needsLessNote) !== null).toBe(
+      isShown,
+    );
+  });
+
+  it.each([
+    ["repeat", BILL_DIALOG_COPY.repeatLabel, "month"],
+    ["due day", BILL_DIALOG_COPY.nextDueLabel, "2027-06-03"],
+  ])("the note on money going back shows for another %s", (_, label, value) => {
+    renderDialog();
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    screen.getByText(BILL_DIALOG_COPY.needsLessNote);
+  });
+
   it("asks before it deletes the Bill", () => {
     const { onDelete } = renderDialog();
     click(BILL_DIALOG_COPY.deleteButton);

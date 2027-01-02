@@ -4,8 +4,9 @@
  * included.
  */
 import { editedUpcomingPayments } from "@/lib/bills/bill-edit";
+import { type PaidDueDay, paidDueDays } from "@/lib/budgets/bill-payments";
 import { budgetSpentAmounts } from "@/lib/budgets/budget-figures";
-import { passedOverCents } from "@/lib/budgets/cadence-allowance";
+import { projectedFromCents } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type {
@@ -54,16 +55,16 @@ export interface BillRowFacts {
   /**
    * What its hint and monthly target project from, from this month on: what
    * it still has of what it held when this month began
-   * (`monthStartTracker`), plus any due days this month passed over. Below
-   * zero when it owed.
+   * (`monthStartTracker`), plus what the month costs less than its schedule
+   * says (`projectedFromCents`). Below zero when it owed.
    */
   projectedFromAmount: number;
   nextPayment: BillPayment;
   /**
-   * What it paid this month before today: an edit made today that lowers its
-   * cap leaves room for that much more (`projectedFromAfterEdit`).
+   * Its payments made or due since last month began, which an edit's hint
+   * works out the month's cost from (`projectedFromAfterEdit`).
    */
-  paidThisMonthAmount: number;
+  recentPayments: PaidDueDay[];
   /**
    * Its next payment would take the Ledger's cash below zero on its due
    * day, counting every transaction written up to then (the amber rule,
@@ -141,7 +142,9 @@ export function billRowFacts(
   postedThrough: CalendarDay,
 ): BillRowFacts {
   const month = calendarDayMonth(postedThrough);
+  const lastMonth = shiftIsoMonth(month, -1);
   const posted = postedTransactions(transactions, postedThrough);
+  const payments = paidDueDays(posted).get(bill.id) ?? [];
   const spentCents = dollarsToWholeCents(
     budgetSpentAmounts(posted)[bill.id] ?? 0,
   );
@@ -149,9 +152,6 @@ export function billRowFacts(
   const collectingCents = (bill.collected ?? [])
     .filter((collection) => collection.month === shiftIsoMonth(month, 1))
     .reduce((sum, { amount }) => sum + dollarsToWholeCents(amount), 0);
-  const paidEarlierThisMonth = posted.filter(
-    (tx) => calendarDayMonth(tx.date) === month && tx.date < postedThrough,
-  );
   const heldAtMonthStart = dollarsToWholeCents(bill.heldAtMonthStart ?? 0);
   const { writtenId, ...nextPayment } = nextPaymentOf(
     bill,
@@ -168,9 +168,11 @@ export function billRowFacts(
     heldAmount: Math.max(0, heldCents) / 100,
     heldBeforeAmount: heldAtMonthStart / 100,
     projectedFromAmount:
-      (heldAtMonthStart + passedOverCents(bill, postedThrough)) / 100,
+      projectedFromCents(bill, postedThrough, payments, heldAtMonthStart) / 100,
     nextPayment,
-    paidThisMonthAmount: budgetSpentAmounts(paidEarlierThisMonth)[bill.id] ?? 0,
+    recentPayments: payments.filter(({ date, dueOn }) =>
+      [date, dueOn].some((day) => calendarDayMonth(day) >= lastMonth),
+    ),
     overdraws:
       writtenId !== undefined &&
       ledger !== undefined &&

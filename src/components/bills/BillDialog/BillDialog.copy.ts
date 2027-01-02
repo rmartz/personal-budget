@@ -53,6 +53,7 @@ export const BILL_DIALOG_COPY = {
     `Due on the ${formatOrdinal(day)} from now on instead of the ${formatOrdinal(from)}.`,
   nameLabel: "Name",
   namePlaceholder: "e.g. Car Insurance",
+  needsLessNote: "Any money this Bill no longer needs goes back to the Ledger.",
   newDescription:
     "Each payment is written to the Ledger ahead of its due day. The Ledger sets money aside for it every month.",
   newTitle: "New Bill",

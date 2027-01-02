@@ -3,14 +3,11 @@
  * #1156, #1291): the two collection passes, now and ahead, in funding order,
  * and the months each collection is for.
  */
+import { NO_PAYMENTS } from "@/lib/budgets/bill-payments";
 import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import { centsFor, setCents } from "@/lib/budgets/budget-months";
 import { budgetRooms, collectInPeriods } from "@/lib/budgets/budget-periods";
-import {
-  cadenceAllowance,
-  fundingTier,
-  heldBeforeAllowanceCents,
-} from "@/lib/budgets/cadence-allowance";
+import { cadenceAllowance, fundingTier } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
@@ -45,14 +42,12 @@ function collectionRooms(
   );
   const rooms = budgetRooms(goal, date, { ...collected, balances });
   if (rooms !== undefined) return rooms;
-  const allowance = cadenceAllowance(collected.cadence, goal, date, () =>
-    heldBeforeAllowanceCents(
-      goal.id,
-      balances,
-      collected.spentAtMonthStart.get(goal.id) ?? 0,
-      thisMonth,
-      nextMonth,
-    ),
+  const allowance = cadenceAllowance(
+    collected.cadence,
+    goal,
+    date,
+    collected.bills.paid.get(goal.id) ?? NO_PAYMENTS,
+    collected.bills.held.get(goal.id) ?? 0,
   );
   if (allowance === undefined) return undefined;
   return {
@@ -89,14 +84,17 @@ export function budgetCollections(
         (isGoalOpenOn(goal, date) || closedSince(goal, date) !== undefined) &&
         (goal.createdAt === undefined || goal.createdAt <= date),
     )
-    .map((goal) => ({
-      goal,
-      priority: goalSettingsOn(goal, date).priority,
-      tiers: {
-        ahead: fundingTier(goal, date, "ahead"),
-        now: fundingTier(goal, date, "now"),
-      },
-    }));
+    .map((goal) => {
+      const paid = collected.bills.paid.get(goal.id) ?? NO_PAYMENTS;
+      return {
+        goal,
+        priority: goalSettingsOn(goal, date).priority,
+        tiers: {
+          ahead: fundingTier(goal, date, "ahead", paid),
+          now: fundingTier(goal, date, "now", paid),
+        },
+      };
+    });
   const takes: Record<string, number> = {};
   let left = cents;
   // Every budget's short month first, then next month's amounts, each pass

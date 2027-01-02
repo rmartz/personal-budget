@@ -8,6 +8,7 @@ import {
   billFormOf,
   billInputOf,
   formFigures,
+  mayNeedLess,
   replannedEdited,
 } from "@/components/bills/BillDialog/bill-form";
 import { defaultFirstDue } from "@/components/bills/BillDialog/bill-form-schedule";
@@ -130,6 +131,7 @@ export function useBillForm({
     handleOpenChange,
     handleSubmit,
     hint,
+    mayNeedLess: bill !== undefined && mayNeedLess(form, bill, today),
     isSubmitting,
     replans: replannedEdited(form, bill?.cadence, editedUpcomingCount, today),
     setAside,

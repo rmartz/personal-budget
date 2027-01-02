@@ -1,8 +1,5 @@
 import type { CalendarDay } from "@/lib/dates";
-import {
-  type BudgetLedgerSavingsGoal,
-  isBill,
-} from "@/lib/firebase/schema/savings-goals";
+import type { BudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
 import type { LedgerEventDay } from "@/lib/goal-ledger-events";
 import { goalSettingsOn, isLoweredOn } from "@/lib/goal-settings";
 
@@ -53,14 +50,14 @@ export function heldPastCaps(
 }
 
 /**
- * The goals with a lower target, and budgets that repeat another way, from
- * `date` (`isLoweredOn`). Bills don't follow this yet.
+ * The goals with a lower target, bills that cost less or repeat another way,
+ * and budgets that repeat another way, from `date` (`isLoweredOn`).
  */
 export function loweredGoals(
   goals: readonly BudgetLedgerSavingsGoal[],
   date: CalendarDay,
 ): BudgetLedgerSavingsGoal[] {
-  return goals.filter((goal) => !isBill(goal) && isLoweredOn(goal, date));
+  return goals.filter((goal) => isLoweredOn(goal, date));
 }
 
 /**

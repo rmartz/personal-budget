@@ -78,7 +78,12 @@ export function goalBeforeChange<T extends GoalWithSettings>(
         monthlyAmount: before.monthlyAmount,
         periodAmount: before.periodAmount,
         priority: before.priority,
-        priorSettings: undefined,
+        // Those before it still say what earlier days cost.
+        priorSettings: Object.fromEntries(
+          Object.entries(goal.priorSettings ?? {}).filter(
+            ([changedOn]) => changedOn < day,
+          ),
+        ),
         targetAmount:
           before.targetAmount === undefined || target === undefined
             ? undefined
