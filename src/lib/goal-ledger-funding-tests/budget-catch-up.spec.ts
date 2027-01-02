@@ -55,7 +55,7 @@ describe("computeLedgerGoalFunding — a budget catching up a short month (#1156
     );
     expect(figures).toMatchObject({
       availableAmount: 300,
-      carriedOverAmount: 0,
+      carriedOverLeftAmount: 0,
       collectingAmount: 300,
     });
   });
