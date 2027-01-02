@@ -42,7 +42,7 @@ export function BillPaymentRow({
   const { amount, date, estimated, isPosted } = payment;
   const day = formatCalendarDay(date);
   return (
-    <li>
+    <li className="alternating-row hoverable-row">
       <SwipeReveal
         actions={editDeleteActions({
           deleteLabel: LEDGER_TRANSACTION_LIST_COPY.skipBillPaymentButton,
@@ -53,7 +53,7 @@ export function BillPaymentRow({
       >
         {/* Where the pointer hovers, the row's end is left for the buttons, so
             they never cover the amount they change. */}
-        <div className="group relative flex items-center gap-3 px-4 py-2.5 hover:bg-muted/30 [@media(hover:hover)]:pr-24">
+        <div className="group relative flex items-center gap-3 px-4 py-2.5 [@media(hover:hover)]:pr-24">
           <span className="min-w-0 flex-1">{day}</span>
           {!isPosted && (
             <span className="text-xs text-muted-foreground">

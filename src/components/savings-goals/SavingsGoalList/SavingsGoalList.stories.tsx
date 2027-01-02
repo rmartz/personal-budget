@@ -65,6 +65,17 @@ export const PartiallyFunded: Story = {
       },
     ],
   },
+  // Each row's actions panel is the row's colour, on both shades.
+  play: async ({ canvasElement }) => {
+    const rows = [...canvasElement.querySelectorAll("tbody tr")];
+    const shades = rows.map((row) => getComputedStyle(row).backgroundColor);
+    const panels = rows.map((row) => {
+      const panel = row.querySelector("[data-goal-actions]");
+      return panel === null ? "" : getComputedStyle(panel).backgroundColor;
+    });
+    await expect(panels).toEqual(shades);
+    await expect(new Set(shades).size).toBe(2);
+  },
 };
 
 /**

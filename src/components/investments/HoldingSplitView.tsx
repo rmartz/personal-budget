@@ -16,7 +16,7 @@ export function HoldingSplitView({
   rows,
 }: HoldingSplitViewProps) {
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader>
         <CardTitle className="text-sm font-semibold">
           {HOLDING_SPLIT_COPY.title}
@@ -43,7 +43,10 @@ export function HoldingSplitView({
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.accountId} className="border-b last:border-b-0">
+                <tr
+                  key={row.accountId}
+                  className="alternating-row border-b last:border-b-0"
+                >
                   <td className="px-4 py-2 font-medium">{row.accountName}</td>
                   <td className="px-4 py-2 text-right">
                     {formatCurrency(row.amount)}

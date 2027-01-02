@@ -64,7 +64,7 @@ export function GoalPurchaseRow({
   // On touch screens a left swipe reveals Edit and Delete in place of their
   // buttons.
   return (
-    <Row className={cn(!standalone && "border-t")}>
+    <Row className={cn(!standalone && "alternating-row border-t")}>
       <SwipeReveal
         actions={editDeleteActions({ onDelete: remove, onEdit: edit })}
         {...swipe}

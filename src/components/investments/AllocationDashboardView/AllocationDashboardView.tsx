@@ -73,22 +73,25 @@ export function AllocationDashboardView({
             {TARGET_ALLOCATION_COPY.noHoldings}
           </p>
         ) : (
-          accounts.map((account, i) => (
-            <AllocationRow
-              key={account.id}
-              account={account}
-              canUpdateValue={canUpdateValue}
-              isValueRecorded={recordedHoldingIds?.has(account.id) ?? false}
-              compareWithTarget={allocation?.complete ?? false}
-              month={month}
-              onDelete={onDelete}
-              onEdit={onEdit}
-              onUpdateValue={onUpdateValue}
-              share={allocation?.shares[account.id]}
-              swipe={swipeRow(account.id)}
-              targetShare={shares[i]?.targetPercent ?? account.targetPercent}
-            />
-          ))
+          // The rows touch, so their alternate shade has no gaps.
+          <div>
+            {accounts.map((account, i) => (
+              <AllocationRow
+                key={account.id}
+                account={account}
+                canUpdateValue={canUpdateValue}
+                isValueRecorded={recordedHoldingIds?.has(account.id) ?? false}
+                compareWithTarget={allocation?.complete ?? false}
+                month={month}
+                onDelete={onDelete}
+                onEdit={onEdit}
+                onUpdateValue={onUpdateValue}
+                share={allocation?.shares[account.id]}
+                swipe={swipeRow(account.id)}
+                targetShare={shares[i]?.targetPercent ?? account.targetPercent}
+              />
+            ))}
+          </div>
         )}
 
         {accounts.length > 0 && !validateAllocationRatios(accounts) && (

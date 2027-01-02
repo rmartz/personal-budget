@@ -68,8 +68,8 @@ export const TRANSACTION_ACTIONS_CELL =
 export const ACTIONS_CELL_BG = {
   /** The heading row's `bg-muted/50` tint over the card. */
   heading: "before:bg-[color-mix(in_srgb,var(--muted),var(--card))]",
-  /** A transaction row, untinted. */
-  row: "before:bg-card",
+  /** A transaction row: its own colour, whichever shade it has. */
+  row: "before:bg-(--row-bg)",
   /** A starting balance row's `bg-muted/40` tint over the card. */
   startingBalance:
     "before:bg-[color-mix(in_srgb,var(--muted)_40%,var(--card))]",
