@@ -21,11 +21,12 @@ export function getGoalsScroller(canvasElement: HTMLElement) {
   return scroller;
 }
 
-/** The goals table's # column, shown only when the goals card is wide (#826). */
-export function getGoalPriorityDisplay(canvasElement: HTMLElement) {
-  // The drag handles' column comes first (#1171).
-  const header =
-    getGoalsScroller(canvasElement).querySelector("th:nth-child(2)");
+/** The table's last figures, shown in a column only when its card is wide. */
+export function getWideColumnDisplay(canvasElement: HTMLElement) {
+  // Target, Amount or Repeats, which every tab has; the actions come last.
+  const header = getGoalsScroller(canvasElement).querySelector(
+    "th:nth-last-child(2)",
+  );
   if (!header) throw new Error("Expected a goals table header");
   return getComputedStyle(header).display;
 }
@@ -131,9 +132,9 @@ export async function expectTransactionsFit(canvasElement: HTMLElement) {
   }
 }
 
-/** A full-width goals card fits its whole table and keeps the # column. */
+/** A full-width goals card fits its whole table and keeps its wide columns. */
 export async function expectGoalsTableFits(canvasElement: HTMLElement) {
   const scroller = getGoalsScroller(canvasElement);
   await expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
-  await expect(getGoalPriorityDisplay(canvasElement)).toBe("table-cell");
+  await expect(getWideColumnDisplay(canvasElement)).toBe("table-cell");
 }

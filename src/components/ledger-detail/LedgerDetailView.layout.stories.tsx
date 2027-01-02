@@ -14,8 +14,8 @@ import {
   expectHeadingInPageColumn,
   expectPageWithinViewport,
   expectTransactionsFit,
-  getGoalPriorityDisplay,
   getGoalsScroller,
+  getWideColumnDisplay,
 } from "@/components/ledger-detail/LedgerDetailView-stories/layout-checks";
 
 /** The ledger page at phone, tablet and desktop widths. */
@@ -57,7 +57,7 @@ export const Mobile: Story = {
     await expect(scroller.scrollWidth).toBeLessThanOrEqual(
       scroller.clientWidth,
     );
-    await expect(getGoalPriorityDisplay(canvasElement)).toBe("none");
+    await expect(getWideColumnDisplay(canvasElement)).toBe("none");
     await expectTransactionsFit(canvasElement);
     await expectActionsVisible(canvasElement);
   },
@@ -112,7 +112,7 @@ export const PhoneSideways: Story = {
     await expect(scroller.scrollWidth).toBeLessThanOrEqual(
       scroller.clientWidth,
     );
-    await expect(getGoalPriorityDisplay(canvasElement)).toBe("none");
+    await expect(getWideColumnDisplay(canvasElement)).toBe("none");
     await expectTransactionsFit(canvasElement);
   },
 };
