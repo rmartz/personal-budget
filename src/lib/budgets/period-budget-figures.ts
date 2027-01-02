@@ -27,6 +27,8 @@ export function periodBudgetFigures(
   const leftCents = Math.max(0, dollarsToWholeCents(period.availableAmount));
   return {
     availableAmount: period.availableAmount,
+    // Still what is left of it, until #1379 rewrites these periods (#1451).
+    carriedInAmount: period.carriedOverAmount,
     carriedOverAmount: period.carriedOverAmount,
     collectingAmount: collectingCents / 100,
     // Next month may need nothing more, once moving its days freed enough.

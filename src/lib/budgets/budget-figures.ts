@@ -80,6 +80,14 @@ export function computeBudgetFigures(
     Math.max(0, allowanceCents - dollarsToWholeCents(spentThisMonth)),
   );
   const carriedOverCents = Math.max(0, availableCents - allowanceLeftCents);
+  // What it had before this month's money and spending (#1451), from the
+  // signed amount, so spending past everything doesn't change it. This relies
+  // on no deposit being earmarked for a budget: that money is in no month's
+  // collections, so it would count as carried in.
+  const carriedInCents = Math.max(
+    0,
+    availableCents + dollarsToWholeCents(spentThisMonth) - allowanceCents,
+  );
   // Its carryover cap doesn't bound what it collects for a month: a budget
   // with a monthly amount measures against that.
   const againstCap = budget.monthlyAmount === undefined;
@@ -90,6 +98,7 @@ export function computeBudgetFigures(
   return {
     spentAmount,
     availableAmount: availableCents / 100,
+    carriedInAmount: carriedInCents / 100,
     carriedOverAmount: carriedOverCents / 100,
     collectingAmount: collectingCents / 100,
     keptAmount: 0,

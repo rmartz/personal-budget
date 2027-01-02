@@ -2,8 +2,8 @@ import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
- * What a budget shows (#759): what it can spend this month, how much of that
- * it carried over (#1156), and what it is collecting for next month. With a
+ * What a budget shows (#759): what it can spend this month, what it
+ * carried over (#1156), and what it is collecting for next month. With a
  * cadence (#1307), what it can spend is for its current period.
  */
 export interface BudgetFigures {
@@ -15,9 +15,15 @@ export interface BudgetFigures {
    */
   availableAmount: number;
   /**
-   * The part of what it can spend that it carried over from earlier months,
-   * never above its carryover cap (#1156): spending takes this month's
-   * allowance first. 0 when it has spent all it can.
+   * What it brought into this month from earlier ones, which its row shows
+   * as carried over (#1451). Neither spending nor this month's deposits
+   * change it. 0 when it brought nothing in, or started the month behind.
+   */
+  carriedInAmount: number;
+  /**
+   * What is left of `carriedInAmount`, the part its carryover cap limits
+   * (#1156): spending takes this month's allowance first. 0 when it has
+   * spent all it can.
    */
   carriedOverAmount: number;
   /**
