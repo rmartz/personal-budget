@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Authentication and Sessions
-description: How sign-in is held across the Firebase client and the server's session cookie, how a lost client sign-in is restored, the same-site Google sign-in handler with the OAuth settings it needs, and how an account and all its data are deleted.
+description: How sign-in is held across the Firebase client and the server's session cookie, how a lost client sign-in is restored, the same-site Google sign-in handler with the OAuth settings it needs, what happens when Google sign-in uses the address of an existing password account, and how an account and all its data are deleted.
 resource: src/components/auth/AuthProvider/AuthProvider.tsx
 tags: [auth, firebase, session, google, ios-safari]
 ---
@@ -41,6 +41,10 @@ These are console settings that the repository owner manages:
 - **Firebase Authentication → Settings → Authorized domains**: `budget.reedmartz.com` in each project. A listed domain also covers its subdomains.
 
 A host whose redirect URI is missing fails Google sign-in with `redirect_uri_mismatch`. Email and password sign-in is unaffected.
+
+### One email, two sign-in methods
+
+The app doesn't verify email addresses. With Firebase's default setting of one account per email address, signing in with Google using the address of an existing, unverified email and password account takes over that account and removes its password sign-in. The data is kept, and "Forgot password" restores the password.
 
 ## Signing out
 
