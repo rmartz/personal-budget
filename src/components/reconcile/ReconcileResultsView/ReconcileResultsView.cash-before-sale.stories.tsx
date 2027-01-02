@@ -55,6 +55,16 @@ const keeps = recommendTrade({
   posture: Posture.Conservative,
 });
 
+const short = recommendTrade({
+  alreadyInvestedThisMonth: 0,
+  freeCash: -250,
+  invested: 1000,
+  kept: 300,
+  ledgerTarget: 0,
+  margin: 300,
+  posture: Posture.Conservative,
+});
+
 /** An $800 Rent takes $500 of Ledger cash, and unallocated cash covers $300. */
 export const SaleCovered: Story = {
   args: {
@@ -137,6 +147,28 @@ export const ConservativeKeeps: Story = {
       tierTransfers: [],
       trade: keeps,
       unallocatedCash: 4700,
+    }),
+  },
+};
+
+/** Cash is $250 short, so the sale is all it says, not what is kept. */
+export const ShortfallSells: Story = {
+  args: {
+    ...Buy.args,
+    posture: Posture.Conservative,
+    result: makeReconciliationResult({
+      cashBalances: { longTerm: 0, reserve: 0, shortTerm: 550 },
+      cashGap: 250,
+      grossInvestmentTarget: 0,
+      holdingAllocations: [],
+      holdingsTotal: 1000,
+      investmentMargin: 300,
+      ledgerCash: 0,
+      recommendedInvestment: short.amount,
+      tierTargets: { longTerm: 0, reserve: 0, shortTerm: 800 },
+      tierTransfers: [],
+      trade: short,
+      unallocatedCash: 0,
     }),
   },
 };

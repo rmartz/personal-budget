@@ -198,10 +198,10 @@ export function recommendTrade({
   const floor = invested > 0 ? -toCents(invested) : 0;
   const amount = Math.max(short ? affordable : chosen, floor);
   const rule: TradeRule = short ? "cashShortfall" : chosenRule;
-  // A cash shortfall sells them too, once any gain is sold, with the part that
-  // is scheduled to invest.
-  const keptSold = Math.max(0, Math.min(0, chosen) - amount - leadScheduled);
-  const keptAfter = Math.max(0, toCents(kept - buyAlreadyHeld - keptSold));
+  // A cash shortfall's sale may be of what is kept and drops the buy it would
+  // fill, so what is kept or held goes unsaid.
+  const isShortfallSale = rule === "cashShortfall" && amount < 0;
+  const keptAfter = toCents(kept - buyAlreadyHeld);
   const notInvested = notInvestedAfter({
     alreadyInvestedThisMonth,
     amount,
@@ -215,11 +215,12 @@ export function recommendTrade({
     ahead,
     amount,
     behind,
-    ...(buyAlreadyHeld > 0 && { buyAlreadyHeld }),
-    ...(!keptConfirmed &&
-      keptForBuy > 0 &&
-      amount >= 0 && { buyMayBeHeld: keptForBuy }),
-    ...(posture === Posture.Conservative &&
+    ...(!isShortfallSale && buyAlreadyHeld > 0 && { buyAlreadyHeld }),
+    ...(!isShortfallSale &&
+      !keptConfirmed &&
+      keptForBuy > 0 && { buyMayBeHeld: keptForBuy }),
+    ...(!isShortfallSale &&
+      posture === Posture.Conservative &&
       keptAfter > 0 && { kept: keptAfter }),
     ledgerTarget,
     ...(notInvested > 0 && { notInvested }),

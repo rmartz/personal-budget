@@ -144,6 +144,41 @@ describe("explainTrade — with recommendTrade's own figures", () => {
       ],
     ],
     [
+      "a Conservative sale of a gain beside a buy they fill",
+      {
+        kept: 300,
+        keptConfirmed: true,
+        ledgerTarget: 300,
+        margin: 1000,
+        posture: Conservative,
+      },
+      [
+        COPY.ledgersBuy("$300.00"),
+        COPY.marginAhead("$1,000.00"),
+        COPY.buyAlreadyHeld({ amount: "$300.00" }),
+        COPY.aheadAfterLedgers("$700.00"),
+        rule.conservativeAhead(outcome.sell("$700.00")),
+      ],
+    ],
+    [
+      "a buy cut to the cash left, with investments Conservative keeps",
+      {
+        freeCash: 100,
+        kept: 300,
+        ledgerTarget: 300,
+        margin: 300,
+        posture: Conservative,
+      },
+      [
+        COPY.ledgersBuy("$300.00"),
+        COPY.marginAhead("$300.00"),
+        COPY.buyMayBeHeld({ amount: "$300.00" }),
+        COPY.kept({ amount: "$300.00" }),
+        COPY.cashLeft("$100.00"),
+        rule.cashShortfall(outcome.buy("$100.00")),
+      ],
+    ],
+    [
       "a buy they may fill, with a Holding's value not entered",
       { kept: 300, ledgerTarget: 300, margin: 300 },
       [

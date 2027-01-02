@@ -56,7 +56,8 @@ export interface TradeBreakdown {
   behind?: number;
   /**
    * How much of the buy the Ledgers call for was left out because investments
-   * kept in an earlier month take its place (#1432). Absent when none.
+   * kept in an earlier month take its place (#1432). Absent when none, and
+   * when a cash shortfall makes the trade a sale, which drops the buy.
    */
   buyAlreadyHeld?: number;
   /**
@@ -71,9 +72,9 @@ export interface TradeBreakdown {
   /** Cash left over before any trade (negative when short). Absent before #709. */
   freeCash?: number;
   /**
-   * What the trade leaves of the investments kept from a sale cash covered in
-   * an earlier month (#1432). `ahead` leaves out all of them, even what a cash
-   * shortfall sells. Only under Conservative, which would sell them.
+   * What is still kept from a sale cash covered in an earlier month (#1432)
+   * and so left out of `ahead`. Only under Conservative, which would sell it.
+   * Absent when a cash shortfall makes the trade a sale, which may sell it too.
    */
   kept?: number;
   /** What the ledgers call for: a buy (+) or a sale (−); absent without ledgers. */

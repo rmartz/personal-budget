@@ -83,6 +83,21 @@ describe("ReconcileResultsView — cash before a sale (#1432)", () => {
     ).toBeNull();
   });
 
+  it("still asks for a balance when Conservative sells a gain", () => {
+    renderTrade({
+      kept: 300,
+      ledgerTarget: 300,
+      margin: 1000,
+      posture: Posture.Conservative,
+    });
+    expect(
+      screen.getByText(COPY.tradeSell({ amount: "$400.00" })),
+    ).toBeDefined();
+    expect(
+      screen.getByText(COPY.alreadyHeldUnsure({ amount: "$300.00" })),
+    ).toBeDefined();
+  });
+
   it("says why a buy that may be held already still shows", () => {
     renderTrade({ kept: 300, ledgerTarget: 300, margin: 300 });
     expect(

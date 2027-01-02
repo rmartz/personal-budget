@@ -147,46 +147,44 @@ describe("recommendTrade — investments kept from an earlier sale (#1432)", () 
     expect(trade({ ...kept, freeCash: -250 })).toBe(-250);
   });
 
-  it("says Conservative keeps only what a cash shortfall leaves", () => {
-    expect(
-      breakdown({
-        freeCash: -250,
-        kept: 300,
-        margin: 300,
-        posture: Conservative,
-      }),
-    ).toMatchObject({ amount: -250, kept: 50 });
-  });
-
-  // $200 of the $500 lead is a gain scheduled to invest, which is sold first.
+  // What a shortfall's sale leaves of them isn't said, whichever way it arises.
   it.each([
-    ["before", { freeCash: -250 }, -250],
-    ["after", { alreadyInvestedThisMonth: -250, freeCash: 0 }, 0],
-  ])(
-    "says the same is kept %s a cash shortfall's sale is recorded",
-    (_when, input, amount) => {
-      expect(
-        breakdown({
-          kept: 300,
-          margin: 500,
-          posture: Conservative,
-          scheduledDeposits: 200,
-          scheduledToInvest: 200,
-          ...input,
-        }),
-      ).toMatchObject({ amount, kept: 250 });
-    },
-  );
-
-  it("doesn't say they may fill a buy when a cash shortfall sells", () => {
+    ["no Ledger buy", {}],
+    ["a buy they would fill", { keptConfirmed: true, ledgerTarget: 300 }],
+    ["a buy they may fill", { ledgerTarget: 300 }],
+  ])("says nothing of them when a cash shortfall sells with %s", (_, input) => {
     const result = breakdown({
       freeCash: -250,
       kept: 300,
-      ledgerTarget: 300,
       margin: 300,
+      posture: Conservative,
+      ...input,
     });
-    expect([result.amount, result.buyMayBeHeld]).toEqual([-250, undefined]);
+    expect([
+      result.amount,
+      result.buyAlreadyHeld,
+      result.buyMayBeHeld,
+      result.kept,
+    ]).toEqual([-250, undefined, undefined, undefined]);
   });
+
+  it.each([
+    [true, { amount: -700, buyAlreadyHeld: 300 }],
+    [false, { amount: -400, buyMayBeHeld: 300, kept: 300 }],
+  ])(
+    "still says they fill a buy when Conservative sells a gain (confirmed: %s)",
+    (keptConfirmed, expected) => {
+      expect(
+        breakdown({
+          kept: 300,
+          keptConfirmed,
+          ledgerTarget: 300,
+          margin: 1000,
+          posture: Conservative,
+        }),
+      ).toMatchObject(expected);
+    },
+  );
 
   it.each(POSTURES)(
     "still fills a buy after money moves between holdings under %s",
