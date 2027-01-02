@@ -78,6 +78,34 @@ describe("tradeSteps", () => {
     });
   });
 
+  // A $300 gain sold, beside a buy before it or of another holding.
+  it.each([
+    [-300, 300],
+    [-100, 100],
+    [0, 0],
+  ])(
+    "shows sales net of buys when $%d was traded and a gain sold (#1432)",
+    (alreadyInvestedThisMonth, netSold) => {
+      expect(
+        tradeSteps(
+          tradeOf({
+            alreadyInvestedThisMonth,
+            ledgerTarget: -400,
+            margin: 300,
+            posture: Conservative,
+            soldThisMonth: 300,
+          }),
+        ),
+      ).toMatchObject({
+        alreadyInvested: netSold,
+        amount: 0,
+        planned: 0,
+        posture: -netSold + 0,
+        saleCovered: 400,
+      });
+    },
+  );
+
   it("takes what is already held off a buy (#1432)", () => {
     expect(
       tradeSteps(

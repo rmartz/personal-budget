@@ -168,7 +168,8 @@ recorded late or a changed Bill simply counts.
 - It is never more than the Holdings are ahead now, or were at the end of a month since in which
   every holding's value was entered. Unlike an estimate (`estimateHoldingValues`), that counts a
   trade recorded after a value entered the same day, which is how a recommended trade is made.
-- Conservative doesn't sell it, though it sells any gain beyond it.
+- Conservative doesn't sell it, though it sells any gain beyond it. Only a cash shortfall sells it,
+  after any gain, and the page then says how much of it stays invested.
 - It takes the place of the Ledgers' next buy, under every posture (`buyAlreadyHeld`). In the
   example an $800 deposit puts $500 in cash and calls for a $300 buy: nothing is bought, and
   unallocated cash is $5,000 again. Otherwise each such Bill would turn more cash into
@@ -192,7 +193,14 @@ recorded late or a changed Bill simply counts.
   expense follows the buy, or the gain was as large as the buy and a holding's value wasn't entered,
   Conservative can sell up to that much again, once, that month or the next.
 - Under Conservative, money moved from one holding to another in a month the Ledgers call for a
-  sale counts as selling the gain, up to what was moved, so that much of the gain stays unsold.
+  sale counts as selling the gain, up to what was moved, so that much of the gain stays unsold
+  ([#1438](https://github.com/rmartz/personal-budget/issues/1438)).
+- When an unplanned expense cancels a buy already made, or part of it, without turning the month
+  into a sale, a gain Conservative sold after that buy isn't counted. Conservative can sell up to the
+  expense's amount again, once, the next month
+  ([#1439](https://github.com/rmartz/personal-budget/issues/1439)).
+- Once a gain is sold in a month that still calls for a buy, a buy made earlier that month can be
+  recommended again ([#1222](https://github.com/rmartz/personal-budget/issues/1222)).
 - A buy that isn't recorded looks like a gain once an unplanned expense in the same month draws on
   it, so Conservative can sell it.
 - A scheduled deposit still takes its part to invest out of unallocated cash until it counts, even

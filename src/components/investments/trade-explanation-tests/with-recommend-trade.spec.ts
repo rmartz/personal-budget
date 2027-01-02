@@ -128,6 +128,22 @@ describe("explainTrade — with recommendTrade's own figures", () => {
       ],
     ],
     [
+      "a sale a cash shortfall makes of a buy they would fill",
+      {
+        freeCash: -250,
+        kept: 300,
+        keptConfirmed: true,
+        ledgerTarget: 300,
+        margin: 300,
+      },
+      [
+        COPY.ledgersBuy("$300.00"),
+        COPY.marginAhead("$300.00"),
+        COPY.cashShort("$250.00"),
+        rule.cashShortfall(outcome.sell("$250.00")),
+      ],
+    ],
+    [
       "a buy they may fill, with a Holding's value not entered",
       { kept: 300, ledgerTarget: 300, margin: 300 },
       [

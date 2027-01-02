@@ -62,7 +62,8 @@ export interface TradeBreakdown {
   /**
    * How much of the buy investments kept in an earlier month may already be
    * (#1432), when a holding with no value entered leaves that unsure. It is
-   * still in the buy. Absent when none.
+   * still in the buy. Absent when none, and when a cash shortfall makes the
+   * trade a sale.
    */
   buyMayBeHeld?: number;
   /** Cash missing before any trade. */
@@ -70,8 +71,9 @@ export interface TradeBreakdown {
   /** Cash left over before any trade (negative when short). Absent before #709. */
   freeCash?: number;
   /**
-   * What is still kept from a sale cash covered in an earlier month (#1432)
-   * and so left out of `ahead`. Only under Conservative, which would sell it.
+   * What the trade leaves of the investments kept from a sale cash covered in
+   * an earlier month (#1432). `ahead` leaves out all of them, even what a cash
+   * shortfall sells. Only under Conservative, which would sell them.
    */
   kept?: number;
   /** What the ledgers call for: a buy (+) or a sale (−); absent without ledgers. */

@@ -67,6 +67,22 @@ describe("ReconcileResultsView — cash before a sale (#1432)", () => {
     expect(tradeRows()).toContainEqual([COPY.alreadyHeldStep, "$300.00"]);
   });
 
+  it("doesn't say a buy is already held when a cash shortfall sells", () => {
+    renderTrade({
+      freeCash: -250,
+      kept: 300,
+      keptConfirmed: true,
+      ledgerTarget: 300,
+      margin: 300,
+    });
+    expect(
+      screen.getByText(COPY.tradeSell({ amount: "$250.00" })),
+    ).toBeDefined();
+    expect(
+      screen.queryByText(COPY.alreadyHeld({ amount: "$300.00" })),
+    ).toBeNull();
+  });
+
   it("says why a buy that may be held already still shows", () => {
     renderTrade({ kept: 300, ledgerTarget: 300, margin: 300 });
     expect(

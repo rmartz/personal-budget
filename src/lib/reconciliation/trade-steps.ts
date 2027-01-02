@@ -33,8 +33,8 @@ export type TradeLimit =
 export interface TradeSteps {
   /**
    * What was already invested this month comes off a buy (zero or less); a
-   * sale earlier in the month adds to it instead (more than zero), and the part
-   * that was Conservative's gain (#1432) is then in `posture` too.
+   * sale earlier in the month adds to it instead (more than zero), net of buys,
+   * and the part that was Conservative's gain (#1432) is then in `posture` too.
    */
   alreadyInvested: number;
   /** The trade itself: still to buy (+) or to sell (−). */
@@ -127,7 +127,10 @@ export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
   const inCash = dollarsToWholeCents(saleAlreadyInCash);
   const covered = dollarsToWholeCents(saleCovered);
   const alreadyHeld = dollarsToWholeCents(buyAlreadyHeld);
-  const gainSold = dollarsToWholeCents(soldAsGain);
+  // Net of buys, as the month's trades are shown: the gain sold can be more.
+  const gainSold = dollarsToWholeCents(
+    Math.min(soldAsGain, Math.max(0, -trade.alreadyInvestedThisMonth)),
+  );
   const afterPosture = dollarsToWholeCents(chosen);
   const amount = dollarsToWholeCents(trade.amount);
   const freeCash = dollarsToWholeCents(trade.freeCash);

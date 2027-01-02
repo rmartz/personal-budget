@@ -158,6 +158,36 @@ describe("recommendTrade — investments kept from an earlier sale (#1432)", () 
     ).toMatchObject({ amount: -250, kept: 50 });
   });
 
+  // $200 of the $500 lead is a gain scheduled to invest, which is sold first.
+  it.each([
+    ["before", { freeCash: -250 }, -250],
+    ["after", { alreadyInvestedThisMonth: -250, freeCash: 0 }, 0],
+  ])(
+    "says the same is kept %s a cash shortfall's sale is recorded",
+    (_when, input, amount) => {
+      expect(
+        breakdown({
+          kept: 300,
+          margin: 500,
+          posture: Conservative,
+          scheduledDeposits: 200,
+          scheduledToInvest: 200,
+          ...input,
+        }),
+      ).toMatchObject({ amount, kept: 250 });
+    },
+  );
+
+  it("doesn't say they may fill a buy when a cash shortfall sells", () => {
+    const result = breakdown({
+      freeCash: -250,
+      kept: 300,
+      ledgerTarget: 300,
+      margin: 300,
+    });
+    expect([result.amount, result.buyMayBeHeld]).toEqual([-250, undefined]);
+  });
+
   it.each(POSTURES)(
     "still fills a buy after money moves between holdings under %s",
     (posture) => {

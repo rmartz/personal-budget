@@ -158,7 +158,8 @@ export function keptInvestments({
  * Conservative, which sells its gain first, and otherwise what was sold beyond
  * the Ledgers' sale. Conservative also sells a gain by buying that much less. In
  * a month the Ledgers called for a sale, a buy made before that doesn't hide what
- * Conservative sold since.
+ * Conservative sold since. `recommendTrade` counts the planned month's sales by
+ * the same rule (`soldAsGain`), so change both together.
  */
 function keptIn({
   called,
