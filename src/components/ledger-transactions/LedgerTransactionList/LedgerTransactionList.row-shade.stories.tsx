@@ -150,20 +150,21 @@ const oklchOf = (row: Element) => {
   return { lightness, chroma, hue };
 };
 
-const OWN_COLOUR = "oklch(0.96 0.03 95)";
+const OWN_HUE = 95;
+const OWN_COLOUR = `oklch(0.96 0.03 ${String(OWN_HUE)})`;
 
 const colourRows = (rows: readonly HTMLElement[]) => {
   for (const row of rows) row.style.setProperty("--row-color", OWN_COLOUR);
 };
 
-/** Fails unless `darker` is `lighter`'s hue, darker and more colourful. */
+/** Fails unless `darker` has the rows' own hue, darker and more colourful. */
 async function expectDarkerShade(
   darker: Element | null | undefined,
   lighter: Element | null | undefined,
 ) {
   if (!darker || !lighter) throw new Error("Nothing to compare.");
   const [dark, light] = [oklchOf(darker), oklchOf(lighter)];
-  await expect(dark.hue).toBeCloseTo(light.hue, 1);
+  await expect(dark.hue).toBeCloseTo(OWN_HUE, 1);
   await expect(dark.lightness).toBeLessThan(light.lightness);
   await expect(dark.chroma).toBeGreaterThan(light.chroma);
 }
