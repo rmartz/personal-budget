@@ -89,33 +89,65 @@ describe("computeBudgetFigures", () => {
     ).toBe(75);
   });
 
-  describe("carriedOverAmount (#1156)", () => {
+  describe("carriedOverLeftAmount (#1156)", () => {
     // $100 for March, $60 for April, and $130 more carried over from earlier
     // months: $290 in all.
     const carrying = { ...budget, fundedAmount: 290, targetAmount: 150 };
 
     it("is what it can spend beyond this month's allowance", () => {
       expect(
-        computeBudgetFigures(carrying, 0, "2026-03", 0).carriedOverAmount,
+        computeBudgetFigures(carrying, 0, "2026-03", 0).carriedOverLeftAmount,
       ).toBe(130);
     });
 
     it("stays whole while spending takes this month's allowance", () => {
       expect(
-        computeBudgetFigures(carrying, 70, "2026-03", 70).carriedOverAmount,
+        computeBudgetFigures(carrying, 70, "2026-03", 70).carriedOverLeftAmount,
       ).toBe(130);
     });
 
     it("shrinks once spending passes this month's allowance", () => {
       // $120 spent this month: $100 of March's, then $20 carried over.
       expect(
-        computeBudgetFigures(carrying, 120, "2026-03", 120).carriedOverAmount,
+        computeBudgetFigures(carrying, 120, "2026-03", 120)
+          .carriedOverLeftAmount,
       ).toBe(110);
     });
 
     it("is nothing once it has spent all it can", () => {
       expect(
-        computeBudgetFigures(carrying, 300, "2026-03", 300).carriedOverAmount,
+        computeBudgetFigures(carrying, 300, "2026-03", 300)
+          .carriedOverLeftAmount,
+      ).toBe(0);
+    });
+  });
+
+  describe("carriedInAmount (#1451)", () => {
+    // $100 for March, $60 for April, and $130 from earlier months.
+    const carrying = { ...budget, fundedAmount: 290, targetAmount: 150 };
+
+    it.each([
+      ["nothing", 0],
+      ["part of this month's allowance", 70],
+      ["some of what it carried over", 120],
+      ["more than it has", 300],
+    ])("is unchanged by spending %s", (_, spent) => {
+      expect(
+        computeBudgetFigures(carrying, spent, "2026-03", spent).carriedInAmount,
+      ).toBe(130);
+    });
+
+    it("is nothing when it only has this month's allowance", () => {
+      expect(
+        computeBudgetFigures(budget, 120, "2026-03", 120).carriedInAmount,
+      ).toBe(0);
+    });
+
+    it("is nothing when it started the month behind", () => {
+      // $30 more than all it had was spent before March.
+      const behind = { ...budget, fundedAmount: 160 };
+      expect(
+        computeBudgetFigures(behind, 50, "2026-03", 20).carriedInAmount,
       ).toBe(0);
     });
   });
@@ -271,7 +303,7 @@ describe("computeBudgetFigures — a Budget with a cadence (#1307)", () => {
     fundedAmount: 900,
     period: {
       availableAmount: 64,
-      carriedOverAmount: 44,
+      carriedInAmount: 44,
       end: "2027-03-14",
       nextMonthTarget: 434.82,
       start: "2027-03-08",
@@ -281,7 +313,8 @@ describe("computeBudgetFigures — a Budget with a cadence (#1307)", () => {
   it("shows what its current period has left", () => {
     expect(computeBudgetFigures(weekly, 300, "2027-03", 300)).toMatchObject({
       availableAmount: 64,
-      carriedOverAmount: 44,
+      carriedInAmount: 44,
+      carriedOverLeftAmount: 44,
       collectingAmount: 217.41,
       fundedPercent: 50,
     });

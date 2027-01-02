@@ -141,10 +141,10 @@ describe("computeLedgerGoalFunding — what is left this week (#1307)", () => {
     ["on the month's last day", "2027-11-30", 64, 0],
     ["the same on the next month's first", "2027-12-01", 64, 0],
     ["and carries over into the next week", "2027-12-06", 164, 64],
-  ])("has $64.00 left %s", (_, day, left, carriedOver) => {
+  ])("has $64.00 left %s", (_, day, left, carriedIn) => {
     expect(periodOn(day, crossing)).toMatchObject({
       availableAmount: left,
-      carriedOverAmount: carriedOver,
+      carriedInAmount: carriedIn,
     });
   });
 
@@ -178,7 +178,7 @@ describe("computeLedgerGoalFunding — what is left this week (#1307)", () => {
     );
     expect(periods["groceries"]).toMatchObject({
       availableAmount: 130,
-      carriedOverAmount: 30,
+      carriedInAmount: 30,
     });
   });
 
@@ -204,7 +204,7 @@ describe("computeLedgerGoalFunding — a weekly Budget's carryover cap (#1307)",
     [500, 160, 60],
   ])(
     "of $%d leaves $%d for the week after one with $60 unspent",
-    (cap, left, carriedOver) => {
+    (cap, left, carriedIn) => {
       expect(
         periodOn(
           "2027-01-11",
@@ -213,7 +213,7 @@ describe("computeLedgerGoalFunding — a weekly Budget's carryover cap (#1307)",
         ),
       ).toMatchObject({
         availableAmount: left,
-        carriedOverAmount: carriedOver,
+        carriedInAmount: carriedIn,
       });
     },
   );
@@ -284,7 +284,7 @@ describe("computeLedgerGoalFunding — changing what a Budget repeats (#1307)", 
         [...transactions, makeDeposit("2027-03-10", 2000)],
         "2027-03-10",
       ).periods["groceries"],
-    ).toMatchObject({ availableAmount: 520, carriedOverAmount: 420 });
+    ).toMatchObject({ availableAmount: 520, carriedInAmount: 420 });
   });
 
   it("keeps money the month no longer needs", () => {
@@ -328,7 +328,7 @@ describe("computeLedgerGoalFunding — changing what a Budget repeats (#1307)", 
     // $10 from last week, and $120 less the $30 already spent.
     expect(periods["groceries"]).toMatchObject({
       availableAmount: 100,
-      carriedOverAmount: 10,
+      carriedInAmount: 10,
     });
   });
 });

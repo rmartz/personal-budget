@@ -4,18 +4,14 @@
  * to a Budget are in `budget-period-changes.ts`.
  */
 import { centsFor, replaceCents } from "@/lib/budgets/budget-months";
-import { updateCap } from "@/lib/budgets/budget-period-cap";
+import { carriedInCents, updateCap } from "@/lib/budgets/budget-period-cap";
 import {
   holdingOf,
   MONTHLY,
   noteMonths,
   type PeriodState,
 } from "@/lib/budgets/budget-period-state";
-import {
-  beginPeriods,
-  laterCents,
-  ownBalanceCents,
-} from "@/lib/budgets/period-money";
+import { beginPeriods, laterCents } from "@/lib/budgets/period-money";
 import {
   fillPeriods,
   nextMonthNeedCents,
@@ -112,15 +108,14 @@ export function periodFigures(
       if (money === undefined || money.cadence === MONTHLY) return [];
       const period = periodContaining(money.cadence, date);
       if (period === undefined) return [];
-      const { held, spent } = holdingOf(id, balances);
-      const left = held - laterCents(money);
-      const ownLeft = Math.max(0, ownBalanceCents(money, spent));
+      const holding = holdingOf(id, balances);
+      const left = holding.held - laterCents(money);
       return [
         [
           id,
           {
             availableAmount: left / 100,
-            carriedOverAmount: Math.max(0, left - ownLeft) / 100,
+            carriedInAmount: Math.max(0, carriedInCents(money, holding)) / 100,
             end: period.end,
             nextMonthTarget: nextMonthNeedCents(money, date) / 100,
             start: period.start,

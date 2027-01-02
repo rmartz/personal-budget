@@ -73,21 +73,21 @@ describe("computeLedgerGoalFunding — an amount changed the day a week starts (
   it("keeps the whole new amount with a $0 cap", () => {
     expect(leftOn("2027-01-11", raised, lastWeek, 0)).toMatchObject({
       availableAmount: 120,
-      carriedOverAmount: 0,
+      carriedInAmount: 0,
     });
   });
 
   it("carries over only what last week left, under the cap", () => {
     expect(leftOn("2027-01-11", raised, lastWeek, 50)).toMatchObject({
       availableAmount: 130,
-      carriedOverAmount: 10,
+      carriedInAmount: 10,
     });
   });
 
   it("carries over only what last week left with no cap", () => {
     expect(leftOn("2027-01-11", raised, lastWeek)).toMatchObject({
       availableAmount: 130,
-      carriedOverAmount: 10,
+      carriedInAmount: 10,
     });
   });
 });
@@ -105,7 +105,7 @@ describe("computeLedgerGoalFunding — weeks moved to start on another day (#130
     // From Sunday the 10th, not Monday the 11th: $10 from each week.
     expect(
       leftOn("2027-01-14", startingOn("2027-01-10"), spending),
-    ).toMatchObject({ availableAmount: 20, carriedOverAmount: 10 });
+    ).toMatchObject({ availableAmount: 20, carriedInAmount: 10 });
   });
 
   it("keeps what was carried over when its week was overspent", () => {
@@ -136,7 +136,7 @@ describe("computeLedgerGoalFunding — weeks moved to start on another day (#130
     // From Wednesday the 13th, after both. Its $100 tops up the $20 left.
     expect(
       leftOn("2027-01-14", startingOn("2027-01-13"), spending),
-    ).toMatchObject({ availableAmount: 100, carriedOverAmount: 0 });
+    ).toMatchObject({ availableAmount: 100, carriedInAmount: 0 });
   });
 
   it("starts a whole period and keeps what it carried over when it repeats another way", () => {
@@ -146,7 +146,7 @@ describe("computeLedgerGoalFunding — weeks moved to start on another day (#130
         { cadence: twiceMonthlyCadence(1, 15, "2027-01-14") },
         spending,
       ),
-    ).toMatchObject({ availableAmount: 110, carriedOverAmount: 10 });
+    ).toMatchObject({ availableAmount: 110, carriedInAmount: 10 });
   });
 });
 

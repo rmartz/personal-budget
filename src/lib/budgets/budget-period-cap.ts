@@ -5,6 +5,7 @@ import {
   type PeriodState,
 } from "@/lib/budgets/budget-period-state";
 import {
+  type Holding,
   laterCents,
   ownBalanceCents,
   type PeriodMoney,
@@ -54,6 +55,19 @@ export function waitingCapCents(
 ): number {
   const set = capSetOn(goal, date);
   return set === Infinity ? 0 : money.cap - set;
+}
+
+/**
+ * What the current period had from earlier ones before its own money and
+ * spending (#1451), below zero if they overspent. Money for the current period
+ * counts in both what is held and its own, so it changes nothing here. This
+ * relies on no deposit being earmarked for a Budget, which no period has.
+ */
+export function carriedInCents(
+  money: PeriodMoney,
+  { held, spent }: Holding,
+): number {
+  return held - laterCents(money) - ownBalanceCents(money, spent);
 }
 
 /**

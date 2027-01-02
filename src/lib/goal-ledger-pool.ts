@@ -44,7 +44,8 @@ export function unassignedPool({
   // that shrinks, so it never lets one more cent go on its own.
   let owedWhenHeld = 0;
   // Budgets collect their allowance apart from the goals' split, and their
-  // overspending is repaid by that collection, never held for.
+  // overspending comes off what they collect for themselves (#1453), so none
+  // is held for it.
   const goalsOnly = goals.filter(isGoalNotBudget);
   const owed = (goalId: string) => owedCents(goalId, balances);
   const totalOwed = () =>

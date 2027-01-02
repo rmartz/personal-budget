@@ -42,6 +42,12 @@ describe("computeLedgerGoalFunding — a deposit after a period ended short (#14
     expect(figuresOn("2027-01-12", scenario).left).toBe(left);
   });
 
+  it("doesn't raise what the week carried in", () => {
+    const unpaid: Scenario = { ...short, deposits: [] };
+    expect(figuresOn("2027-01-12", unpaid).carriedIn).toBe(30);
+    expect(figuresOn("2027-01-12", short).carriedIn).toBe(30);
+  });
+
   it.each([
     [0, 100],
     [10, 110],
