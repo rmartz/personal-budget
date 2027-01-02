@@ -199,7 +199,10 @@ Good to know:
   and Bills. For the warning mark on a Bills tab, add a $5,000 monthly Bill to
   Home.
 - **To test a Budget that repeats weekly,** use Groceries on Household. Its weeks
-  start on the weekday of the month's 1st.
+  start on the weekday of the month's 1st. None has ended before the 8th, and a Budget added in the
+  app starts that day, so to see one with an ended week earlier in the month, write it with the
+  Admin SDK, with an earlier `createdAt` and `cadence.anchorOn`. Editing one deposit's date then
+  shows each week's boundary.
 - **To see a yearly Bill partly paid for by earlier months,** add one on Home
   due next month with "Already set aside" filled in.
 - **To reorder Budgets or Goals with the keyboard,** focus a "Reorder <name>" button, press
@@ -235,7 +238,8 @@ Good to know:
   from the keyboard, type its option's first letter.
 - **Date fields in the built-in browser:** the `type` action does nothing in a native
   date input. Set it with `form_input` and a `YYYY-MM-DD` value, or half-type a date with the
-  `key` action, one digit at a time (`1 2 1 5`).
+  `key` action, one digit at a time (`1 2 1 5`). In Chrome, click the field's month first, then
+  send the whole date with `key` (`1 2 2 6 2 0 2 6`).
 
 The user is a real staging account with the uid `local-test:<name>`, so database
 rules apply as usual. The server signs it in with a custom token from
