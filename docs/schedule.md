@@ -142,9 +142,14 @@ what already covered earlier spending ahead.
   later periods. That is the period's amount, plus what earlier periods left, less its spending.
   Spending past it is neutral and comes off the next period.
 - **What it carried over** (`carriedInAmount`, #1451) is what earlier periods left when this one
-  began. Spending never lowers it, and a deposit for this period never raises it. A late deposit
-  that pays this month's earlier periods does, since what they don't spend is carried over.
-  `carriedOverLeftAmount` is what is left of it, which the carryover cap is compared with.
+  began. Spending never lowers it, and a deposit for this period never raises it.
+  `carriedOverLeftAmount` is what is left of it, which the row compares with a lowered cap. Two things
+  change it during a period, each so that it still explains what is left:
+  - A late deposit that also pays this month's earlier periods raises it, since what they don't spend
+    is carried over.
+  - Changing how the Budget repeats begins a new period, a monthly one included, so it is worked out
+    again from that day. Spending on that day counts as made before the change (see "More about
+    changes" below), so it comes off it.
 - **A period belongs to the month it starts in,** so a week that runs past the month's end is
   paid for by the month it began in.
 - **The carryover cap means what it does on a monthly Budget:** the most it carries over unspent.
@@ -158,7 +163,7 @@ what already covered earlier spending ahead.
   $25 it has at most $75. A cap set on a period's first day waits for the period after. A higher cap,
   or none, counts at once, so lowering a cap and putting it back within a period changes nothing.
   Moving its days can begin a period, which applies a cap lowered before that day. While the cap
-  waits, the Budget's row says when it applies if more than it was carried over.
+  waits, the Budget's row says when it applies if more than the cap is left of what it carried over.
   `lowered-caps.spec.ts` pins it.
 - **A new one** asks for the current period, the month's later ones and the buffer
   (`budgetOpeningCost`), and its opening counts as its first month's collection.

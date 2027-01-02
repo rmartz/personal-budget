@@ -135,7 +135,6 @@ const twoWeekBudget = {
   period: {
     availableAmount: 12345.67,
     carriedInAmount: 10345.67,
-    carriedOverLeftAmount: 10345.67,
     end: "2100-01-28",
     nextMonthTarget: 26845.67,
     start: "2100-01-15",
@@ -158,7 +157,6 @@ export const FasterBudgets: Story = {
           ...twoWeekBudget.period,
           availableAmount: -2345.67,
           carriedInAmount: 0,
-          carriedOverLeftAmount: 0,
         },
       },
     ],

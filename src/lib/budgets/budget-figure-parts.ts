@@ -16,9 +16,9 @@ export interface BudgetFigures {
   availableAmount: number;
   /**
    * What it brought into this month, or its current period, from earlier ones,
-   * which its row shows as carried over (#1451). Neither spending nor a
-   * deposit for the current one changes it. 0 when it brought nothing in, or
-   * started behind.
+   * which its row shows as carried over (#1451). Spending never lowers it, nor
+   * does a deposit for the current one raise it; docs/schedule.md has the cases
+   * that do. 0 when it brought nothing in, or started behind.
    */
   carriedInAmount: number;
   /**
@@ -75,6 +75,17 @@ export interface BudgetFigures {
 export function wholePercent(cents: number, ofCents: number): number {
   if (ofCents <= 0) return 0;
   return Math.max(0, Math.min(100, Math.floor((cents * 100) / ofCents)));
+}
+
+/**
+ * What is left of what it carried in, in cents: its own money for the month or
+ * period is spent first, so this is less only once what is left in all is.
+ */
+export function carriedOverLeftCents(
+  availableCents: number,
+  carriedInCents: number,
+): number {
+  return Math.max(0, Math.min(availableCents, carriedInCents));
 }
 
 /** What it has collected for the months after `month`, in cents. */

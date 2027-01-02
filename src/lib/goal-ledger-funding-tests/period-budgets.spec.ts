@@ -144,7 +144,7 @@ describe("computeLedgerGoalFunding — what is left this week (#1307)", () => {
   ])("has $64.00 left %s", (_, day, left, carriedOver) => {
     expect(periodOn(day, crossing)).toMatchObject({
       availableAmount: left,
-      carriedOverLeftAmount: carriedOver,
+      carriedInAmount: carriedOver,
     });
   });
 
@@ -178,7 +178,7 @@ describe("computeLedgerGoalFunding — what is left this week (#1307)", () => {
     );
     expect(periods["groceries"]).toMatchObject({
       availableAmount: 130,
-      carriedOverLeftAmount: 30,
+      carriedInAmount: 30,
     });
   });
 
@@ -213,7 +213,7 @@ describe("computeLedgerGoalFunding — a weekly Budget's carryover cap (#1307)",
         ),
       ).toMatchObject({
         availableAmount: left,
-        carriedOverLeftAmount: carriedOver,
+        carriedInAmount: carriedOver,
       });
     },
   );
@@ -284,7 +284,7 @@ describe("computeLedgerGoalFunding — changing what a Budget repeats (#1307)", 
         [...transactions, makeDeposit("2027-03-10", 2000)],
         "2027-03-10",
       ).periods["groceries"],
-    ).toMatchObject({ availableAmount: 520, carriedOverLeftAmount: 420 });
+    ).toMatchObject({ availableAmount: 520, carriedInAmount: 420 });
   });
 
   it("keeps money the month no longer needs", () => {
@@ -328,7 +328,7 @@ describe("computeLedgerGoalFunding — changing what a Budget repeats (#1307)", 
     // $10 from last week, and $120 less the $30 already spent.
     expect(periods["groceries"]).toMatchObject({
       availableAmount: 100,
-      carriedOverLeftAmount: 10,
+      carriedInAmount: 10,
     });
   });
 });

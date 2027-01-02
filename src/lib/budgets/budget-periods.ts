@@ -19,7 +19,6 @@ import {
   beginPeriods,
   currentPeriod,
   laterCents,
-  ownBalanceCents,
 } from "@/lib/budgets/period-money";
 import {
   fillPeriods,
@@ -127,16 +126,13 @@ export function periodFigures(
       const period = periodContaining(money.cadence, date);
       if (period === undefined) return [];
       const holding = holdingOf(id, balances);
-      const { held, spent } = holding;
-      const left = held - laterCents(money);
-      const ownLeft = Math.max(0, ownBalanceCents(money, spent));
+      const left = holding.held - laterCents(money);
       return [
         [
           id,
           {
             availableAmount: left / 100,
             carriedInAmount: Math.max(0, carriedInCents(money, holding)) / 100,
-            carriedOverLeftAmount: Math.max(0, left - ownLeft) / 100,
             end: period.end,
             nextMonthTarget: nextMonthNeedCents(money, date) / 100,
             start: period.start,

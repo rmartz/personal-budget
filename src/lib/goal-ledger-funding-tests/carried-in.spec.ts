@@ -190,6 +190,36 @@ describe("computeLedgerGoalFunding — what a weekly Budget carried in (#1451)",
     ).toMatchObject({ carriedIn: 80, left: 180 });
   });
 
+  // On the 13th it changes to every 2 weeks, which begins with a whole $100.
+  it.each([
+    ["after the change, as in any period", "2027-01-14", 80, 40],
+    ["on the day of the change, as made before it", "2027-01-13", 40, 140],
+  ] as const)("counts $140 spent %s", (_, day, carriedIn, left) => {
+    const everyWeek = {
+      anchorOn: "2026-12-28",
+      every: 1,
+      unit: "week",
+    } as const;
+    expect(
+      figuresOn("2027-01-14", {
+        changes: [
+          [
+            "2027-01-13",
+            {
+              amount: 100,
+              cadence: { ...everyWeek, anchorOn: "2027-01-13", every: 2 },
+            },
+          ],
+        ],
+        first: { amount: 100, cadence: everyWeek },
+        spending: [
+          ["2027-01-05", 20],
+          [day, 140],
+        ],
+      }),
+    ).toMatchObject({ carriedIn, left });
+  });
+
   it("is nothing when the week before overspent", () => {
     expect(weekly([["2027-01-06", 130]])).toMatchObject({
       carriedIn: 0,

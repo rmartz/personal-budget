@@ -25,7 +25,6 @@ function makeWeekly(overrides: Partial<FundedBudget> = {}): FundedBudget {
     period: {
       availableAmount: 64,
       carriedInAmount: 44,
-      carriedOverLeftAmount: 44,
       end: "2027-03-14",
       nextMonthTarget: 434.82,
       start: "2027-03-08",
@@ -68,7 +67,6 @@ const twoWeeks: Partial<FundedBudget> = {
 const ahead = {
   availableAmount: -50,
   carriedInAmount: 0,
-  carriedOverLeftAmount: 0,
   end: "2027-03-14",
   nextMonthTarget: 434.82,
   start: "2027-03-08",
@@ -108,7 +106,6 @@ describe("BudgetListItemView — a Budget that repeats faster (#1307)", () => {
     const spentFrom: FundedBudget["period"] = {
       availableAmount: 40,
       carriedInAmount: 80,
-      carriedOverLeftAmount: 40,
       end: "2027-03-14",
       nextMonthTarget: 434.82,
       start: "2027-03-08",
@@ -116,6 +113,13 @@ describe("BudgetListItemView — a Budget that repeats faster (#1307)", () => {
 
     it("still shows all it carried over", () => {
       renderRow(makeWeekly({ period: spentFrom }));
+      expect(
+        screen.getByText(COPY.carriedOverLabel({ amount: "$80.00" })),
+      ).toBeDefined();
+    });
+
+    it("still shows it once the week is spent ahead", () => {
+      renderRow(makeWeekly({ period: { ...spentFrom, availableAmount: -20 } }));
       expect(
         screen.getByText(COPY.carriedOverLabel({ amount: "$80.00" })),
       ).toBeDefined();

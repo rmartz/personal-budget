@@ -179,8 +179,6 @@ export interface BudgetPeriodFigures {
    * deposit has paid them since. Spending never changes it.
    */
   carriedInAmount: number;
-  /** The part of `availableAmount` that earlier periods left. */
-  carriedOverLeftAmount: number;
   end: CalendarDay;
   /** What it collects ahead for next month in all. */
   nextMonthTarget: number;

@@ -21,6 +21,8 @@ import {
 import {
   addDays,
   beginsOn,
+  busy,
+  daysToNext,
   type History,
   isPutBack,
   withChanges,
@@ -47,6 +49,23 @@ const putBack = (history: History, extra: Scenario["deposits"] = []) => {
 const AFTER = [0, 1, 7, 14, 20, 28, 35, 62] as const;
 
 export const AMOUNT_RULES: Record<string, Rule> = {
+  "spending never changes what it carried into its period (#1451)": (
+    history,
+  ) => {
+    for (const { base, changesOn } of [history, busy(history, 0)])
+      for (const spent of [5, 150, 2000]) {
+        const spending = [...base.spending, [changesOn, spent] as const];
+        const broken = compare(
+          history,
+          base,
+          { ...base, spending },
+          [0, daysToNext(history) - 1],
+          (before, after) => !isSame(before.carriedIn, after.carriedIn),
+        );
+        if (broken !== undefined) return `$${String(spent)}, ${broken}`;
+      }
+    return undefined;
+  },
   "a raise changes nothing until a deposit": (history) => {
     const { base, changesOn, now } = history;
     if (isPutBack(history)) return undefined;

@@ -304,7 +304,6 @@ describe("computeBudgetFigures — a Budget with a cadence (#1307)", () => {
     period: {
       availableAmount: 64,
       carriedInAmount: 44,
-      carriedOverLeftAmount: 44,
       end: "2027-03-14",
       nextMonthTarget: 434.82,
       start: "2027-03-08",
