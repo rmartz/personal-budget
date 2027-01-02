@@ -68,6 +68,9 @@ session (`context.newCDPSession(page)`): a `touchStart`, about 14 `touchMove`s s
 and a `touchEnd`. Tap a revealed button by its coordinates: it is hidden from screen readers, so
 `getByRole` doesn't find it.
 
+To drag a Budget or Goal by its handle, hold for about 300 ms after the `touchStart`, send the
+`touchMove`s about 60 ms apart, and wait about 500 ms before the `touchEnd`.
+
 ## In the iOS Simulator
 
 Open the local app (`http://<name>.localhost:<port>`, see
