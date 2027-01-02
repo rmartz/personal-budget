@@ -101,8 +101,8 @@ export const DeleteUnused: Story = {
 };
 
 /**
- * Dragged: opaque, so the rows it passes don't show through it, even under a
- * translucent hover tint (#1450).
+ * Dragged: opaque, so the rows it passes don't show through it (#1450). The
+ * test adds a translucent background, as a new kind of row might on hover.
  */
 export const Dragging: Story = {
   args: {

@@ -129,16 +129,17 @@
  * can't differ from its row. A row with a colour of its own sets `--row-color`,
  * and the shade and hover darken that instead of the card.
  *
- * The strengths keep amber-700 warning text, the lightest text a row holds, at
- * WCAG AA (4.5:1): 4.68 on the alternate shade and 4.53 on hover. Don't
- * strengthen them without checking it.
+ * The strengths keep coloured text at WCAG AA (4.5:1). Amber-700 warnings are
+ * 4.68 on the alternate shade and 4.53 on hover. Green-700 is 4.58 on the
+ * alternate shade but 4.44 on hover, so never put it in a `hoverable-row`. Don't
+ * strengthen them without checking both.
  */
 @utility alternating-row {
   --row-shade: 0%;
   --row-bg: color-mix(
     in oklab,
-    var(--foreground) var(--row-hover, var(--row-shade)),
-    var(--row-color, var(--card))
+    var(--row-color, var(--card)),
+    var(--foreground) var(--row-hover, var(--row-shade))
   );
   background-color: var(--row-bg);
 

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, userEvent, within } from "storybook/test";
 
 import { ReconcileCashTiersView } from "@/components/reconcile/ReconcileCashTiersView";
 import { ReconciliationAccountTier } from "@/lib/firebase/schema/reconciliation-accounts";
@@ -79,6 +80,23 @@ export const WithBillsAndCards: Story = {
     billTotals: { checking: 1920 },
     cardTotals: { checking: 640, thrift: 80 },
     reserveTotals: { savings: 80 },
+  },
+};
+
+/** A tier and its accounts share one shade, so opening one changes no other. */
+export const TierOpened: Story = {
+  args: { ...PerAccount.args },
+  play: async ({ canvasElement }) => {
+    const shades = () =>
+      [...canvasElement.querySelectorAll("tbody")].map(
+        (tier) => getComputedStyle(tier).backgroundColor,
+      );
+    const closed = shades();
+    await expect(closed[1]).not.toBe(closed[0]);
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Everyday" }),
+    );
+    await expect(shades()).toEqual(closed);
   },
 };
 

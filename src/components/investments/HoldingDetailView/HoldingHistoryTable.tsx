@@ -87,7 +87,8 @@ export function HoldingHistoryTable({
                   onEdit: editTrade,
                   onDelete: deleteEntry,
                 })}
-                className="alternating-row border-b last:border-b-0"
+                // The table sits on the page, not in a card.
+                className="alternating-row border-b [--row-color:var(--background)] last:border-b-0"
                 {...swipeRow(rowKey(event))}
               >
                 <td className="py-2 pl-2 whitespace-nowrap">{date}</td>

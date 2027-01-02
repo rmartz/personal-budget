@@ -102,7 +102,7 @@ export function AnnuityPaymentHistoryTable({
   const rows = buildRows(annuity, payments);
 
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <div className="px-4 py-3">
         <h3 className="text-sm font-semibold">
           {ANNUITY_CARD_COPY.paymentHistoryTitle(annuity.name.toUpperCase())}

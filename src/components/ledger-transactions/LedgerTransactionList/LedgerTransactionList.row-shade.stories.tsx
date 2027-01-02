@@ -84,21 +84,32 @@ export const Alternating: Story = {
   },
 };
 
-/** The hover actions' panel is the row's colour, hovered or not. */
+const panelMatches = (row: HTMLElement) => {
+  const panel = row.querySelector("[data-transaction-actions]");
+  return panel !== null && backgroundOf(panel) === backgroundOf(row);
+};
+
+/** The hover actions' panel is its row's colour on both shades. */
 export const ActionsPanel: Story = {
   play: async ({ canvasElement }) => {
-    const panelMatches = (row: HTMLElement) => {
-      const panel = row.querySelector("[data-transaction-actions]");
-      return panel !== null && backgroundOf(panel) === backgroundOf(row);
-    };
     const rows = transactionRows(canvasElement);
     await expect(rows.map(panelMatches)).not.toContain(false);
+  },
+};
+
+/**
+ * Every row hovered: one shade for all, which the actions' panel takes too.
+ * The test sets what `hoverable-row` does under the pointer, which it can't
+ * hold, so the strength only has to differ from the alternate shade's.
+ */
+export const ActionsPanelHovered: Story = {
+  play: async ({ canvasElement }) => {
+    const rows = transactionRows(canvasElement);
     const atRest = rows.map(backgroundOf);
-    // What `hoverable-row` sets under the pointer, which a test can't hold.
     for (const row of rows) row.style.setProperty("--row-hover", "3%");
+    const hovered = new Set(rows.map(backgroundOf));
+    await expect(hovered.size).toBe(1);
+    await expect(atRest).not.toContain([...hovered][0]);
     await expect(rows.map(panelMatches)).not.toContain(false);
-    await expect(new Set(rows.map(backgroundOf)).size).toBe(1);
-    await expect(atRest).not.toContain(rows.map(backgroundOf)[0]);
-    for (const row of rows) row.style.removeProperty("--row-hover");
   },
 };

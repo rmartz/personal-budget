@@ -159,14 +159,19 @@ savings-goals/SavingsGoalListItem/
 
 - Give each record's row in a table, or in a list divided by lines, `alternating-row`, and
   `hoverable-row` too when the row opens something or shows its actions on hover (both in
-  `src/app/globals.css`, #1455). Never write a row's own `hover:bg-…`. Headings, month
+  `src/app/globals.css`, #1455). A row's own `hover:bg-…` is ESLint-blocked
+  (`no-restricted-syntax`). Headings, month
   headings, starting balances, setting changes and empty states don't take it, so they aren't
   counted. Put it on the `<li>` or `<tr>` itself, a direct child of the list, or on a `<tbody>`
   that is one record.
 - Whatever must hide what is under it in a row (a pinned cell, a floating panel) takes
-  `bg-(--row-bg)`, the row's opaque colour, never `bg-card` with a tint. A row with a colour of
-  its own sets `--row-color`.
+  `bg-(--row-bg)`, the row's opaque colour, never `bg-card` with a tint. A part that can also
+  sit outside such a row takes `bg-[var(--row-bg,var(--card))]`. A row with a colour of its own,
+  or one that sits on the page rather than in a card, sets `--row-color`.
+- The rows are opaque, so a card whose last row reaches its bottom edge needs
+  `overflow-hidden`, or the row covers its rounded corners.
 - A Dashboard card's short list stays plain: the whole card is one link with one hover colour.
+  So do worked figures that add up to a total, which aren't records.
 
 ## Row Actions on Touch Screens
 
