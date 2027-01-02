@@ -135,7 +135,7 @@ describe("SavingsGoalListView", () => {
         />,
       );
       expect(
-        screen.getByText(SAVINGS_GOAL_LIST_COPY.emptyGoalsMessage),
+        screen.getByText(SAVINGS_GOAL_LIST_COPY.emptyStateMessage),
       ).toBeDefined();
     });
 
@@ -149,7 +149,7 @@ describe("SavingsGoalListView", () => {
         />,
       );
       expect(
-        screen.queryByText(SAVINGS_GOAL_LIST_COPY.emptyGoalsMessage),
+        screen.queryByText(SAVINGS_GOAL_LIST_COPY.emptyStateMessage),
       ).toBeNull();
     });
   });

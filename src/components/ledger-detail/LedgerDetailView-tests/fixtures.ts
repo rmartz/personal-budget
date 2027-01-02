@@ -84,4 +84,4 @@ export const nextSteps = () =>
 export const noTransactions = () =>
   screen.queryByText(LEDGER_TRANSACTION_LIST_COPY.emptyStateMessage);
 export const noGoals = () =>
-  screen.queryByText(SAVINGS_GOAL_LIST_COPY.emptyBudgetsMessage);
+  screen.queryByText(SAVINGS_GOAL_LIST_COPY.emptyStateMessage);

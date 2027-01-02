@@ -88,7 +88,7 @@ export function sortGoals<T extends SortableGoal>({
 
 /**
  * Each open goal's rank among its own ledger's open goals, as the ledger's
- * Goals tab numbers them (`groupRanks`), so both show one number.
+ * Budgets & Goals list numbers them (`groupRanks`), so both show one number.
  */
 export function openGoalRanks(goals: FundedGoal[]): Map<string, number> {
   const open = goals.filter(isGoalOpen);

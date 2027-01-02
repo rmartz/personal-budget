@@ -35,7 +35,7 @@ const food: FundedBudget = {
   priority: 2,
 };
 
-function renderList(lists: "bills" | "budgets") {
+function renderList(lists: "bills" | "budgets-goals") {
   renderWideLayout(
     <SavingsGoalListView
       goals={[]}
@@ -96,14 +96,14 @@ describe("SavingsGoalListView — Bills apart from the budgets (#1346)", () => {
   });
 
   it("shows a budget with no Bill facts as a budget's row", () => {
-    renderList("budgets");
+    renderList("budgets-goals");
     expect(rowOf("Eating Out")?.textContent).not.toContain(
       BILL_LIST_ITEM_COPY.screenReaderPrefix,
     );
   });
 
   it("lists no Bill with the budgets", () => {
-    renderList("budgets");
+    renderList("budgets-goals");
     expect(rowOf("Phone")).toBeUndefined();
   });
 });

@@ -72,7 +72,7 @@ export interface SavingsGoalListItemViewProps {
 }
 
 /**
- * A goal's row in a ledger's Goals table. The whole row opens the
+ * A goal's row in a ledger's Budgets & Goals table. The whole row opens the
  * goal's page, so it ends in a chevron. On a touch screen a left swipe
  * reveals Edit and Delete, and in a narrow card its progress and target
  * show under its name (#1262).

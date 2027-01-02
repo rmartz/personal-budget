@@ -67,8 +67,8 @@ export const LEDGER_GOALS_SUMMARY_COPY = {
     count === 1
       ? "1 Bill would take the Ledger's cash below zero."
       : `${String(count)} Bills would take the Ledger's cash below zero.`,
-  budgetsTab: ({ count }: { count: number }) => `Budgets (${String(count)})`,
-  goalsTab: ({ count }: { count: number }) => `Goals (${String(count)})`,
+  budgetsGoalsTab: ({ count }: { count: number }) =>
+    `Budgets & Goals (${String(count)})`,
   seeAllLink: (count: number) => `See all ${String(count)} goals`,
   tabsLabel: "What this Ledger funds",
   title: "Budgets, Goals & Bills",

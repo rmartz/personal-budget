@@ -14,6 +14,7 @@ import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList"
 import {
   dragWithKeys,
   handle,
+  makeBudget,
   makeGoal,
   stubRowPlaces,
 } from "@/components/savings-goals/SavingsGoalList/SavingsGoalList-tests/drag-helpers";
@@ -31,6 +32,7 @@ const goals = [
   makeGoal("roof", "Roof", 4),
   makeGoal("car", "Car", 5),
 ];
+const budgets = [makeBudget("food", "Food", 1), makeBudget("fuel", "Fuel", 2)];
 
 function renderList(
   onReorder: (id: string, order: readonly string[]) => Promise<void>,
@@ -39,6 +41,11 @@ function renderList(
   renderWideLayout(
     <SavingsGoalListView
       goals={goals}
+      budgets={
+        limit === undefined
+          ? { items: budgets, spent: {}, spentThisMonth: {}, onEdit: vi.fn() }
+          : undefined
+      }
       limit={limit}
       onDelete={vi.fn()}
       onEdit={vi.fn()}
@@ -85,6 +92,27 @@ describe("SavingsGoalListView — dragging (#1171)", () => {
     });
   });
 
+  it("saves a budget dragged within the budgets", async () => {
+    const onReorder = vi.fn().mockResolvedValue(undefined);
+    renderList(onReorder);
+    await dragWithKeys("Fuel", -1);
+    await waitFor(() => {
+      expect(onReorder).toHaveBeenCalledWith("fuel", ["fuel", "food"]);
+    });
+  });
+
+  it("never drags a budget into the goals (#1064)", async () => {
+    const onReorder = vi.fn().mockResolvedValue(undefined);
+    renderList(onReorder);
+    await dragWithKeys("Fuel", 2);
+    await waitFor(() => {
+      expect(onReorder).not.toHaveBeenCalledWith(
+        "fuel",
+        expect.arrayContaining(["trip"]),
+      );
+    });
+  });
+
   it("keeps the goals hidden past the limit after the shown ones", async () => {
     const onReorder = vi.fn().mockResolvedValue(undefined);
     renderList(onReorder, 2);
@@ -98,7 +126,7 @@ describe("SavingsGoalListView — dragging (#1171)", () => {
     const save = makePendingSave();
     renderList(save.onReorder);
     await dragWithKeys("Trip", 2);
-    const names = screen.getAllByRole("rowgroup")[1]?.querySelectorAll("a");
+    const names = screen.getAllByRole("rowgroup")[2]?.querySelectorAll("a");
     expect([...(names ?? [])].map((link) => link.textContent)).toEqual([
       "Roof",
       "Car",
@@ -138,7 +166,7 @@ describe("SavingsGoalListView — dragging (#1171)", () => {
       await Promise.resolve();
     });
     await waitFor(() => {
-      const names = screen.getAllByRole("rowgroup")[1]?.querySelectorAll("a");
+      const names = screen.getAllByRole("rowgroup")[2]?.querySelectorAll("a");
       expect([...(names ?? [])].map((link) => link.textContent)).toEqual([
         "Trip",
         "Roof",
@@ -182,7 +210,7 @@ describe("SavingsGoalListView — dragging (#1171)", () => {
     const save = makePendingSave();
     renderList(save.onReorder);
     await dragWithKeys("Trip", 2);
-    const goalRows = screen.getAllByRole("rowgroup")[1]?.querySelectorAll("tr");
+    const goalRows = screen.getAllByRole("rowgroup")[2]?.querySelectorAll("tr");
     expect(
       [...(goalRows ?? [])].map(
         (row) =>

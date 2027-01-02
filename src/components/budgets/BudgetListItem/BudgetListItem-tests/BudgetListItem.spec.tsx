@@ -59,6 +59,7 @@ function renderRow(
           spentAmount={spentAmount}
           spentThisMonthAmount={spentThisMonthAmount}
           month="2026-03"
+          rank={1}
           deleteDialogOpen={false}
           editDialogOpen={false}
           onDeleteDialogOpenChange={vi.fn()}
@@ -217,6 +218,7 @@ describe("BudgetListItemView — its delete dialog (#1068)", () => {
             spentThisMonthAmount={0}
             removedOutright={removedOutright}
             month="2026-03"
+            rank={1}
             deleteDialogOpen
             editDialogOpen={false}
             onDeleteDialogOpenChange={vi.fn()}
@@ -252,6 +254,7 @@ describe("BudgetListItem — on a touch screen", () => {
           <BudgetListItem
             swipe={CLOSED_SWIPE}
             budget={makeBudget()}
+            rank={1}
             spentAmount={0}
             spentThisMonthAmount={0}
             onDelete={vi.fn()}

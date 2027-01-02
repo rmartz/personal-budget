@@ -94,7 +94,7 @@ export interface LedgerDetailViewProps {
   onLoadAlreadySaved?: LoadAlreadySaved;
   onReorderGoal: (goalId: string, order: readonly string[]) => Promise<void>;
   onEditBudget: (id: string, data: BudgetInput) => Promise<void>;
-  /** The tab the URL names, if any (#1346). */
+  /** The tab the URL names, Budgets & Goals or Bills (#1346), if any. */
   tab?: LedgerTab;
   /** Called with the tab the user picks; the page puts it in the URL. */
   onTabChange?: (tab: LedgerTab) => void;

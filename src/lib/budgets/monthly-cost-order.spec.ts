@@ -69,27 +69,37 @@ describe("compareMonthlyCost (#1446)", () => {
 });
 
 describe("funding and the listed order (#1446)", () => {
-  const budget = { refills: true, targetAmount: undefined } as const;
+  const bill = {
+    bill: { nextDueOn: "2027-02-01" },
+    cadence: { anchorOn: "2027-02-01", every: 1, unit: "month" },
+    refills: true,
+    targetAmount: undefined,
+  } as const;
   const cheap = makeGoal({
-    ...budget,
+    ...bill,
     id: "cheap",
-    monthlyAmount: 50,
     name: "Cheap",
+    periodAmount: 50,
     priority: 1,
   });
   const costly = makeGoal({
-    ...budget,
+    ...bill,
     id: "costly",
-    monthlyAmount: 500,
     name: "Costly",
+    periodAmount: 500,
     priority: 2,
   });
 
   it("sets money aside by stored priority when it runs short, not by cost", () => {
     const listed = [cheap, costly].toSorted(compareMonthlyCost);
+    const deposits = [makeDeposit("2027-01-05", 80)];
     expect(listed).toEqual([costly, cheap]);
-    expect(
-      computeLedgerGoalFunding(listed, [makeDeposit("2027-01-05", 80)]).funded,
-    ).toEqual({ cheap: 50, costly: 30 });
+    expect(computeLedgerGoalFunding(listed, deposits).funded).toEqual(
+      computeLedgerGoalFunding([cheap, costly], deposits).funded,
+    );
+    expect(computeLedgerGoalFunding(listed, deposits).funded).toEqual({
+      cheap: 50,
+      costly: 30,
+    });
   });
 });

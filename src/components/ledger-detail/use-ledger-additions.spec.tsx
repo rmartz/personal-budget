@@ -33,14 +33,14 @@ function renderAdditions() {
 }
 
 describe.each([
-  ["budget", services.createBudget, "budgets"],
-  ["goal", services.createNewGoal, "goals"],
-] as const)("useLedgerAdditions — a %s (#1346)", (kind, create, tab) => {
+  ["budget", services.createBudget],
+  ["goal", services.createNewGoal],
+] as const)("useLedgerAdditions — a %s (#1346)", (kind, create) => {
   it("opens its tab once it is saved", async () => {
     create.mockResolvedValue(undefined);
     const { add, selectTab } = renderAdditions();
     await add[kind]();
-    expect(selectTab).toHaveBeenCalledExactlyOnceWith(tab);
+    expect(selectTab).toHaveBeenCalledExactlyOnceWith("budgets-goals");
   });
 
   it("leaves the tab alone when the save fails", async () => {

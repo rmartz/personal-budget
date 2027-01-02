@@ -47,6 +47,7 @@ function renderRow(budget: FundedBudget) {
           spentAmount={300}
           spentThisMonthAmount={300}
           month="2027-03"
+          rank={1}
           deleteDialogOpen={false}
           editDialogOpen={false}
           onDeleteDialogOpenChange={vi.fn()}

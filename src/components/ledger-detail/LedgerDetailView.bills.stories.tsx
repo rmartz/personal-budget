@@ -1,13 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, within } from "storybook/test";
+import { fn } from "storybook/test";
 
 import { LedgerDetailView } from "@/components/ledger-detail/LedgerDetailView";
 import {
   ledgerDetailStoryArgs,
   mockBudget,
-  mockGoal,
 } from "@/components/ledger-detail/LedgerDetailView-stories/fixtures";
-import { expectPageWithinViewport } from "@/components/ledger-detail/LedgerDetailView-stories/layout-checks";
 import { BudgetLedgerTransactionType } from "@/lib/firebase/schema/budget-ledger-transactions";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 
@@ -47,6 +45,7 @@ const manyBills: FundedBudget[] = (
   name,
   owedAmount: 0,
   periodAmount: amount,
+  // Between the two budgets below, whose order they share.
   priority: 4 + index,
   purchases: [],
   refills: true,
@@ -72,9 +71,7 @@ const meta: Meta<typeof LedgerDetailView> = {
 export default meta;
 type Story = StoryObj<typeof LedgerDetailView>;
 
-export const BudgetsTab: Story = {};
-
-export const GoalsTab: Story = { args: { tab: "goals" } };
+export const BudgetsAndGoalsTab: Story = {};
 
 export const BillsTab: Story = { args: { tab: "bills" } };
 
@@ -114,51 +111,6 @@ export const BillOverdraws: Story = {
         type: BudgetLedgerTransactionType.Expense,
       },
     ],
-  },
-};
-
-/**
- * The narrowest phone, with two-digit counts and the Bills tab marked: the
- * three tabs still fit on one line (#1446).
- */
-export const TabsOnNarrowPhone: Story = {
-  args: {
-    ...BillOverdraws.args,
-    budgets: [
-      ...manyBills,
-      ...Array.from({ length: 12 }, (_, index) => ({
-        ...mockBudget,
-        id: `budget-${String(index)}`,
-        name: `Budget ${String(index + 1)}`,
-      })),
-    ],
-    savingsGoals: Array.from({ length: 12 }, (_, index) => ({
-      ...mockGoal,
-      id: `goal-${String(index)}`,
-      name: `Goal ${String(index + 1)}`,
-    })),
-  },
-  globals: { viewport: { value: "phone320" } },
-  parameters: {
-    viewport: {
-      options: {
-        phone320: {
-          name: "Narrow phone (320px)",
-          styles: { height: "640px", width: "320px" },
-          type: "mobile",
-        },
-      },
-    },
-  },
-  play: async ({ canvasElement }) => {
-    await expectPageWithinViewport(canvasElement);
-    const list = within(canvasElement).getByRole("tablist");
-    const { right } = list.getBoundingClientRect();
-    for (const tab of within(list).getAllByRole("tab")) {
-      const box = tab.getBoundingClientRect();
-      await expect(box.right).toBeLessThanOrEqual(right);
-      await expect(box.height).toBeLessThan(44);
-    }
   },
 };
 

@@ -61,7 +61,7 @@ export const Empty: Story = { args: { openGoals: [] } };
 
 export const Loading: Story = { args: { isLoading: true, openGoals: [] } };
 
-/** A ledger with a budget: it opens on Budgets, and the Goals tab lists every goal. */
+/** A ledger with a budget: every budget and goal is listed (#759). */
 export const WithBudgets: Story = {
   args: {
     openGoals: goals,

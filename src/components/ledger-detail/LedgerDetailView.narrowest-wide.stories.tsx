@@ -32,7 +32,7 @@ type Story = StoryObj<typeof LedgerDetailView>;
  * The narrowest card that shows the wide table (48rem), with large amounts: it
  * still fits beside the actions' column (#1302).
  */
-export const Budgets: Story = {
+export const BudgetsAndGoals: Story = {
   args: {
     budgets: [
       {
@@ -106,15 +106,9 @@ export const Budgets: Story = {
   },
 };
 
-/** The same for the Goals tab (#1446). */
-export const Goals: Story = {
-  ...Budgets,
-  args: { ...Budgets.args, tab: "goals" },
-};
-
 /** The same for the Bills tab, whose rows have their own columns (#1346). */
 export const Bills: Story = {
-  ...Budgets,
+  ...BudgetsAndGoals,
   args: {
     bills: mockBills,
     budgets: [
@@ -151,9 +145,9 @@ const twoWeekBudget = {
 
 /** The same for Budgets that repeat faster, whose notes are longer (#1307). */
 export const FasterBudgets: Story = {
-  ...Budgets,
+  ...BudgetsAndGoals,
   args: {
-    ...Budgets.args,
+    ...BudgetsAndGoals.args,
     budgets: [
       twoWeekBudget,
       {

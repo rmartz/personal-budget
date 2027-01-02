@@ -8,9 +8,9 @@ export type CostRecord = Pick<
 >;
 
 /**
- * What a Bill or Budget costs a month on average, as its row says: a monthly
- * Budget's own amount, or a cadence's smoothed one. Undefined for a Budget
- * saved with no amount.
+ * What a Bill or Budget costs a month on average: a monthly Budget's own
+ * amount, or a cadence's smoothed one, whatever a Bill is collecting to catch
+ * up. Undefined for a Budget saved with no amount.
  */
 function averageMonthlyCost({
   cadence,
@@ -23,9 +23,9 @@ function averageMonthlyCost({
 }
 
 /**
- * The order every list of Bills or Budgets shows (#1446): the highest average
- * monthly cost first, then by name, and a Budget with no amount last. It is
- * for display only: money is shared by stored priority (`fundingTier`).
+ * The order the lists of Bills show (#1446): the highest average monthly cost
+ * first, then by name. It takes any Budget, one with no amount last. It is for
+ * display only: money is shared by stored priority (`fundingTier`).
  */
 export function compareMonthlyCost(a: CostRecord, b: CostRecord): number {
   const costA = averageMonthlyCost(a) ?? -1;

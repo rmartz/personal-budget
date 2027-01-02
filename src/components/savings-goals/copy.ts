@@ -41,13 +41,12 @@ export const SAVINGS_GOAL_LIST_COPY = {
   announcePickedUp: ({ name, place }: { name: string; place: string }) =>
     `Picked up ${name}, at ${place}.`,
   columnActions: "Actions",
-  columnAmount: "Amount",
-  // A budget shows what it has left, not "funded" (#759).
-  columnAvailable: "Available",
+  // A list with budgets: a budget shows what it has left, not "funded" (#759).
+  columnAvailableWithBudgets: "Available",
   columnFunded: "Funded",
   columnName: "Goal",
   columnNameBill: "Bill",
-  columnNameBudget: "Budget",
+  columnNameWithBudgets: "Budget or Goal",
   columnNextPayment: "Next payment",
   columnPriority: "Priority",
   columnProgress: "Progress",
@@ -55,12 +54,12 @@ export const SAVINGS_GOAL_LIST_COPY = {
   columnRepeats: "Repeats",
   columnSetAside: "Set aside",
   columnTarget: "Target",
+  columnTargetWithBudgets: "Amount",
   dragHandleLabel: ({ name }: { name: string }) => `Reorder ${name}`,
   dragInstructions:
     "To reorder, press Space or Enter to pick it up, the up and down arrow keys to move it, and Space or Enter again to drop it. Press Escape to cancel.",
   emptyBillsMessage: "No Bills or Subscriptions yet.",
-  emptyBudgetsMessage: "No Budgets yet.",
-  emptyGoalsMessage: "No Goals yet.",
+  emptyStateMessage: "No Budgets or Goals yet.",
   // A place in a group, as the announcements read it: "2 of 5".
   place: ({ count, position }: { count: number; position: number }) =>
     `${String(position)} of ${String(count)}`,
