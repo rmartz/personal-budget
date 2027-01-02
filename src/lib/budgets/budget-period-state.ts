@@ -3,12 +3,11 @@ import {
   type BudgetMonthCollections,
   replaceCents,
 } from "@/lib/budgets/budget-months";
-import { currentPeriod, type PeriodMoney } from "@/lib/budgets/period-money";
+import type { Holding, PeriodMoney } from "@/lib/budgets/period-money";
 import {
   aheadCents,
   nextMonthNeedCents,
 } from "@/lib/budgets/period-money-fill";
-import type { Holding } from "@/lib/budgets/period-money-own";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import type { GoalBalances } from "@/lib/goal-ledger-recipients";
 import type { Cadence } from "@/lib/schedule";
@@ -65,10 +64,5 @@ export function noteMonths(
   if (money.cadence !== MONTHLY) return;
   const spentBefore =
     money.spentBefore - (spentAtMonthStart.get(goalId) ?? money.spentBefore);
-  replaceCents(
-    forMonth,
-    goalId,
-    month,
-    currentPeriod(money).filled + spentBefore,
-  );
+  replaceCents(forMonth, goalId, month, money.current.filled + spentBefore);
 }

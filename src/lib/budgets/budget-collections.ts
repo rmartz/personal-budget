@@ -43,7 +43,7 @@ function collectionRooms(
     goal.id,
     shiftIsoMonth(month, 1),
   );
-  const rooms = budgetRooms(goal, date, { ...collected, balances });
+  const rooms = budgetRooms(goal, date, collected);
   if (rooms !== undefined) return rooms;
   const allowance = cadenceAllowance(collected.cadence, goal, date, () =>
     heldBeforeAllowanceCents(

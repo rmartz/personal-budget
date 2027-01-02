@@ -1,6 +1,6 @@
 /** Moves a Budget's periods to other days (`period-money.ts`, #1307, #1376). */
 import {
-  currentPeriod,
+  type Holding,
   laterCents,
   type PeriodMoney,
   sum,
@@ -11,11 +11,6 @@ import {
   paidBufferCents,
   spreadLowered,
 } from "@/lib/budgets/period-money-fill";
-import {
-  endCurrent,
-  type Holding,
-  ownMoney,
-} from "@/lib/budgets/period-money-own";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import { type Cadence, periodsStartingIn, periodStartOn } from "@/lib/schedule";
 
@@ -26,7 +21,6 @@ import { type Cadence, periodsStartingIn, periodStartOn } from "@/lib/schedule";
  */
 function beginMoved(
   money: PeriodMoney,
-  date: CalendarDay,
   start: CalendarDay,
   given: number,
   left: number,
@@ -36,17 +30,12 @@ function beginMoved(
     .filter(([day]) => day >= start)
     .map(([, cents]) => cents);
   const leftBefore = left + spent - spentBefore;
-  const { owed } = ownMoney(money, leftBefore, spentBefore);
-  const ending = currentPeriod(money);
-  const short = missing(money, ending);
-  endCurrent(money, date, spentBefore, owed);
   const kept = Math.max(0, leftBefore);
   // A later deposit brings it to what the same deposit before the move would
   // have: what the period now ending was short of counts on top of `kept`.
-  const dropped = short - missing(money, ending);
   const filled =
-    Math.max(kept, given) - Math.max(0, kept + dropped - money.amount);
-  money.begun.push({ filled, start });
+    Math.max(kept, given) - Math.max(0, kept + missing(money) - money.amount);
+  money.current = { filled, start };
   money.spentBefore = spentBefore;
   return Math.min(given, kept);
 }
@@ -92,7 +81,7 @@ export function moveDays(
   const left = held - laterCents(money);
   const month = calendarDayMonth(date);
   const start = periodStartOn(cadence, date);
-  const begins = start !== undefined && start > currentPeriod(money).start;
+  const begins = start !== undefined && start > money.current.start;
   if (begins) spreadLowered(money, date);
   const given = [...money.later].sort(([a], [b]) => (a < b ? -1 : 1));
   const inMonth = (isThis: boolean) =>
@@ -111,8 +100,7 @@ export function moveDays(
   money.cadence = cadence;
   money.later = new Map();
   let spare = 0;
-  if (begins)
-    spare = beginMoved(money, date, start, cents.shift() ?? 0, left, spent);
+  if (begins) spare = beginMoved(money, start, cents.shift() ?? 0, left, spent);
   for (const day of periodsStartingIn(cadence, month)) {
     const each = day > date ? cents.shift() : undefined;
     if (each !== undefined) money.later.set(day, each);

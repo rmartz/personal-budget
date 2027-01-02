@@ -11,14 +11,13 @@ import {
   type PeriodState,
 } from "@/lib/budgets/budget-period-state";
 import {
-  currentPeriod,
   emptyPeriods,
+  type Holding,
   type PeriodMoney,
 } from "@/lib/budgets/period-money";
 import { restartPeriods } from "@/lib/budgets/period-money-change";
 import { fillPeriods } from "@/lib/budgets/period-money-fill";
 import { moveDays } from "@/lib/budgets/period-money-move";
-import type { Holding } from "@/lib/budgets/period-money-own";
 import { type CalendarDay, calendarDayMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
@@ -72,10 +71,10 @@ function changed(
   if (cadence.unit !== unit || cadence.every !== every)
     return restartPeriods(money, { amount, cadence }, date, holding);
   if (!sameCadence(cadence, money.cadence)) {
-    const ended = currentPeriod(money);
+    const ended = money.current;
     moveDays(money, cadence, date, holding);
     // A move can begin a period, from which a lower cap applies.
-    if (currentPeriod(money) !== ended) updateCap(goal, money, date, date);
+    if (money.current !== ended) updateCap(goal, money, date, date);
   }
   // Later deposits fill each period to the new amount, higher or lower.
   if (amount < money.amount) money.isLowered = true;

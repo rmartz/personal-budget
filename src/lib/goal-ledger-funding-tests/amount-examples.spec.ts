@@ -33,9 +33,9 @@ describe("computeLedgerGoalFunding — the documented examples (#1376)", () => {
   });
 
   it.each([
-    ["every week so far without a cap", undefined, 300, 420],
-    ["only this week when its $50 cap is full", 50, 150, 190],
-  ])("lets a late deposit cover %s", (_, cap, before, after) => {
+    ["no cap", undefined, 300, 340],
+    ["a $50 cap", 50, 150, 190],
+  ])("pays a raise for this week only, with %s", (_, cap, before, after) => {
     const raised: Scenario = {
       changes: [["2027-01-05", weekly(140, cap)]],
       deposits: [["2027-01-20", 500]],

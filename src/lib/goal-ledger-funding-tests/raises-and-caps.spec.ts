@@ -56,19 +56,16 @@ describe("computeLedgerGoalFunding — raises that aren't paid for (#1376)", () 
 });
 
 describe("computeLedgerGoalFunding — the carryover cap (#1376)", () => {
-  it.each([
-    [0, 0],
-    [50, 50],
-  ])(
-    "lets a deposit after overspending carry over no more than a $%i cap",
-    (cap, left) => {
+  it.each([0, 50])(
+    "carries nothing over from a deposit after overspending, with a $%i cap",
+    (cap) => {
       const { carriedOver, left: after } = figuresOn("2027-01-13", {
         deposits: [["2027-01-13", 1000]],
         first: weekly(100, cap),
         opensWith: 0,
         spending: [["2027-01-12", 100]],
       });
-      expect({ after, carriedOver }).toEqual({ after: left, carriedOver: cap });
+      expect({ after, carriedOver }).toEqual({ after: 0, carriedOver: 0 });
     },
   );
 

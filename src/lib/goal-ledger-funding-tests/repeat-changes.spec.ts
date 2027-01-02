@@ -66,42 +66,45 @@ describe("computeLedgerGoalFunding — another repeat after spending ahead (#137
 });
 
 describe("computeLedgerGoalFunding — a move just after a month began (#1376)", () => {
-  it.each<[string, CalendarDay]>([
-    ["before", "2027-04-01"],
-    ["after", "2027-04-03"],
-  ])(
-    "fills last month's running week with a deposit just %s it",
-    (_, paidOn) => {
-      const { held, left } = figuresOn("2027-04-03", {
-        changes: [
-          [
-            "2027-04-02",
-            {
-              amount: 100,
-              cadence: weeksCadence(1, "2027-04-02", "2027-04-02"),
-            },
-          ],
+  // The $100 spent in the week the move ends comes off the new one, unless a
+  // deposit filled that week while it ran.
+  it.each<[string, CalendarDay, number]>([
+    [
+      "fills last month's running week with a deposit before it",
+      "2027-04-01",
+      100,
+    ],
+    ["leaves that week short with a deposit after it", "2027-04-03", 0],
+  ])("%s", (_, paidOn, expected) => {
+    const { left } = figuresOn("2027-04-03", {
+      changes: [
+        [
+          "2027-04-02",
+          {
+            amount: 100,
+            cadence: weeksCadence(1, "2027-04-02", "2027-04-02"),
+          },
         ],
-        deposits: [
-          ["2027-02-01", 400],
-          ["2027-03-01", 217.84],
-          [paidOn, 1500],
-        ],
-        first: { amount: 100, cadence: MONDAYS },
-        spending: [
-          ["2027-01-06", 400],
-          ["2027-02-03", 400],
-          ["2027-03-03", 300],
-          ["2027-03-30", 100],
-        ],
-      });
-      expect({ held, left }).toEqual({ held: 900, left: 100 });
-    },
-  );
+      ],
+      deposits: [
+        ["2027-02-01", 400],
+        ["2027-03-01", 217.84],
+        [paidOn, 1500],
+      ],
+      first: { amount: 100, cadence: MONDAYS },
+      spending: [
+        ["2027-01-06", 400],
+        ["2027-02-03", 400],
+        ["2027-03-03", 300],
+        ["2027-03-30", 100],
+      ],
+    });
+    expect(left).toBe(expected);
+  });
 });
 
 describe("computeLedgerGoalFunding — a deposit after a change (#1376)", () => {
-  it("pays what earlier spending took before a new repeat", () => {
+  it("takes earlier spending ahead off the new repeat's own money", () => {
     const { left } = figuresOn("2027-03-20", {
       changes: [
         ["2027-02-01", { amount: 70, cap: 0 }],
@@ -122,10 +125,11 @@ describe("computeLedgerGoalFunding — a deposit after a change (#1376)", () => 
       first: { amount: 120, cap: 0 },
       spending: [["2027-02-06", 230]],
     });
-    expect(left).toBe(0);
+    // $180 spent ahead in February, less the $110 of the period from March 10.
+    expect(left).toBe(-70);
   });
 
-  it("fills weeks that ended only up to a lower amount", () => {
+  it("fills only the running week after a lower amount and a move", () => {
     const { left } = figuresOn("2027-02-27", {
       changes: [
         [
@@ -140,7 +144,8 @@ describe("computeLedgerGoalFunding — a deposit after a change (#1376)", () => 
       deposits: [["2027-02-27", 400]],
       first: { amount: 90, cadence: weeksCadence(1, CREATED, CREATED) },
     });
-    expect(left).toBe(633.92);
+    // The $433.92 it opened with, and $50 for the week of February 24.
+    expect(left).toBe(483.92);
   });
 
   it("counts no money as carried over in a week that a move begins full", () => {
