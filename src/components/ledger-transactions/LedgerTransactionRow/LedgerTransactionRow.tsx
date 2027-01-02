@@ -17,6 +17,10 @@ import {
 } from "@/components/ledger-transactions/narrow-table";
 import type { TransactionWithBalance } from "@/components/ledger-transactions/running-balances";
 import {
+  MONEY_TONE_ROW,
+  moneyToneOf,
+} from "@/components/money-tone/money-tone";
+import {
   editDeleteActions,
   type SwipeOpenRowProps,
 } from "@/components/swipe-reveal/SwipeReveal";
@@ -63,7 +67,9 @@ export interface LedgerTransactionRowProps {
  * muted text: it changes the split, not the running balance. Its Edit opens
  * the Move money dialog (#1154).
  *
- * An icon down its left edge shows whether it is money in or out (#1427).
+ * An icon down its left edge shows whether it is money in or out (#1427). A
+ * deposit's row is tinted blue and an expense's yellow (#1456), so what sits on
+ * it darkens the tint (`bg-foreground/8`) rather than covering it with grey.
  *
  * A scheduled transaction (#1157) is marked "Scheduled" beside its date.
  *
@@ -91,7 +97,7 @@ export function LedgerTransactionRow({
   const scheduledBadge = (testId: string) =>
     isScheduled && (
       <span
-        className="ml-2 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium"
+        className="ml-2 rounded-md bg-foreground/8 px-1.5 py-0.5 text-xs font-medium"
         data-testid={testId}
       >
         {LEDGER_TRANSACTION_LIST_COPY.scheduledBadge}
@@ -123,6 +129,7 @@ export function LedgerTransactionRow({
       className={cn(
         "group border-b last:border-b-0",
         isStart ? "border-t bg-muted/40" : "alternating-row hoverable-row",
+        MONEY_TONE_ROW[moneyToneOf(tx)],
       )}
       data-starting-balance={isStart || undefined}
     >

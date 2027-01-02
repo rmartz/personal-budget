@@ -37,6 +37,18 @@
   --destructive: oklch(0.44 0.19 25);
   --destructive-foreground: oklch(0.985 0.005 25);
 
+  /*
+   * Money in and money out (#1456), for a deposit or an expense: neutral, so
+   * neither a link's blue (--primary) nor a warning's amber. The plain one is
+   * for an icon and the `-row` one is the light tint across its row. The
+   * yellow tint starts from a brighter yellow, as the icon's is dark enough to
+   * see on a light page and would tint a row olive.
+   */
+  --money-in: oklch(0.55 0.11 232);
+  --money-in-row: color-mix(in oklab, var(--money-in) 8%, var(--card));
+  --money-out: oklch(0.595 0.122 95);
+  --money-out-row: color-mix(in oklab, oklch(0.87 0.17 95) 14%, var(--card));
+
   --border: oklch(0.86 0.006 250);
   --input: oklch(0.6 0.008 250);
   --ring: oklch(0.6 0.13 258);
@@ -110,6 +122,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-money-in: var(--money-in);
+  --color-money-out: var(--money-out);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

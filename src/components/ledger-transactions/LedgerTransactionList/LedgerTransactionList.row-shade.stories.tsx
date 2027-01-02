@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect } from "storybook/test";
 
 import { LedgerTransactionListView } from "@/components/ledger-transactions/LedgerTransactionList";
+import { pageHoverShade } from "@/components/ledger-transactions/LedgerTransactionList/hover-shade-fixtures";
 import {
   type BudgetLedgerTransaction,
   BudgetLedgerTransactionType,
@@ -54,7 +55,7 @@ const meta: Meta<typeof LedgerTransactionListView> = {
       makeTransaction("nov-1", "2026-11-12"),
       makeTransaction("nov-2", "2026-11-20"),
       makeTransaction("nov-3", "2026-11-28"),
-      makeTransaction("dec-1", "2026-12-05", { amount: 600, type: Deposit }),
+      makeTransaction("dec-1", "2026-12-05"),
       makeTransaction("dec-2", "2026-12-14"),
       makeTransaction("dec-3", "2026-12-20"),
     ],
@@ -96,31 +97,6 @@ export const ActionsPanel: Story = {
     await expect(rows.map(panelMatches)).not.toContain(false);
   },
 };
-
-/** The shade `hoverable-row` gives a row under the pointer, read from its rule. */
-function hoverShade(rules: Iterable<CSSRule>, inHover = false): string {
-  for (const rule of rules) {
-    const isHover =
-      inHover ||
-      (rule instanceof CSSStyleRule &&
-        /hoverable-row:hover|&:hover/.test(rule.selectorText));
-    const own =
-      isHover && "style" in rule
-        ? rule.style.getPropertyValue("--row-hover")
-        : "";
-    const found =
-      own !== ""
-        ? own
-        : "cssRules" in rule
-          ? hoverShade(rule.cssRules as CSSRuleList, isHover)
-          : "";
-    if (found !== "") return found;
-  }
-  return "";
-}
-
-const pageHoverShade = () =>
-  hoverShade([...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]));
 
 /**
  * Every row hovered: one shade for all, which the actions' panel takes too. A

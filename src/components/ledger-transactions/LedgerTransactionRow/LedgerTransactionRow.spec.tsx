@@ -6,6 +6,10 @@ import type { LedgerTransactionRowData } from "@/components/ledger-transactions/
 import { LedgerTransactionRow } from "@/components/ledger-transactions/LedgerTransactionRow";
 import { ACTIONS_CELL_BG } from "@/components/ledger-transactions/narrow-table";
 import {
+  MONEY_TONE_ROW,
+  MONEY_TONE_TEXT,
+} from "@/components/money-tone/money-tone";
+import {
   HIDDEN_ON_TOUCH_SCREENS,
   SWIPE_REVEAL_COPY,
 } from "@/components/swipe-reveal/SwipeReveal";
@@ -142,6 +146,37 @@ describe("LedgerTransactionRow — direction icon (#1427)", () => {
       makeRow({ amount: 0, investedChange: 300, kind: "investmentMove" }),
     );
     expect(iconClass()).toContain("lucide-arrow-right-left");
+  });
+
+  it.each([
+    { row: makeRow(), tone: "in" },
+    {
+      row: makeRow({ type: BudgetLedgerTransactionType.Expense }),
+      tone: "out",
+    },
+  ] as const)("colours the icon of money $tone", ({ row, tone }) => {
+    renderRow(row);
+    expect(directionCell()?.className).toContain(MONEY_TONE_TEXT[tone]);
+  });
+
+  it.each([
+    { row: makeRow(), tone: "in" },
+    {
+      row: makeRow({ type: BudgetLedgerTransactionType.Expense }),
+      tone: "out",
+    },
+  ] as const)("tints the row of money $tone", ({ row, tone }) => {
+    renderRow(row);
+    expect(directionCell()?.closest("tr")?.className).toContain(
+      MONEY_TONE_ROW[tone],
+    );
+  });
+
+  it("leaves a transfer's row untinted", () => {
+    renderRow(makeRow({ transferId: "transfer-1" }));
+    expect(directionCell()?.closest("tr")?.className).not.toContain(
+      "--row-color",
+    );
   });
 
   it("keeps an empty strip on a $0 starting balance", () => {
