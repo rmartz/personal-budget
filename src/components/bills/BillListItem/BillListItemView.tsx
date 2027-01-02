@@ -5,10 +5,9 @@ import { useMemo } from "react";
 
 import { BillDeleteDialog } from "@/components/bills/BillDeleteDialog";
 import { BillDueLine } from "@/components/bills/BillDueLine";
-import { monthlyText } from "@/components/bills/BillListItem/bill-row-text";
+import { scheduleText } from "@/components/bills/BillListItem/bill-row-text";
 import { BILL_LIST_ITEM_COPY as COPY } from "@/components/bills/BillListItem/BillListItem.copy";
 import { EditBillDialog } from "@/components/bills/EditBillDialog";
-import { repeatText } from "@/components/bills/repeat-text";
 import { HOVER_ROW_ACTIONS_CELL } from "@/components/row-actions/hover-row-actions";
 import {
   GOALS_ACTIONS_CELL,
@@ -62,7 +61,8 @@ export interface BillListItemViewProps {
 
 /**
  * A Bill's row on a Ledger's Bills tab (#1291, #1346): what it has set aside,
- * its next payment and how often it repeats, with what it collects a month.
+ * its next payment, and how often it repeats with what it collects a month
+ * (`scheduleText`).
  * Amber only when its next payment would take the Ledger's cash below zero;
  * being behind its pace alone is neutral.
  */
@@ -82,17 +82,20 @@ export function BillListItemView({
   onDeleteConfirm,
   onEdit,
 }: BillListItemViewProps) {
-  const repeat = repeatText(bill);
   // A 36-month projection: worked out again only when what it reads changes.
-  const monthly = useMemo(
-    () => monthlyText(bill, facts.projectedFromAmount, hintMonth),
-    [bill, facts.projectedFromAmount, hintMonth],
+  const { projectedFromAmount } = facts;
+  const nextAmount = facts.nextPayment.amount;
+  const scheduleLine = useMemo(
+    () => scheduleText(bill, { nextAmount, projectedFromAmount }, hintMonth),
+    [bill, nextAmount, projectedFromAmount, hintMonth],
   );
   const dueLine = <BillDueLine facts={facts} />;
+  // It never squeezes the other columns. Under the name it wraps to the width
+  // the name and due date set. In its own column it is as wide as it needs up
+  // to 9rem, which fits "Yearly, about $5 a month".
   const schedule = (
-    <div className="flex flex-col gap-0.5 text-xs text-muted-foreground">
-      {repeat !== undefined && <span>{repeat}</span>}
-      {monthly !== undefined && <span>{monthly}</span>}
+    <div className="w-0 min-w-full text-xs text-balance text-muted-foreground @3xl:ml-auto @3xl:w-max @3xl:max-w-36 @3xl:min-w-0">
+      {scheduleLine}
     </div>
   );
 

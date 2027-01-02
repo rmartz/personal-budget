@@ -51,6 +51,10 @@ describe("costText", () => {
     expect(costText(every(1), next(600))).toBeUndefined();
   });
 
+  it("is left out when the amounts differ only by float error", () => {
+    expect(costText(every(1, 0.1 + 0.2), next(0.3))).toBeUndefined();
+  });
+
   it("is left out without a schedule", () => {
     expect(
       costText({ cadence: undefined, periodAmount: undefined }, next(600)),
