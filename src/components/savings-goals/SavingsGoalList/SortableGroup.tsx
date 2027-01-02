@@ -35,15 +35,9 @@ interface SortableGroupProps<T extends SortableItem> {
   items: T[];
   /**
    * The whole group's ids in order, which a drag saves. More of it may exist
-   * than are shown: goals past the ledger page's top ones (#869), or the Bills
-   * among the budgets, on another tab (#1346).
+   * than are shown: goals past the ledger page's top ones (#869).
    */
   groupIds: string[];
-  /**
-   * The ids a row's announced place counts, when not the whole group's, so it
-   * matches the row's number (#1346).
-   */
-  placeIds?: string[];
   /** A move is still saving: no row can be picked up (#864). */
   disabled: boolean;
   /** A row was dropped in a new place: the group's ids in their new order. */
@@ -55,9 +49,8 @@ interface SortableGroupProps<T extends SortableItem> {
 const vertical: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
 /**
- * One group of a ledger's list, budgets or goals (#1064), as its own
- * `<tbody>`, whose rows can be dragged to any place within it and never into
- * the other group (#1171). A drag starts from a row's handle: with a mouse
+ * A ledger's goals as a `<tbody>` whose rows can be dragged to any place in it
+ * (#1171). A drag starts from a row's handle: with a mouse
  * or a finger, or from the keyboard with Space or Enter, then the arrow
  * keys. Each step is announced to screen readers, and the handle keeps focus
  * once the row is dropped (#857).
@@ -65,7 +58,6 @@ const vertical: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 export function SortableGroup<T extends SortableItem>({
   items,
   groupIds,
-  placeIds = groupIds,
   disabled,
   onMove,
   renderRow,
@@ -84,8 +76,8 @@ export function SortableGroup<T extends SortableItem>({
     items.find((item) => item.id === id)?.name ?? "";
   const placeOf = (id: UniqueIdentifier) =>
     COPY.place({
-      count: placeIds.length,
-      position: placeIds.indexOf(String(id)) + 1,
+      count: groupIds.length,
+      position: groupIds.indexOf(String(id)) + 1,
     });
   const announcements: Announcements = {
     onDragStart: ({ active }) =>
@@ -162,9 +154,7 @@ export function SortableGroup<T extends SortableItem>({
         strategy={verticalListSortingStrategy}
         disabled={disabled}
       >
-        {/* Each group's last row drops its border, so the goals draw the
-            line between the two groups. */}
-        <tbody className="border-t first-of-type:border-t-0">
+        <tbody>
           {items.map((item) => (
             <SortableRow
               key={item.id}

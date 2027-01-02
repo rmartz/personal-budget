@@ -36,6 +36,7 @@ import { useUpdateInvestmentMove } from "@/hooks/use-update-investment-move";
 import { useUpdateSavingsGoal } from "@/hooks/use-update-savings-goal";
 import { useUpdateTransaction } from "@/hooks/use-update-transaction";
 import { spendTargets } from "@/lib/budgets/budget-choice";
+import { compareMonthlyCost } from "@/lib/budgets/monthly-cost-order";
 import {
   type BudgetLedgerTransaction,
   isInvestmentMove,
@@ -169,10 +170,9 @@ export default function LedgerDetailPage() {
     });
   };
 
-  // The budgets an expense can be spent from: the open ones, by priority.
-  const openBudgets = budgets
-    .filter(isGoalOpen)
-    .sort((a, b) => a.priority - b.priority);
+  // The budgets an expense can be spent from: the open ones, in
+  // the order the Budgets tab lists them (#1446).
+  const openBudgets = budgets.filter(isGoalOpen).sort(compareMonthlyCost);
   const budgetOptions = spendTargets(openBudgets).map(goalPickerOptionOf);
   // What a spend is checked against: only a ledger read whole (#1217).
   const spendLedger = available === undefined ? undefined : budgetLedger;

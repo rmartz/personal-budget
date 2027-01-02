@@ -28,7 +28,7 @@ function makeGoal(id: string): FundedGoal {
 const MARCH = new Date(2027, 2, 1);
 
 describe("LedgerDetailView — goal ETAs (#1067)", () => {
-  it("shows each goal's ETA on its row in Budgets & Goals", () => {
+  it("shows each goal's ETA on its row", () => {
     const { container } = render(
       <LedgerDetailView
         {...baseProps}

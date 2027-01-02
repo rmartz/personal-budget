@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import { BillListItemView } from "@/components/bills/BillListItem/BillListItemView";
-import type { RowDrag } from "@/components/savings-goals/row-drag";
 import type { SwipeOpenRowProps } from "@/components/swipe-reveal/SwipeReveal";
 import type { NewBillInput } from "@/lib/bills/bill-input";
 import type { BillRowFacts } from "@/lib/bills/bill-row";
@@ -16,9 +15,6 @@ export interface BillListItemProps {
   facts: BillRowFacts;
   /** The month its monthly hint starts from, as `YYYY-MM`. */
   hintMonth: string;
-  /** Its place among the ledger's budgets, 1 the first (#1064). */
-  rank: number;
-  drag?: RowDrag;
   swipe: SwipeOpenRowProps;
   accounts: ReconciliationAccount[] | undefined;
   cards: CreditCard[] | undefined;

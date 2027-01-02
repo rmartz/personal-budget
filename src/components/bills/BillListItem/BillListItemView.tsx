@@ -16,10 +16,6 @@ import {
   GOALS_NARROW_ONLY,
   GOALS_WIDE_ONLY_CELL,
 } from "@/components/savings-goals/goals-table";
-import {
-  DRAGGING_ROW,
-  type RowDrag,
-} from "@/components/savings-goals/row-drag";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import {
   editDeleteActions,
@@ -43,9 +39,6 @@ export interface BillListItemViewProps {
   facts: BillRowFacts;
   /** The month its monthly hint starts from, as `YYYY-MM` (`hintMonth`). */
   hintMonth: string;
-  /** Its place among the ledger's budgets, 1 the first (#1064). */
-  rank: number;
-  drag?: RowDrag;
   /** Whether a swipe has revealed its actions, kept by its list. */
   swipe: SwipeOpenRowProps;
   /** For the edit dialog's "Paid from"; undefined until they load. */
@@ -70,8 +63,6 @@ export function BillListItemView({
   bill,
   facts,
   hintMonth,
-  rank,
-  drag,
   swipe,
   accounts,
   cards,
@@ -101,8 +92,6 @@ export function BillListItemView({
 
   return (
     <SwipeRevealRow
-      ref={drag?.setRowRef}
-      style={drag?.rowStyle}
       actions={editDeleteActions({
         onEdit: () => {
           onEditDialogOpenChange(true);
@@ -113,20 +102,8 @@ export function BillListItemView({
       })}
       open={swipe.open}
       onOpenChange={swipe.onOpenChange}
-      className={cn(
-        "group border-b last:border-b-0 hover:bg-muted/30",
-        drag?.isDragging === true && DRAGGING_ROW,
-      )}
+      className="group border-b last:border-b-0 hover:bg-muted/30"
     >
-      <td className="w-0 p-0 pl-1">{drag?.handle}</td>
-      <td
-        className={cn(
-          GOALS_WIDE_ONLY_CELL,
-          "text-center text-sm text-muted-foreground",
-        )}
-      >
-        {rank}
-      </td>
       <td className={cn(GOALS_CELL, "font-medium")}>
         <span className="inline-flex items-center gap-2">
           <Receipt

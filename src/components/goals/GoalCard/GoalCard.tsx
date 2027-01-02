@@ -46,7 +46,7 @@ export interface GoalCardProps {
   ledgerName: string;
   /**
    * Where the goal ranks among its ledger's open goals, from 1, as the
-   * ledger's Budgets & Goals list numbers it (`groupRanks`).
+   * ledger's Goals tab numbers it (`groupRanks`).
    */
   rank: number;
 }

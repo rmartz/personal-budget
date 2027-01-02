@@ -31,18 +31,22 @@ describe("useLedgerTab (#1346)", () => {
     expect(result.current.tab).toBe("bills");
   });
 
-  it.each(["", "tab=nonsense"])("names none for %j", (search) => {
-    const { result } = renderLedgerTab(search);
-    expect(result.current.tab).toBeUndefined();
-  });
+  // The last is the tab Budgets and Goals once shared (#1446).
+  it.each(["", "tab=nonsense", "tab=budgets-goals"])(
+    "names none for %j",
+    (search) => {
+      const { result } = renderLedgerTab(search);
+      expect(result.current.tab).toBeUndefined();
+    },
+  );
 
   it("puts the picked tab in the URL, keeping the rest", () => {
     const { replaceState, result } = renderLedgerTab("from=x&tab=bills");
-    result.current.selectTab("budgets-goals");
+    result.current.selectTab("budgets");
     expect(replaceState).toHaveBeenCalledExactlyOnceWith(
       null,
       "",
-      "/ledgers/home?from=x&tab=budgets-goals",
+      "/ledgers/home?from=x&tab=budgets",
     );
   });
 

@@ -8,14 +8,13 @@ import {
   GOALS_CELL,
   GOALS_WIDE_ONLY_CELL,
 } from "@/components/savings-goals/goals-table";
+import type { GoalsTableContent } from "@/components/savings-goals/SavingsGoalList/savings-goal-list-types";
 import { cn } from "@/lib/utils";
 
 export interface GoalsTableHeadProps {
   /** What the rows are, which the headings name. */
   lists: GoalsTableContent;
 }
-
-type GoalsTableContent = "bills" | "budgets-goals" | "goals";
 
 const COLUMNS = {
   bills: {
@@ -24,11 +23,11 @@ const COLUMNS = {
     progress: COPY.columnNextPayment,
     target: COPY.columnRepeats,
   },
-  "budgets-goals": {
-    amount: COPY.columnAvailableWithBudgets,
-    name: COPY.columnNameWithBudgets,
+  budgets: {
+    amount: COPY.columnAvailable,
+    name: COPY.columnNameBudget,
     progress: COPY.columnProgress,
-    target: COPY.columnTargetWithBudgets,
+    target: COPY.columnAmount,
   },
   goals: {
     amount: COPY.columnFunded,
@@ -39,22 +38,26 @@ const COLUMNS = {
 } satisfies Record<GoalsTableContent, Record<string, string>>;
 
 /**
- * The headings of a Ledger's Budgets & Goals table, or of its Bills table
- * (#1346). In a narrow card the Priority column and the last two are hidden
- * (#1262).
+ * The headings of a Ledger's Bills, Budgets or Goals table (#1346, #1446).
+ * Only Goals have a priority, so only theirs has the columns for dragging and
+ * Priority. In a narrow card Priority and the last two are hidden (#1262).
  */
 export function GoalsTableHead({ lists }: GoalsTableHeadProps) {
   const columns = COLUMNS[lists];
   return (
     <thead>
       <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {/* The drag handles' column (#1171). */}
-        <th className="w-0 p-0 pl-1">
-          <span className="sr-only">{COPY.columnReorder}</span>
-        </th>
-        <th className={cn(GOALS_WIDE_ONLY_CELL, "text-center")}>
-          {COPY.columnPriority}
-        </th>
+        {lists === "goals" && (
+          <>
+            {/* The drag handles' column (#1171). */}
+            <th className="w-0 p-0 pl-1">
+              <span className="sr-only">{COPY.columnReorder}</span>
+            </th>
+            <th className={cn(GOALS_WIDE_ONLY_CELL, "text-center")}>
+              {COPY.columnPriority}
+            </th>
+          </>
+        )}
         <th className={GOALS_CELL}>{columns.name}</th>
         <th className={cn(GOALS_CELL, "text-right")}>{columns.amount}</th>
         <th className={GOALS_WIDE_ONLY_CELL}>{columns.progress}</th>

@@ -11,7 +11,7 @@
  * The actions column's cells, the heading included: no width, padding,
  * background, shadow or edge strip, since the panel floats over the row's end
  * instead. The cell must be positioned (the pinned column's `sticky` is). The
- * headings of a Ledger's Budgets & Goals and Bills tables hold their column
+ * headings of a Ledger's Bills, Budgets and Goals tables hold their column
  * open instead, so their panel covers no figure (`GOALS_ACTIONS_SPACE` and
  * `GOALS_ACTIONS_PANEL`, #1302).
  */

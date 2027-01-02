@@ -2,10 +2,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { vi } from "vitest";
 
 import { SAVINGS_GOAL_LIST_COPY } from "@/components/savings-goals/copy";
-import type {
-  FundedBudget,
-  FundedGoal,
-} from "@/lib/firebase/schema/savings-goals";
+import type { FundedGoal } from "@/lib/firebase/schema/savings-goals";
 
 const ROW_HEIGHT = 40;
 
@@ -49,14 +46,6 @@ export function makeGoal(
   priority: number,
 ): FundedGoal {
   return { ...shared, id, name, priority };
-}
-
-export function makeBudget(
-  id: string,
-  name: string,
-  priority: number,
-): FundedBudget {
-  return { ...shared, id, monthlyAmount: 50, name, priority, refills: true };
 }
 
 export function handle(name: string) {

@@ -14,7 +14,7 @@ export function useLedgerAdditions(
   return {
     addBudget: async (data: BudgetInput): Promise<void> => {
       await createBudget(uid, ledgerId, data);
-      selectTab("budgets-goals");
+      selectTab("budgets");
     },
     addGoal: async (
       name: string,
@@ -22,7 +22,7 @@ export function useLedgerAdditions(
       openingAmount?: number,
     ): Promise<void> => {
       await createNewGoal(uid, ledgerId, name, targetAmount, openingAmount);
-      selectTab("budgets-goals");
+      selectTab("goals");
     },
   };
 }

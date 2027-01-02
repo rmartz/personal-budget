@@ -23,8 +23,8 @@ export interface LedgerGoalsSummaryProps extends LedgerFundingTabsProps {
 }
 
 /**
- * What a ledger funds: its budgets, goals and Bills, on two tabs
- * (`LedgerFundingTabs`). The buttons add any kind from either tab.
+ * What a ledger funds: its Bills, budgets and goals, each on a tab
+ * (`LedgerFundingTabs`). The buttons add any kind from any tab.
  */
 export function LedgerGoalsSummary({
   isLoading = false,

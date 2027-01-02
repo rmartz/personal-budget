@@ -16,10 +16,6 @@ import {
   GOALS_NARROW_ONLY,
   GOALS_WIDE_ONLY_CELL,
 } from "@/components/savings-goals/goals-table";
-import {
-  DRAGGING_ROW,
-  type RowDrag,
-} from "@/components/savings-goals/row-drag";
 import { SavingsGoalActionsMenu } from "@/components/savings-goals/SavingsGoalActionsMenu";
 import type { CashCapLedger } from "@/components/savings-goals/TargetCashCapWarning";
 import {
@@ -49,10 +45,6 @@ export interface BudgetListItemViewProps {
   removedOutright?: boolean;
   /** The current month, as `YYYY-MM`: what it collects in it is for next. */
   month: string;
-  /** Its place among the ledger's budgets, 1 the first (#1064). */
-  rank: number;
-  /** Its drag handle and position, in a list it can be dragged in (#1171). */
-  drag?: RowDrag;
   /** Whether a swipe has revealed its actions, kept by its list. */
   swipe: SwipeOpenRowProps;
   deleteDialogOpen: boolean;
@@ -64,11 +56,10 @@ export interface BudgetListItemViewProps {
 }
 
 /**
- * A budget's row in a ledger's list of budgets and goals (#759): what it can
+ * A budget's row in a ledger's list of budgets (#759): what it can
  * spend this month, or this period (#1307), and how much of that it carried
  * over, what it is collecting for next month, and its amount and carryover cap,
- * never a warning. It shares the goal rows' columns and ⋯ menu, and is
- * listed ahead of them, reordered only among the budgets (#1064). On a
+ * never a warning. It shares the goal rows' columns and ⋯ menu. On a
  * touch screen a left swipe reveals Edit and Delete, and in a narrow card
  * its bar and amounts show under its name (#1262).
  */
@@ -79,8 +70,6 @@ export function BudgetListItemView({
   spentThisMonthAmount,
   removedOutright = false,
   month,
-  rank,
-  drag,
   swipe,
   deleteDialogOpen,
   editDialogOpen,
@@ -99,8 +88,6 @@ export function BudgetListItemView({
 
   return (
     <SwipeRevealRow
-      ref={drag?.setRowRef}
-      style={drag?.rowStyle}
       actions={editDeleteActions({
         onEdit: () => {
           onEditDialogOpenChange(true);
@@ -111,20 +98,8 @@ export function BudgetListItemView({
       })}
       open={swipe.open}
       onOpenChange={swipe.onOpenChange}
-      className={cn(
-        "group border-b last:border-b-0 hover:bg-muted/30",
-        drag?.isDragging === true && DRAGGING_ROW,
-      )}
+      className="group border-b last:border-b-0 hover:bg-muted/30"
     >
-      <td className="w-0 p-0 pl-1">{drag?.handle}</td>
-      <td
-        className={cn(
-          GOALS_WIDE_ONLY_CELL,
-          "text-center text-sm text-muted-foreground",
-        )}
-      >
-        {rank}
-      </td>
       <td className={cn(GOALS_CELL, "font-medium")}>
         <span className="inline-flex items-center gap-2">
           <Wallet

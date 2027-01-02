@@ -177,10 +177,11 @@ export const FullyFunded: Story = {
   },
 };
 
-/** A ledger's list with budgets ranked among its goals (#759). */
+/** The budgets alone, by what they cost a month (#759, #1446). */
 export const WithBudgets: Story = {
   args: {
     ...PartiallyFunded.args,
+    lists: "budgets",
     budgets: {
       items: [
         {

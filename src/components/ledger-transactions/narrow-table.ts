@@ -4,7 +4,7 @@
  * viewport's. Below `@2xl` the Date, Type and Balance columns are hidden: the
  * date and type show under the description, and the balance under the amount,
  * so each row's description and amount fit without scrolling sideways. The
- * Budgets & Goals table follows the same pattern, in
+ * Goals table follows the same pattern, in
  * `savings-goals/goals-table.ts`.
  */
 

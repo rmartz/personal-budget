@@ -72,7 +72,6 @@ function renderRow(
           bill={bill}
           facts={facts}
           hintMonth="2027-02"
-          rank={1}
           swipe={CLOSED_SWIPE}
           accounts={[]}
           cards={[]}

@@ -125,7 +125,7 @@ describe("LedgerGoalsSummary — monthly targets (#1354)", () => {
 
   it.each([
     ["bills", "$700.00", "$300.00"],
-    ["budgets-goals", "$300.00", "$700.00"],
+    ["budgets", "$300.00", "$700.00"],
   ] as const)("shows the %s tab its own total only", (tab, shown, hidden) => {
     renderSummary([], {
       budgets: [bill],
@@ -141,7 +141,7 @@ describe("LedgerGoalsSummary — monthly targets (#1354)", () => {
     renderSummary([], {
       budgets: [bill],
       monthlyTargets: { bills: target(700), budgets: undefined },
-      tab: "budgets-goals",
+      tab: "budgets",
     });
     const { textContent } = screen.getByRole("tabpanel");
     expect(textContent).not.toContain("$700.00");
@@ -182,24 +182,39 @@ const rent: FundedBudget = {
 };
 const tab = (name: string | ((name: string) => boolean)) =>
   screen.getByRole("tab", { name });
-const budgetsGoalsTab = (count: number) =>
-  tab(LEDGER_GOALS_SUMMARY_COPY.budgetsGoalsTab({ count }));
+const budgetsTab = (count: number) =>
+  tab(LEDGER_GOALS_SUMMARY_COPY.budgetsTab({ count }));
+const goalsTab = (count: number) =>
+  tab(LEDGER_GOALS_SUMMARY_COPY.goalsTab({ count }));
 const billsTab = (count: number) =>
   tab(LEDGER_GOALS_SUMMARY_COPY.billsTab({ count }));
 const isSelected = (element: HTMLElement) =>
   element.getAttribute("aria-selected");
 
 describe("LedgerGoalsSummary — tabs (#1346)", () => {
-  it("counts what is on each tab", () => {
+  it("lists Bills, Budgets and Goals in turn, with how many each has", () => {
     renderSummary(makeGoals(2), { budgets: [food, rent] });
-    expect(budgetsGoalsTab(3)).toBeDefined();
-    expect(billsTab(1)).toBeDefined();
+    expect(screen.getAllByRole("tab")).toEqual([
+      billsTab(1),
+      budgetsTab(1),
+      goalsTab(2),
+    ]);
   });
 
-  it("opens on Budgets & Goals, without the Bills", () => {
-    renderSummary([], { budgets: [food, rent] });
+  it("opens on Budgets, without the Bills or Goals", () => {
+    renderSummary(makeGoals(1), { budgets: [food, rent] });
     expect(screen.queryByText("Food")).not.toBeNull();
     expect(screen.queryByText("Rent")).toBeNull();
+    expect(screen.queryByText("Goal 1")).toBeNull();
+  });
+
+  it("shows the Goals on their tab, alone", async () => {
+    renderSummary(makeGoals(1), { budgets: [food, rent] });
+    fireEvent.click(goalsTab(1));
+    expect(screen.queryByText("Goal 1")).not.toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByText("Food")).toBeNull();
+    });
   });
 
   it("shows the Bills on their tab, alone", async () => {
@@ -221,15 +236,15 @@ describe("LedgerGoalsSummary — tabs (#1346)", () => {
     renderSummary([], {
       budgets: [rent],
       onTabChange: vi.fn(),
-      tab: "budgets-goals",
+      tab: "budgets",
     });
-    expect(isSelected(budgetsGoalsTab(0))).toBe("true");
+    expect(isSelected(budgetsTab(0))).toBe("true");
   });
 
   it("stays on its tab when its last goal goes", () => {
     const { showGoals } = renderSummary(makeGoals(1), { budgets: [rent] });
     showGoals([]);
-    expect(isSelected(budgetsGoalsTab(0))).toBe("true");
+    expect(isSelected(goalsTab(0))).toBe("true");
   });
 
   it("names the picked tab to the page", () => {
@@ -296,9 +311,9 @@ describe("LedgerGoalsSummary", () => {
   });
 
   it("keeps the empty state when the ledger has no open goals", () => {
-    renderSummary([]);
+    renderSummary([], { tab: "goals" });
     expect(
-      screen.getByText(SAVINGS_GOAL_LIST_COPY.emptyStateMessage),
+      screen.getByText(SAVINGS_GOAL_LIST_COPY.emptyGoalsMessage),
     ).toBeDefined();
   });
 
@@ -340,7 +355,7 @@ describe("LedgerGoalsSummary", () => {
     ).toBe(buttonVariants());
   });
 
-  it("lists every budget and goal while the ledger has budgets", () => {
+  it("lists every goal while the ledger has budgets", () => {
     const goals = [1, 2, 3, 4].map((priority) =>
       makeSavingsGoal({ id: `g${String(priority)}`, priority }),
     );
@@ -348,7 +363,7 @@ describe("LedgerGoalsSummary", () => {
       ...makeSavingsGoal({ id: "food", priority: 5 }),
       refills: true as const,
     };
-    renderSummary(goals, { budgets: [budget] });
-    expect(shownGoalNames()).toHaveLength(5);
+    renderSummary(goals, { budgets: [budget], tab: "goals" });
+    expect(shownGoalNames()).toHaveLength(4);
   });
 });

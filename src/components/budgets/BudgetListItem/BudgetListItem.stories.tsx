@@ -52,7 +52,6 @@ const meta = {
     spentAmount: 318,
     spentThisMonthAmount: 18,
     month: "2026-03",
-    rank: 1,
     deleteDialogOpen: false,
     editDialogOpen: false,
     onDeleteDialogOpenChange: fn(),

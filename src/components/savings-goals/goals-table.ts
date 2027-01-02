@@ -1,9 +1,9 @@
 import { HOVER_ROW_ACTIONS_PANEL } from "@/components/row-actions/hover-row-actions";
 
 /**
- * The Budgets & Goals table's layout (#1262), as the transaction history's
- * (`ledger-transactions/narrow-table.ts`), and the Bills table's (#1346),
- * whose Next payment and Repeats take the Progress and Target columns. The
+ * The layout of a Ledger's Goals and Budgets tables (#1262), as the transaction
+ * history's (`ledger-transactions/narrow-table.ts`), and of its Bills table
+ * (#1346), whose Next payment and Repeats take the Progress and Target columns. The
  * card is a size container, so these follow the card's width, not the
  * viewport's. Below `@3xl` (48rem) the Priority, Progress and Target (or
  * Amount) columns are hidden, and the progress and target show under the name
