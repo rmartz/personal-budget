@@ -5,7 +5,7 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import {
   CurrencyInput,
   type CurrencyInputProps,
-} from "@/components/currency-input/CurrencyInput";
+} from "@/components/currency-input/CurrencyInput/CurrencyInput";
 
 // Keeps the typed amount, so a story behaves like a real form field. Storybook's
 // `useArgs` would do this, but its updates don't re-render under the Vitest
@@ -53,7 +53,26 @@ export const Estimated: Story = { args: { placeholderAmount: 1650 } };
 
 export const EmptyIsZero: Story = { args: { emptyIsZero: true } };
 
-export const Negative: Story = { args: { amount: -50 } };
+/**
+ * Focusing it swaps in the plain text without moving the text box, or the
+ * browser would place a click's caret beside the digit clicked (#1301).
+ */
+export const Negative: Story = {
+  args: { amount: -1250 },
+  play: async ({ canvasElement }) => {
+    const input =
+      within(canvasElement).getByLabelText<HTMLInputElement>("Amount");
+    const { paddingLeft } = getComputedStyle(input);
+    await userEvent.click(input);
+    await expect(input.value).toBe("-1250");
+    await expect(getComputedStyle(input).paddingLeft).toBe(paddingLeft);
+    await userEvent.tab();
+    await expect(input.value).toBe("\u2212$1,250.00");
+  },
+};
+
+/** An estimate below zero, such as a card in credit. */
+export const NegativeEstimate: Story = { args: { placeholderAmount: -50 } };
 
 /** Commas drop away while the field is focused and return when it blurs. */
 export const FocusedEditing: Story = {

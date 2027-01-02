@@ -27,6 +27,10 @@ Labels and headings name the thing.
 - Headings use Title Case. Buttons use sentence case ("Create goal"). Button wording in copy files is checked by `local/button-label-wording`.
 - Use the same word for a thing everywhere:
   - **Bills** for recurring costs. A Bill is on a Ledger, a Budget that writes its own dated payments on a cadence, and its payments are Expenses (#1291). **Expenses** for dated one-off spends recorded on a Ledger. Never use one word for the other (#1205). A card's statement is a "statement", not a bill.
+    - The feature is called **Bills and Subscriptions**, so it is clear that subscriptions belong there too (#1418). Use the full name wherever it fits at a phone's width: page and section headings, browser titles, navigation and card links, and empty states ("No Bills or Subscriptions yet.").
+    - Use the short name **Bills** where the full one would wrap, truncate or crowd: tabs, table headers, a parent in a breadcrumb, badges and figure labels. A heading that lists it with other concepts ("Budgets, Goals & Bills") is short too.
+    - One record is always a **Bill**, never a "Subscription": "Add bill", "3 Bills".
+    - Both names are in `BILLS_NAME_COPY` (`src/components/bills/copy.ts`). A link has one label at every width, so it never shows one name and is read out as the other.
   - **Reserves**.
   - **Closed** for Goals, not completed.
   - **Uncapped**.
@@ -37,7 +41,7 @@ Labels and headings name the thing.
 Every page has a short description under its heading. It says what the page is for, not how to use it.
 
 - Reconcile: "Where the money is, and where it should go."
-- Bills: "What your Ledgers pay on a schedule, such as rent or insurance."
+- Bills and Subscriptions: "What your Ledgers pay on a schedule, such as rent or insurance."
 
 A description never carries instructions for fixing something on another page. Prevent the mistake in the form where it happens instead (see [Get the UI right the first time](#figures-and-states)).
 
@@ -89,15 +93,17 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
 
 ## Figures and states
 
-- **A figure reads positive in its normal case.** A subtracted amount shows a "−" before its label (screen readers hear "Less"), keeps its real sign and is never clamped. A negative amount means the abnormal direction, for example a card refund leaving a credit balance. Use `WorkedFigureRow`'s `subtracted` prop (`src/components/reconcile/WorkedFigureRow/`).
+- **A figure reads positive in its normal case.** A subtracted amount shows a "−" before its label (screen readers hear "Less"), keeps its real sign and is never clamped. A negative amount means the abnormal direction, for example a Ledger's invested balance below zero. Use `WorkedFigureRow`'s `subtracted` prop (`src/components/reconcile/WorkedFigureRow/`).
 - **Amounts look the same on every page.** A negative amount has a true minus sign (−), never a hyphen; [Code Conventions](../../src/AGENTS.md#code-conventions) says how to format one. Every figure is in the normal font with tabular numerals, so the digits of a column line up: `body` sets them for the whole app (`src/app/globals.css`), and a figure takes no font or numeral class of its own.
 - **Round an approximate amount against the user.** Debts and expenses round up, and funds and income round down, so a rounded figure never makes them look better off than they are: Car Insurance at $650 every 6 months is "Avg. $109 a month". A whole amount stays as it is. `formatWholeCurrency` in `@/lib/formatters` takes `"cost"` or `"funds"` and rounds that way. A figure shown to the cent is exact and isn't rounded this way.
+- **Bills are listed by average monthly cost,** highest first and then by name, on the Bills page and their Ledger's page. A Bill that is catching up goes by its average, not by what it is collecting. `compareMonthlyCost` in `@/lib/budgets/monthly-cost-order` sets the order, for display only (#1446).
 - **A Bill's next due date shows its year only when it could be taken for one this year,** on the Bills page, its Ledger's page, its own and the Bill dialog's Advanced line. A day in the same year, or within 6 months, goes without ("Mar 3"); one further off has it ("Dec 3, 2027"). `formatCalendarDayNear` in `@/lib/dates` decides (#1346). Reconcile leaves the year out, since its page names the month, and payments and transactions always show it.
 - **Colour:**
   - Red only for a negative Ledger balance.
   - Amber for warnings: an over-target Goal, a spend or a deposit's edit or delete that would take a Ledger's cash below zero, a Bill's next payment that would take its Ledger's cash below zero, a paid Bill still at its estimate on Reconcile ("Enter the actual amount", #1375), an Account's balance from before one of its Bills was marked Paid ("Out of date", #1384), or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
   - On a Goal's bar, light amber for the part spent ahead of its funding and the warning amber for what is also past its target. Funded spending stays pale blue, past the target too. The "spent ahead" label beside it stays neutral, and a Budget's bar shows spending ahead in grey (`Bar`'s `owedTone`).
   - Muted grey, never amber, for a spend that goes over a Budget or draws on a Ledger's Investments: a neutral note that gives the next step (`SpendOutcomeNote`). A Bill behind its pace stays neutral too.
+  - Muted grey for a transaction's direction icon too (`TransactionDirectionCell`, #1427): money out isn't a problem, so it is never red.
   - No green yet. A positive signal is planned in [#1182](https://github.com/rmartz/personal-budget/issues/1182).
 - **Warn rather than refuse.**
 - **Notes never move the form.** A note, warning or error under a field sits in a `NoteSlot` (`src/components/note-slot/`), which `GoalFormField` already uses: once shown it keeps its space, so a note that goes away doesn't pull the fields and buttons below up under the pointer. Put a note that depends on several fields after them, so it never moves a field the user is filling in. Dialogs are anchored to the top of the screen, not centred, so a note that appears only grows the dialog downward (pinned by `src/components/ui/dialog-anchor.spec.tsx`).

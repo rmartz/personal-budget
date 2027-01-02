@@ -123,6 +123,19 @@ describe("middleware", () => {
   });
 });
 
+describe("the privacy policy and terms", () => {
+  it.each([
+    ["/privacy", false],
+    ["/privacy", true],
+    ["/terms", false],
+    ["/terms", true],
+  ])("serves %s when signed in is %s", async (pathname, signedIn) => {
+    setAuthenticated(signedIn);
+    const response = await middleware(makeRequest(pathname));
+    expect(response.headers.get("location")).toBeNull();
+  });
+});
+
 describe("/api/auth and sub-paths are excluded from the session check", () => {
   it("allows unauthenticated requests to /api/auth through without redirecting", async () => {
     const response = await middleware(makeRequest("/api/auth"));

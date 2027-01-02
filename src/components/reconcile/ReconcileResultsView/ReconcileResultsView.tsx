@@ -38,8 +38,12 @@ export interface ReconcileResultsViewProps {
   cardTotals?: Record<string, number>;
   /** Bill payments counted at their Bill's estimate. */
   estimatedBillCount?: number;
+  /** What the targets hold for cards. Absent when a closed month can't tell. */
+  forCards?: number;
   holdings: Pick<InvestmentAccount, "id" | "name">[];
   posture: Posture;
+  /** The cards' pending charges each account holds. Absent once closed. */
+  reserveTotals?: Record<string, number>;
   result: ReconciliationResult;
 }
 
@@ -52,8 +56,10 @@ export function ReconcileResultsView({
   billTotals,
   cardTotals,
   estimatedBillCount = 0,
+  forCards,
   holdings,
   posture,
+  reserveTotals,
   result,
 }: ReconcileResultsViewProps) {
   const hasGap = result.cashGap > 0;
@@ -131,7 +137,7 @@ export function ReconcileResultsView({
             posture={posture}
             result={result}
           />
-          <ReconcileCashCard result={result} />
+          <ReconcileCashCard forCards={forCards} result={result} />
         </div>
         {holdingSentences.length > 0 && (
           <p className="mt-2 text-sm text-muted-foreground">
@@ -153,6 +159,7 @@ export function ReconcileResultsView({
           describedBy={hasGap ? GAP_NOTE_ID : undefined}
           primaryAccountId={result.primaryAccountId}
           primaryInferred={result.primaryInferred}
+          reserveTotals={reserveTotals}
           tiers={tiers}
         />
         {tradeSentences.length > 0 && (

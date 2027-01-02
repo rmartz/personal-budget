@@ -14,7 +14,7 @@ const listBillsTool = defineTool({
   name: "list_bills",
   title: "List Bills",
   description:
-    "List the open Bills of every Ledger, as the Bills page (/bills) shows them, each Ledger's together and the next due first." +
+    "List the open Bills of every Ledger, each Ledger's together and the next due first. The Bills page (/bills) lists the same Bills by average monthly cost." +
     ENTRY_DESCRIPTION,
   inputSchema: z.object({}),
   scopes: [GOALS_READ, TRANSACTIONS_READ],

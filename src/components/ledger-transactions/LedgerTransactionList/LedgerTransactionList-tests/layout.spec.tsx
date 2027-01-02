@@ -44,7 +44,11 @@ function cellsOf(row: number): HTMLTableCellElement[] {
   const transactionRows = screen
     .getAllByRole("row")
     .filter((tr) => tr.querySelector("td") !== null);
-  return Array.from(transactionRows[row - 1]?.querySelectorAll("td") ?? []);
+  return Array.from(
+    transactionRows[row - 1]?.querySelectorAll<HTMLTableCellElement>(
+      "td:not([aria-hidden])",
+    ) ?? [],
+  );
 }
 
 describe("LedgerTransactionListView — rows", () => {

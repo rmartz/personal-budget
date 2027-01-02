@@ -3,6 +3,7 @@ import { expect } from "storybook/test";
 
 import { SAVINGS_GOAL_LIST_ITEM_COPY } from "@/components/savings-goals/copy";
 import { SavingsGoalListView } from "@/components/savings-goals/SavingsGoalList";
+import { makeBillEntry } from "@/lib/bills/bill-tests/entry-fixtures";
 
 const meta: Meta<typeof SavingsGoalListView> = {
   component: SavingsGoalListView,
@@ -264,4 +265,41 @@ export const WithBills: Story = {
 export const NarrowCardWithBills: Story = {
   ...WithBills,
   decorators: NarrowCard.decorators,
+};
+
+const rent = makeBillEntry({
+  bill: {
+    cadence: { anchorOn: "2027-03-03", every: 1, unit: "month" },
+    id: "rent",
+    name: "Rent",
+    periodAmount: 900,
+    priority: 2,
+  },
+});
+const carInsurance = makeBillEntry();
+
+/**
+ * Bills by average monthly cost (#1446): Rent comes first, though Car
+ * Insurance is ahead of it by stored priority.
+ */
+export const BillsByMonthlyCost: Story = {
+  args: {
+    ...WithBills.args,
+    budgets: {
+      items: [carInsurance.bill, rent.bill],
+      spent: {},
+      spentThisMonth: {},
+      onEdit: () => Promise.resolve(),
+      bills: {
+        accounts: [],
+        cards: [],
+        facts: new Map([
+          [carInsurance.bill.id, carInsurance.facts],
+          [rent.bill.id, rent.facts],
+        ]),
+        hintMonth: "2027-01",
+        onEdit: () => Promise.resolve(),
+      },
+    },
+  },
 };

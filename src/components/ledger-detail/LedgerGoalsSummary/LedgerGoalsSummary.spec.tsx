@@ -203,7 +203,10 @@ describe("LedgerGoalsSummary — tabs (#1346)", () => {
   });
 
   it("shows the Bills on their tab, alone", async () => {
-    renderSummary([], { budgets: [food, rent] });
+    renderSummary([], {
+      budgets: [food, rent],
+      facts: new Map([["rent", makeBillEntry().facts]]),
+    });
     fireEvent.click(billsTab(1));
     expect(screen.queryByText("Rent")).not.toBeNull();
     // The panel left behind goes a frame later.

@@ -41,7 +41,7 @@ function dateCell() {
   return screen
     .getAllByRole("row")
     .find((row) => row.querySelector("td") !== null)
-    ?.querySelector("td");
+    ?.querySelector("td:not([aria-hidden])");
 }
 
 describe("LedgerTransactionListView — dates in a timezone behind UTC", () => {

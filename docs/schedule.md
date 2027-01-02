@@ -62,7 +62,10 @@ A period belongs to the month of the day it starts (`periodsStartingIn`). `nextD
   less than $1, which the steady amount has from month to month: the hint shows the most
   collected in those months. It says "until" a
   month only when every month before the lasting amount is at this month's amount; otherwise it
-  shows the lasting amount alone.
+  shows the lasting amount alone. A Ledger's Bills tab shows it after how often the
+  Bill repeats ("Yearly, about $5 a month"), and leaves it out for a monthly Bill when it is one
+  amount, the same as the next payment beside it (`scheduleText`, #1434). The Bill dialog always
+  shows it, as a sentence of its own, since it answers what is being typed.
 
 The worst cases behind the buffer and the 36-month horizon are checked over a 400-year calendar
 in `schedule-tests/worst-cases.spec.ts`.
@@ -101,7 +104,9 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
 - **The funding order** (`fundingTier`) sorts each collection pass: Bills due in the month the
   pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
   A Bill whose old schedule had a payment written in the month, on or before a mid-month
-  schedule change, counts as due.
+  schedule change, counts as due. The pages list Bills by average monthly cost instead
+  (`compareMonthlyCost`, #1446), which is for display only: it never changes what is funded
+  first.
 - **The cap**: a Bill's is `capCents`, plus what it has spent and what it has collected for
   next month. The allowance is capped the same way. A Budget's is its own carryover cap, never
   `capCents`.

@@ -58,7 +58,7 @@ export const SAVINGS_GOAL_LIST_COPY = {
   dragHandleLabel: ({ name }: { name: string }) => `Reorder ${name}`,
   dragInstructions:
     "To reorder, press Space or Enter to pick it up, the up and down arrow keys to move it, and Space or Enter again to drop it. Press Escape to cancel.",
-  emptyBillsMessage: "No Bills yet.",
+  emptyBillsMessage: "No Bills or Subscriptions yet.",
   emptyStateMessage: "No Budgets or Goals yet.",
   // A place in a group, as the announcements read it: "2 of 5".
   place: ({ count, position }: { count: number; position: number }) =>

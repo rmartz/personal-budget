@@ -30,7 +30,9 @@ const meta = {
         className={
           parameters["narrowCard"] === true
             ? "@container w-[22rem]"
-            : "@container w-[52rem]"
+            : parameters["fullCard"] === true
+              ? "@container w-[62rem]"
+              : "@container w-[52rem]"
         }
       >
         <tbody>
@@ -52,7 +54,6 @@ const meta = {
       paidThisMonthAmount: 0,
     },
     hintMonth: "2027-02",
-    rank: 1,
     swipe: CLOSED_SWIPE,
     accounts: [],
     cards: [],
@@ -84,6 +85,122 @@ export const CatchingUp: Story = {
       paidThisMonthAmount: 0,
     },
   },
+};
+
+const monthlyBill: FundedBudget = {
+  ...bill,
+  name: "Rent",
+  cadence: { anchorOn: "2027-02-01", every: 1, unit: "month" },
+  periodAmount: 1800,
+  bill: { isFixed: true, nextDueOn: "2027-02-01" },
+};
+
+const monthlyFacts = {
+  ...meta.args.facts,
+  collectingAmount: 0,
+  heldAmount: 1800,
+  heldBeforeAmount: 1800,
+  nextPayment: { amount: 1800, dueOn: "2027-02-01", estimated: false },
+  projectedFromAmount: 1800,
+} as const;
+
+/** Monthly at its usual amount: its payment says what it costs (#1434). */
+export const Monthly: Story = {
+  args: { bill: monthlyBill, facts: monthlyFacts },
+};
+
+export const MonthlyNarrowCard: Story = {
+  args: Monthly.args,
+  parameters: { narrowCard: true },
+};
+
+/** Its next payment was changed by hand, so the usual amount still shows. */
+export const MonthlyNextPaymentEdited: Story = {
+  args: {
+    bill: monthlyBill,
+    facts: {
+      ...monthlyFacts,
+      nextPayment: { amount: 1850, dueOn: "2027-02-01", estimated: false },
+    },
+  },
+};
+
+/** Set aside ahead of a first payment months away: its hint names a change. */
+export const MonthlySetAsideAhead: Story = {
+  args: {
+    bill: {
+      ...monthlyBill,
+      cadence: { anchorOn: "2027-04-01", every: 1, unit: "month" },
+      bill: { isFixed: true, nextDueOn: "2027-04-01" },
+    },
+    facts: {
+      ...monthlyFacts,
+      nextPayment: { amount: 1800, dueOn: "2027-04-01", estimated: false },
+    },
+  },
+};
+
+/** A long line, wrapping under the name. */
+export const MonthlySetAsideAheadNarrowCard: Story = {
+  args: MonthlySetAsideAhead.args,
+  parameters: { narrowCard: true },
+};
+
+/** Behind: it makes that up within the month, so its usual amount stands. */
+export const MonthlyBehind: Story = {
+  args: {
+    bill: monthlyBill,
+    facts: { ...monthlyFacts, heldAmount: 0, projectedFromAmount: -900 },
+  },
+};
+
+/** The card's full width on a desktop. */
+export const Yearly: Story = {
+  args: {
+    bill: {
+      ...bill,
+      name: "Domain Name",
+      cadence: { anchorOn: "2028-01-12", every: 12, unit: "month" },
+      periodAmount: 60,
+      bill: { isFixed: true, nextDueOn: "2028-01-12" },
+    },
+    facts: {
+      ...meta.args.facts,
+      collectingAmount: 5,
+      heldAmount: 5,
+      heldBeforeAmount: 5,
+      nextPayment: { amount: 60, dueOn: "2028-01-12", estimated: false },
+      projectedFromAmount: 5,
+    },
+  },
+  parameters: { fullCard: true },
+};
+
+export const YearlyNarrowCard: Story = {
+  args: Yearly.args,
+  parameters: { narrowCard: true },
+};
+
+/** A long line, which wraps without squeezing the other columns. */
+export const MonthlySetAsideAheadFullCard: Story = {
+  args: MonthlySetAsideAhead.args,
+  parameters: { fullCard: true },
+};
+
+/** Every 2 months, which has no name, so only the amount shows. */
+export const UnnamedRepeat: Story = {
+  args: {
+    bill: {
+      ...bill,
+      cadence: { anchorOn: "2027-03-03", every: 2, unit: "month" },
+    },
+  },
+};
+
+/** The longest line, beside what it is collecting. */
+export const CatchingUpNarrowCard: Story = {
+  args: CatchingUp.args,
+  parameters: { narrowCard: true },
 };
 
 /** A varying Bill every two weeks, whose next payment is an estimate. */

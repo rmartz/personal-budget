@@ -20,3 +20,6 @@ How previews, staging, `pr-policy` and `bot-automerge` work is in
 [`docs/deploys-and-pr-checks.md`](../docs/deploys-and-pr-checks.md). The database rules
 workflow is in [`docs/database-rules-deployment.md`](../docs/database-rules-deployment.md), and
 Storybook's in [`docs/storybook-ci.md`](../docs/storybook-ci.md).
+
+A workflow that copies or exports users' data, such as a scheduled backup, also updates the
+[privacy policy](../src/AGENTS.md#privacy-policy).

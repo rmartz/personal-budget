@@ -18,10 +18,16 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   /** One account's part of a buy (#1186), a sentence each. */
   beyondFreeCashStep: "Beyond your free cash",
   beyondFreeCashStepHint:
-    "A buy can't spend more than the cash left after Bills, Reserves and Ledger cash.",
+    "A buy can't spend more than the cash left after Bills, credit cards, Reserves and Ledger cash.",
   beyondUnallocatedCashStep: "Beyond your unallocated cash",
   beyondUnallocatedCashStepHint:
     "A buy can't spend cash scheduled for Ledgers.",
+  bills: "Bills",
+  /** One row for both, in a closed month that can't tell them apart. */
+  billsAndCards: "Bills and credit cards",
+  billsAndCardsHint:
+    "Bills Everyday still holds plus card statements and card charges not yet billed.",
+  billsHint: "Bills Everyday still holds.",
   buyFromAccountHint: {
     afterTransfers: ({
       account,
@@ -69,24 +75,24 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
   cashBreakdown: "How the cash adds up",
   cashGap: "Cash gap",
   cashGapHint: ({ amount }: { amount: string }) =>
-    `Your Accounts are ${amount} short of Bills, Reserves and Ledger cash.`,
+    `Your Accounts are ${amount} short of Bills, credit cards, Reserves and Ledger cash.`,
   cashHeading: "Cash",
   cashInAccounts: "Cash in accounts",
   cashInAccountsHint: "The Account balances entered on this page.",
   cashShortfallStep: "Cash shortfall",
   cashShortfallStepHint:
-    "What cash is short of Bills, Reserves and Ledger cash before any trade.",
+    "What cash is short of Bills, credit cards, Reserves and Ledger cash before any trade.",
+  creditCards: "Credit cards",
+  creditCardsHint: "Card statements plus charges not yet billed.",
   deletedHolding: "Deleted holding",
   estimatedExpenses: (count: number) =>
     `Includes ${String(count)} estimated ${count === 1 ? "Bill" : "Bills"}`,
-  expenses: "Bills",
-  expensesAndReserves: "Bills and Reserves",
+  expensesAndReserves: "Bills, credit cards and Reserves",
   expensesAndReservesHint:
     "The Everyday and Savings targets plus Long-term Reserves.",
-  expensesHint:
-    "Bills Everyday still holds plus card statements and card charges not yet billed.",
   freeCash: "Free cash",
-  freeCashHint: "Cash in Accounts after any trade, less Bills and Reserves.",
+  freeCashHint:
+    "Cash in Accounts after any trade, less Bills, credit cards and Reserves.",
   fromInvestments: "From investments",
   fromInvestmentsHint: "The month's sale.",
   gapHint: ({ amount }: { amount: string }) =>
@@ -121,7 +127,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     `${amount} of the scheduled deposits isn't covered by your cash.`,
   notInLedger: "Not yet in a Ledger",
   notInLedgerHint:
-    "Cash left after Bills, Reserves, Ledger cash and any trade.",
+    "Cash left after Bills, credit cards, Reserves, Ledger cash and any trade.",
   notInvested: "Ledger money not invested",
   notInvestedHint:
     "Cash your Ledgers count as invested. A market drop or a buy not made can cause it.",
@@ -207,7 +213,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     amount: string;
     stillShort: string;
   }) =>
-    `Cash is ${amount} short of Bills, Reserves and Ledger cash, so this sells every Holding. Cash is still ${stillShort} short.`,
+    `Cash is ${amount} short of Bills, credit cards, Reserves and Ledger cash, so this sells every Holding. Cash is still ${stillShort} short.`,
   /** Closes a sale split over several accounts (#1193). */
   sellSplitNote: {
     beforeTransfers:
@@ -215,7 +221,7 @@ export const RECONCILE_RESULTS_VIEW_COPY = {
     inAnyOrder: "Targets are after the sale.",
   },
   setByCashShortfall: ({ amount }: { amount: string }) =>
-    `Cash is ${amount} short of Bills, Reserves and Ledger cash.`,
+    `Cash is ${amount} short of Bills, credit cards, Reserves and Ledger cash.`,
   setByFreeCash: ({ amount }: { amount: string }) =>
     `Set by the ${amount} of free cash.`,
   setByUnallocatedCash: ({ amount }: { amount: string }) =>

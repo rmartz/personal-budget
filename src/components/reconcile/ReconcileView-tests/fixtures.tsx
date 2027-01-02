@@ -58,6 +58,7 @@ export function renderView(props: Partial<ReconcileViewProps> = {}) {
       balanceDays={{}}
       cardBalances={{}}
       cardPayments={[]}
+      cardReserves={[]}
       cards={[]}
       bills={{
         bills: [],
