@@ -104,7 +104,9 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
 - **The funding order** (`fundingTier`) sorts each collection pass: Bills due in the month the
   pass collects for, then the other Budgets, then the Bills not due then, each tier by priority.
   A Bill whose old schedule had a payment written in the month, on or before a mid-month
-  schedule change, counts as due.
+  schedule change, counts as due. The pages list Bills by average monthly cost instead
+  (`compareMonthlyCost`, #1446), which is for display only: it never changes what is funded
+  first.
 - **The cap**: a Bill's is `capCents`, plus what it has spent and what it has collected for
   next month. The allowance is capped the same way. A Budget's is its own carryover cap, never
   `capCents`.

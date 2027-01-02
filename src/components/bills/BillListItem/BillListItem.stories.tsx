@@ -54,7 +54,6 @@ const meta = {
       paidThisMonthAmount: 0,
     },
     hintMonth: "2027-02",
-    rank: 1,
     swipe: CLOSED_SWIPE,
     accounts: [],
     cards: [],

@@ -59,13 +59,23 @@ const rowOf = (name: string) =>
   screen.getByRole("link", { name }).closest("li")?.textContent ?? "";
 
 describe("BillsView", () => {
-  it("lists every Ledger's Bills together, by next due date, then name", () => {
-    renderView();
+  it("lists every Ledger's Bills together, the costliest a month first, then by name", () => {
+    // Due last, and the costliest: its due date doesn't count.
+    const gym = makeBillEntry({
+      bill: {
+        cadence: { anchorOn: "2027-06-01", every: 1, unit: "month" },
+        id: "gym",
+        name: "Gym",
+        periodAmount: 200,
+      },
+      facts: dueOn("2027-06-01"),
+    });
+    renderView({ bills: [vet, rent, insurance, gym] });
     expect(
       within(screen.getByRole("list", { name: COPY.title }))
         .getAllByRole("link")
         .map((link) => link.getAttribute("href")),
-    ).toEqual(["/bills/vet", "/bills/insurance", "/bills/rent"]);
+    ).toEqual(["/bills/gym", "/bills/insurance", "/bills/rent", "/bills/vet"]);
   });
 
   it.each([

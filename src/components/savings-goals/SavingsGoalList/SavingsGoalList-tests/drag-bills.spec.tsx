@@ -10,6 +10,7 @@ import {
   stubRowPlaces,
 } from "@/components/savings-goals/SavingsGoalList/SavingsGoalList-tests/drag-helpers";
 import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
+import { reorderedPriorities } from "@/lib/goal-reorder";
 
 beforeEach(stubRowPlaces);
 
@@ -22,13 +23,14 @@ describe("SavingsGoalListView — dragging around Bills not listed (#1346)", () 
   const bill: FundedBudget["bill"] = { nextDueOn: "2027-01-15" };
 
   /** Budgets and Bills in one order; the Bills are on the other tab. */
-  function renderBudgets(items: FundedBudget[], lists?: "bills") {
-    const onReorder = vi.fn().mockResolvedValue(undefined);
+  function renderBudgets(items: FundedBudget[]) {
+    const onReorder = vi
+      .fn<(id: string, order: readonly string[]) => Promise<void>>()
+      .mockResolvedValue(undefined);
     renderWideLayout(
       <SavingsGoalListView
         budgets={{ items, onEdit: vi.fn(), spent: {}, spentThisMonth: {} }}
         goals={[]}
-        lists={lists}
         onDelete={vi.fn()}
         onEdit={vi.fn()}
         onReorder={onReorder}
@@ -49,6 +51,37 @@ describe("SavingsGoalListView — dragging around Bills not listed (#1346)", () 
     });
   });
 
+  it("keeps the Bills in their stored order, not by cost (#1446)", async () => {
+    const makeBill = (id: string, priority: number, periodAmount: number) => ({
+      ...makeBudget(id, id, priority),
+      bill,
+      cadence: { anchorOn: "2027-01-15", every: 1, unit: "month" } as const,
+      monthlyAmount: undefined,
+      periodAmount,
+    });
+    const items = [
+      makeBill("phone", 1, 60),
+      makeBudget("food", "Food", 2),
+      makeBill("rent", 3, 900),
+      makeBudget("fuel", "Fuel", 4),
+    ];
+    const { onReorder } = renderBudgets(items);
+    await dragWithKeys("Fuel", -1);
+    await waitFor(() => {
+      expect(onReorder).toHaveBeenCalledOnce();
+    });
+    // What the move saves: nothing, if the Bills weren't in stored order.
+    const [movedId, order] = onReorder.mock.calls[0] ?? [];
+    expect(reorderedPriorities(items, movedId ?? "", order ?? [])).toEqual(
+      new Map([
+        ["phone", 1],
+        ["fuel", 2],
+        ["food", 3],
+        ["rent", 4],
+      ]),
+    );
+  });
+
   it("puts a budget dropped on the first row ahead of a Bill that shares its priority", async () => {
     const { onReorder } = renderBudgets([
       { ...makeBudget("rent", "Rent", 1), bill },
@@ -61,40 +94,18 @@ describe("SavingsGoalListView — dragging around Bills not listed (#1346)", () 
     });
   });
 
-  it("saves the order of the Bills around the budgets between them", async () => {
-    const { onReorder } = renderBudgets(
-      [
-        { ...makeBudget("rent", "Rent", 1), bill },
-        makeBudget("food", "Food", 2),
-        { ...makeBudget("phone", "Phone", 3), bill },
-      ],
-      "bills",
-    );
-    await dragWithKeys("Rent", 1);
-    await waitFor(() => {
-      expect(onReorder).toHaveBeenCalledWith("rent", ["food", "phone", "rent"]);
-    });
-  });
-
-  it.each([
-    ["the budgets", undefined, ["1", "2"]],
-    ["the Bills", "bills" as const, ["1", "2"]],
-  ])("numbers %s from 1", (_name, lists, expected) => {
-    renderBudgets(
-      [
-        makeBudget("food", "Food", 1),
-        { ...makeBudget("rent", "Rent", 2), bill },
-        makeBudget("fuel", "Fuel", 3),
-        { ...makeBudget("phone", "Phone", 4), bill },
-      ],
-      lists,
-    );
+  it("numbers the budgets from 1", () => {
+    renderBudgets([
+      makeBudget("food", "Food", 1),
+      { ...makeBudget("rent", "Rent", 2), bill },
+      makeBudget("fuel", "Fuel", 3),
+    ]);
     expect(
       screen
         .getAllByRole("row")
         .slice(1)
         .map(({ textContent }) => /\d/.exec(textContent)?.[0]),
-    ).toEqual(expected);
+    ).toEqual(["1", "2"]);
   });
 
   it("announces a row's place among the rows listed", async () => {

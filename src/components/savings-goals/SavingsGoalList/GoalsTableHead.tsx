@@ -40,21 +40,26 @@ const COLUMNS = {
 
 /**
  * The headings of a Ledger's Budgets & Goals table, or of its Bills table
- * (#1346). In a narrow card the Priority column and the last two are hidden
- * (#1262).
+ * (#1346). Bills can't be dragged, so theirs has no column for the handles or
+ * for Priority (#1446). In a narrow card the Priority column and the last two
+ * are hidden (#1262).
  */
 export function GoalsTableHead({ lists }: GoalsTableHeadProps) {
   const columns = COLUMNS[lists];
   return (
     <thead>
       <tr className="border-b bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {/* The drag handles' column (#1171). */}
-        <th className="w-0 p-0 pl-1">
-          <span className="sr-only">{COPY.columnReorder}</span>
-        </th>
-        <th className={cn(GOALS_WIDE_ONLY_CELL, "text-center")}>
-          {COPY.columnPriority}
-        </th>
+        {lists !== "bills" && (
+          <>
+            {/* The drag handles' column (#1171). */}
+            <th className="w-0 p-0 pl-1">
+              <span className="sr-only">{COPY.columnReorder}</span>
+            </th>
+            <th className={cn(GOALS_WIDE_ONLY_CELL, "text-center")}>
+              {COPY.columnPriority}
+            </th>
+          </>
+        )}
         <th className={GOALS_CELL}>{columns.name}</th>
         <th className={cn(GOALS_CELL, "text-right")}>{columns.amount}</th>
         <th className={GOALS_WIDE_ONLY_CELL}>{columns.progress}</th>
