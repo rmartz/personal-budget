@@ -40,7 +40,9 @@
   /*
    * Money in and money out (#1456), for a deposit or an expense: neutral, so
    * neither a link's blue (--primary) nor a warning's amber. The plain one is
-   * for an icon and the `-row` one is the light tint across its row.
+   * for an icon and the `-row` one is the light tint across its row. The
+   * yellow tint starts from a brighter yellow, as the icon's is dark enough to
+   * see on a light page and would tint a row olive.
    */
   --money-in: oklch(0.55 0.11 232);
   --money-in-row: color-mix(in oklab, var(--money-in) 8%, var(--card));

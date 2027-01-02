@@ -31,7 +31,11 @@ export const MONEY_TONE_TEXT: Record<MoneyTone, string> = {
   out: "text-money-out",
 };
 
-/** The light tint of an `alternating-row` for each tone. Neutral stays plain. */
+/**
+ * The light tint of an `alternating-row` for each tone. Neutral stays plain.
+ * Don't tint a row that holds amber-700 or green-700 text: on these it falls
+ * below WCAG AA.
+ */
 export const MONEY_TONE_ROW: Record<MoneyTone, string | undefined> = {
   in: "[--row-color:var(--money-in-row)]",
   neutral: undefined,

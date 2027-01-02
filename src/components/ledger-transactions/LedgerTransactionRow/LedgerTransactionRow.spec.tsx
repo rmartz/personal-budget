@@ -154,11 +154,28 @@ describe("LedgerTransactionRow — direction icon (#1427)", () => {
       row: makeRow({ type: BudgetLedgerTransactionType.Expense }),
       tone: "out",
     },
-  ] as const)("colours the icon and row of money $tone", ({ row, tone }) => {
+  ] as const)("colours the icon of money $tone", ({ row, tone }) => {
     renderRow(row);
     expect(directionCell()?.className).toContain(MONEY_TONE_TEXT[tone]);
+  });
+
+  it.each([
+    { row: makeRow(), tone: "in" },
+    {
+      row: makeRow({ type: BudgetLedgerTransactionType.Expense }),
+      tone: "out",
+    },
+  ] as const)("tints the row of money $tone", ({ row, tone }) => {
+    renderRow(row);
     expect(directionCell()?.closest("tr")?.className).toContain(
       MONEY_TONE_ROW[tone],
+    );
+  });
+
+  it("leaves a transfer's row untinted", () => {
+    renderRow(makeRow({ transferId: "transfer-1" }));
+    expect(directionCell()?.closest("tr")?.className).not.toContain(
+      "--row-color",
     );
   });
 

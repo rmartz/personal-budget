@@ -17,6 +17,9 @@ import { HIDDEN_ON_TOUCH_SCREENS } from "@/components/swipe-reveal/SwipeReveal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+/** Its highlight darkens the row's tint, where a grey one would hardly show. */
+const ACTION_BUTTON = cn(HIDDEN_ON_TOUCH_SCREENS, "hover:bg-foreground/8");
+
 export interface LedgerTransactionActionsCellProps {
   transaction: LedgerTransactionRowData;
   /** Show Edit and Delete: a starting balance or goal transfer has none. */
@@ -64,7 +67,7 @@ export function LedgerTransactionActionsCell({
             <Button
               variant="ghost"
               size="icon-sm"
-              className={HIDDEN_ON_TOUCH_SCREENS}
+              className={ACTION_BUTTON}
               aria-label={LEDGER_TRANSACTION_LIST_COPY.editAriaLabel({
                 description: tx.description,
               })}
@@ -78,7 +81,7 @@ export function LedgerTransactionActionsCell({
           <Button
             variant="ghost"
             size="icon-sm"
-            className={HIDDEN_ON_TOUCH_SCREENS}
+            className={ACTION_BUTTON}
             aria-label={
               billPaymentToSkip(tx) === undefined
                 ? LEDGER_TRANSACTION_LIST_COPY.deleteAriaLabel({
