@@ -149,7 +149,8 @@ period that has ended, since nothing fills one (rule 2).
   - Changing how the Budget repeats begins one that day, a monthly one included. Spending on that day
     counts as made before the change, so it comes off it.
   - Moving its days can begin one too. Spending since that period's first day counts in it, so it
-    doesn't come off.
+    doesn't come off. What the ended period was short of is left for a deposit to fill, so part of
+    what the Budget had left can count as the new period's own money, not as carried over.
 - **A period belongs to the month it starts in,** so a week that runs past the month's end is
   paid for by the month it began in.
 - **The carryover cap means what it does on a monthly Budget:** the most it carries over unspent.
@@ -176,10 +177,10 @@ period that has ended, since nothing fills one (rule 2).
   included. A move that begins a new period ends the running one that day, and so does a new repeat.
   What was spent ahead then stays, and only a deposit before that day makes it up (rule 5). With
   nothing spent ahead, a deposit just after a move leaves what one just before it would: with $50
-  left and the ended week $70 short, either leaves $120. Each month's money stays in its month: a
-  move can start a period early, but only with money this month already has, or the buffer kept for
-  a month with a period more. If some of
-  the current period was already spent, a move that begins a new one gives it a whole period's money,
+  left and the ended week $70 short, either leaves $120. After a new repeat, a deposit fills the
+  whole new period instead. Each month's money stays in its month: a move can start a period early,
+  but only with money this month already has, or the buffer kept for a month with a period more. If
+  some of the current period was already spent, a move that begins a new one gives it a whole period's money,
   and moving back keeps it: with $100 spent on January 5 and $80 on the 12th, moving to weeks from
   the 13th and back the next day leaves $100, not $20. That comes from later periods and the buffer,
   which a month gives at most once. A new Budget nothing was spent from is rewritten as if created
