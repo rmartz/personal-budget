@@ -67,7 +67,8 @@ function collectionRooms(
  * month is still short, in priority order, then what each hasn't collected
  * for next month (`collectionRooms`). Neither counts towards its carryover
  * cap, so only those amounts bound it; a budget below zero collects them
- * too, so its collection repays what it overspent. One saved without a
+ * too, never more for what it overspent: that comes off what it collects, or
+ * off a faster Budget's next periods (#1453). One saved without a
  * monthly amount collects up to its cap, and a closed one still owed only
  * what it owes. Within each pass, Bills due in the month it collects for come
  * first, then the other budgets, then the Bills not due then (#1291,
@@ -85,7 +86,7 @@ export function budgetCollections(
       (goal) =>
         isBudget(goal) &&
         // A closed budget still owed collects until it is repaid: its room
-        // is then only what it owes (`goalRoomCents`).
+        // is then at most what it owes (`goalRoomCents`).
         (isGoalOpenOn(goal, date) || closedSince(goal, date) !== undefined) &&
         (goal.createdAt === undefined || goal.createdAt <= date),
     )

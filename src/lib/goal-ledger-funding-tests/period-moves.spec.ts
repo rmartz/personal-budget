@@ -194,6 +194,21 @@ describe("computeLedgerGoalFunding — a deposit after a move (#1376)", () => {
     expect({ held, left }).toEqual({ held: 600, left: 100 });
   });
 
+  it.each<[string, CalendarDay]>([
+    ["before", "2027-01-13"],
+    ["after", "2027-01-15"],
+  ])("adds only the $70 its week was short, just %s the move", (_, paidOn) => {
+    // $100 carried over and $30 of its own, less $80.
+    const { left } = figuresOn("2027-01-15", {
+      changes: [["2027-01-14", weekly("2027-01-14", "2027-01-14")]],
+      deposits: [[paidOn, 2000]],
+      first: weekly(CREATED, CREATED),
+      opensWith: 130,
+      spending: [["2027-01-12", 80]],
+    });
+    expect(left).toBe(120);
+  });
+
   // A move ends the week of the 11th, so only a deposit before it fills that.
   it.each<[string, CalendarDay, number]>([
     ["fills the week it ends, before it", "2027-01-13", 0],

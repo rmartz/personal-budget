@@ -164,7 +164,8 @@ period that has ended, since nothing fills one (rule 2).
   #1376). What is left never goes down, even past the new amount, and the rest is kept for later
   periods (`restartPeriods`). A lower carryover cap still waits for the next of the new periods.
 - **Moving it to other days** (weeks from Sunday, not Monday) keeps what it had left, spent ahead
-  included. Each month's money stays in its month: a move can start a period early, but only with
+  included. A move that begins a new period ends the running one that day, and so does a new repeat: a
+  deposit from that day on doesn't fill it (rule 2), while one the day before does. Each month's money stays in its month: a move can start a period early, but only with
   money this month already has, or the buffer kept for a month with a period more. If some of
   the current period was already spent, a move that begins a new one gives it a whole period's money,
   and moving back keeps it: with $100 spent on January 5 and $80 on the 12th, moving to weeks from

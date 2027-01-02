@@ -82,7 +82,8 @@ import { goalBeforeChange } from "@/lib/goal-settings";
  *    the others as they stood (`ledgerReflowRecipients`). An overspent
  *    goal takes only its normal share, which repays it; the hold shrinks by
  *    as much, and that much of the held money flows on too. A budget's
- *    overspending is repaid by its collection, so none is held for it. A
+ *    overspending comes off what it collects for itself, never more for it
+ *    (#1453), so none is held for it. A
  *    goal deleted that day while it still owes takes none (step 6 settles
  *    it). Deposits come before the day's other purchases (step 4), so a goal's cap
  *    and what it owes here leave those out. What they can't take stays

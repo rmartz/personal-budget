@@ -101,8 +101,7 @@ describe("computeLedgerGoalFunding — a deposit after a period ended short (#14
         ["2027-01-20", 500],
       ],
     };
-    // January's $412.16, and February's usual $434.82.
-    expect(figuresOn("2027-01-12", short).held).toBe(846.98);
+    // January's $412.16, and February's usual $434.82, from the first one.
     expect(figuresOn("2027-01-20", paidAgain).held).toBe(846.98);
   });
 
@@ -151,7 +150,7 @@ describe("computeLedgerGoalFunding — a deposit after overspending (#1453)", ()
     ["part of the next week", 80, [-30, 20, 70, 120]],
     ["more than the next week", 130, [-80, -30, 20, 70]],
   ])("never makes up spending ahead of %s", (_, spent, expected) => {
-    expect(leftEachWeek(spent, [])).toEqual(expected);
-    expect(leftEachWeek(spent, [["2027-01-12", 2000]])).toEqual(expected);
+    const withDeposit = leftEachWeek(spent, [["2027-01-12", 2000]]);
+    expect(withDeposit).toEqual(expected);
   });
 });

@@ -31,8 +31,9 @@ function beginMoved(
     .map(([, cents]) => cents);
   const leftBefore = left + spent - spentBefore;
   const kept = Math.max(0, leftBefore);
-  // A later deposit brings it to what the same deposit before the move would
-  // have: what the period now ending was short of counts on top of `kept`.
+  // With nothing spent ahead, a later deposit brings it to what the same one
+  // before the move would have: what the period now ending was short of counts
+  // on top of `kept`. What was spent ahead stays, as after any ended period.
   const filled =
     Math.max(kept, given) - Math.max(0, kept + missing(money) - money.amount);
   money.current = { filled, start };
