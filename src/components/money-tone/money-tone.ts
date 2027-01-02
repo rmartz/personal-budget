@@ -1,5 +1,6 @@
 import {
   type BudgetLedgerTransaction,
+  isInvestmentMove,
   isPlainDeposit,
   isPlainExpense,
 } from "@/lib/firebase/schema/budget-ledger-transactions";
@@ -15,7 +16,7 @@ export type MoneyTone = "in" | "neutral" | "out";
 export function moneyToneOf(
   tx: Pick<BudgetLedgerTransaction, "kind" | "transferId" | "type">,
 ): MoneyTone {
-  if (tx.kind === "startingBalance") return "neutral";
+  if (tx.kind === "startingBalance" || isInvestmentMove(tx)) return "neutral";
   if (isPlainExpense(tx)) return "out";
   return isPlainDeposit(tx) ? "in" : "neutral";
 }
@@ -28,4 +29,11 @@ export const MONEY_TONE_TEXT: Record<MoneyTone, string> = {
   in: "text-money-in",
   neutral: "text-muted-foreground",
   out: "text-money-out",
+};
+
+/** The light tint of an `alternating-row` for each tone. Neutral stays plain. */
+export const MONEY_TONE_ROW: Record<MoneyTone, string | undefined> = {
+  in: "[--row-color:var(--money-in-row)]",
+  neutral: undefined,
+  out: "[--row-color:var(--money-out-row)]",
 };

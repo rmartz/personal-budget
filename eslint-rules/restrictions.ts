@@ -87,6 +87,14 @@ export const noRestrictedSyntax = [
       'No underline on hover for a button. Use `variant="link"` or `variant="ghost"`, which highlight the background; an underline is for a link that goes to a page.',
   },
   {
+    // A row's shade and hover come from one place (#1455), so what floats over
+    // a row can match it. Covers a row itself and what `SwipeReveal` slides.
+    selector:
+      ":matches(JSXOpeningElement[name.name=/^(tr|li|tbody|Row|SwipeReveal|SwipeRevealRow|WorkedFigureRow)$/], JSXElement[openingElement.name.name='SwipeReveal'] > JSXElement > JSXOpeningElement) > JSXAttribute[name.name='className'] :matches(Literal[value=/hover:bg-/], TemplateElement[value.raw=/hover:bg-/])",
+    message:
+      "No hover background of a row's own. Use `alternating-row hoverable-row` (src/app/globals.css).",
+  },
+  {
     // `HIDDEN_ON_TOUCH_SCREENS` shows a control again while it holds keyboard
     // focus. An element around the control never holds it itself, so the
     // class there keeps the focused button hidden (#1323).

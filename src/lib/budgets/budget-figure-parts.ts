@@ -2,8 +2,8 @@ import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
 import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
- * What a budget shows (#759): what it can spend this month, how much of that
- * it carried over (#1156), and what it is collecting for next month. With a
+ * What a budget shows (#759): what it can spend this month, what it
+ * carried over (#1156), and what it is collecting for next month. With a
  * cadence (#1307), what it can spend is for its current period.
  */
 export interface BudgetFigures {
@@ -15,12 +15,18 @@ export interface BudgetFigures {
    */
   availableAmount: number;
   /**
-   * The part of what it can spend that it carried over from earlier months,
-   * above its carryover cap (#1156) only until a lower cap applies, as its next
-   * period begins (#1398): spending takes this month's allowance first. 0 when
-   * it has spent all it can.
+   * What it brought into this month, or its current period, from earlier ones,
+   * which its row shows as carried over (#1451). Spending in the period doesn't
+   * lower it and a deposit for the period doesn't raise it; docs/schedule.md
+   * has the exceptions. 0 when it brought nothing in, or started behind.
    */
-  carriedOverAmount: number;
+  carriedInAmount: number;
+  /**
+   * What is left of `carriedInAmount`: spending takes this month's allowance
+   * first. Above its carryover cap (#1156) only until a lower cap applies, as
+   * its next period begins (#1398). 0 when it has spent all it can.
+   */
+  carriedOverLeftAmount: number;
   /**
    * What it has collected for next month: spendable from that month's 1st. What it collected for this
    * month, catching up (#1156), is spendable now.
@@ -69,6 +75,17 @@ export interface BudgetFigures {
 export function wholePercent(cents: number, ofCents: number): number {
   if (ofCents <= 0) return 0;
   return Math.max(0, Math.min(100, Math.floor((cents * 100) / ofCents)));
+}
+
+/**
+ * What is left of what it carried in, in cents: its own money for the month or
+ * period is spent first, so this is less only once what is left in all is.
+ */
+export function carriedOverLeftCents(
+  availableCents: number,
+  carriedInCents: number,
+): number {
+  return Math.max(0, Math.min(availableCents, carriedInCents));
 }
 
 /** What it has collected for the months after `month`, in cents. */

@@ -1,5 +1,6 @@
 import {
   type BudgetFigures,
+  carriedOverLeftCents,
   collectingCentsFor,
   wholePercent,
 } from "@/lib/budgets/budget-figure-parts";
@@ -28,7 +29,12 @@ export function periodBudgetFigures(
   const leftCents = Math.max(0, dollarsToWholeCents(period.availableAmount));
   return {
     availableAmount: period.availableAmount,
-    carriedOverAmount: period.carriedOverAmount,
+    carriedInAmount: period.carriedInAmount,
+    carriedOverLeftAmount:
+      carriedOverLeftCents(
+        dollarsToWholeCents(period.availableAmount),
+        dollarsToWholeCents(period.carriedInAmount),
+      ) / 100,
     collectingAmount: collectingCents / 100,
     // Next month may need nothing more, once moving its days freed enough.
     fundedPercent:

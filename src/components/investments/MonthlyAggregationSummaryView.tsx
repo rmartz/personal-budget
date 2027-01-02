@@ -23,7 +23,7 @@ export function MonthlyAggregationSummaryView({
   rows,
 }: MonthlyAggregationSummaryViewProps) {
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader>
         <CardTitle className="text-sm font-semibold">
           {LEDGER_INVESTMENT_TABLE_COPY.title}

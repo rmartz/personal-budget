@@ -16,7 +16,7 @@ export function HoldingSplitView({
   rows,
 }: HoldingSplitViewProps) {
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader>
         <CardTitle className="text-sm font-semibold">
           {HOLDING_SPLIT_COPY.title}

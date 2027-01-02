@@ -141,6 +141,18 @@ what already covered earlier spending ahead.
 - **What the current period has left** (`periodFigures`) is all the Budget holds, less what is in
   later periods. That is the period's amount, plus what earlier periods left, less its spending.
   Spending past it is neutral and comes off the next period.
+- **What it carried over** (`carriedInAmount`, #1451) is what earlier periods left when this one
+  began. Spending never lowers it, and a deposit for this period never raises it.
+  `carriedOverLeftAmount` is what is left of it, which the row compares with a lowered cap. It is worked
+  out again when a change begins a new period (see "More about changes" below):
+  - Changing how the Budget repeats begins one that day, a monthly one included. Spending on that day
+    counts as made before the change, so it comes off it.
+  - Moving its days can begin one too. Spending since that period's first day counts in it, so it
+    doesn't come off.
+
+  For now a late deposit that also pays this month's earlier periods raises it. #1453 stops deposits
+  paying them.
+
 - **A period belongs to the month it starts in,** so a week that runs past the month's end is
   paid for by the month it began in.
 - **The carryover cap means what it does on a monthly Budget:** the most it carries over unspent.
@@ -154,7 +166,7 @@ what already covered earlier spending ahead.
   $25 it has at most $75. A cap set on a period's first day waits for the period after. A higher cap,
   or none, counts at once, so lowering a cap and putting it back within a period changes nothing.
   Moving its days can begin a period, which applies a cap lowered before that day. While the cap
-  waits, the Budget's row says when it applies if more than it was carried over.
+  waits, the Budget's row says when it applies if more than the cap is left of what it carried over.
   `lowered-caps.spec.ts` pins it.
 - **A new one** asks for the current period, the month's later ones and the buffer
   (`budgetOpeningCost`), and its opening counts as its first month's collection.

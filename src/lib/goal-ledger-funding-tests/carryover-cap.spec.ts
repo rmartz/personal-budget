@@ -55,7 +55,7 @@ describe("computeLedgerGoalFunding — a carryover cap when a month turns (#1156
     );
     expect(figures).toMatchObject({
       availableAmount: 400,
-      carriedOverAmount: 100,
+      carriedOverLeftAmount: 100,
     });
   });
 

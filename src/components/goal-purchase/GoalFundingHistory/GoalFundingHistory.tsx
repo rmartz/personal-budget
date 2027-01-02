@@ -31,7 +31,7 @@ const KIND_LABEL: Record<
  */
 export function GoalFundingHistory({ entries }: GoalFundingHistoryProps) {
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <CardHeader className="px-4 pb-2">
         <CardTitle className="text-sm font-semibold">{COPY.title}</CardTitle>
       </CardHeader>
@@ -46,7 +46,7 @@ export function GoalFundingHistory({ entries }: GoalFundingHistoryProps) {
               <WorkedFigureRow
                 // A day can list a deposit for the goal and its share both.
                 key={`${entry.date}-${String(index)}`}
-                className="items-start gap-4 border-t"
+                className="alternating-row items-start gap-4 border-t"
                 label={
                   <>
                     <span className="font-medium text-foreground">

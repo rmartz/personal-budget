@@ -121,7 +121,11 @@ export function ReconcileCashTiersView({
         const isOpen = open.has(tier.tier);
         const rowId = (accountId: string) => `${rowsId}-${accountId}`;
         return (
-          <tbody key={tier.tier} className="alternating-row">
+          <tbody
+            key={tier.tier}
+            // The table sits on the page, not in a card.
+            className="alternating-row [--row-color:var(--background)]"
+          >
             <tr className="border-t">
               <td className="py-1 pl-2">
                 {tierAccounts.length === 0 ? (

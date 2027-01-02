@@ -92,9 +92,10 @@ export function AllocationRow({
           onEdit(account);
         },
       })}
+      className="alternating-row hoverable-row"
       {...swipe}
     >
-      <div className="flex flex-col gap-1 px-6 py-1 hover:bg-muted/50">
+      <div className="flex flex-col gap-1 px-6 py-2.5">
         <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-2">
           <Link
             href={holdingDetailPath(account.id)}

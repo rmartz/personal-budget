@@ -129,7 +129,7 @@ export function LedgerFundingTabs({
               <TriangleAlert
                 aria-hidden="true"
                 data-icon="warning"
-                className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                className="size-3.5 shrink-0 text-amber-700 dark:text-amber-400"
               />
               <span className="sr-only">
                 {LEDGER_GOALS_SUMMARY_COPY.billsTabWarning({

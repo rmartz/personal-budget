@@ -103,7 +103,7 @@ Collapsed sections ("Worked figures", "Advanced") hold calculations and power se
   - Amber for warnings: an over-target Goal, a spend or a deposit's edit or delete that would take a Ledger's cash below zero, a Bill's next payment that would take its Ledger's cash below zero, a paid Bill still at its estimate on Reconcile ("Enter the actual amount", #1375), an Account's balance from before one of its Bills was marked Paid ("Out of date", #1384), or Reconcile's Cash gap, shown as a negative amber amount with its label in normal colour.
   - On a Goal's bar, light amber for the part spent ahead of its funding and the warning amber for what is also past its target. Funded spending stays pale blue, past the target too. The "spent ahead" label beside it stays neutral, and a Budget's bar shows spending ahead in grey (`Bar`'s `owedTone`).
   - Muted grey, never amber, for a spend that goes over a Budget or draws on a Ledger's Investments: a neutral note that gives the next step (`SpendOutcomeNote`). A Bill behind its pace stays neutral too.
-  - Muted grey for a transaction's direction icon too (`TransactionDirectionCell`, #1427): money out isn't a problem, so it is never red.
+  - Blue for a deposit and yellow for an expense in a Ledger's transactions, in the icon and a light tint across the row (#1456). Both are neutral: money out isn't a problem, so it is never red, and its yellow isn't the warning amber. A transfer, a move between cash and Investments, a starting balance and a setting change stay grey. The icon's shape, the type and the sign say the same, so colour is never the only sign. Another list of money in and out takes the same colours from `moneyToneOf` (`src/components/money-tone/money-tone.ts`).
   - Every second row of a table or list is very slightly darker, to help follow it across (#1455). The shade means nothing. It comes from `alternating-row` (`src/app/globals.css`); see [Rows](../../src/components/AGENTS.md#rows).
   - No green yet. A positive signal is planned in [#1182](https://github.com/rmartz/personal-budget/issues/1182).
 - **Warn rather than refuse.**
@@ -120,6 +120,7 @@ Following the [recurrence ladder](../../AGENTS.md#preventing-recurrence):
 
 - `local/max-tooltip-length` caps an `InfoTooltip`'s text at 120 characters (#1218).
 - `Button`'s `link` variant highlights on hover, and `no-restricted-syntax` blocks `hover:underline` in a button's `className` (#1212).
+- `no-restricted-syntax` blocks a row's own `hover:bg-…`, so every row's shade and hover come from `alternating-row` and `hoverable-row` (#1455).
 - `no-restricted-syntax` blocks a number formatter made outside `src/lib/formatters.ts`, and any monospace or numeral class, since `body` sets the one numeral style (#1256).
 - `formatWholeCurrency` doesn't compile without `"cost"` or `"funds"`, so an approximate amount always has a rounding direction (#1349).
 - A check that flags lower-case primary-concept words in copy files is planned for a later PR.
