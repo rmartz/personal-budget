@@ -114,7 +114,7 @@ const weekly: FundedBudget = {
   name: "Groceries",
   period: {
     availableAmount: 64,
-    carriedOverAmount: 44,
+    carriedInAmount: 44,
     end: "2026-03-15",
     nextMonthTarget: 434.82,
     start: "2026-03-09",
@@ -137,7 +137,23 @@ export const WeeklySpentAhead: Story = {
       ...weekly,
       period: {
         availableAmount: -50,
-        carriedOverAmount: 0,
+        carriedInAmount: 0,
+        end: "2026-03-15",
+        nextMonthTarget: 434.82,
+        start: "2026-03-09",
+      },
+    },
+  },
+};
+
+/** What it carried over stays whole once it has spent all of it (#1451). */
+export const WeeklySpentAheadPastCarriedOver: Story = {
+  args: {
+    budget: {
+      ...weekly,
+      period: {
+        availableAmount: -50,
+        carriedInAmount: 44,
         end: "2026-03-15",
         nextMonthTarget: 434.82,
         start: "2026-03-09",
@@ -154,7 +170,7 @@ export const WeeklyNextMonthCovered: Story = {
       collected: [{ amount: 434.82, month: "2026-03" }],
       period: {
         availableAmount: 64,
-        carriedOverAmount: 44,
+        carriedInAmount: 44,
         end: "2026-03-15",
         nextMonthTarget: 0,
         start: "2026-03-09",

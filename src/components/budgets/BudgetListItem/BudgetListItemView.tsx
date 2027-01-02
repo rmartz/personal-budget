@@ -65,8 +65,8 @@ export interface BudgetListItemViewProps {
 
 /**
  * A budget's row in a ledger's list of budgets and goals (#759): what it can
- * spend this month, or this period (#1307), and how much of that it carried
- * over, what it is collecting for next month, and its amount and carryover cap,
+ * spend this month, or this period (#1307), what it carried over from earlier
+ * ones, what it is collecting for next month, and its amount and carryover cap,
  * never a warning. It shares the goal rows' columns and ⋯ menu, and is
  * listed ahead of them, reordered only among the budgets (#1064). On a
  * touch screen a left swipe reveals Edit and Delete, and in a narrow card

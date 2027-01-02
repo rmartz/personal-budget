@@ -30,7 +30,7 @@ export function compare(
     const before = figuresOn(day, without);
     const after = figuresOn(day, changed);
     if (isBroken(before, after))
-      return `+${String(days)}: left ${String(before.left)} -> ${String(after.left)}, held ${String(before.held)} -> ${String(after.held)}`;
+      return `+${String(days)}: left ${String(before.left)} -> ${String(after.left)}, held ${String(before.held)} -> ${String(after.held)}, carried in ${String(before.carriedIn)} -> ${String(after.carriedIn)}`;
   }
   return undefined;
 }
@@ -45,6 +45,7 @@ export const differs = (before: Figures, after: Figures) =>
   !isSame(before.left, after.left) ||
   !isSame(before.held, after.held) ||
   !isSame(before.ahead, after.ahead) ||
+  !isSame(before.carriedIn, after.carriedIn) ||
   !isSame(before.carriedOver, after.carriedOver) ||
   !isSame(before.rent, after.rent) ||
   !isSame(before.trip, after.trip);

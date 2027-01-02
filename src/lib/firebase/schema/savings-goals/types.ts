@@ -174,8 +174,11 @@ export interface BudgetPeriodFigures {
    * never more than it holds. Below zero once it has spent ahead.
    */
   availableAmount: number;
-  /** The part of `availableAmount` that earlier periods left. */
-  carriedOverAmount: number;
+  /**
+   * What earlier periods left when this one began (#1451). Spending in the
+   * period doesn't change it; docs/schedule.md has the exceptions.
+   */
+  carriedInAmount: number;
   end: CalendarDay;
   /** What it collects ahead for next month in all. */
   nextMonthTarget: number;

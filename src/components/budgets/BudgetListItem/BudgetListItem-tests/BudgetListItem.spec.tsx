@@ -80,16 +80,16 @@ describe("BudgetListItemView", () => {
     expect(screen.getByText("$120.00")).toBeDefined();
   });
 
-  it("shows how much of what it can spend it carried over (#1156)", () => {
-    // $100 for March and $60 for April, $320 spent, $70 of it this month:
-    // $30 of March's allowance is left beside $90 carried over.
+  it("shows what it carried over, not what is left of it (#1451)", () => {
+    // $100 for March and $60 for April, $370 spent, $120 of it this month:
+    // all of March's allowance, then $20 of the $90 carried over.
     const budget = makeBudget({
       collected: [
         { amount: 100, month: "2026-03" },
         { amount: 60, month: "2026-04" },
       ],
     });
-    renderRow(budget, 320, undefined, 70);
+    renderRow(budget, 370, undefined, 120);
     expect(
       screen.getByText(
         BUDGET_LIST_ITEM_COPY.carriedOverLabel({ amount: "$90.00" }),

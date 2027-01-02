@@ -116,22 +116,28 @@ export function figuresOn(day: CalendarDay, scenario: Scenario) {
     list.reduce((sum, [, amount]) => sum + amount, 0);
   const spent = total(past);
   const fundedAmount = funded["groceries"] ?? NaN;
-  const { availableAmount, carriedOverAmount, collectingAmount, keptAmount } =
-    computeBudgetFigures(
-      {
-        collected: collected["groceries"],
-        fundedAmount,
-        monthlyAmount: budget.monthlyAmount,
-        period: periods["groceries"],
-        targetAmount: budget.targetAmount,
-      },
-      spent,
-      month,
-      total(past.filter(([on]) => calendarDayMonth(on) === month)),
-    );
+  const {
+    availableAmount,
+    carriedInAmount,
+    carriedOverLeftAmount,
+    collectingAmount,
+    keptAmount,
+  } = computeBudgetFigures(
+    {
+      collected: collected["groceries"],
+      fundedAmount,
+      monthlyAmount: budget.monthlyAmount,
+      period: periods["groceries"],
+      targetAmount: budget.targetAmount,
+    },
+    spent,
+    month,
+    total(past.filter(([on]) => calendarDayMonth(on) === month)),
+  );
   return {
     ahead: collectingAmount,
-    carriedOver: carriedOverAmount,
+    carriedIn: carriedInAmount,
+    carriedOver: carriedOverLeftAmount,
     held: toCent(fundedAmount - spent),
     inflows,
     kept: keptAmount,
