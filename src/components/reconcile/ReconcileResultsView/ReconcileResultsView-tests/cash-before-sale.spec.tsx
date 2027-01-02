@@ -83,6 +83,18 @@ describe("ReconcileResultsView — cash before a sale (#1432)", () => {
     ).toBeNull();
   });
 
+  it("still lists what is already held as a step of the trade it drops", () => {
+    renderTrade({
+      freeCash: -250,
+      kept: 300,
+      keptConfirmed: true,
+      ledgerTarget: 300,
+      margin: 300,
+    });
+    openWorkedFigures();
+    expect(tradeRows()).toContainEqual([COPY.alreadyHeldStep, "$300.00"]);
+  });
+
   it("still asks for a balance when Conservative sells a gain", () => {
     renderTrade({
       kept: 300,

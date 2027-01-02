@@ -60,7 +60,8 @@ const short = recommendTrade({
   freeCash: -250,
   invested: 1000,
   kept: 300,
-  ledgerTarget: 0,
+  keptConfirmed: true,
+  ledgerTarget: 300,
   margin: 300,
   posture: Posture.Conservative,
 });
@@ -151,7 +152,10 @@ export const ConservativeKeeps: Story = {
   },
 };
 
-/** Cash is $250 short, so the sale is all it says, not what is kept. */
+/**
+ * Cash is $250 short, so no note says that the Ledger's $300 buy is already
+ * held. The worked figures still list it.
+ */
 export const ShortfallSells: Story = {
   args: {
     ...Buy.args,
@@ -159,7 +163,7 @@ export const ShortfallSells: Story = {
     result: makeReconciliationResult({
       cashBalances: { longTerm: 0, reserve: 0, shortTerm: 550 },
       cashGap: 250,
-      grossInvestmentTarget: 0,
+      grossInvestmentTarget: 300,
       holdingAllocations: [],
       holdingSales: [{ accountId: "stocks", allocatedAmount: 250 }],
       holdingsTotal: 1000,

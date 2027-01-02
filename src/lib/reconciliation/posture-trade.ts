@@ -52,8 +52,8 @@ export function splitLead({
 
 /**
  * Whether a cash shortfall makes the trade a sale, which may be of what earlier
- * months kept (#1432) and drops the buy it would fill. Nothing is said then of
- * what is kept or already held.
+ * months kept (#1432) and drops the buy it would fill. No note then says what is
+ * kept or already held; the worked figures still list what is held, as a step.
  */
 export function isShortfallSale({
   amount,

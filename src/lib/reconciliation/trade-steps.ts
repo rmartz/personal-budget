@@ -92,7 +92,8 @@ const STEP_RULES: ReadonlySet<TradeRule> = new Set([
 /**
  * Splits a month's trade into the steps `recommendTrade` took, replayed from
  * the figures it stored with the same helpers, in whole cents so they add up
- * exactly. Undefined when there is nothing to split: no trade breakdown, no
+ * exactly (`planned-trade.spec.ts` checks the plan against the engine's).
+ * Undefined when there is nothing to split: no trade breakdown, no
  * ledgers, or a month closed under a rule from before #709.
  */
 export function tradeSteps(trade?: TradeBreakdown): TradeSteps | undefined {
