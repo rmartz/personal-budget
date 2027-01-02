@@ -3,17 +3,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { invalidateLedgers } from "@/hooks/use-ledgers";
-import type { BudgetLedgerTransaction } from "@/lib/firebase/schema/budget-ledger-transactions";
 import { updateTransactionAndGoalPurchase } from "@/services/goal-purchase";
-
-type UpdateTransactionInput = Pick<
-  BudgetLedgerTransaction,
-  "date" | "amount" | "description" | "notes"
->;
+import type { TransactionEdit } from "@/services/transactions";
 
 interface UpdateTransactionArgs {
   id: string;
-  data: UpdateTransactionInput;
+  data: TransactionEdit;
 }
 
 export function useUpdateTransaction(uid: string, ledgerId: string) {

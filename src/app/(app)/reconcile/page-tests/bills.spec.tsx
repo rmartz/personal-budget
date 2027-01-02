@@ -13,6 +13,7 @@ import { RECONCILE_BILLS_VIEW_COPY as COPY } from "@/components/reconcile/Reconc
 import { RECONCILE_FIELD_SAVE_VIEW_COPY as FIELD_COPY } from "@/components/reconcile/ReconcileFieldSaveView.copy";
 import { RECONCILE_SAVE_STATUS_VIEW_COPY as STATUS_COPY } from "@/components/reconcile/ReconcileSaveStatusView.copy";
 import { RECONCILE_VIEW_COPY } from "@/components/reconcile/ReconcileView.copy";
+import { todayCalendarDay } from "@/lib/dates";
 import { makeBillPayment } from "@/lib/reconciliation/fixtures";
 import { updatePaymentAmount } from "@/services/payment-amount";
 import { patchReconciliation } from "@/services/reconciliations";
@@ -95,6 +96,18 @@ describe("ReconcilePage — Bill payments", () => {
     expect(screen.getAllByText(FIELD_COPY.saved)).toHaveLength(2);
   });
 
+  it("never says a payment removed elsewhere was saved (#1338)", async () => {
+    vi.mocked(updatePaymentAmount).mockResolvedValueOnce(false);
+    renderPage();
+    fireEvent.change(electricInput(), { target: { value: "131.5" } });
+    fireEvent.blur(electricInput());
+    expect(screen.getAllByText(STATUS_COPY.saving).length).toBeGreaterThan(0);
+    await waitFor(() => {
+      expect(screen.queryAllByText(STATUS_COPY.saving)).toEqual([]);
+    });
+    expect(screen.queryAllByText(FIELD_COPY.saved)).toEqual([]);
+  });
+
   it("keeps what was typed when the save fails", async () => {
     vi.mocked(updatePaymentAmount).mockRejectedValueOnce(new Error("offline"));
     renderPage();
@@ -155,7 +168,14 @@ describe("ReconcilePage — Bill payments", () => {
     await waitFor(() => {
       expect(patchReconciliation).toHaveBeenCalledExactlyOnceWith(
         storedMonth.month,
-        { paidBillPayments: { [electric.id]: true } },
+        {
+          paidBillPayments: {
+            [electric.id]: {
+              accountId: "a1",
+              paidOn: todayCalendarDay(),
+            },
+          },
+        },
         { keepalive: false },
       );
     });

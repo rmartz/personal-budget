@@ -10,6 +10,8 @@ const meta: Meta<typeof BillDetailView> = {
     cards: [],
     history: makeBillHistory(),
     onEdit: fn(),
+    onEditPayment: fn(),
+    onSkipPayment: fn(),
   },
   component: BillDetailView,
   parameters: { layout: "fullscreen" },
@@ -23,6 +25,11 @@ export const Default: Story = {};
 
 export const NoPayments: Story = {
   args: { history: { ...makeBillHistory(), payments: [] } },
+};
+
+/** Its Ledger couldn't be read, so payments can be skipped but not edited. */
+export const LedgerError: Story = {
+  args: { hasLedgerError: true, onEditPayment: undefined },
 };
 
 export const Loading: Story = {

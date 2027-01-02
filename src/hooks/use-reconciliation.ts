@@ -17,6 +17,7 @@ import {
 } from "@/lib/investment-trades/holding-estimate";
 import type { BalanceEntryTimes } from "@/lib/reconciliation/balance-entry-times";
 import { cardPayments } from "@/lib/reconciliation/card-payments";
+import { cardReserves } from "@/lib/reconciliation/card-reserves";
 import { countedBills } from "@/lib/reconciliation/counted-bills";
 import {
   countsOnEntryDay,
@@ -174,6 +175,26 @@ export function useReconciliation(
     ],
   );
 
+  // The same for each card's pending charges, on the account whose target
+  // holds them (#1422).
+  const reserves = useMemo(
+    () =>
+      cardReserves({
+        accountBalances: entries.accountBalances,
+        accounts: monthSetup.accounts,
+        cardBalances: entries.cardBalances,
+        cards: monthSetup.cards,
+        ...(primaryAccountId !== undefined ? { primaryAccountId } : {}),
+      }),
+    [
+      entries.accountBalances,
+      entries.cardBalances,
+      monthSetup.accounts,
+      monthSetup.cards,
+      primaryAccountId,
+    ],
+  );
+
   // Without every holding the investments look short by its balance, and the
   // recommendation would say to buy it again. Without every recorded trade,
   // it could repeat one.
@@ -187,10 +208,12 @@ export function useReconciliation(
 
   return {
     accounts,
-    /** The month's Bills, held in Everyday until paid (#1291). */
+    /** The month's Bills, which Everyday holds (`heldPayments`, #1291). */
     bills,
     /** Each card's statement owed, on the Everyday account that pays it. */
     cardPayments: payments,
+    /** Each card's pending charges, on the account that holds them. */
+    cardReserves: reserves,
     cards,
     error:
       accountsQuery.error ??

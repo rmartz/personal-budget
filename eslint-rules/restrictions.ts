@@ -87,6 +87,15 @@ export const noRestrictedSyntax = [
       'No underline on hover for a button. Use `variant="link"` or `variant="ghost"`, which highlight the background; an underline is for a link that goes to a page.',
   },
   {
+    // `HIDDEN_ON_TOUCH_SCREENS` shows a control again while it holds keyboard
+    // focus. An element around the control never holds it itself, so the
+    // class there keeps the focused button hidden (#1323).
+    selector:
+      "JSXOpeningElement[name.type='JSXIdentifier'][name.name=/^(?!(a|button|input|summary)$)[a-z]/] > JSXAttribute[name.name='className'] Identifier[name='HIDDEN_ON_TOUCH_SCREENS']",
+    message:
+      "Put `HIDDEN_ON_TOUCH_SCREENS` on each button, not on an element around them: it shows only what holds keyboard focus itself.",
+  },
+  {
     // One numeral style everywhere (#1256): `body` sets tabular numerals in
     // the normal font (src/app/globals.css), so a figure takes no font or
     // numeral class of its own: any other numeral utility would replace the
@@ -234,5 +243,20 @@ export const componentTestNoRestrictedSyntax = [
       "CallExpression[callee.name='getSwipeAction'] > Literal.arguments:first-child",
     message:
       "Pass a swipe action's label from its copy (`SWIPE_REVEAL_COPY.editAction`, `.deleteAction`), not written out.",
+  },
+];
+
+export const fetchApiMessage =
+  "Call the API through fetchApi (@/services/api-fetch), which counts the records the server couldn't read.";
+
+/** Properties that client code never uses. */
+export const clientRestrictedProperties = [
+  { message: fetchApiMessage, object: "window", property: "fetch" },
+  { message: fetchApiMessage, object: "globalThis", property: "fetch" },
+  {
+    message:
+      "Safari before 17.4 has no Promise.withResolvers and Next.js doesn't add it: use new Promise.",
+    object: "Promise",
+    property: "withResolvers",
   },
 ];

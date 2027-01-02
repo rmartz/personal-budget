@@ -11,7 +11,6 @@ import {
 import { SwipeRevealRow } from "@/components/swipe-reveal/SwipeRevealRow";
 import { Button } from "@/components/ui/button";
 import { formatCalendarDay } from "@/lib/dates";
-import type { HoldingValue } from "@/lib/firebase/schema/holding-values";
 import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import { formatCurrency } from "@/lib/formatters";
 import type {
@@ -20,9 +19,7 @@ import type {
 } from "@/lib/investment-trades/holding-history";
 
 export interface HoldingHistoryTableProps {
-  disabled?: boolean;
-  onDeleteTrade: (trade: InvestmentTrade) => void;
-  onDeleteValue: (entry: HoldingValue) => void;
+  onDelete: (event: HoldingHistoryEvent) => void;
   onEditTrade: (trade: InvestmentTrade) => void;
   rows: HoldingHistoryRow[];
 }
@@ -48,9 +45,7 @@ function rowKey(event: HoldingHistoryEvent): string {
  * row's Edit (trades only) and Delete.
  */
 export function HoldingHistoryTable({
-  disabled = false,
-  onDeleteTrade,
-  onDeleteValue,
+  onDelete,
   onEditTrade,
   rows,
 }: HoldingHistoryTableProps) {
@@ -82,21 +77,15 @@ export function HoldingHistoryTable({
                   }
                 : undefined;
             const deleteEntry = () => {
-              if (event.kind === "trade") onDeleteTrade(event.trade);
-              else onDeleteValue(event.entry);
+              onDelete(event);
             };
             return (
               <SwipeRevealRow
                 key={rowKey(event)}
-                // While a change is saving, the row's actions wait too.
-                actions={
-                  disabled
-                    ? []
-                    : editDeleteActions({
-                        onEdit: editTrade,
-                        onDelete: deleteEntry,
-                      })
-                }
+                actions={editDeleteActions({
+                  onEdit: editTrade,
+                  onDelete: deleteEntry,
+                })}
                 className="border-b last:border-b-0"
                 {...swipeRow(rowKey(event))}
               >
@@ -119,7 +108,6 @@ export function HoldingHistoryTable({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      disabled={disabled}
                       aria-label={COPY.editTradeLabel({ date })}
                       className={HIDDEN_ON_TOUCH_SCREENS}
                       onClick={editTrade}
@@ -131,7 +119,6 @@ export function HoldingHistoryTable({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    disabled={disabled}
                     aria-label={
                       event.kind === "trade"
                         ? COPY.deleteTradeLabel({ date })

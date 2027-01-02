@@ -3,23 +3,23 @@
 import { useId } from "react";
 
 import { CurrencyInput } from "@/components/currency-input";
-import { NoteSlot } from "@/components/note-slot/NoteSlot";
 import {
   AMOUNT_ASIDE_CLASS,
   AMOUNT_WIDTH_CLASS,
 } from "@/components/reconcile/amount-row-columns";
 import { ReconcileBalanceEntryView } from "@/components/reconcile/ReconcileBalanceInputsView/ReconcileBalanceEntryView";
 import { RECONCILE_BALANCE_INPUTS_COPY } from "@/components/reconcile/ReconcileBalanceInputsView/ReconcileBalanceInputsView.copy";
+import { ReconcilePaidBillsNote } from "@/components/reconcile/ReconcileBalanceInputsView/ReconcilePaidBillsNote";
 import { ReconcileFieldSaveView } from "@/components/reconcile/ReconcileFieldSaveView";
 import { Label } from "@/components/ui/label";
 import type { CalendarDay } from "@/lib/dates";
 import type { ReconciliationAccount } from "@/lib/firebase/schema/reconciliation-accounts";
-import { formatCurrency } from "@/lib/formatters";
 import type { FieldSave } from "@/lib/reconciliation/input-draft-status";
 import {
   amountKey,
   type InputFieldKey,
 } from "@/lib/reconciliation/input-fields";
+import type { MarkedPaidBills } from "@/lib/reconciliation/month-bills";
 import { cn } from "@/lib/utils";
 
 export interface ReconcileBalanceInputsViewProps {
@@ -30,10 +30,10 @@ export interface ReconcileBalanceInputsViewProps {
   /** The day each balance was entered, by account id, where it is known. */
   enteredOn?: Record<string, CalendarDay>;
   /**
-   * What each account paid of the Bills only a mark counts as paid
+   * The paid Bills each account's balance must be entered after
    * (`markedPaidByAccount`).
    */
-  markedPaidBills?: Record<string, number>;
+  markedPaidBills?: Record<string, MarkedPaidBills>;
   /** Enters an account's balance again as it is, as today's (#1352). */
   onAccountBalanceReenter: (accountId: string) => void;
   /** Resends the month's failed edits, from a field's failed mark. */
@@ -124,15 +124,12 @@ export function ReconcileBalanceInputsView({
                   }}
                   today={today}
                 />
-                <NoteSlot>
-                  {markedPaid !== undefined && (
-                    <p id={`${inputId}-paid`}>
-                      {RECONCILE_BALANCE_INPUTS_COPY.paidBillsHint({
-                        amount: formatCurrency(markedPaid),
-                      })}
-                    </p>
-                  )}
-                </NoteSlot>
+                <ReconcilePaidBillsNote
+                  bills={markedPaid}
+                  hasBalance={currentValue !== undefined}
+                  id={`${inputId}-paid`}
+                  name={account.name}
+                />
               </div>
             </li>
           );

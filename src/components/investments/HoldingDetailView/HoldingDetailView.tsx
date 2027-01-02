@@ -9,11 +9,13 @@ import { SectionHeader } from "@/components/section-header/SectionHeader";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatCalendarDay } from "@/lib/dates";
-import type { HoldingValue } from "@/lib/firebase/schema/holding-values";
 import type { InvestmentTrade } from "@/lib/firebase/schema/investment-trades";
 import type { InvestmentAccount } from "@/lib/firebase/schema/investments";
 import { formatCurrency } from "@/lib/formatters";
-import type { HoldingHistoryRow } from "@/lib/investment-trades/holding-history";
+import type {
+  HoldingHistoryEvent,
+  HoldingHistoryRow,
+} from "@/lib/investment-trades/holding-history";
 
 /** A holding's value now: entered this month, or estimated since `since`. */
 export interface CurrentHoldingValue {
@@ -23,8 +25,6 @@ export interface CurrentHoldingValue {
 }
 
 export interface HoldingDetailViewProps {
-  /** A save or delete failed. */
-  actionError?: string;
   /** Undefined when no value has been entered to start from. */
   currentValue: CurrentHoldingValue | undefined;
   /** The holdings, trades or values failed to load. */
@@ -32,26 +32,20 @@ export interface HoldingDetailViewProps {
   history: HoldingHistoryRow[];
   /** Undefined while loading, after a failed load, or when none has the ID. */
   holding: InvestmentAccount | undefined;
-  /** A save or delete is under way. */
-  isBusy?: boolean;
   isLoading?: boolean;
-  onDeleteTrade: (trade: InvestmentTrade) => void;
-  onDeleteValue: (entry: HoldingValue) => void;
+  onDelete: (event: HoldingHistoryEvent) => void;
   onEditTrade: (trade: InvestmentTrade) => void;
   onRecordValue: () => void;
 }
 
 /** One holding (#1080): its value now, and its values and trades over time. */
 export function HoldingDetailView({
-  actionError,
   currentValue,
   hasError = false,
   history,
   holding,
-  isBusy = false,
   isLoading = false,
-  onDeleteTrade,
-  onDeleteValue,
+  onDelete,
   onEditTrade,
   onRecordValue,
 }: HoldingDetailViewProps) {
@@ -66,7 +60,7 @@ export function HoldingDetailView({
         <div className="mt-4 flex flex-col gap-6">
           <SectionHeader
             actions={
-              <Button type="button" disabled={isBusy} onClick={onRecordValue}>
+              <Button type="button" onClick={onRecordValue}>
                 {COPY.recordValueButton}
               </Button>
             }
@@ -101,12 +95,6 @@ export function HoldingDetailView({
             )}
           </Card>
 
-          {actionError !== undefined && (
-            <p role="alert" className="text-sm text-destructive">
-              {actionError}
-            </p>
-          )}
-
           <section className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold">{COPY.historyHeading}</h2>
             {history.length === 0 ? (
@@ -115,9 +103,7 @@ export function HoldingDetailView({
               </p>
             ) : (
               <HoldingHistoryTable
-                disabled={isBusy}
-                onDeleteTrade={onDeleteTrade}
-                onDeleteValue={onDeleteValue}
+                onDelete={onDelete}
                 onEditTrade={onEditTrade}
                 rows={history}
               />

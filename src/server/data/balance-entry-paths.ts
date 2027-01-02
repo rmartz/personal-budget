@@ -28,8 +28,8 @@ function notAfterToday(day: CalendarDay, at: Date): CalendarDay {
 }
 
 /**
- * The path of each mark a patch sets or clears (#1352), a "not paid" one's day
- * bounded as its balance's is, or a clock ahead would keep it from lapsing.
+ * The path of each mark a patch sets or clears (#1352), its day bounded as a
+ * balance's is, or a clock ahead would keep it holding cash past that balance.
  */
 export function paidMarkPaths(
   { paidBillPayments = {} }: Pick<ReconciliationPatch, "paidBillPayments">,
@@ -38,11 +38,16 @@ export function paidMarkPaths(
   return Object.fromEntries(
     Object.entries(paidBillPayments).map(([id, mark]) => [
       `paidBillPayments/${id}`,
-      mark === null || mark === true
-        ? mark
-        : { ...mark, enteredOn: notAfterToday(mark.enteredOn, at) },
+      mark === null ? null : withBoundedDay(mark, at),
     ]),
   );
+}
+
+function withBoundedDay(mark: BillPaidMark, at: Date): BillPaidMark {
+  if (mark === true) return true;
+  return "paidOn" in mark
+    ? { ...mark, paidOn: notAfterToday(mark.paidOn, at) }
+    : { ...mark, enteredOn: notAfterToday(mark.enteredOn, at) };
 }
 
 /**

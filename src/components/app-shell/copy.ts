@@ -1,3 +1,4 @@
+import { BILLS_NAME_COPY } from "@/components/bills/copy";
 import { APP_SHORT_NAME } from "@/lib/app-name";
 
 export const APP_SHELL_COPY = {
@@ -5,7 +6,7 @@ export const APP_SHELL_COPY = {
   brand: APP_SHORT_NAME,
   linkAccounts: "Accounts",
   linkAnnuities: "Annuities",
-  linkBills: "Bills",
+  linkBills: BILLS_NAME_COPY.full,
   linkDashboard: "Dashboard",
   linkGoals: "Goals",
   linkInvestments: "Investments",

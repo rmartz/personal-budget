@@ -104,6 +104,21 @@ export const NarrowScheduled: Story = {
   play: undefined,
 };
 
+/** A $0 starting balance has no direction: its strip stays empty (#1427). */
+export const NarrowEmptyStart: Story = {
+  ...Narrow,
+  args: {
+    transaction: makeRow({
+      type: BudgetLedgerTransactionType.Deposit,
+      amount: 0,
+      description: "Starting balance",
+      kind: "startingBalance",
+      runningBalance: 0,
+    }),
+  },
+  play: undefined,
+};
+
 /** A negative balance under the amount is red, as in the Balance column. */
 export const NarrowNegativeBalance: Story = {
   ...Narrow,

@@ -47,7 +47,7 @@ Good to know:
 - **Different PRs need different dev servers.** An address picks the user, not the
   code. To test two PRs at once, run one dev server per PR, in its own worktree on
   its own port (`pnpm dev:uat <name> 3021`, see
-  [Starting a server for UAT](#starting-a-server-for-uat)).
+  [Starting a server for UAT](uat-dev-server.md)).
 - **The port isn't part of the user.** `a.localhost:3000` and `a.localhost:3021`
   are the same user, and share cookies. Choose a name that is yours, not only a
   port.
@@ -84,11 +84,12 @@ Good to know:
   Water Bills. A Ledger's page lists its Bills on their own tab
   (`/ledgers/[id]?tab=bills`). The app writes their payments on its first server
   read. On `/reconcile` Thrift Checking holds the month's Rent and Pursue
-  Checking the rest of its Bills, until each counts as Paid: dated before the day
-  that account's balance was entered (the sample enters Pursue Checking's on the
-  1st). Older closed months have only their old
-  monthly bills, so `/reconcile` shows them closed with no result. To see the
-  load error, on `/bills` make `window.fetch` reject URLs containing
+  Checking the rest of its Bills. Each is held unless it is dated before the
+  day that account's balance was entered (the sample enters Pursue Checking's on
+  the 1st), or it is checked as Paid and that balance was entered or confirmed
+  that day or later. Older closed months have only their old monthly bills, so
+  `/reconcile` shows them closed with no result. To see the load error, on
+  `/bills` make `window.fetch` reject URLs containing
   `/api/bills`, click a Bill and wait about 10 seconds for the retries.
 - **To make Reconcile's pick of Primary change with a Bill's amount,** leave
   Primary unchosen. On `/bills` add two monthly varying Bills to Home, paid from
@@ -108,6 +109,15 @@ Good to know:
   `/reconcile` open across it. To enter the same amount again, press its digits as
   separate keys: a browser tool that types the whole number at once changes
   nothing.
+- **To see a balance go out of date,** reset and, on any day after the 1st, enter
+  Thrift Checking 3,000, Alley Savings 20,000, 0 for the Store Card, Bonds 4,450
+  and US Stocks 7,200, so that unallocated cash shows. Leave Pursue Checking,
+  whose balance the sample entered on the 1st, and check Paid on every Bill it
+  holds. Unallocated cash stays as it was, and still does when you enter Pursue
+  Checking's balance less those Bills. **Still correct today** frees their cash
+  instead. Check every one: a new balance also counts each Bill dated before
+  today as Paid, so one left unchecked frees its cash too. To try a balance
+  entered the same day, add a Bill due today or later.
 - **To see Reconcile ask for a paid Bill's actual amount,** reset and press
   **Still correct today** beside Pursue Checking: Electric Bill, dated the 20th,
   then counts as Paid at its estimate once the 20th has passed. Before that, check
@@ -121,6 +131,11 @@ Good to know:
   them lower a buy, choose it for Pursue Checking (3,200), enter Thrift Checking 3,000, Alley Savings
   20,000, 0 for the Store Card, Bonds 4,450 and US Stocks 7,200 (a $450 buy), then schedule
   $7,000 for tomorrow to lower it to $260, or $8,000 to remove it.
+- **To see the credit card reserve on Reconcile,** enter Thrift Checking 3,000, Alley Savings
+  20,000 and 0 for the Store Card's statement, then expand Savings under Cash tiers: Alley Savings
+  lists "Credit card reserve $110.00", and the Cash card's worked figures show $520.00 of Credit
+  cards apart from Bills. Set Alley Savings to Long-term on `/accounts` to see the
+  line move to the Primary account.
 - **To see Ledger money not invested on Reconcile,** the Holdings must be worth less than the
   sample Ledgers have invested, about $2,200. Choose it for Pursue Checking (3,200), enter Thrift
   Checking 3,000, Alley Savings 20,000, 0 for the Store Card, Bonds 700 and US Stocks 1,500, then
@@ -180,10 +195,11 @@ Good to know:
 - **To see the cash-cap warning locally,** move the sample data's Three-month
   buffer into Car Maintenance: its target is above that ledger's $2,000 cash cap.
   The test-user page offers only the sample data, not the seeded `edge` profile.
-- **To fill both tabs on a Ledger,** add a Budget and a Goal to Home, which has
-  only Bills. For the warning mark on its Bills tab, add a $5,000 monthly Bill.
-- **To edit a Budget on Household,** add one first: the sample data's weekly
-  Groceries can't be saved with a monthly amount.
+- **To fill both tabs on a Ledger,** add a Goal to Household, which has a Budget
+  and Bills. For the warning mark on a Bills tab, add a $5,000 monthly Bill to
+  Home.
+- **To test a Budget that repeats weekly,** use Groceries on Household. Its weeks
+  start on the weekday of the month's 1st.
 - **To see a yearly Bill partly paid for by earlier months,** add one on Home
   due next month with "Already set aside" filled in.
 - **To reorder rows with the keyboard,** focus a "Reorder <name>" button, press
@@ -203,6 +219,12 @@ Good to know:
   refuse a "-", and Reconcile's inputs that take negatives save as you type.
   Type into a positive-only field without the sign: the built-in browser's
   `type` sends "-12.5" whole, so the field refuses all of it.
+- **To replace an amount in the built-in browser,** select it with
+  `triple_click`: `cmd+a` doesn't select a field's text there, so what you type
+  joins the old amount and is refused.
+- **Don't record New Account in Chrome:** its Name field can open the browser's
+  own suggestions, which may show personal data. Record a negative amount on
+  `/reconcile` instead.
 - **Each browser signs in separately:** Chrome and the app's built-in browser each
   need their own click on **Keep existing data**.
 - **There is no dark theme,** so there is nothing to check in dark mode.
@@ -225,47 +247,8 @@ under `next dev`, so a production build doesn't contain them.
 
 `next dev` also listens on the local network, where a caller can fake the host and
 origin. All that gains them is a `local-test:` user in staging. To close it off,
-run `pnpm dev -H 127.0.0.1`. [`pnpm dev:uat`](#starting-a-server-for-uat) does
+run `pnpm dev -H 127.0.0.1`. [`pnpm dev:uat`](uat-dev-server.md) does
 this already.
-
-### Starting a server for UAT
-
-Agents start and stop a dev server for someone to test on with only these two
-commands, run in the worktree:
-
-```bash
-pnpm dev:uat <name> <port>   # e.g. pnpm dev:uat pr-700-review 3021
-pnpm dev:uat:stop <port>
-```
-
-`dev:uat` starts `next dev` in the background and prints
-`http://<name>.localhost:<port>` once the server answers. The name follows the
-[address rule](#local-test-users) above. The port is 3000–3999. Neither command
-takes any other argument.
-
-The server's record and log go in the gitignored `.dev-uat/` folder, as
-`<port>.json` and `<port>.log`. The server listens on `127.0.0.1` only.
-
-If this worktree's server already runs on the port, `dev:uat` waits for it and
-starts no other. It refuses a port that any other process holds. `dev:uat:stop`
-stops only the server that `dev:uat` recorded for the port, and leaves any other
-process alone.
-
-Next.js runs one dev server per folder, so a worktree has one `dev:uat` server
-at a time, and `pnpm dev` can't run beside it. To test another PR, start its
-server from that PR's worktree.
-
-Fixed commands let the owner allow them once, in `.claude/settings.json` or
-`.claude/settings.local.json`, instead of approving every start:
-
-```json
-"Bash(pnpm dev:uat *)",
-"Bash(pnpm dev:uat:stop *)"
-```
-
-The rules allow nothing passed in, but they do run this worktree's own code:
-`next dev` runs the app, its config and `node_modules`, and pnpm runs the
-`package.json` of the folder it is called in.
 
 ## Seeded accounts
 
@@ -276,11 +259,11 @@ with a distinct, recognizable data profile. It never touches production — see
 which the local test users share (its reconciliations are in
 `staging-reconciliations.ts` beside it).
 
-| Email                   | Profile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `new-user@staging.test` | **New user** — no data until the app first reads its ledgers, which creates its empty "General" one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `active@staging.test`   | **Active user** — five ledgers (two cash-capped, one of them, Car Maintenance, with a cap raised from $250 on Feb 1 so its January deposit keeps the split it had under the old cap, a Fuel budget with gas spent from it in the seed month, and a Parking budget with no cap; one with a deposit dated in the seed month and an expense larger than its cash and a deposit the same day that covers it; Home (#1291), with four Bills: Rent, Electric Bill, Car Insurance and a card's Gym Membership; and Household (#1291), dated in the seed month, with a $60 Phone Bill due every 2 weeks from the 1st, a $100 weekly Groceries Budget that only the engine gives a cadence, and a quarterly Water Bill first due in two months, whose paycheck is too small for all three allowances, and whose Bill payments the app writes on its first server read), transactions, three savings goals (one partly bought, its airfare linked to a ledger expense; one closed by its purchase with Record and close goal, under Closed Goals), three annuities (one whose term has ended), reconciliation accounts, two credit cards, two investment accounts, a partly entered current month on Reconcile (checking, entered mid-month, and the rewards card), a fully entered last month, a closed month before it and eight older closed months with only their bills entered, and a Balanced posture. |
-| `edge@staging.test`     | **Edge cases** — a goal fully funded by its ledger's deposit, whose target is above that ledger's cash cap (it shows the cash-cap warning).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Email                   | Profile                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new-user@staging.test` | **New user** — no data until the app first reads its ledgers, which creates its empty "General" one.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `active@staging.test`   | **Active user** — five ledgers (two cash-capped, one of them, Car Maintenance, with a cap raised from $250 on Feb 1 so its January deposit keeps the split it had under the old cap, a Fuel budget with gas spent from it in the seed month, and a Parking budget with no cap; one with a deposit dated in the seed month and an expense larger than its cash and a deposit the same day that covers it; Home (#1291), with four Bills: Rent, Electric Bill, Car Insurance and a card's Gym Membership; and Household (#1291), dated in the seed month, with a $60 Phone Bill due every 2 weeks from the 1st, a $100 weekly Groceries Budget (#1307) that carries over at most $50, and a quarterly Water Bill first due in two months, whose paycheck covers this month's allowances and little of the next's, and whose Bill payments the app writes on its first server read), transactions, three savings goals (one partly bought, its airfare linked to a ledger expense; one closed by its purchase with Record and close goal, under Closed Goals), three annuities (one whose term has ended), reconciliation accounts, two credit cards, two investment accounts, a partly entered current month on Reconcile (checking, entered mid-month, and the rewards card), a fully entered last month, a closed month before it and eight older closed months with only their bills entered, and a Balanced posture. |
+| `edge@staging.test`     | **Edge cases** — a goal fully funded by its ledger's deposit, whose target is above that ledger's cash cap (it shows the cash-cap warning).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 The data shapes match the [Firebase Realtime Database Schema](database-schema.md).
 Login is normally by **custom token** (the MCP test harness mints one via the Admin

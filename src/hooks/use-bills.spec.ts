@@ -165,6 +165,16 @@ describe("useBillActions", () => {
   });
 });
 
+describe("useBillActions' deleteBill", () => {
+  it("drops a list no page shows, so it can't show the deleted Bill", async () => {
+    const { client, result } = render(() => useBillActions("uid-1"));
+    const listKey = ["bills", "uid-1", "list", "2027-01-02"];
+    client.setQueryData(listKey, [insurance]);
+    await act(() => result.current.deleteBill("home", "insurance"));
+    expect(client.getQueryData(listKey)).toBeUndefined();
+  });
+});
+
 describe("invalidateBills", () => {
   it("reads again when the first read is still under way", async () => {
     const early = Promise.withResolvers<BillEntry[]>();

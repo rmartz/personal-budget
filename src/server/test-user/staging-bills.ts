@@ -1,9 +1,9 @@
 /**
- * The active profile's Bills (#1291), on its Household ledger, with a Budget
- * with a cadence, which the engine funds but no UI edits yet, and on its Home
- * ledger. Every day is in the month the seed runs, so the closed months'
- * snapshots still hold, and the Bills' payments are written by the app
- * (`writeDueBills`) on its first server read, never stored here.
+ * The active profile's Bills (#1291), on its Household ledger, with a weekly
+ * Budget (#1307), and on its Home ledger. Every day is in the month the seed
+ * runs, so the closed months' snapshots still hold, and the Bills' payments
+ * are written by the app (`writeDueBills`) on its first server read, never
+ * stored here.
  *
  * Node runs this file directly (through staging-profiles.ts): keep it free of
  * non-erasable TypeScript and of imports.
@@ -38,9 +38,9 @@ export function buildHouseholdLedger(month: string) {
         order: "V",
         kind: "oneOff",
       },
-      // Too little for every allowance: Phone, due this month, collects its
-      // $130.45, Groceries its $434.82, and Water only $14.73 of its $30
-      // share. Nothing is left for next month.
+      // Phone, due this month, collects its $130.45 first, then Groceries
+      // what its weeks and buffer still need, then Water its $30 share of
+      // what is left. Little or nothing is left for next month.
       "tx-2": {
         type: "deposit",
         date: first,
@@ -64,8 +64,8 @@ export function buildHouseholdLedger(month: string) {
         openingAmount: 70,
         bill: { isFixed: true, nextDueOn: first },
       },
-      // A $100 weekly Budget, engine only: no UI sets a cadence yet. Its
-      // $125 set aside covers the 1.21-week buffer, so it collects $434.82.
+      // A $100 weekly Budget (#1307) that carries over at most $50. Its
+      // opening is part of what its first month collects.
       groceries: {
         name: "Groceries",
         priority: 1,
@@ -74,6 +74,7 @@ export function buildHouseholdLedger(month: string) {
         cadence: { anchorOn: first, every: 1, unit: "week" },
         periodAmount: 100,
         openingAmount: 125,
+        targetAmount: 50,
       },
       // A varying quarterly Bill, first due in two months: a third of its
       // $90 each month until then, funded after the Budgets.

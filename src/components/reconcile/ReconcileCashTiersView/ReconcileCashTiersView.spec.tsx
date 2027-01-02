@@ -121,6 +121,7 @@ describe("ReconcileCashTiersView — what an Everyday account pays (#1352)", () 
         accounts={accounts}
         billTotals={{ checking: 1920, thrift: 0 }}
         cardTotals={{ thrift: 640 }}
+        reserveTotals={{ checking: 0, thrift: 210 }}
         tiers={tiers.map((t) => ({ ...t, tier }))}
       />,
     );
@@ -148,7 +149,24 @@ describe("ReconcileCashTiersView — what an Everyday account pays (#1352)", () 
     expect(screen.queryByText(COPY.bills({ amount: "$0.00" }))).toBeNull();
   });
 
-  it("shows no sums under another tier's account", () => {
+  it.each([ShortTerm, ReconciliationAccountTier.Reserve])(
+    "sums the pending charges under the %s account that holds them (#1422)",
+    (tier) => {
+      renderWithTotals(tier);
+      expect(rowOf(COPY.creditCardReserve({ amount: "$210.00" }))).toContain(
+        "Thrift Checking",
+      );
+    },
+  );
+
+  it("leaves out a reserve of $0", () => {
+    renderWithTotals();
+    expect(
+      screen.queryByText(COPY.creditCardReserve({ amount: "$0.00" })),
+    ).toBeNull();
+  });
+
+  it("shows no Bills under another tier's account", () => {
     renderWithTotals(ReconciliationAccountTier.Reserve);
     expect(screen.queryByText(COPY.bills({ amount: "$1,920.00" }))).toBeNull();
   });

@@ -1,6 +1,9 @@
 import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { BudgetCollection } from "@/lib/firebase/schema/savings-goals";
+import type {
+  BudgetCollection,
+  BudgetPeriodFigures,
+} from "@/lib/firebase/schema/savings-goals";
 import { type GoalBalances, owedCents } from "@/lib/goal-ledger-recipients";
 
 /** What a day's deposits offered the ledger's goals. */
@@ -69,6 +72,11 @@ export interface LedgerGoalFunding {
    * nothing is left out.
    */
   opened: Record<string, number>;
+  /**
+   * What each budget with a cadence, never a Bill, has left in its current
+   * period (#1307), keyed by budget id.
+   */
+  periods: Record<string, BudgetPeriodFigures>;
 }
 
 /**
@@ -89,10 +97,12 @@ export function ledgerGoalFundingFrom(
     collected,
     heldAtMonthStart,
     opened,
+    periods,
   }: {
     collected: CollectedCents;
     heldAtMonthStart: ReadonlyMap<string, number>;
     opened: ReadonlyMap<string, number>;
+    periods: Record<string, BudgetPeriodFigures>;
   },
 ): LedgerGoalFunding {
   return {
@@ -122,5 +132,6 @@ export function ledgerGoalFundingFrom(
     opened: Object.fromEntries(
       [...opened].map(([id, cents]) => [id, cents / 100]),
     ),
+    periods,
   };
 }
