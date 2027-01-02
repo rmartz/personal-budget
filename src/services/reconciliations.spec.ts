@@ -108,6 +108,7 @@ describe("patchReconciliation", () => {
       headers: { "Content-Type": "application/json" },
       keepalive: false,
       method: "PATCH",
+      signal: expect.any(AbortSignal) as AbortSignal,
     });
   });
 
@@ -130,6 +131,36 @@ describe("patchReconciliation", () => {
       { keepalive: boolean },
     ];
     expect(request.keepalive).toBe(true);
+  });
+
+  it("fails one that goes unanswered, so the next is sent (#1337)", async () => {
+    const timeout = new AbortController();
+    const limit = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValueOnce(timeout.signal);
+    fetchMock.mockImplementationOnce(
+      (_url: string, { signal }: { signal: AbortSignal }) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener("abort", () => {
+            reject(new Error("timed out"));
+          });
+        }),
+    );
+    fetchMock.mockResolvedValue(jsonResponse({ updatedAt }));
+    const unanswered = patchReconciliation("2026-10", {});
+    const next = patchReconciliation("2026-10", {});
+    expect(limit).toHaveBeenCalledWith(30_000);
+    timeout.abort();
+    await expect(unanswered).rejects.toThrow("timed out");
+    expect(await next).toEqual(new Date(updatedAt));
+  });
+
+  it("sends nothing if the inputs were stored by its turn", async () => {
+    const storedAt = new Date("2026-10-30T18:00:00.000Z");
+    expect(
+      await patchReconciliation("2026-10", {}, { storedAt: () => storedAt }),
+    ).toEqual(storedAt);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("returns the update time as a date", async () => {

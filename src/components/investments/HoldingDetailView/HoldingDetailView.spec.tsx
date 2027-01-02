@@ -25,8 +25,7 @@ function renderView(overrides: Partial<HoldingDetailViewProps> = {}) {
     currentValue: { amount: 10500, since: "2026-12-01" },
     history: holdingHistory(holding.id, [entry], [trade]),
     holding,
-    onDeleteTrade: vi.fn(),
-    onDeleteValue: vi.fn(),
+    onDelete: vi.fn(),
     onEditTrade: vi.fn(),
     onRecordValue: vi.fn(),
     ...overrides,
@@ -65,13 +64,13 @@ describe("HoldingDetailView", () => {
   });
 
   it("deletes the value chosen", () => {
-    const { onDeleteValue } = renderView();
+    const { onDelete } = renderView();
     fireEvent.click(
       screen.getByRole("button", {
         name: COPY.deleteValueLabel({ date: formatCalendarDay(entry.date) }),
       }),
     );
-    expect(onDeleteValue).toHaveBeenCalledWith(entry);
+    expect(onDelete).toHaveBeenCalledWith({ entry, kind: "value" });
   });
 
   it("says when no holding has the page's ID", () => {

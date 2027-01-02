@@ -32,21 +32,18 @@ export interface GoalBalances {
  * target plus what it has spent, so what it holds unspent never passes the
  * target however much was spent before. A budget with no cap that day
  * (#1082) has no limit: its monthly amount bounds what it collects. A Bill's
- * cap is derived from its cadence, and that derived cap is the least a
- * budget with a cadence may have (#1291, `cadenceCapCents`).
+ * cap is derived from its cadence (#1291, `cadenceCapCents`).
  */
 export function goalCapCents(
   goal: BudgetLedgerSavingsGoal,
   date: CalendarDay,
   spentCents: number,
 ): number {
+  if (isBill(goal))
+    return (cadenceCapCents(goal, date) ?? Infinity) + spentCents;
   const { targetAmount } = goalSettingsOn(goal, date);
-  const derived = isBudget(goal) ? cadenceCapCents(goal, date) : undefined;
-  if (targetAmount === undefined)
-    return derived === undefined || !isBill(goal)
-      ? Infinity
-      : derived + spentCents;
-  const targetCents = Math.max(dollarsToWholeCents(targetAmount), derived ?? 0);
+  if (targetAmount === undefined) return Infinity;
+  const targetCents = dollarsToWholeCents(targetAmount);
   return isBudget(goal)
     ? targetCents + spentCents
     : Math.max(targetCents, spentCents);

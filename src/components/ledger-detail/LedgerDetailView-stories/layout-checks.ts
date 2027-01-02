@@ -66,11 +66,37 @@ async function expectRowActionsVisible(scroller: HTMLElement) {
 }
 
 /**
+ * With a mouse, a Budgets & Goals or Bills row's actions sit in their own
+ * column, so they never cover the row's last figure (#1302).
+ */
+async function expectActionsClearOfFigures(scroller: HTMLElement) {
+  const cells = scroller.querySelectorAll<HTMLTableCellElement>(
+    "td[data-goals-actions-cell]",
+  );
+  if (cells.length === 0) throw new Error("Expected row action cells");
+  for (const cell of cells) {
+    const panel = cell.querySelector("button")?.parentElement;
+    const figureCell = [...(cell.parentElement?.children ?? [])]
+      .slice(0, cell.cellIndex)
+      .findLast((other) => getComputedStyle(other).display !== "none");
+    if (!panel || !figureCell) throw new Error("Expected a row's actions");
+    // Where the figure ends: the cell's padding may slide under the panel.
+    const figureRight =
+      figureCell.getBoundingClientRect().right -
+      parseFloat(getComputedStyle(figureCell).paddingRight);
+    await expect(panel.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+      figureRight,
+    );
+  }
+}
+
+/**
  * Both tables pin their actions to the card's right edge when they scroll:
  * the goals (#826) and the transactions (#850).
  */
 export async function expectActionsVisible(canvasElement: HTMLElement) {
   await expectRowActionsVisible(getGoalsScroller(canvasElement));
+  await expectActionsClearOfFigures(getGoalsScroller(canvasElement));
   await expectRowActionsVisible(getTransactionTable(canvasElement).scroller);
 }
 
@@ -96,7 +122,7 @@ export async function expectTransactionsFit(canvasElement: HTMLElement) {
   const { scroller, table } = getTransactionTable(canvasElement);
   await expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth);
   const card = scroller.getBoundingClientRect();
-  const amounts = table.querySelectorAll("tbody td:nth-child(4) > span");
+  const amounts = table.querySelectorAll("tbody td:nth-child(5) > span");
   if (amounts.length === 0) throw new Error("Expected transaction amounts");
   for (const amount of amounts) {
     await expect(amount.getBoundingClientRect().right).toBeLessThanOrEqual(

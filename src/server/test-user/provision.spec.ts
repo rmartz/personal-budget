@@ -1,5 +1,5 @@
 import { FirebaseAuthError } from "firebase-admin/auth";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/firebase/admin", () => ({
   getAdminApp: vi.fn(),
@@ -39,6 +39,10 @@ beforeEach(() => {
     updateUser,
   } as never);
   vi.mocked(getAdminDatabase).mockReturnValue({ ref } as never);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("provisionTestUser", () => {
@@ -118,8 +122,10 @@ describe("provisionTestUser", () => {
   });
 
   it("replaces the data with the seed's active profile for sample", async () => {
+    const now = new Date("2026-12-16T12:00:00.000Z");
+    vi.useFakeTimers({ now, toFake: ["Date"] });
     await provisionTestUser("walk-1", "sample");
-    expect(set).toHaveBeenCalledExactlyOnceWith(buildProfiles().active);
+    expect(set).toHaveBeenCalledExactlyOnceWith(buildProfiles(now).active);
   });
 
   it("clears the data for empty", async () => {

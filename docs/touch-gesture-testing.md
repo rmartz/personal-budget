@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Testing touch gestures
-description: How to try a swipe-to-reveal row (SwipeReveal, SwipeRevealRow) and other touch-only behaviour in the running app, in the built-in browser's mobile preset or the iOS Simulator, since a plain desktop browser has a fine pointer.
+description: How to try a swipe-to-reveal row (SwipeReveal, SwipeRevealRow) and other touch-only behaviour in the running app, in the built-in browser's mobile preset, a Playwright script or the iOS Simulator, since a plain desktop browser has a fine pointer.
 resource: src/components/swipe-reveal/SwipeReveal/use-swipe-gesture.ts
 tags:
   [
@@ -59,6 +59,14 @@ buttons with an ordinary click. Reset the preset to `desktop` when you're done.
 - To see rows that must not swipe: a starting balance comes from Add ledger → Advanced →
   Starting balances, and goal-transfer rows from editing a funded goal and changing its
   Ledger.
+
+## In a Playwright script
+
+A script can swipe for real, and record it (`recordVideo`). Open the page in a Chromium context
+with `hasTouch: true` and `isMobile: true`, then send `Input.dispatchTouchEvent` through a CDP
+session (`context.newCDPSession(page)`): a `touchStart`, about 14 `touchMove`s some 20 ms apart,
+and a `touchEnd`. Tap a revealed button by its coordinates: it is hidden from screen readers, so
+`getByRole` doesn't find it.
 
 ## In the iOS Simulator
 

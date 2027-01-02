@@ -4,8 +4,11 @@ export {
   dueDaysBetween,
   monthsLeftUntilDue,
   nextDueDay,
+  periodContaining,
   periodCountIn,
+  periodsLeftInMonth,
   periodsStartingIn,
+  type SchedulePeriod,
 } from "@/lib/schedule/cadence";
 export {
   allowanceCents,
@@ -14,3 +17,4 @@ export {
   steadyMonthlyCents,
 } from "@/lib/schedule/funding";
 export { type FundingMonth, projectFunding } from "@/lib/schedule/projection";
+export { sameSchedule } from "@/lib/schedule/same-schedule";

@@ -87,7 +87,9 @@ describe("LedgerTransactionListView — months", () => {
   it("shows the ledger's total on the newest row", () => {
     renderList(monthlyTransactions(2));
     const newestRow = document.querySelector("tbody tr td")?.closest("tr");
-    expect(newestRow?.querySelectorAll("td")[4]?.textContent).toBe("$200.00");
+    expect(
+      newestRow?.querySelectorAll("td:not([aria-hidden])")[4]?.textContent,
+    ).toBe("$200.00");
   });
 
   it("shows earlier months on request", () => {

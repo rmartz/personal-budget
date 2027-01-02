@@ -46,15 +46,12 @@ function createButtons() {
 }
 
 describe("LedgerList — create button", () => {
-  it("sits beside Import in the page header", () => {
+  it("sits beside the page's heading", () => {
     renderList({ ledgers: [LEDGER] });
-    const importButton = screen.getByRole("button", {
-      name: LEDGERS_PAGE_COPY.importButton,
+    const heading = screen.getByRole("heading", {
+      name: LEDGERS_PAGE_COPY.title,
     });
-    const createButton = screen.getByRole("button", {
-      name: LEDGERS_PAGE_COPY.addLedgerButton,
-    });
-    expect(createButton.parentElement).toBe(importButton.parentElement);
+    expect(createButtons()[0]?.parentElement?.contains(heading)).toBe(true);
   });
 
   it("is the only create button", () => {

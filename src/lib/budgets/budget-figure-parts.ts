@@ -1,0 +1,84 @@
+import type { FundedBudget } from "@/lib/firebase/schema/savings-goals";
+import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
+
+/**
+ * What a budget shows (#759): what it can spend this month, how much of that
+ * it carried over (#1156), and what it is collecting for next month. With a
+ * cadence (#1307), what it can spend is for its current period.
+ */
+export interface BudgetFigures {
+  /** Everything spent from the budget so far. */
+  spentAmount: number;
+  /**
+   * What it can spend this month: what is left of this month's allowance,
+   * and what it carried over. Below zero once it has spent more than that.
+   */
+  availableAmount: number;
+  /**
+   * The part of what it can spend that it carried over from earlier months,
+   * never above its carryover cap (#1156): spending takes this month's
+   * allowance first. 0 when it has spent all it can.
+   */
+  carriedOverAmount: number;
+  /**
+   * What it has collected for next month, or a later one a deposit was dated
+   * ahead into: spendable from that month's 1st. What it collected for this
+   * month, catching up (#1156), is spendable now.
+   */
+  collectingAmount: number;
+  /**
+   * What it holds for its later periods, if it repeats faster than monthly
+   * (#1307): neither left to spend now nor collected for next month. The
+   * three add up to all it holds, unless it has spent past what it keeps too.
+   * 0 for a monthly budget.
+   */
+  keptAmount: number;
+  /**
+   * What it spent beyond what was available, 0 if none: next month starts
+   * at what it collects this month less this, or for one that repeats faster
+   * than monthly the next period does (#1307). Neutral, never a warning.
+   */
+  spentAheadAmount: number;
+  /**
+   * What next month will actually start with (#1037 UAT): what it is
+   * collecting less what it spent ahead. Below zero if it spent ahead more
+   * than it collected. One that repeats faster than monthly keeps all it is
+   * collecting, since its next period makes up what it spent ahead (#1307).
+   */
+  nextMonthAmount: number;
+  /**
+   * How much of next month's amount it has collected, as a whole percentage,
+   * 0 to 100 (#1037 UAT): what it collected against its monthly amount (what
+   * next month asks for, if it repeats faster than monthly, #1307), or,
+   * with none, what it holds against its cap. 100 once it holds its cap,
+   * since it can't collect more then. A budget with no cap (#1082) always
+   * measures against its monthly amount. 100 when next month needs
+   * nothing more, as moving a faster one's days can leave it.
+   */
+  fundedPercent: number;
+  /**
+   * The part of `fundedPercent` this month's spending ahead takes from next
+   * month (#1037 UAT), on the same scale, 0 if none. Only against a monthly
+   * amount: what it holds against its cap is already net of its spending.
+   */
+  spentAheadPercent: number;
+}
+
+/** `cents` as a whole percentage of `ofCents`, 0 to 100. */
+export function wholePercent(cents: number, ofCents: number): number {
+  if (ofCents <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.floor((cents * 100) / ofCents)));
+}
+
+/** What it has collected for the months after `month`, in cents. */
+export function collectingCentsAfter(
+  { collected }: Pick<FundedBudget, "collected">,
+  month: string,
+): number {
+  return (collected ?? [])
+    .filter((collection) => collection.month > month)
+    .reduce(
+      (sum, collection) => sum + dollarsToWholeCents(collection.amount),
+      0,
+    );
+}

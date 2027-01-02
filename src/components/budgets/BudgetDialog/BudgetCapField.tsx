@@ -36,7 +36,7 @@ export function BudgetCapField({
   return (
     <GoalFormField
       id={id}
-      label={COPY.amountLabel}
+      label={COPY.capLabel}
       optional
       currency
       aria-describedby={`${hintId} ${cashCapId}`}

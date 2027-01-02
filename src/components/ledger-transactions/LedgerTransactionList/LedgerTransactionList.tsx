@@ -72,8 +72,8 @@ export interface LedgerTransactionListViewProps {
   deleteBelowZero?: (id: string) => number;
 }
 
-/** Date, type, description, amount, balance and actions. */
-const COLUMN_COUNT = 6;
+/** Direction, date, type, description, amount, balance and actions. */
+const COLUMN_COUNT = 7;
 
 /**
  * How many months of history show at first, and how many more each "Show

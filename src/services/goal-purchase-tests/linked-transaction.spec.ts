@@ -22,6 +22,7 @@ vi.mock("@/services/user-data-transaction", () => ({
 import { get, ref, remove, runTransaction, update } from "firebase/database";
 
 import type { FirebaseBudgetLedgerSavingsGoal } from "@/lib/firebase/schema/savings-goals";
+import { saveInOrder, transactionSaveKey } from "@/lib/save-order";
 import type { StoredUserData } from "@/lib/user-data";
 import {
   deleteTransactionAndGoalPurchase,
@@ -119,6 +120,23 @@ describe("updateTransactionAndGoalPurchase", () => {
       { path: "users/uid-1/budgetLedgerTransactions/ledger-1/txn-air" },
       expect.objectContaining({ amount: 710 }),
     );
+  });
+
+  it("waits for a save of the same transaction from Reconcile (#1337)", async () => {
+    let finishEarlier: () => void = () => undefined;
+    void saveInOrder(
+      transactionSaveKey("uid-1", "ledger-1", "txn-air"),
+      () =>
+        new Promise<void>((resolve) => {
+          finishEarlier = resolve;
+        }),
+    );
+    const edited = editAirfare();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(update).not.toHaveBeenCalled();
+    finishEarlier();
+    await edited;
+    expect(update).toHaveBeenCalledOnce();
   });
 
   it("updates only the goal with the linked purchase", async () => {

@@ -21,7 +21,7 @@ describe("ReconcileClosedBills", () => {
   it("names a Bill once over its payments", () => {
     render(
       <ReconcileClosedBills
-        heading="Bills"
+        heading="Bills and Subscriptions"
         rows={[phone("2027-01-05"), phone("2027-01-19")]}
       />,
     );
@@ -36,7 +36,7 @@ describe("ReconcileClosedBills", () => {
   it("shows which payments counted as paid, read-only (#1352)", () => {
     render(
       <ReconcileClosedBills
-        heading="Bills"
+        heading="Bills and Subscriptions"
         rows={[{ ...phone("2027-01-05"), paid: true }, phone("2027-01-19")]}
       />,
     );
@@ -46,5 +46,15 @@ describe("ReconcileClosedBills", () => {
     expect(within(early!).getByText(COPY.paidMarker)).toBeDefined();
     expect(within(late!).queryByText(COPY.paidMarker)).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
+  it("says when a paid payment was still held (#1384)", () => {
+    render(
+      <ReconcileClosedBills
+        heading="Bills and Subscriptions"
+        rows={[{ ...phone("2027-01-05"), held: true, paid: true }]}
+      />,
+    );
+    expect(screen.getByText(COPY.paidHeldHint)).toBeDefined();
   });
 });

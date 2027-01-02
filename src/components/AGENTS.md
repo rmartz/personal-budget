@@ -165,9 +165,10 @@ savings-goals/SavingsGoalListItem/
 - The swipe buttons are a pointer shortcut, hidden from the keyboard and screen readers. Keep
   the row's own controls for the same actions (its "…" menu button, or its Edit and Delete
   buttons) and hide them on touch screens with `HIDDEN_ON_TOUCH_SCREENS`, which keeps them in
-  the tab order and shows them on keyboard focus. Don't add a menu a row didn't have. A row's
-  other actions, such as Update balance, stay on the row. Delete keeps its confirmation, where
-  it has one.
+  the tab order and shows them on keyboard focus. Put it on each button: on a plain element
+  around them, which lint refuses, a focused button stays hidden. Don't add a menu a row didn't
+  have. A row's other actions, such as Update balance, stay on the row. Delete always asks
+  first, by its button or its swipe.
 - A table row swipes with `SwipeRevealRow` (`src/components/swipe-reveal/SwipeRevealRow/`) in
   place of its `<tr>`: it slides the cells and adds a last, zero-width cell for the buttons, so
   select a row's own last cell by what it holds, never `td:last-child`. The table's box must

@@ -40,18 +40,16 @@ export function MonthlyAggregationSummaryView({
             {MONTHLY_AGGREGATION_SUMMARY_COPY.noLedgerData}
           </p>
         ) : (
-          // On a phone the card is narrower than the table, so it scrolls inside
-          // its card instead of widening the page (#954). The columns sit closer
-          // together there, so the last one shows in part and invites a swipe.
+          // The table fits a phone's card, with its columns closer together. One
+          // with very large amounts scrolls inside the card instead of widening
+          // the page (#954). Ledger cash isn't shown: these figures count Bills
+          // before the deposits that pay for them, so it can look overspent (#1421).
           <div className="relative overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left text-xs text-muted-foreground">
                   <th className="py-2 pr-2 pl-4 font-medium sm:pr-4">
                     {LEDGER_INVESTMENT_TABLE_COPY.columnLedger}
-                  </th>
-                  <th className="px-2 py-2 text-right font-medium sm:px-4">
-                    {LEDGER_INVESTMENT_TABLE_COPY.columnCash}
                   </th>
                   <th className="px-2 py-2 text-right font-medium sm:px-4">
                     {LEDGER_INVESTMENT_TABLE_COPY.columnInvested}
@@ -66,9 +64,6 @@ export function MonthlyAggregationSummaryView({
                   <tr key={row.ledgerId} className="border-b last:border-b-0">
                     <td className="py-2 pr-2 pl-4 font-medium sm:pr-4">
                       {row.ledgerName}
-                    </td>
-                    <td className="px-2 py-2 text-right sm:px-4">
-                      {formatCurrency(row.cashBalance)}
                     </td>
                     <td className="px-2 py-2 text-right sm:px-4">
                       {formatCurrency(row.investmentBalance)}

@@ -23,7 +23,8 @@ export interface BudgetRowProgressProps {
 /**
  * A budget row's bar and what it is setting aside for next month: its
  * collection less this month's spending ahead, which the tooltip explains
- * (#1037 UAT).
+ * (#1037 UAT), or all of its collection when it repeats faster than monthly,
+ * with what that one keeps for its later periods (#1307).
  */
 export function BudgetRowProgress({
   budget,
@@ -36,20 +37,26 @@ export function BudgetRowProgress({
     budget.targetAmount === undefined
       ? undefined
       : formatCurrency(budget.targetAmount);
-  const spentAhead = figures.spentAheadAmount > 0;
+  // Spending ahead comes off a faster Budget's next period (#1307), not its
+  // next month, so its row says so beside what is available.
+  const spentAhead =
+    figures.spentAheadAmount > 0 && budget.period === undefined;
   const spentAheadText = formatCurrency(figures.spentAheadAmount);
   const nextMonth = formatCurrency(figures.nextMonthAmount);
-  // Under the name in a narrow card it wraps, so the table fits (#1262).
-  const noteClassName = cn(NOTE, !narrow && "whitespace-nowrap");
+  const nextMonthTarget =
+    budget.period?.nextMonthTarget ?? budget.monthlyAmount;
+  const isCovered = nextMonthTarget !== undefined && nextMonthTarget <= 0;
   const barText =
-    budget.monthlyAmount === undefined
-      ? // Only a budget saved before allowances lacks a monthly amount, and
+    nextMonthTarget === undefined
+      ? // Only a budget saved before allowances lacks both amounts, and
         // every such budget has a cap; the read refuses one with neither.
         COPY.capValueText(figures.fundedPercent, cap ?? COPY.uncappedLabel)
-      : COPY.monthlyValueText(
-          figures.fundedPercent,
-          formatCurrency(budget.monthlyAmount),
-        );
+      : isCovered
+        ? COPY.nextMonthCovered
+        : COPY.monthlyValueText(
+            figures.fundedPercent,
+            formatCurrency(nextMonthTarget),
+          );
 
   return (
     <div
@@ -70,15 +77,25 @@ export function BudgetRowProgress({
         className="min-w-12 max-w-24"
       />
       {spentAhead ? (
+        // A trigger is a button, which centres its text when it wraps.
         <InfoTooltip
           label={COPY.spentAheadHint(collecting, spentAheadText)}
-          className={noteClassName}
+          className={cn(NOTE, "text-left")}
         >
           <span>{COPY.collectingLabel(nextMonth)}</span>
         </InfoTooltip>
       ) : (
-        <span className={noteClassName}>
-          {COPY.collectingLabel(collecting)}
+        <span className={NOTE}>
+          {isCovered && figures.collectingAmount <= 0
+            ? COPY.nextMonthCovered
+            : COPY.collectingLabel(collecting)}
+        </span>
+      )}
+      {/* Beside next month's money, not what is left, so it never reads as
+          money to spend (#1307). */}
+      {figures.keptAmount > 0 && (
+        <span className={NOTE}>
+          {COPY.keptLabel({ amount: formatCurrency(figures.keptAmount) })}
         </span>
       )}
     </div>

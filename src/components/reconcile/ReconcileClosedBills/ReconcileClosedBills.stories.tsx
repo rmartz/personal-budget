@@ -14,7 +14,7 @@ const phone = (dueOn: string) => ({
 
 const meta: Meta<typeof ReconcileClosedBills> = {
   args: {
-    heading: "Bills",
+    heading: "Bills and Subscriptions",
     rows: [
       { ...phone("2027-01-05"), paid: true },
       phone("2027-01-19"),
@@ -44,6 +44,11 @@ export default meta;
 type Story = StoryObj<typeof ReconcileClosedBills>;
 
 export const Default: Story = {};
+
+/** Paid, but still held as its Account's balance wasn't updated (#1384). */
+export const PaidButHeld: Story = {
+  args: { rows: [{ ...phone("2027-01-05"), held: true, paid: true }] },
+};
 
 /** A month closed before Bills were on Ledgers: one row a Bill, undated. */
 export const BeforeLedgers: Story = {
