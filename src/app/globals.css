@@ -144,8 +144,9 @@
  * `--row-shade` is how much lightness (0 to 1) a row loses. Its hue stays and its
  * chroma grows, as an equally colourful but darker tint looks greyer: mixing in
  * a grey made yellow rows look green (#1456). A plain row has almost no chroma,
- * so it stays neutral. A browser without relative colours (before Safari 18,
- * Chrome 119 and Firefox 128) mixes in the text colour instead.
+ * so it stays neutral. A browser without relative colours (before Safari
+ * 16.4, Chrome 119 and Firefox 128) mixes in the text colour instead, and Chrome
+ * 119 to 121 shows almost no shade.
  *
  * The strengths keep coloured text on a card at WCAG AA (4.5:1). Amber-700
  * warnings are 4.68 on the alternate shade and 4.53 on hover. Green-700 is 4.58
