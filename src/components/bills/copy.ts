@@ -24,6 +24,25 @@ export const BILL_FUNDING_COPY = {
     month: string;
     then: string;
   }) => `About ${amount} a month until ${month}, then ${then}`,
+  /** On one line with how often it repeats, as its Ledger's row has it. */
+  repeatAboutMonthly: ({
+    amount,
+    repeat,
+  }: {
+    amount: string;
+    repeat: string;
+  }) => `${repeat}, about ${amount} a month`,
+  repeatAboutMonthlyUntil: ({
+    amount,
+    month,
+    repeat,
+    then,
+  }: {
+    amount: string;
+    month: string;
+    repeat: string;
+    then: string;
+  }) => `${repeat}, about ${amount} a month until ${month}, then ${then}`,
 } as const;
 
 /** What pays a Bill (`paidFromText`). */
