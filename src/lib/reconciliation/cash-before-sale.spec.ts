@@ -168,6 +168,30 @@ describe("recommendTrade — investments kept from an earlier sale (#1432)", () 
     ]).toEqual([-250, undefined, undefined, undefined]);
   });
 
+  // $600 comes out of a $700 gain, and $250 out of $200 and then the $300 kept.
+  it.each([
+    [600, { ledgerTarget: 700, margin: 1000 }, 300],
+    [250, { margin: 500, scheduledDeposits: 200, scheduledToInvest: 200 }, 250],
+  ])(
+    "says what is kept only once a $%d shortfall's sale is recorded",
+    (shortfall, input, kept) => {
+      const month = { kept: 300, posture: Conservative, ...input };
+      const before = breakdown({ ...month, freeCash: -shortfall });
+      expect([before.amount, before.buyMayBeHeld, before.kept]).toEqual([
+        -shortfall,
+        undefined,
+        undefined,
+      ]);
+      expect(
+        breakdown({
+          ...month,
+          alreadyInvestedThisMonth: -shortfall,
+          freeCash: 0,
+        }),
+      ).toMatchObject({ amount: 0, kept });
+    },
+  );
+
   it.each([
     [true, { amount: -700, buyAlreadyHeld: 300 }],
     [false, { amount: -400, buyMayBeHeld: 300, kept: 300 }],
