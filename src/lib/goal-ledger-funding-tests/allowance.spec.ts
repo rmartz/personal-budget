@@ -175,14 +175,14 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
     expect(inflows).toEqual([{ amount: 80, date: "2026-01-05" }]);
   });
 
-  it("collects nothing from what a closing goal gives back", () => {
+  it("collects from what a closing goal gives back (#1376)", () => {
     // $20 comes in for the budget's month; $40 earmarked for the roof comes
-    // back when it closes on the 10th, and the budget's month stays at $20.
+    // back when it closes on the 10th, and fills the rest of the month.
     const { collected } = computeLedgerGoalFunding(
       [movies, { ...roof, closedAt: "2026-01-10" }],
       [makeDeposit("2026-01-05", 20), makeEarmark("roof", "2026-01-05", 40)],
     );
-    expect(collected).toEqual({ movies: [{ amount: 20, month: "2026-01" }] });
+    expect(collected).toEqual({ movies: [{ amount: 60, month: "2026-01" }] });
   });
 
   it("keeps collecting while closed until its overspend is repaid", () => {
@@ -203,7 +203,7 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
 
   it("keeps its collections when a lowered cap finds nothing carried over", () => {
     // $60 for January and $40 for February on the 5th; the cap comes down
-    // to $50 on the 10th, but it limits only what carries over (#1156).
+    // to $50 on the 10th. February carries over $40, so nothing leaves.
     const { collected } = computeLedgerGoalFunding(
       [
         {
@@ -215,7 +215,12 @@ describe("computeLedgerGoalFunding — budget allowances (#759)", () => {
         },
         roof,
       ],
-      [makeDeposit("2026-01-05", 100)],
+      [
+        makeDeposit("2026-01-05", 100),
+        makeGoalPurchase("movies", "2026-01-20", 20),
+      ],
+      undefined,
+      "2026-02",
     );
     expect(collected).toEqual({
       movies: [

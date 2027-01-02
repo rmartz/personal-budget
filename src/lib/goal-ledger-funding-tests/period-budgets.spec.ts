@@ -144,7 +144,7 @@ describe("computeLedgerGoalFunding — what is left this week (#1307)", () => {
   ])("has $64.00 left %s", (_, day, left, carriedOver) => {
     expect(periodOn(day, crossing)).toMatchObject({
       availableAmount: left,
-      carriedOverAmount: carriedOver,
+      carriedOverLeftAmount: carriedOver,
     });
   });
 
@@ -178,7 +178,7 @@ describe("computeLedgerGoalFunding — what is left this week (#1307)", () => {
     );
     expect(periods["groceries"]).toMatchObject({
       availableAmount: 130,
-      carriedOverAmount: 30,
+      carriedOverLeftAmount: 30,
     });
   });
 
@@ -213,7 +213,7 @@ describe("computeLedgerGoalFunding — a weekly Budget's carryover cap (#1307)",
         ),
       ).toMatchObject({
         availableAmount: left,
-        carriedOverAmount: carriedOver,
+        carriedOverLeftAmount: carriedOver,
       });
     },
   );
@@ -277,22 +277,22 @@ describe("computeLedgerGoalFunding — changing what a Budget repeats (#1307)", 
       return { collected, funded, unassigned };
     };
     expect(pastMonths(after)).toEqual(pastMonths(before));
-    // Overspent for March by then, the week still starts with its $100.
+    // The week starts with its $100, beside January's and February's $420.
     expect(
       replay(
         after,
         [...transactions, makeDeposit("2027-03-10", 2000)],
         "2027-03-10",
       ).periods["groceries"],
-    ).toMatchObject({ availableAmount: 100, carriedOverAmount: 0 });
+    ).toMatchObject({ availableAmount: 520, carriedOverLeftAmount: 420 });
   });
 
-  it("shows money the month no longer needs as carried over", () => {
+  it("keeps money the month no longer needs", () => {
     const { cadence, periodAmount, ...rest } = makeGroceries({
       openingAmount: 1000,
       createdAt: "2027-01-01",
     });
-    const { periods } = replay(
+    const { funded, periods } = replay(
       {
         ...rest,
         cadence,
@@ -304,11 +304,9 @@ describe("computeLedgerGoalFunding — changing what a Budget repeats (#1307)", 
       [START],
       "2027-01-27",
     );
-    // $1,000 less the week's $100 and February's $82.16 buffer.
-    expect(periods["groceries"]).toMatchObject({
-      availableAmount: 917.84,
-      carriedOverAmount: 817.84,
-    });
+    // January's $1,000 is still left. February's is for later weeks (#1376).
+    expect(funded["groceries"]).toBe(2000);
+    expect(periods["groceries"]).toMatchObject({ availableAmount: 1000 });
   });
 
   it("changes the current week by the difference when only its amount changes", () => {
@@ -330,7 +328,7 @@ describe("computeLedgerGoalFunding — changing what a Budget repeats (#1307)", 
     // $10 from last week, and $120 less the $30 already spent.
     expect(periods["groceries"]).toMatchObject({
       availableAmount: 100,
-      carriedOverAmount: 10,
+      carriedOverLeftAmount: 10,
     });
   });
 });

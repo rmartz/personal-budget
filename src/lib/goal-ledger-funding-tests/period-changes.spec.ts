@@ -67,21 +67,21 @@ describe("computeLedgerGoalFunding — an amount changed the day a week starts (
   it("keeps the whole new amount with a $0 cap", () => {
     expect(leftOn("2027-01-11", raised, lastWeek, 0)).toMatchObject({
       availableAmount: 120,
-      carriedOverAmount: 0,
+      carriedOverLeftAmount: 0,
     });
   });
 
   it("carries over only what last week left, under the cap", () => {
     expect(leftOn("2027-01-11", raised, lastWeek, 50)).toMatchObject({
       availableAmount: 130,
-      carriedOverAmount: 10,
+      carriedOverLeftAmount: 10,
     });
   });
 
   it("carries over only what last week left with no cap", () => {
     expect(leftOn("2027-01-11", raised, lastWeek)).toMatchObject({
       availableAmount: 130,
-      carriedOverAmount: 10,
+      carriedOverLeftAmount: 10,
     });
   });
 });
@@ -99,7 +99,7 @@ describe("computeLedgerGoalFunding — weeks moved to start on another day (#130
     // From Sunday the 10th, not Monday the 11th: $10 from each week.
     expect(
       leftOn("2027-01-14", startingOn("2027-01-10"), spending),
-    ).toMatchObject({ availableAmount: 20, carriedOverAmount: 10 });
+    ).toMatchObject({ availableAmount: 20, carriedOverLeftAmount: 10 });
   });
 
   it("keeps what was carried over when its week was overspent", () => {
@@ -127,20 +127,20 @@ describe("computeLedgerGoalFunding — weeks moved to start on another day (#130
   });
 
   it("has a whole week when one has started since with nothing spent in it", () => {
-    // From Wednesday the 13th, after both.
+    // From Wednesday the 13th, after both. The $10 is the first week's.
     expect(
-      leftOn("2027-01-14", startingOn("2027-01-13"), spending)?.availableAmount,
-    ).toBe(100);
+      leftOn("2027-01-14", startingOn("2027-01-13"), spending),
+    ).toMatchObject({ availableAmount: 110, carriedOverLeftAmount: 10 });
   });
 
-  it("starts afresh when it repeats another way", () => {
+  it("starts a whole period and keeps what it carried over when it repeats another way", () => {
     expect(
       leftOn(
         "2027-01-14",
         { cadence: twiceMonthlyCadence(1, 15, "2027-01-14") },
         spending,
-      )?.availableAmount,
-    ).toBe(100);
+      ),
+    ).toMatchObject({ availableAmount: 110, carriedOverLeftAmount: 10 });
   });
 });
 
@@ -192,7 +192,7 @@ describe("computeLedgerGoalFunding — a second change in one period (#1307)", (
     ).toBe(20);
   });
 
-  it("counts what was spent the day a monthly Budget became weekly", () => {
+  it("counts what was spent the day a monthly Budget became weekly before the change", () => {
     expect(
       leftAfter(
         {
@@ -206,7 +206,7 @@ describe("computeLedgerGoalFunding — a second change in one period (#1307)", (
         ["2027-03-18", 60],
         "2027-03-20",
       ),
-    ).toBe(40);
+    ).toBe(340);
   });
 
   it("keeps a restarted period whole when its amount is raised later", () => {

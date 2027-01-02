@@ -64,7 +64,7 @@ export function withGoalDeleted(
 
 /**
  * Whether `budget` is still new (#1068), so deleting it may remove it as if
- * it never existed and lowering its cap or monthly amount may rewrite its
+ * it never existed and lowering its monthly amount may rewrite its
  * history: it was created in a month that hasn't closed yet, by the
  * boundary closing months goes by (`hasIsoMonthEndedEverywhere`), so no
  * closed month is ever rewritten; nothing was spent from it, nor earmarked

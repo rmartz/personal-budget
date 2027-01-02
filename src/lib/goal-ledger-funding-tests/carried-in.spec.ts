@@ -12,6 +12,10 @@ import {
   makeGoal,
   makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
+import {
+  figuresOn,
+  type Scenario,
+} from "@/lib/goal-ledger-funding-tests/lowered-amounts-fixtures";
 
 // $10 a month, with a $500 carryover cap.
 const fun = makeGoal({
@@ -24,8 +28,8 @@ const fun = makeGoal({
 });
 const roof = makeGoal({ id: "roof", priority: 1, targetAmount: 10_000 });
 
-// A deposit on the 2nd of each month from May to December, the last of which
-// collects no money for January: December only covers its own month.
+// $10 on the 2nd of each month from May to December, so each only covers its
+// own month and December leaves nothing for January.
 const earlier = [5, 6, 7, 8, 9, 10, 11, 12].map((month) =>
   makeDeposit(`2026-${String(month).padStart(2, "0")}-02`, 10),
 );
@@ -67,7 +71,7 @@ describe("computeLedgerGoalFunding — what a monthly Budget carried in (#1451)"
     expect(januaryFigures([...earlier, january, ...spending])).toMatchObject({
       availableAmount: available,
       carriedInAmount: 80,
-      carriedOverAmount: left,
+      carriedOverLeftAmount: left,
     });
   });
 
@@ -129,5 +133,67 @@ describe("computeLedgerGoalFunding — what a monthly Budget carried in (#1451)"
         [{ ...roof, createdAt: "2027-01-20" }],
       ),
     ).toMatchObject({ availableAmount: 6, carriedInAmount: 0 });
+  });
+});
+
+// $100 a week from Monday, January 4. $20 of the first week's is spent, so the
+// week of the 11th starts with $80 from before.
+describe("computeLedgerGoalFunding — what a weekly Budget carried in (#1451)", () => {
+  const weekly = (
+    spending: Scenario["spending"] = [],
+    rest: Partial<Scenario> = {},
+  ) =>
+    figuresOn("2027-01-13", {
+      first: {
+        amount: 100,
+        cadence: { anchorOn: "2026-12-28", every: 1, unit: "week" },
+      },
+      spending: [["2027-01-05", 20], ...spending],
+      ...rest,
+    });
+
+  it.each([
+    ["no spending", 0, 180, 80],
+    ["spending within the week's $100", 40, 140, 80],
+    ["spending into the carried-over money", 140, 40, 40],
+    ["spending past everything", 200, -20, 0],
+  ])("stays $80 with %s", (_, spent, left, carriedOverLeft) => {
+    expect(weekly(spent > 0 ? [["2027-01-12", spent]] : [])).toMatchObject({
+      carriedIn: 80,
+      carriedOver: carriedOverLeft,
+      left,
+    });
+  });
+
+  it("is $80 before a deposit pays for the week", () => {
+    // It opened with the first week's $100 only.
+    expect(weekly([["2027-01-12", 50]], { opensWith: 100 })).toMatchObject({
+      carriedIn: 80,
+      left: 30,
+    });
+  });
+
+  it("stays $80 when the deposit arrives after the spending", () => {
+    expect(
+      weekly([["2027-01-12", 50]], {
+        deposits: [["2027-01-13", 100]],
+        opensWith: 100,
+      }),
+    ).toMatchObject({ carriedIn: 80, left: 130 });
+  });
+
+  it("adds what a late deposit pays the week before", () => {
+    // It opened with $30 and carried $10 of it in. The deposit pays the first
+    // week its other $70, which that week didn't spend, then this week's $100.
+    expect(
+      weekly([], { deposits: [["2027-01-13", 1000]], opensWith: 30 }),
+    ).toMatchObject({ carriedIn: 80, left: 180 });
+  });
+
+  it("is nothing when the week before overspent", () => {
+    expect(weekly([["2027-01-06", 130]])).toMatchObject({
+      carriedIn: 0,
+      left: 50,
+    });
   });
 });

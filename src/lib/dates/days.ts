@@ -44,6 +44,10 @@ export function dayAfter(day: CalendarDay): CalendarDay {
   return calendarDayFromNumber(calendarDayNumber(day) + 1);
 }
 
+export function dayBefore(day: CalendarDay): CalendarDay {
+  return calendarDayFromNumber(calendarDayNumber(day) - 1);
+}
+
 /** The day of the week of `day`, 0 (Sunday) to 6 (Saturday). */
 export function calendarDayWeekday(day: CalendarDay): number {
   // 1970-01-01, day 0, was a Thursday.

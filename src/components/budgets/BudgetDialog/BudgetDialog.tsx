@@ -13,6 +13,11 @@ import {
   formAmount,
   isCapValid,
 } from "@/components/budgets/BudgetDialog/budget-form";
+import {
+  amountChange,
+  isCapLowered,
+  isRepeatChanged,
+} from "@/components/budgets/BudgetDialog/budget-form-changes";
 import { BudgetCapField } from "@/components/budgets/BudgetDialog/BudgetCapField";
 import { BUDGET_DIALOG_COPY as COPY } from "@/components/budgets/BudgetDialog/BudgetDialog.copy";
 import { BudgetOpeningNote } from "@/components/budgets/BudgetDialog/BudgetOpeningNote";
@@ -30,7 +35,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { budgetRepeatOf } from "@/lib/budgets/budget-repeat";
 import { todayCalendarDay } from "@/lib/dates";
 import type { BudgetInput } from "@/services/budgets";
 
@@ -161,9 +165,8 @@ export function BudgetDialog({
           <BudgetRepeatFields
             idPrefix={baseId}
             form={form}
-            isChanged={
-              isEdit && form.repeat !== (budgetRepeatOf(budget.cadence) ?? "")
-            }
+            isChanged={isRepeatChanged(budget, form, today)}
+            amountChange={amountChange(budget, form, today)}
             amountError={errors.amount}
             onRepeatChange={(repeat) => {
               // The start goes back too, so one refused for another choice
@@ -188,6 +191,7 @@ export function BudgetDialog({
           <BudgetCapField
             id={`${baseId}-cap`}
             error={errors.cap}
+            isLowered={isCapLowered(budget, form.cap)}
             ledger={ledger}
             value={form.cap}
             onValueChange={(cap) => {

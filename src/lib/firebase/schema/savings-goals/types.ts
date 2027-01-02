@@ -174,8 +174,13 @@ export interface BudgetPeriodFigures {
    * never more than it holds. Below zero once it has spent ahead.
    */
   availableAmount: number;
+  /**
+   * What earlier periods left when this one began (#1451), and what a late
+   * deposit has paid them since. Spending never changes it.
+   */
+  carriedInAmount: number;
   /** The part of `availableAmount` that earlier periods left. */
-  carriedOverAmount: number;
+  carriedOverLeftAmount: number;
   end: CalendarDay;
   /** What it collects ahead for next month in all. */
   nextMonthTarget: number;

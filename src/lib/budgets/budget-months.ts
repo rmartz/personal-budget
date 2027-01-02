@@ -12,6 +12,17 @@ export function centsFor(
   return months.get(goalId)?.get(month) ?? 0;
 }
 
+/** Sets what a budget collected for `month`, leaving out one with nothing. */
+export function replaceCents(
+  months: BudgetMonthCollections,
+  goalId: string,
+  month: string,
+  cents: number,
+) {
+  if (cents > 0) setCents(months, goalId, month, cents);
+  else months.get(goalId)?.delete(month);
+}
+
 export function setCents(
   months: BudgetMonthCollections,
   goalId: string,

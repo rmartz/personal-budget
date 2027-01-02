@@ -1,8 +1,9 @@
 import {
   type BudgetFigures,
-  collectingCentsAfter,
+  collectingCentsFor,
   wholePercent,
 } from "@/lib/budgets/budget-figure-parts";
+import { shiftIsoMonth } from "@/lib/dates";
 import type {
   BudgetPeriodFigures,
   FundedBudget,
@@ -20,16 +21,15 @@ export function periodBudgetFigures(
   spentAmount: number,
   month: string,
 ): BudgetFigures {
-  const collectingCents = collectingCentsAfter(budget, month);
+  const collectingCents = collectingCentsFor(budget, shiftIsoMonth(month, 1));
   const targetCents = dollarsToWholeCents(period.nextMonthTarget);
   const heldCents =
     dollarsToWholeCents(budget.fundedAmount) - dollarsToWholeCents(spentAmount);
   const leftCents = Math.max(0, dollarsToWholeCents(period.availableAmount));
   return {
     availableAmount: period.availableAmount,
-    // Still what is left of it, until #1379 rewrites these periods (#1451).
-    carriedInAmount: period.carriedOverAmount,
-    carriedOverAmount: period.carriedOverAmount,
+    carriedInAmount: period.carriedInAmount,
+    carriedOverLeftAmount: period.carriedOverLeftAmount,
     collectingAmount: collectingCents / 100,
     // Next month may need nothing more, once moving its days freed enough.
     fundedPercent:

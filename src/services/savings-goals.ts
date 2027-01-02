@@ -237,9 +237,9 @@ export async function changeLedgerGoals(
 /**
  * Deletes a goal, and closes up the priorities of the ledger's open goals
  * (`withGoalDeleted`). The goal is kept, hidden, as of today: its unspent
- * funding goes to the open goals from today on and its purchases stay its
- * own. Funding before today is untouched. A stored goal the app can't read
- * is removed outright.
+ * funding is shared among the ledger's other records from today on and its
+ * purchases stay its own. Funding before today is untouched. A stored goal
+ * the app can't read is removed outright.
  * Refused for a goal deleted already, so its deletion keeps its day.
  */
 export async function deleteSavingsGoalAndReorder(

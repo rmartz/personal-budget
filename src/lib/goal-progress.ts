@@ -141,8 +141,8 @@ export function computeGoalProgress(
 /**
  * What a goal would become with a new target: fully spent once its
  * purchases cover the target, else left with excess funding once the target
- * is below its funding (the replay hands the excess to the ledger's other open
- * goals). A target equal to the funding changes nothing worth noting.
+ * is below its funding (the replay shares the excess among the ledger's other
+ * records). A target equal to the funding changes nothing worth noting.
  */
 export function targetChangeOutcome(
   goal: Pick<FundedSavingsGoal, "fundedAmount" | "owedAmount" | "purchases">,
