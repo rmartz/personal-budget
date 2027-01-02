@@ -18,6 +18,8 @@ export interface BudgetRepeatFieldsProps {
   form: Pick<BudgetForm, "amount" | "repeat">;
   /** An edit that picks another choice, which applies from today on. */
   isChanged: boolean;
+  /** How an edit changes the amount, if it does. */
+  amountChange: "lowered" | "raised" | undefined;
   amountError: string | undefined;
   onRepeatChange: (repeat: BudgetRepeat) => void;
   onAmountChange: (amount: string) => void;
@@ -45,6 +47,7 @@ export function BudgetRepeatFields({
   idPrefix,
   form,
   isChanged,
+  amountChange,
   amountError,
   onRepeatChange,
   onAmountChange,
@@ -52,7 +55,15 @@ export function BudgetRepeatFields({
   const repeatId = `${idPrefix}-repeat`;
   const changedId = `${repeatId}-changed`;
   const steadyId = `${idPrefix}-steady`;
+  const amountChangeId = `${idPrefix}-amount-change`;
   const steady = steadyNote(form);
+  const describedBy =
+    [
+      steady === undefined ? undefined : steadyId,
+      amountChange === undefined ? undefined : amountChangeId,
+    ]
+      .filter((id) => id !== undefined)
+      .join(" ") || undefined;
   return (
     <>
       <div className="flex flex-col gap-1">
@@ -82,13 +93,20 @@ export function BudgetRepeatFields({
         id={`${idPrefix}-amount`}
         label={COPY.amountLabels[form.repeat]}
         currency
-        aria-describedby={steady === undefined ? undefined : steadyId}
+        aria-describedby={describedBy}
         note={
-          steady !== undefined && (
-            <p id={steadyId} className="text-xs text-muted-foreground">
-              {steady}
-            </p>
-          )
+          <>
+            {steady !== undefined && (
+              <p id={steadyId} className="text-xs text-muted-foreground">
+                {steady}
+              </p>
+            )}
+            {amountChange !== undefined && (
+              <p id={amountChangeId} className="text-xs text-muted-foreground">
+                {COPY.amountChanged[amountChange]}
+              </p>
+            )}
+          </>
         }
         error={amountError}
         value={form.amount}

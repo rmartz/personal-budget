@@ -184,3 +184,46 @@ export const EditAboveCashCap: Story = {
     ).toBeVisible();
   },
 };
+
+/** Lowering an amount, which applies from the next period (#1376). */
+export const EditLowerAmount: Story = {
+  args: { budget: { monthlyAmount: 400, name: "Groceries" } },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const amount = body.getByLabelText(BUDGET_DIALOG_COPY.amountLabels.month);
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "240");
+    await expect(
+      body.getByText(BUDGET_DIALOG_COPY.amountChanged.lowered),
+    ).toBeVisible();
+  },
+};
+
+export const EditRaiseAmount: Story = {
+  args: { budget: { monthlyAmount: 400, name: "Groceries" } },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const amount = body.getByLabelText(BUDGET_DIALOG_COPY.amountLabels.month);
+    await userEvent.clear(amount);
+    await userEvent.type(amount, "500");
+    await expect(
+      body.getByText(BUDGET_DIALOG_COPY.amountChanged.raised),
+    ).toBeVisible();
+  },
+};
+
+/** Lowering a carryover cap, which applies from the next period (#1398). */
+export const EditLowerCap: Story = {
+  args: {
+    budget: { monthlyAmount: 400, name: "Groceries", targetAmount: 300 },
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const cap = body.getByLabelText(
+      optionalLabelText(BUDGET_DIALOG_COPY.capLabel),
+    );
+    await userEvent.clear(cap);
+    await userEvent.type(cap, "50");
+    await expect(body.getByText(BUDGET_DIALOG_COPY.capLowered)).toBeVisible();
+  },
+};

@@ -85,8 +85,8 @@ function fundingToMove(
     (tx) => tx.date <= move.movedAt,
   );
   // Through the move day, not the last transaction's: a budget's money past its
-  // cap goes to the goals when its next month or period starts, as the page
-  // shows, though nothing is recorded that day.
+  // cap is shared among the other records when its next month or period
+  // starts, as the page shows, though nothing is recorded that day.
   const { funded, owed } = computeLedgerGoalFunding(
     goals,
     transactions,

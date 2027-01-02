@@ -5,6 +5,7 @@
  */
 import type { CollectedCents } from "@/lib/budgets/budget-allowance";
 import { centsFor, setCents } from "@/lib/budgets/budget-months";
+import { budgetRooms, collectInPeriods } from "@/lib/budgets/budget-periods";
 import {
   cadenceAllowance,
   fundingTier,
@@ -18,7 +19,6 @@ import {
 import { type GoalBalances, goalRoomCents } from "@/lib/goal-ledger-recipients";
 import { closedSince, isGoalOpenOn } from "@/lib/goal-reflow";
 import { goalSettingsOn } from "@/lib/goal-settings";
-import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
 
 /**
  * How much more a budget may collect on `date`, in cents (#1156): what its
@@ -26,7 +26,7 @@ import { dollarsToWholeCents } from "@/lib/reconciliation/to-cents";
  * at once), and what it hasn't collected for the next (`ahead`). Only the
  * current month and the next are ever funded. With a cadence, the month's
  * allowance is its smoothed one: a Bill's from `cadenceAllowance` (#1291),
- * any other budget's from its plan (`period-plan.ts`, #1307). Undefined for
+ * any other budget's from its periods (`period-money-fill.ts`, #1307). Undefined for
  * one saved without a monthly amount or a cadence, which collects up to its
  * cap.
  */
@@ -43,12 +43,8 @@ function collectionRooms(
     goal.id,
     shiftIsoMonth(month, 1),
   );
-  const plan = collected.plans.get(goal.id);
-  if (plan !== undefined)
-    return {
-      ahead: Math.max(0, plan.ahead - nextMonth),
-      now: Math.max(0, plan.collects - thisMonth),
-    };
+  const rooms = budgetRooms(goal, date, { ...collected, balances });
+  if (rooms !== undefined) return rooms;
   const allowance = cadenceAllowance(collected.cadence, goal, date, () =>
     heldBeforeAllowanceCents(
       goal.id,
@@ -58,13 +54,10 @@ function collectionRooms(
       nextMonth,
     ),
   );
-  const { monthlyAmount } = goalSettingsOn(goal, date);
-  if (allowance === undefined && monthlyAmount === undefined) return undefined;
-  const monthly =
-    monthlyAmount === undefined ? 0 : dollarsToWholeCents(monthlyAmount);
+  if (allowance === undefined) return undefined;
   return {
-    ahead: Math.max(0, (allowance?.ahead ?? monthly) - nextMonth),
-    now: Math.max(0, (allowance?.now ?? monthly) - thisMonth),
+    ahead: Math.max(0, allowance.ahead - nextMonth),
+    now: Math.max(0, allowance.now - thisMonth),
   };
 }
 
@@ -151,6 +144,10 @@ export function recordCollections(
   const month = calendarDayMonth(date);
   for (const [goalId, cents] of Object.entries(takes)) {
     const goal = goals.find((g) => g.id === goalId);
+    if (goal !== undefined && collected.periods.has(goalId)) {
+      collectInPeriods(goal, date, cents, { ...collected, balances });
+      continue;
+    }
     const rooms =
       goal === undefined
         ? undefined

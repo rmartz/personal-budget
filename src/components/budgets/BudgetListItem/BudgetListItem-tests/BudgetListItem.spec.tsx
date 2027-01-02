@@ -97,6 +97,13 @@ describe("BudgetListItemView", () => {
     ).toBeDefined();
   });
 
+  it("says a cap below what it carried over applies next month (#1398)", () => {
+    renderRow(makeBudget({ targetAmount: 50 }), 320, undefined, 70);
+    expect(
+      screen.getByText(BUDGET_LIST_ITEM_COPY.capAppliesOn({ day: "Apr 1" })),
+    ).toBeDefined();
+  });
+
   it("shows nothing carried over when it carried nothing", () => {
     // $440 spent of $500: only April's $60 is left, collecting.
     renderRow(makeBudget(), 440);

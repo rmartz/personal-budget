@@ -143,7 +143,7 @@ export function BudgetListItemView({
         </div>
       </td>
       <td className={cn(GOALS_CELL, "text-right text-sm")}>
-        <BudgetRowAvailable budget={budget} figures={figures} />
+        <BudgetRowAvailable budget={budget} figures={figures} month={month} />
       </td>
       <td className={GOALS_WIDE_ONLY_CELL}>
         <BudgetRowProgress budget={budget} figures={figures} />

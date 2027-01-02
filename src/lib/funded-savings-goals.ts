@@ -67,7 +67,8 @@ export function ledgersGoalFunding(
     [...new Set(goals.map((goal) => goal.ledgerId))].map((ledgerId) => [
       ledgerId,
       // Through `postedThrough`'s month, so each budget's carry-over past its
-      // carryover cap goes to the goals on the 1st (#1156).
+      // carryover cap, less what its own short periods keep, is shared among
+      // the ledger's other records on the 1st (#1156).
       computeLedgerGoalFunding(
         goals.filter((goal) => goal.ledgerId === ledgerId),
         posted.filter((tx) => tx.ledgerId === ledgerId),

@@ -3,7 +3,7 @@
  * ledger replay collects it, and where each record stands in the funding
  * order. The arithmetic is `src/lib/schedule`'s (docs/schedule.md); this
  * module only feeds it what the replay holds. A Budget with a cadence follows
- * a period plan instead (`period-plan.ts`).
+ * its periods instead (`period-money.ts`).
  */
 import { isDueDayPassedOver } from "@/lib/bills/due-payments";
 import {

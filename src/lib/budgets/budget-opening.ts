@@ -1,5 +1,6 @@
 import type { BudgetAmount } from "@/lib/budgets/budget-repeat";
-import { firstMonthNeedCents } from "@/lib/budgets/period-plan";
+import { emptyPeriods } from "@/lib/budgets/period-money";
+import { periodRooms } from "@/lib/budgets/period-money-fill";
 import {
   type CalendarDay,
   calendarDayOf,
@@ -52,7 +53,7 @@ export function budgetOpeningFreeMoney(
 /**
  * What a budget created on `day` asks for to start with (#1068): its first
  * month's allowance, or with a cadence (#1307) what the rest of the month
- * needs (`firstMonthNeedCents`). Its carryover cap doesn't limit it (#1156).
+ * needs (`periodRooms`). Its carryover cap doesn't limit it (#1156).
  */
 export function budgetOpeningCost(
   { cadence, monthlyAmount, periodAmount }: BudgetAmount,
@@ -60,8 +61,10 @@ export function budgetOpeningCost(
 ): number {
   return cadence === undefined
     ? monthlyAmount
-    : firstMonthNeedCents(cadence, dollarsToWholeCents(periodAmount), day) /
-        100;
+    : periodRooms(
+        emptyPeriods(cadence, dollarsToWholeCents(periodAmount), day, 0),
+        day,
+      ).now / 100;
 }
 
 /**

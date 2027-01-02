@@ -28,6 +28,10 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "amount": 120,
         "month": "2027-01",
       },
+      {
+        "amount": 25,
+        "month": "2027-03",
+      },
     ],
     "fuel": [
       {
@@ -37,6 +41,14 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       {
         "amount": 60,
         "month": "2027-01",
+      },
+      {
+        "amount": 60,
+        "month": "2027-02",
+      },
+      {
+        "amount": 25,
+        "month": "2027-04",
       },
     ],
     "older": [
@@ -54,22 +66,34 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "amount": 44.95,
         "month": "2027-01",
       },
+      {
+        "amount": 25,
+        "month": "2027-03",
+      },
     ],
     "water": [
       {
         "amount": 30,
         "month": "2026-12",
       },
+      {
+        "amount": 25,
+        "month": "2027-01",
+      },
+      {
+        "amount": 35,
+        "month": "2027-02",
+      },
     ],
   },
   "funded": {
     "cleaner": 124.2,
     "eating-out": 95,
-    "fuel": 120,
+    "fuel": 205,
     "older": 50.4,
     "phone": 245.4,
-    "trip": 145,
-    "water": 30,
+    "trip": 0,
+    "water": 90,
   },
   "heldAtMonthStart": {
     "cleaner": 0,
@@ -128,7 +152,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-01",
       },
       {
-        "amount": 39.55,
+        "amount": 90.5,
         "month": "2027-02",
       },
     ],
@@ -140,6 +164,10 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       {
         "amount": 60,
         "month": "2027-01",
+      },
+      {
+        "amount": 50.5,
+        "month": "2027-03",
       },
     ],
     "older": [
@@ -179,11 +207,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
   },
   "funded": {
     "cleaner": 188.7,
-    "eating-out": 254.55,
-    "fuel": 120,
+    "eating-out": 255,
+    "fuel": 170.5,
     "older": 50.4,
     "phone": 365.4,
-    "trip": 50.95,
+    "trip": 0,
     "water": 90,
   },
   "heldAtMonthStart": {
@@ -237,8 +265,12 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-02",
       },
       {
-        "amount": 80,
+        "amount": 86,
         "month": "2027-03",
+      },
+      {
+        "amount": 11.06,
+        "month": "2027-04",
       },
     ],
     "eating-out": [
@@ -258,6 +290,10 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "amount": 120,
         "month": "2027-03",
       },
+      {
+        "amount": 90.56,
+        "month": "2027-04",
+      },
     ],
     "fuel": [
       {
@@ -275,6 +311,14 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       {
         "amount": 60,
         "month": "2027-03",
+      },
+      {
+        "amount": 60,
+        "month": "2027-04",
+      },
+      {
+        "amount": 80,
+        "month": "2027-05",
       },
     ],
     "older": [
@@ -304,6 +348,18 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "amount": 130.45,
         "month": "2027-03",
       },
+      {
+        "amount": 79.5,
+        "month": "2027-04",
+      },
+      {
+        "amount": 27.67,
+        "month": "2027-05",
+      },
+      {
+        "amount": 5.9,
+        "month": "2027-06",
+      },
     ],
     "water": [
       {
@@ -319,19 +375,27 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-02",
       },
       {
-        "amount": 3.5,
+        "amount": 32.34,
         "month": "2027-03",
+      },
+      {
+        "amount": 32.33,
+        "month": "2027-04",
+      },
+      {
+        "amount": 32.33,
+        "month": "2027-05",
       },
     ],
   },
   "funded": {
-    "cleaner": 290.2,
+    "cleaner": 296.2,
     "eating-out": 255.5,
-    "fuel": 240,
+    "fuel": 380,
     "older": 210,
-    "phone": 485.4,
-    "trip": 245.4,
-    "water": 93.5,
+    "phone": 491.3,
+    "trip": 0,
+    "water": 187,
   },
   "heldAtMonthStart": {
     "cleaner": 38.2,
@@ -348,9 +412,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
     "eating-out": 120,
     "phone": 70,
   },
-  "owed": {
-    "water": 3.5,
-  },
+  "owed": {},
   "unassigned": 104.7,
 }
 `;
@@ -371,7 +433,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-02-15",
     },
     {
-      "amount": 464.59,
+      "amount": 360.09,
       "date": "2027-03-15",
     },
   ],
@@ -397,6 +459,10 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "amount": 86.97,
         "month": "2027-04",
       },
+      {
+        "amount": 31.35,
+        "month": "2027-05",
+      },
     ],
     "eating-out": [
       {
@@ -419,6 +485,10 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "amount": 120,
         "month": "2027-04",
       },
+      {
+        "amount": 74.99,
+        "month": "2027-05",
+      },
     ],
     "fuel": [
       {
@@ -440,6 +510,10 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       {
         "amount": 60,
         "month": "2027-04",
+      },
+      {
+        "amount": 80,
+        "month": "2027-05",
       },
     ],
     "older": [
@@ -473,6 +547,14 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "amount": 130.45,
         "month": "2027-04",
       },
+      {
+        "amount": 75.97,
+        "month": "2027-05",
+      },
+      {
+        "amount": 40,
+        "month": "2027-06",
+      },
     ],
     "water": [
       {
@@ -495,16 +577,20 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "amount": 32.33,
         "month": "2027-04",
       },
+      {
+        "amount": 32.33,
+        "month": "2027-05",
+      },
     ],
   },
   "funded": {
     "cleaner": 382.2,
-    "eating-out": 300.5,
-    "fuel": 300,
+    "eating-out": 375.49,
+    "fuel": 380,
     "older": 210,
-    "phone": 605.4,
-    "trip": 447.23,
-    "water": 154.67,
+    "phone": 645.4,
+    "trip": 219.91,
+    "water": 187,
   },
   "heldAtMonthStart": {
     "cleaner": 38.2,
@@ -517,7 +603,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2026-12-01",
     },
     {
-      "amount": 15.41,
+      "amount": 119.91,
       "date": "2027-03-15",
     },
   ],
@@ -546,11 +632,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-02-15",
     },
     {
-      "amount": 464.59,
+      "amount": 360.09,
       "date": "2027-03-15",
     },
     {
-      "amount": 469.75,
+      "amount": 394.75,
       "date": "2027-04-15",
     },
   ],
@@ -667,6 +753,10 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       {
         "amount": 130.45,
         "month": "2027-05",
+      },
+      {
+        "amount": 1.94,
+        "month": "2027-06",
       },
     ],
     "water": [
@@ -701,8 +791,8 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
     "eating-out": 540.5,
     "fuel": 400,
     "older": 210,
-    "phone": 767.2,
-    "trip": 727.1,
+    "phone": 769.14,
+    "trip": 725.16,
     "water": 187,
   },
   "heldAtMonthStart": {
@@ -716,11 +806,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2026-12-01",
     },
     {
-      "amount": 15.41,
+      "amount": 119.91,
       "date": "2027-03-15",
     },
     {
-      "amount": 430.25,
+      "amount": 505.25,
       "date": "2027-04-15",
     },
   ],
@@ -749,11 +839,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-02-15",
     },
     {
-      "amount": 464.59,
+      "amount": 360.09,
       "date": "2027-03-15",
     },
     {
-      "amount": 469.75,
+      "amount": 394.75,
       "date": "2027-04-15",
     },
     {
@@ -943,11 +1033,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2026-12-01",
     },
     {
-      "amount": 15.41,
+      "amount": 119.91,
       "date": "2027-03-15",
     },
     {
-      "amount": 430.25,
+      "amount": 505.25,
       "date": "2027-04-15",
     },
     {
@@ -980,11 +1070,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-02-15",
     },
     {
-      "amount": 464.59,
+      "amount": 360.09,
       "date": "2027-03-15",
     },
     {
-      "amount": 469.75,
+      "amount": 394.75,
       "date": "2027-04-15",
     },
     {
@@ -1061,7 +1151,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
         "month": "2027-06",
       },
       {
-        "amount": 111.2,
+        "amount": 120,
         "month": "2027-07",
       },
     ],
@@ -1093,6 +1183,10 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       {
         "amount": 80,
         "month": "2027-06",
+      },
+      {
+        "amount": 70.1,
+        "month": "2027-07",
       },
     ],
     "older": [
@@ -1172,11 +1266,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
   },
   "funded": {
     "cleaner": 709.3,
-    "eating-out": 692.2,
-    "fuel": 480,
+    "eating-out": 701,
+    "fuel": 550.1,
     "older": 210,
     "phone": 1025.4,
-    "trip": 900,
+    "trip": 854.26,
     "water": 219.34,
   },
   "heldAtMonthStart": {
@@ -1190,11 +1284,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2026-12-01",
     },
     {
-      "amount": 15.41,
+      "amount": 119.91,
       "date": "2027-03-15",
     },
     {
-      "amount": 430.25,
+      "amount": 505.25,
       "date": "2027-04-15",
     },
     {
@@ -1207,7 +1301,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
     "phone": 70,
   },
   "owed": {},
-  "unassigned": -1.94,
+  "unassigned": -35.1,
 }
 `;
 
@@ -1227,11 +1321,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-02-15",
     },
     {
-      "amount": 464.59,
+      "amount": 360.09,
       "date": "2027-03-15",
     },
     {
-      "amount": 469.75,
+      "amount": 394.75,
       "date": "2027-04-15",
     },
     {
@@ -1243,7 +1337,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-06-15",
     },
     {
-      "amount": 588.86,
+      "amount": 470.06,
       "date": "2027-07-15",
     },
   ],
@@ -1469,11 +1563,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2026-12-01",
     },
     {
-      "amount": 15.41,
+      "amount": 119.91,
       "date": "2027-03-15",
     },
     {
-      "amount": 430.25,
+      "amount": 505.25,
       "date": "2027-04-15",
     },
     {
@@ -1481,7 +1575,7 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-05-15",
     },
     {
-      "amount": 111.14,
+      "amount": 229.94,
       "date": "2027-07-15",
     },
   ],
@@ -1510,11 +1604,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-02-15",
     },
     {
-      "amount": 464.59,
+      "amount": 360.09,
       "date": "2027-03-15",
     },
     {
-      "amount": 469.75,
+      "amount": 394.75,
       "date": "2027-04-15",
     },
     {
@@ -1526,11 +1620,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-06-15",
     },
     {
-      "amount": 588.86,
+      "amount": 470.06,
       "date": "2027-07-15",
     },
     {
-      "amount": 460.45,
+      "amount": 446.45,
       "date": "2027-08-15",
     },
   ],
@@ -1776,11 +1870,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2026-12-01",
     },
     {
-      "amount": 15.41,
+      "amount": 119.91,
       "date": "2027-03-15",
     },
     {
-      "amount": 430.25,
+      "amount": 505.25,
       "date": "2027-04-15",
     },
     {
@@ -1788,11 +1882,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-05-15",
     },
     {
-      "amount": 111.14,
+      "amount": 229.94,
       "date": "2027-07-15",
     },
     {
-      "amount": 19.55,
+      "amount": 33.55,
       "date": "2027-08-15",
     },
   ],
@@ -1821,11 +1915,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-02-15",
     },
     {
-      "amount": 464.59,
+      "amount": 360.09,
       "date": "2027-03-15",
     },
     {
-      "amount": 469.75,
+      "amount": 394.75,
       "date": "2027-04-15",
     },
     {
@@ -1837,15 +1931,15 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-06-15",
     },
     {
-      "amount": 588.86,
+      "amount": 470.06,
       "date": "2027-07-15",
     },
     {
-      "amount": 460.45,
+      "amount": 446.45,
       "date": "2027-08-15",
     },
     {
-      "amount": 473.83,
+      "amount": 380.33,
       "date": "2027-09-15",
     },
   ],
@@ -2111,11 +2205,11 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2026-12-01",
     },
     {
-      "amount": 15.41,
+      "amount": 119.91,
       "date": "2027-03-15",
     },
     {
-      "amount": 430.25,
+      "amount": 505.25,
       "date": "2027-04-15",
     },
     {
@@ -2123,15 +2217,15 @@ exports[`computeLedgerGoalFunding — monthly Budgets and Bills (#1307) > replay
       "date": "2027-05-15",
     },
     {
-      "amount": 111.14,
+      "amount": 229.94,
       "date": "2027-07-15",
     },
     {
-      "amount": 19.55,
+      "amount": 33.55,
       "date": "2027-08-15",
     },
     {
-      "amount": 426.17,
+      "amount": 519.67,
       "date": "2027-09-15",
     },
   ],

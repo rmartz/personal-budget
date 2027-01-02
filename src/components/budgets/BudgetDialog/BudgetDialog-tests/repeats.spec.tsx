@@ -40,6 +40,12 @@ function enter(repeat: BudgetRepeat) {
   fill(COPY.amountLabels[repeat], "100");
 }
 
+const weekly = {
+  cadence: { anchorOn: "2026-11-06", every: 1, unit: "week" },
+  name: "Groceries",
+  periodAmount: 100,
+} as const;
+
 describe("BudgetDialog — Repeats (#1307)", () => {
   it("starts on Monthly, with no Advanced section", () => {
     renderDialog();
@@ -234,12 +240,6 @@ describe("BudgetDialog — Repeats (#1307)", () => {
 });
 
 describe("BudgetDialog — editing how it repeats (#1307)", () => {
-  const weekly = {
-    cadence: { anchorOn: "2026-11-06", every: 1, unit: "week" },
-    name: "Groceries",
-    periodAmount: 100,
-  } as const;
-
   it("shows a weekly Budget's amount and weekday", () => {
     renderDialog({ budget: weekly });
     expect(
@@ -262,12 +262,6 @@ describe("BudgetDialog — editing how it repeats (#1307)", () => {
     ).toBe("2027-01-01");
   });
 
-  it("says a change applies from today", () => {
-    renderDialog({ budget: { monthlyAmount: 400, name: "Groceries" } });
-    fill(COPY.repeatLabel, "week");
-    expect(screen.getByText(COPY.repeatChanged)).toBeDefined();
-  });
-
   it("asks for the amount again when another choice is picked", () => {
     renderDialog({ budget: weekly });
     fill(COPY.repeatLabel, "twoWeeks");
@@ -283,11 +277,6 @@ describe("BudgetDialog — editing how it repeats (#1307)", () => {
     expect(
       screen.getByLabelText<HTMLInputElement>(COPY.amountLabels.week).value,
     ).toBe("100.00");
-  });
-
-  it("says nothing about a change until there is one", () => {
-    renderDialog({ budget: weekly });
-    expect(screen.queryByText(COPY.repeatChanged)).toBeNull();
   });
 
   it("saves a weekly Budget turned monthly with a monthly amount", () => {

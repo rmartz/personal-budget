@@ -1,8 +1,9 @@
 import {
   type BudgetFigures,
-  collectingCentsAfter,
+  collectingCentsFor,
   wholePercent,
 } from "@/lib/budgets/budget-figure-parts";
+import { shiftIsoMonth } from "@/lib/dates";
 import type {
   BudgetPeriodFigures,
   FundedBudget,
@@ -20,7 +21,7 @@ export function periodBudgetFigures(
   spentAmount: number,
   month: string,
 ): BudgetFigures {
-  const collectingCents = collectingCentsAfter(budget, month);
+  const collectingCents = collectingCentsFor(budget, shiftIsoMonth(month, 1));
   const targetCents = dollarsToWholeCents(period.nextMonthTarget);
   const heldCents =
     dollarsToWholeCents(budget.fundedAmount) - dollarsToWholeCents(spentAmount);

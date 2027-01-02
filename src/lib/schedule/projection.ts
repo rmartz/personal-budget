@@ -6,8 +6,8 @@
  */
 import { shiftIsoMonth } from "@/lib/dates";
 import type { Cadence } from "@/lib/schedule/cadence";
-import { periodCountIn } from "@/lib/schedule/cadence";
 import { allowanceCents, capCents } from "@/lib/schedule/funding";
+import { periodCountIn } from "@/lib/schedule/periods";
 
 /** One month of a funding projection, in whole cents. */
 export interface FundingMonth {

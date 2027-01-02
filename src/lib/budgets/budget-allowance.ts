@@ -3,13 +3,18 @@ import {
   centsFor,
   setCents,
 } from "@/lib/budgets/budget-months";
-import type { CadenceAllowance } from "@/lib/budgets/cadence-allowance";
 import {
-  periodFigures,
   periodHeadroomCents,
-  type PeriodPlans,
-} from "@/lib/budgets/period-plan";
-import { startPeriodPlans } from "@/lib/budgets/period-plan-steps";
+  waitingCapCents,
+} from "@/lib/budgets/budget-period-cap";
+import { changePeriods } from "@/lib/budgets/budget-period-changes";
+import type { BudgetPeriods } from "@/lib/budgets/budget-period-state";
+import {
+  emptyClosedPeriods,
+  periodFigures,
+  startPeriods,
+} from "@/lib/budgets/budget-periods";
+import type { CadenceAllowance } from "@/lib/budgets/cadence-allowance";
 import { type CalendarDay, calendarDayMonth, shiftIsoMonth } from "@/lib/dates";
 import {
   type BudgetLedgerSavingsGoal,
@@ -40,8 +45,8 @@ export interface CollectedCents {
    * (`cadenceAllowance`).
    */
   cadence: Map<string, CadenceAllowance>;
-  /** The plan of each budget with a cadence that isn't a Bill (#1307). */
-  plans: PeriodPlans;
+  /** What is in each period of a Budget (#1307), never a Bill. */
+  periods: BudgetPeriods;
 }
 
 /**
@@ -55,7 +60,7 @@ export function newCollectedCents(
   const collected: CollectedCents = {
     cadence: new Map(),
     forMonth: new Map(),
-    plans: new Map(),
+    periods: new Map(),
     spentAtMonthStart: new Map(),
   };
   for (const goal of goals) {
@@ -81,7 +86,7 @@ export function newCollectedCents(
 /**
  * Readies the budgets for `date`, before anything that day settles: notes
  * what each had spent when a new month begins, so its spending this month
- * can be told apart, and brings each period plan up to that day (#1307).
+ * can be told apart, and begins its periods through that day (#1307).
  */
 export function startBudgetDay(
   collected: CollectedCents,
@@ -90,10 +95,20 @@ export function startBudgetDay(
   balances: GoalBalances,
 ) {
   startBudgetMonth(collected, goals, date, balances);
-  startPeriodPlans(collected.plans, goals, date, {
-    balances,
-    forMonth: collected.forMonth,
-  });
+  startPeriods(goals, date, { ...collected, balances });
+}
+
+/**
+ * Applies the changes made to budgets on `date`, once the day has started
+ * (`startBudgetDay`). None gives money back (#1376).
+ */
+export function changeBudgets(
+  collected: CollectedCents,
+  goals: readonly BudgetLedgerSavingsGoal[],
+  date: CalendarDay,
+  balances: GoalBalances,
+) {
+  changePeriods(goals, date, { ...collected, balances });
 }
 
 function startBudgetMonth(
@@ -119,7 +134,8 @@ function startBudgetMonth(
  * without it or past it.
  */
 export function budgetPeriods(
-  { forMonth, plans }: CollectedCents,
+  collected: CollectedCents,
+  goals: readonly BudgetLedgerSavingsGoal[],
   balances: GoalBalances,
   days: readonly { date: CalendarDay }[],
   throughDay: CalendarDay | undefined,
@@ -127,7 +143,7 @@ export function budgetPeriods(
   const day = [throughDay ?? "", days.at(-1)?.date ?? ""].sort().at(-1);
   return day === undefined || day === ""
     ? {}
-    : periodFigures(plans, day, { balances, forMonth });
+    : periodFigures(goals, day, { ...collected, balances });
 }
 
 /**
@@ -149,10 +165,11 @@ export function capsCarryOverOnly(
  * (#1156): what is left of this month's allowance after this month's
  * spending, and what it has collected for next month. Neither counts towards
  * the cap. 0 for a record whose cap limits all it holds
- * (`capsCarryOverOnly`). `spentCents` is everything it has spent. With a
- * cadence (#1307), what its periods still need is beyond the cap too
- * (`periodHeadroomCents`); a Bill's derived cap bounds all it holds but next
- * month's collection.
+ * (`capsCarryOverOnly`). `spentCents` is everything it has spent. For one
+ * with periods (#1307), that is what its current period has left of its own
+ * money and what is in later ones (`periodHeadroomCents`), and what a lower
+ * cap leaves it until the next (`waitingCapCents`); a Bill's derived cap
+ * bounds all it holds but next month's collection.
  */
 export function budgetHeadroomCents(
   collected: CollectedCents,
@@ -161,27 +178,17 @@ export function budgetHeadroomCents(
   spentCents: number,
 ): number {
   if (!capsCarryOverOnly(goal, date)) return 0;
-  const plan = collected.plans.get(goal.id);
-  if (plan !== undefined)
-    return periodHeadroomCents(
-      goal.id,
-      plan,
-      date,
-      spentCents,
-      collected.forMonth,
+  const money = collected.periods.get(goal.id);
+  if (money !== undefined)
+    return (
+      periodHeadroomCents(money, spentCents) +
+      waitingCapCents(goal, money, date)
     );
-  const month = calendarDayMonth(date);
-  const nextMonth = centsFor(
+  // A Bill's cap leaves out only what it collected for next month.
+  return centsFor(
     collected.forMonth,
     goal.id,
-    shiftIsoMonth(month, 1),
-  );
-  if (isBill(goal)) return nextMonth;
-  const spentThisMonth =
-    spentCents - (collected.spentAtMonthStart.get(goal.id) ?? 0);
-  return (
-    nextMonth +
-    Math.max(0, centsFor(collected.forMonth, goal.id, month) - spentThisMonth)
+    shiftIsoMonth(calendarDayMonth(date), 1),
   );
 }
 
@@ -190,14 +197,21 @@ export function budgetHeadroomCents(
  * lowered cap on one that caps all it holds) off what it collected for next
  * month first, then this month's allowance. So a budget that gave money back
  * is never counted as still holding it, and one that spent ahead still shows
- * it: what it collected may stay above what it holds.
+ * it: what it collected may stay above what it holds. A Budget's periods are
+ * emptied first, the last one first (`emptyClosedPeriods`).
  */
 export function trimCollected(
   collected: CollectedCents,
   goalId: string,
   date: CalendarDay,
   removedCents: number,
+  balances: GoalBalances,
 ) {
+  if (collected.periods.has(goalId)) {
+    const state = { ...collected, balances };
+    emptyClosedPeriods(goalId, date, removedCents, state);
+    return;
+  }
   const month = calendarDayMonth(date);
   let removing = removedCents;
   for (const forMonth of [shiftIsoMonth(month, 1), month]) {

@@ -71,6 +71,20 @@ export const Full: Story = {
   args: { spentAmount: 200, spentThisMonthAmount: 0 },
 };
 
+/** A lower amount leaves it more than next month needs (#1376). */
+export const KeptForLater: Story = {
+  args: {
+    budget: {
+      ...budget,
+      collected: [
+        { amount: 60, month: "2026-03" },
+        { amount: 60, month: "2026-04" },
+        { amount: 40, month: "2026-05" },
+      ],
+    },
+  },
+};
+
 export const SpentAhead: Story = {
   args: { spentAmount: 490, spentThisMonthAmount: 190 },
 };
@@ -110,6 +124,11 @@ const weekly: FundedBudget = {
 };
 
 export const Weekly: Story = { args: { budget: weekly } };
+
+/** Its cap was lowered below what it carried over, so it waits (#1398). */
+export const WeeklyCapWaiting: Story = {
+  args: { budget: { ...weekly, targetAmount: 20 } },
+};
 
 /** Spending past the week comes off the next one, never a warning. */
 export const WeeklySpentAhead: Story = {

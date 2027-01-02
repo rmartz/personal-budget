@@ -1,5 +1,10 @@
 import type { CalendarDay } from "@/lib/calendar-day";
-import type { SavingsGoalSettings } from "@/lib/firebase/schema/savings-goals";
+import {
+  type BudgetLedgerSavingsGoal,
+  isBill,
+  isBudget,
+  type SavingsGoalSettings,
+} from "@/lib/firebase/schema/savings-goals";
 import { settingsInForceOn, withPriorSettings } from "@/lib/settings-history";
 
 /** A goal, stored or not, with the settings that steer its funding. */
@@ -51,6 +56,63 @@ export function sameCadence(
     a.anchorOn === b.anchorOn &&
     (a.unit === "twiceMonthly" ? a.secondDay : undefined) ===
       (b.unit === "twiceMonthly" ? b.secondDay : undefined)
+  );
+}
+
+/**
+ * The goal with the settings it had before a change on `day`, for what
+ * settles before the change. A target or cap raised or removed that day
+ * applies already, as it does all day.
+ */
+export function goalBeforeChange<T extends GoalWithSettings>(
+  goal: T,
+  day: CalendarDay,
+): T {
+  const before = goal.priorSettings?.[day];
+  const target = goalSettingsOn(goal, day).targetAmount;
+  return before === undefined
+    ? goal
+    : {
+        ...goal,
+        cadence: before.cadence,
+        monthlyAmount: before.monthlyAmount,
+        periodAmount: before.periodAmount,
+        priority: before.priority,
+        priorSettings: undefined,
+        targetAmount:
+          before.targetAmount === undefined || target === undefined
+            ? undefined
+            : Math.max(before.targetAmount, target),
+      };
+}
+
+/**
+ * Whether a change on `day` may give money back, so what was spent that day
+ * settles before it: a lower amount or target, or any other way to repeat,
+ * which can need less even when it costs more. A Budget gives nothing back for
+ * a lower amount or carryover cap, which reach its money as its next period
+ * begins, but another repeat starts its periods over that day. One changed on
+ * the day it was created always had its new settings.
+ */
+export function isLoweredOn(
+  goal: GoalWithSettings &
+    Pick<BudgetLedgerSavingsGoal, "bill" | "createdAt" | "refills">,
+  day: CalendarDay,
+): boolean {
+  const before = goal.priorSettings?.[day];
+  if (before === undefined || goal.createdAt === day) return false;
+  const after = goalSettingsOn(goal, day);
+  if (!sameCadence(after.cadence, before.cadence)) return true;
+  const hasPeriods =
+    isBudget(goal) &&
+    !isBill(goal) &&
+    (after.monthlyAmount ?? after.periodAmount) !== undefined;
+  const isLess = (now = Infinity, then = Infinity) => now < then;
+  return (
+    !hasPeriods &&
+    (isLess(after.targetAmount, before.targetAmount) ||
+      isLess(after.monthlyAmount, before.monthlyAmount) ||
+      isLess(after.periodAmount, before.periodAmount))
   );
 }
 

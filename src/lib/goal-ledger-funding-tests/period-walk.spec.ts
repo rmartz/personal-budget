@@ -12,19 +12,11 @@ import {
   makeGoal,
   makeGoalPurchase,
 } from "@/lib/goal-ledger-funding-tests/fixtures";
+import { makeRandom } from "@/lib/goal-ledger-funding-tests/random-histories";
 import { type Cadence, dueDaysBetween } from "@/lib/schedule";
 
 const FIRST = "2027-01-06";
 const LAST = "2027-09-30";
-
-/** The same spending on every run: a small linear congruential generator. */
-function makeRandom(seed: number) {
-  let state = seed;
-  return () => {
-    state = (state * 48_271) % 2_147_483_647;
-    return state / 2_147_483_647;
-  };
-}
 
 /**
  * What is left on each day, worked out the simple way for a Budget that is

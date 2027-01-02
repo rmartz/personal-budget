@@ -10,11 +10,8 @@ import {
   calendarDayMonth,
   calendarDayNumber,
   calendarDayOfMonth,
-  dayAfter,
-  firstCalendarDayOfMonth,
   isCalendarDay,
   isoMonthsBetween,
-  lastCalendarDayOfIsoMonth,
   shiftIsoMonth,
 } from "@/lib/dates";
 
@@ -142,98 +139,4 @@ export function dueDaysBetween(
     }
   }
   return [...days].sort();
-}
-
-/**
- * The days in `month` (`YYYY-MM`) on which a period of `cadence` starts, or a
- * payment falls due. A period belongs to the month of the day it starts.
- */
-export function periodsStartingIn(
-  cadence: Cadence,
-  month: string,
-): CalendarDay[] {
-  return dueDaysBetween(
-    cadence,
-    firstCalendarDayOfMonth(month),
-    lastCalendarDayOfIsoMonth(month),
-  );
-}
-
-// Period counts by cadence and month: the same on every call, and asked for
-// 36 months ahead on each allowance, so the replay looks each one up once.
-// Bounded so a long-lived server process never grows it without limit.
-const PERIOD_COUNTS = new Map<string, number>();
-const PERIOD_COUNTS_LIMIT = 50_000;
-
-function cadenceKey(cadence: Cadence): string {
-  const second = cadence.unit === "twiceMonthly" ? cadence.secondDay : "";
-  return `${cadence.unit}|${String(cadence.every)}|${cadence.anchorOn}|${String(second)}`;
-}
-
-/**
- * How many periods of `cadence` start in `month` (`YYYY-MM`): the length of
- * `periodsStartingIn`, remembered.
- */
-export function periodCountIn(cadence: Cadence, month: string): number {
-  const key = `${cadenceKey(cadence)}|${month}`;
-  const kept = PERIOD_COUNTS.get(key);
-  if (kept !== undefined) return kept;
-  const count = periodsStartingIn(cadence, month).length;
-  if (PERIOD_COUNTS.size >= PERIOD_COUNTS_LIMIT) PERIOD_COUNTS.clear();
-  PERIOD_COUNTS.set(key, count);
-  return count;
-}
-
-/** One period of a cadence: its first and last day. */
-export interface SchedulePeriod {
-  end: CalendarDay;
-  start: CalendarDay;
-}
-
-/**
- * The period of `cadence` that `day` is in, from the day it starts through
- * the day before the next one, or undefined before the first period.
- */
-export function periodContaining(
-  cadence: Cadence,
-  day: CalendarDay,
-): SchedulePeriod | undefined {
-  // Weeks are shorter than months, so `every` months back always reaches
-  // the start.
-  const from = firstCalendarDayOfMonth(
-    shiftIsoMonth(calendarDayMonth(day), -cadence.every),
-  );
-  const start = dueDaysBetween(cadence, from, day).at(-1);
-  if (start === undefined) return undefined;
-  const next = nextDueDay(cadence, dayAfter(day));
-  return { end: calendarDayFromNumber(calendarDayNumber(next) - 1), start };
-}
-
-/** How many periods of `cadence` start after `day` in its month. */
-export function periodsLeftInMonth(cadence: Cadence, day: CalendarDay): number {
-  return periodsStartingIn(cadence, calendarDayMonth(day)).filter(
-    (start) => start > day,
-  ).length;
-}
-
-/** The first day on or after `from` on which `cadence` falls due. */
-export function nextDueDay(cadence: Cadence, from: CalendarDay): CalendarDay {
-  // Every cadence falls due within `every` years of its anchor or of `from`.
-  const start = from > cadence.anchorOn ? from : cadence.anchorOn;
-  const through = lastCalendarDayOfIsoMonth(
-    shiftIsoMonth(calendarDayMonth(start), 12 * cadence.every),
-  );
-  const [next] = dueDaysBetween(cadence, from, through);
-  if (next === undefined) throw new RangeError("No due day within its cycle");
-  return next;
-}
-
-/**
- * How many months, counting `month` (`YYYY-MM`) and the due month, until the
- * first month from `month` on in which `cadence` falls due: 1 when it falls
- * due in `month` itself, 3 from January for a payment due in March.
- */
-export function monthsLeftUntilDue(cadence: Cadence, month: string): number {
-  const next = nextDueDay(cadence, firstCalendarDayOfMonth(month));
-  return isoMonthsBetween(month, calendarDayMonth(next)) + 1;
 }

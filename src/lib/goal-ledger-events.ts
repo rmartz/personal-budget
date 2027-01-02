@@ -40,8 +40,16 @@ export interface LedgerEventDay {
    * creation.
    */
   netParts: number[];
-  /** Goal purchases, each with the part of the day it was recorded in. */
-  purchases: { goalId: string; cents: number; part: number }[];
+  /**
+   * Goal purchases, each with the part of the day it was recorded in, and
+   * whether that was before any money left with a goal moving away that day.
+   */
+  purchases: {
+    goalId: string;
+    cents: number;
+    part: number;
+    isBeforeTransfers: boolean;
+  }[];
   /**
    * Each goal's funding leaving with it as it moves to another ledger, from
    * the record it leaves behind (`isLeftBehindOn`).
@@ -139,7 +147,8 @@ function timedCreationsByDay(
  * with a budget that has a monthly amount, the 1st of every month through
  * `throughMonth` (`computeLedgerGoalFunding` replays them). On the 1st a
  * budget's unspent allowance becomes carry-over, and what passes its
- * carryover cap goes to the goals that day (#1156). A budget with a cadence
+ * carryover cap, less what its own short periods keep (`keepPastCap`), is
+ * shared among the ledger's other records that day (#1156). One with a cadence
  * does the same on the first day of each period through `throughDay`
  * (#1307). The app passes the
  * month of the day transactions have posted by (`withGoalFunding`); without
@@ -187,6 +196,9 @@ export function ledgerEventDays(
       const recorded = formatIsoTimestamp(tx.createdAt);
       return creations.filter((creation) => creation.time <= recorded).length;
     };
+    const transfersOutAt = ledgerDay.transactions
+      .filter((tx) => goalLinkOf(tx)?.kind === "transferOut")
+      .map((tx) => tx.createdAt.getTime());
     for (const tx of ledgerDay.transactions) {
       const link = goalLinkOf(tx);
       const cents = dollarsToWholeCents(tx.amount);
@@ -215,7 +227,14 @@ export function ledgerEventDays(
           });
           if (goalId === undefined) counted();
           else if (link.kind === "purchase")
-            day.purchases.push({ goalId, cents, part });
+            day.purchases.push({
+              goalId,
+              cents,
+              part,
+              isBeforeTransfers: transfersOutAt.every(
+                (time) => tx.createdAt.getTime() < time,
+              ),
+            });
           else day.transfersOut.push({ goalId, cents });
           break;
         }
