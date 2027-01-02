@@ -175,8 +175,8 @@ export interface BudgetPeriodFigures {
    */
   availableAmount: number;
   /**
-   * What earlier periods left when this one began (#1451), and what a late
-   * deposit has paid them since. Spending never changes it.
+   * What earlier periods left when this one began (#1451). Spending in the
+   * period doesn't change it; docs/schedule.md has the exceptions.
    */
   carriedInAmount: number;
   end: CalendarDay;

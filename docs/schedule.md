@@ -143,13 +143,16 @@ what already covered earlier spending ahead.
   Spending past it is neutral and comes off the next period.
 - **What it carried over** (`carriedInAmount`, #1451) is what earlier periods left when this one
   began. Spending never lowers it, and a deposit for this period never raises it.
-  `carriedOverLeftAmount` is what is left of it, which the row compares with a lowered cap. Two things
-  change it during a period, each so that it still explains what is left:
-  - A late deposit that also pays this month's earlier periods raises it, since what they don't spend
-    is carried over.
-  - Changing how the Budget repeats begins a new period, a monthly one included, so it is worked out
-    again from that day. Spending on that day counts as made before the change (see "More about
-    changes" below), so it comes off it.
+  `carriedOverLeftAmount` is what is left of it, which the row compares with a lowered cap. It is worked
+  out again when a change begins a new period (see "More about changes" below):
+  - Changing how the Budget repeats begins one that day, a monthly one included. Spending on that day
+    counts as made before the change, so it comes off it.
+  - Moving its days can begin one too. Spending since that period's first day counts in it, so it
+    doesn't come off.
+
+  For now a late deposit that also pays this month's earlier periods raises it. #1453 stops deposits
+  paying them.
+
 - **A period belongs to the month it starts in,** so a week that runs past the month's end is
   paid for by the month it began in.
 - **The carryover cap means what it does on a monthly Budget:** the most it carries over unspent.

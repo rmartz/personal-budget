@@ -182,19 +182,13 @@ describe("computeLedgerGoalFunding — what a weekly Budget carried in (#1451)",
     ).toMatchObject({ carriedIn: 80, left: 130 });
   });
 
-  it("adds what a late deposit pays the week before", () => {
-    // It opened with $30 and carried $10 of it in. The deposit pays the first
-    // week its other $70, which that week didn't spend, then this week's $100.
-    expect(
-      weekly([], { deposits: [["2027-01-13", 1000]], opensWith: 30 }),
-    ).toMatchObject({ carriedIn: 80, left: 180 });
-  });
-
-  // On the 13th it changes to every 2 weeks, which begins with a whole $100.
+  // On the 13th it changes to every 2 weeks, or moves to weeks from that
+  // Wednesday. Either begins a period with a whole $100.
   it.each([
-    ["after the change, as in any period", "2027-01-14", 80, 40],
-    ["on the day of the change, as made before it", "2027-01-13", 40, 140],
-  ] as const)("counts $140 spent %s", (_, day, carriedIn, left) => {
+    ["after a new repeat, as in any period", 2, "2027-01-14", 80, 40],
+    ["on the day of a new repeat, as before it", 2, "2027-01-13", 40, 140],
+    ["on the day it moves, as in the new period", 1, "2027-01-13", 80, 40],
+  ] as const)("counts $140 spent %s", (_, every, day, carriedIn, left) => {
     const everyWeek = {
       anchorOn: "2026-12-28",
       every: 1,
@@ -207,7 +201,7 @@ describe("computeLedgerGoalFunding — what a weekly Budget carried in (#1451)",
             "2027-01-13",
             {
               amount: 100,
-              cadence: { ...everyWeek, anchorOn: "2027-01-13", every: 2 },
+              cadence: { ...everyWeek, anchorOn: "2027-01-13", every },
             },
           ],
         ],

@@ -16,9 +16,9 @@ export interface BudgetFigures {
   availableAmount: number;
   /**
    * What it brought into this month, or its current period, from earlier ones,
-   * which its row shows as carried over (#1451). Spending never lowers it, nor
-   * does a deposit for the current one raise it; docs/schedule.md has the cases
-   * that do. 0 when it brought nothing in, or started behind.
+   * which its row shows as carried over (#1451). Spending in the period doesn't
+   * lower it and a deposit for the period doesn't raise it; docs/schedule.md
+   * has the exceptions. 0 when it brought nothing in, or started behind.
    */
   carriedInAmount: number;
   /**
