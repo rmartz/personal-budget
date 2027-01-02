@@ -1,4 +1,5 @@
 import { BILLS_NAME_COPY } from "@/components/bills/copy";
+import { APP_NAME } from "@/lib/app-name";
 
 export const BILLS_VIEW_COPY = {
   addButton: "Add bill",
@@ -20,7 +21,7 @@ export const BILLS_VIEW_COPY = {
   loadError:
     "Couldn't load your Bills and Subscriptions. Refresh the page to try again.",
   loading: "Loading Bills and Subscriptions…",
-  pageTitle: "Bills and Subscriptions | Personal Budget",
+  pageTitle: `${BILLS_NAME_COPY.full} | ${APP_NAME}`,
   tagline: "What your Ledgers pay on a schedule, such as rent or insurance.",
   title: BILLS_NAME_COPY.full,
 } as const;

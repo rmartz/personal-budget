@@ -60,12 +60,16 @@ function makeFacts(overrides: Partial<BillRowFacts> = {}): BillRowFacts {
   };
 }
 
-function renderRow(facts: BillRowFacts, onDelete = vi.fn()) {
+function renderRow(
+  facts: BillRowFacts,
+  onDelete = vi.fn(),
+  bill: FundedBudget = makeBill(),
+) {
   renderWideLayout(
     <table>
       <tbody>
         <BillListItem
-          bill={makeBill()}
+          bill={bill}
           facts={facts}
           hintMonth="2027-02"
           rank={1}
@@ -119,18 +123,29 @@ describe("BillListItem", () => {
     ).toBeNull();
   });
 
-  it("shows how often it repeats", () => {
+  // $200 still to collect over February and March.
+  it("shows how often it repeats and what it collects a month on one line", () => {
     renderRow(makeFacts());
     expect(
-      screen.getByText(BILL_DIALOG_COPY.repeatOptions.halfYear),
+      screen.getByText(
+        BILL_FUNDING_COPY.repeatAboutMonthly({
+          amount: "$100",
+          repeat: BILL_DIALOG_COPY.repeatOptions.halfYear,
+        }),
+      ),
     ).toBeDefined();
   });
 
-  // $200 still to collect over February and March.
-  it("shows what it collects a month", () => {
-    renderRow(makeFacts());
+  it("shows only how often a monthly Bill repeats, without its amount again", () => {
+    renderRow(
+      makeFacts({ projectedFromAmount: 0 }),
+      vi.fn(),
+      makeBill({
+        cadence: { anchorOn: "2027-03-03", every: 1, unit: "month" },
+      }),
+    );
     expect(
-      screen.getByText(BILL_FUNDING_COPY.aboutMonthly({ amount: "$100" })),
+      screen.getByText(BILL_DIALOG_COPY.repeatOptions.month),
     ).toBeDefined();
   });
 

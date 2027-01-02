@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GOOGLE_SIGN_IN_COPY } from "@/components/auth/GoogleSignIn.copy";
 import { SignUpFormView } from "@/components/auth/SignUpForm";
 import { SIGN_UP_FORM_COPY } from "@/components/auth/SignUpForm.copy";
+import { PRIVACY_POLICY_COPY, TERMS_OF_SERVICE_COPY } from "@/components/legal";
 import { FORM_ERRORS_COPY } from "@/lib/form-errors.copy";
 
 afterEach(cleanup);
@@ -50,6 +51,23 @@ describe("SignUpFormView", () => {
         />,
       );
       expect(screen.getByText(SIGN_UP_FORM_COPY.submitButton)).toBeDefined();
+    });
+
+    it.each([
+      [TERMS_OF_SERVICE_COPY.title, "/terms"],
+      [PRIVACY_POLICY_COPY.title, "/privacy"],
+    ])("links the %s in a new tab, keeping what was typed", (name, href) => {
+      render(
+        <SignUpFormView
+          isLoading={false}
+          error={undefined}
+          onSubmit={vi.fn()}
+          onGoogleSignIn={vi.fn()}
+        />,
+      );
+      const link = screen.getByRole("link", { name });
+      expect(link.getAttribute("href")).toBe(href);
+      expect(link.getAttribute("target")).toBe("_blank");
     });
 
     it("renders the sign-in link", () => {
