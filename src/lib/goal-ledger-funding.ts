@@ -83,10 +83,10 @@ import { goalBeforeChange } from "@/lib/goal-settings";
  *    goal takes only its normal share, which repays it; the hold shrinks by
  *    as much, and that much of the held money flows on too. A budget's
  *    overspending comes off what it collects for itself, never more for it
- *    (#1453), so none is held for it. A
- *    goal deleted that day while it still owes takes none (step 6 settles
- *    it). Deposits come before the day's other purchases (step 4), so a goal's cap
- *    and what it owes here leave those out. What they can't take stays
+ *    (#1453), so none is held for it. A goal deleted that day while it still
+ *    owes takes none (step 6 settles it). Deposits come before the day's
+ *    other purchases (step 4), so a goal's cap and what it owes here leave
+ *    those out. What they can't take stays
  *    unassigned. A negative net comes out of unassigned money, held or not.
  * 4. Each other goal purchase spends its goal's unspent funding. What the funding
  *    can't cover is owed, all of it: the goal's funding stays below what it

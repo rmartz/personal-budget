@@ -93,7 +93,8 @@ Budget's are [below](#a-budget-that-repeats-faster-than-monthly):
   allowances, projected from what it held when the month began. A Budget adds its monthly amount,
   or its steady one with a cadence, even at its carryover cap; one saved with neither is left
   out. So the Budgets line leaves out what a Budget with a cadence collects beyond that: its
-  buffer in its first month, or what a short month left the buffer without. Deposits never move a target. Next month's keeps its value when the month turns, unless a
+  buffer in its first month, or what a short month left the buffer without. Deposits never move a
+  target. Next month's keeps its value when the month turns, unless a
   Bill's month ended short (the next one then makes up what is missing) or its amount changed
   after a payment (#1321). Neither line shows while a record of the Ledger can't be read.
 - **What a Bill held when the month began** (`monthStartTracker`) is recorded by the replay,
@@ -164,9 +165,12 @@ period that has ended, since nothing fills one (rule 2).
   #1376). What is left never goes down, even past the new amount, and the rest is kept for later
   periods (`restartPeriods`). A lower carryover cap still waits for the next of the new periods.
 - **Moving it to other days** (weeks from Sunday, not Monday) keeps what it had left, spent ahead
-  included. A move that begins a new period ends the running one that day, and so does a new repeat: a
-  deposit from that day on doesn't fill it (rule 2), while one the day before does. Each month's money stays in its month: a move can start a period early, but only with
-  money this month already has, or the buffer kept for a month with a period more. If some of
+  included. A move that begins a new period ends the running one that day, and so does a new repeat.
+  What was spent ahead then stays, and only a deposit before that day makes it up (rule 5). With
+  nothing spent ahead, a deposit just after a move leaves what one just before it would: with $50
+  left and the ended week $70 short, either leaves $120. Each month's money stays in its month: a
+  move can start a period early, but only with money this month already has, or the buffer kept for
+  a month with a period more. If some of
   the current period was already spent, a move that begins a new one gives it a whole period's money,
   and moving back keeps it: with $100 spent on January 5 and $80 on the 12th, moving to weeks from
   the 13th and back the next day leaves $100, not $20. That comes from later periods and the buffer,
@@ -209,8 +213,8 @@ them is stored:
 4. **Raising moves nothing.** Later deposits fill the higher amount, from the current period on, and a
    deposit that pays part of it adds that much at once: $100 a week raised to $140 has $125 after a
    $25 deposit. Until deposits have paid for the raise, undoing it changes nothing, and the Budget's
-   own leftover pays for none of it (`paidAmount`). Once they fill one period at the higher amount, the raise counts as paid
-   for in later ones too, so what is left over past the cap may fill those.
+   own leftover pays for none of it (`paidAmount`). Once they fill one period at the higher amount,
+   the raise counts as paid for in later ones too, so what is left over past the cap may fill those.
 5. **Spending ahead comes off the next periods' own money.** A deposit after the period has ended
    never makes it up; one before then fills that period, up to its amount. $50 a week that spends $80
    in its first week has $20 in the second. After $130 it is $30 short in the second, and has $20 in
