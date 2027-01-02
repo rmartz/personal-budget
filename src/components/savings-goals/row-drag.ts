@@ -25,5 +25,4 @@ export interface RowDrag {
  * translucent one a new kind of row might add on hover: the rows it passes must
  * not show through (#1450).
  */
-export const DRAGGING_ROW =
-  "relative z-10 bg-[var(--row-bg,var(--card))]! shadow-md";
+export const DRAGGING_ROW = "relative z-10 bg-(--row-bg)! shadow-md";

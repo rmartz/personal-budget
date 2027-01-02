@@ -188,8 +188,8 @@ export function SavingsGoalListItemView({
       </td>
       {/* Pinned to the right edge of a scrolling goals table (#826). With a
           pointer that can hover, the heading holds the column open for the
-          actions (#1302): they show over the chevron on an opaque panel,
-          tinted like the hovered row, only while the row is hovered, holds
+          actions (#1302): they show over the chevron on an opaque panel
+          in the row's own colour, only while the row is hovered, holds
           keyboard focus or has its menu open. Keyboard focus means
           :focus-visible, not :focus-within: closing the menu hands focus
           back to the ⋯ button, and after a click outside that must not keep

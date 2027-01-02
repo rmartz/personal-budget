@@ -90,7 +90,7 @@ export const noRestrictedSyntax = [
     // A row's shade and hover come from one place (#1455), so what floats over
     // a row can match it. Covers a row itself and what `SwipeReveal` slides.
     selector:
-      ":matches(JSXOpeningElement[name.name=/^(tr|li|SwipeReveal|SwipeRevealRow)$/], JSXElement[openingElement.name.name='SwipeReveal'] > JSXElement > JSXOpeningElement) > JSXAttribute[name.name='className'] :matches(Literal[value=/hover:bg-/], TemplateElement[value.raw=/hover:bg-/])",
+      ":matches(JSXOpeningElement[name.name=/^(tr|li|tbody|Row|SwipeReveal|SwipeRevealRow|WorkedFigureRow)$/], JSXElement[openingElement.name.name='SwipeReveal'] > JSXElement > JSXOpeningElement) > JSXAttribute[name.name='className'] :matches(Literal[value=/hover:bg-/], TemplateElement[value.raw=/hover:bg-/])",
     message:
       "No hover background of a row's own. Use `alternating-row hoverable-row` (src/app/globals.css).",
   },

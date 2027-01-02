@@ -126,25 +126,44 @@
  * `--row-bg` is the row's colour as it shows now, hover included, and always
  * opaque. Anything in the row that must hide what is under it (a pinned cell,
  * the hover actions, a swipe's sliding layer) takes `bg-(--row-bg)`, so it
- * can't differ from its row. A row with a colour of its own sets `--row-color`,
- * and the shade and hover darken that instead of the card.
+ * can't differ from its row. Outside a row it is the card's colour. A row with a
+ * colour of its own sets `--row-color`, and is shaded from that.
  *
- * The strengths keep coloured text at WCAG AA (4.5:1). Amber-700 warnings are
- * 4.68 on the alternate shade and 4.53 on hover. Green-700 is 4.58 on the
- * alternate shade but 4.44 on hover, so never put it in a `hoverable-row`. Don't
- * strengthen them without checking both.
+ * `--row-shade` is how much lightness (0 to 1) a row loses. Its hue stays and its
+ * chroma grows, as an equally colourful but darker tint looks greyer: mixing in
+ * a grey made yellow rows look green (#1456). A plain row has almost no chroma,
+ * so it stays neutral. A browser without relative colours (before Safari 18,
+ * Chrome 119 and Firefox 128) mixes in the text colour instead.
+ *
+ * The strengths keep coloured text on a card at WCAG AA (4.5:1). Amber-700
+ * warnings are 4.68 on the alternate shade and 4.53 on hover. Green-700 is 4.58
+ * on the alternate shade but 4.44 on hover, so never put it in a
+ * `hoverable-row`. Check both before strengthening a shade or giving a row that
+ * holds them a `--row-color`: neither passes on the page's colour.
  */
+:root {
+  --row-bg: var(--card);
+}
+
 @utility alternating-row {
-  --row-shade: 0%;
+  --row-shade: 0;
   --row-bg: color-mix(
     in oklab,
     var(--row-color, var(--card)),
-    var(--foreground) var(--row-hover, var(--row-shade))
+    var(--foreground) calc(var(--row-hover, var(--row-shade)) * 135%)
   );
   background-color: var(--row-bg);
 
+  @supports (color: oklch(from red calc(l - 0.1) calc(c * 1.1) h)) {
+    --row-bg: oklch(
+      from var(--row-color, var(--card))
+        calc(l - var(--row-hover, var(--row-shade)))
+        calc(c * (1 + 20 * var(--row-hover, var(--row-shade)))) h
+    );
+  }
+
   &:nth-child(even of .alternating-row) {
-    --row-shade: 1.5%;
+    --row-shade: 0.011;
   }
 }
 
@@ -152,8 +171,20 @@
 @utility hoverable-row {
   @media (hover: hover) {
     &:hover {
-      --row-hover: 3%;
+      --row-hover: 0.022;
     }
+  }
+}
+
+/* A strip down a row's edge, such as an icon's column: a darker step of the
+   row's own colour, on every shade. */
+@utility row-strip {
+  background-color: color-mix(in oklab, var(--muted), var(--row-bg));
+
+  @supports (color: oklch(from red calc(l - 0.1) calc(c * 1.1) h)) {
+    background-color: oklch(
+      from var(--row-bg) calc(l - 0.0375) calc(c * 1.5) h
+    );
   }
 }
 

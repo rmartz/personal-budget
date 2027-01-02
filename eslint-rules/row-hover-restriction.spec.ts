@@ -2,7 +2,7 @@ import * as parser from "@typescript-eslint/parser";
 import { Linter } from "eslint";
 import { describe, expect, it } from "vitest";
 
-import { noRestrictedSyntax } from "./restrictions";
+import { noRestrictedSyntax } from "./restrictions.ts";
 
 function messagesFor(jsx: string): string[] {
   return new Linter()
@@ -25,6 +25,8 @@ describe("no hover background of a row's own", () => {
   it.each([
     '<tr className="hover:bg-muted/50" />',
     "<li className={cn(`flex hover:bg-muted ${tone}`)} />",
+    '<tbody className="hover:bg-muted" />',
+    '<Row className="hover:bg-muted" />',
     '<SwipeRevealRow className="hover:bg-muted" />',
     '<SwipeReveal><div className="hover:bg-muted" /></SwipeReveal>',
   ])("blocks %s", (jsx) => {

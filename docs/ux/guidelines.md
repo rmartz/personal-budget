@@ -120,6 +120,7 @@ Following the [recurrence ladder](../../AGENTS.md#preventing-recurrence):
 
 - `local/max-tooltip-length` caps an `InfoTooltip`'s text at 120 characters (#1218).
 - `Button`'s `link` variant highlights on hover, and `no-restricted-syntax` blocks `hover:underline` in a button's `className` (#1212).
+- `no-restricted-syntax` blocks a row's own `hover:bg-…`, so every row's shade and hover come from `alternating-row` and `hoverable-row` (#1455).
 - `no-restricted-syntax` blocks a number formatter made outside `src/lib/formatters.ts`, and any monospace or numeral class, since `body` sets the one numeral style (#1256).
 - `formatWholeCurrency` doesn't compile without `"cost"` or `"funds"`, so an approximate amount always has a rounding direction (#1349).
 - A check that flags lower-case primary-concept words in copy files is planned for a later PR.

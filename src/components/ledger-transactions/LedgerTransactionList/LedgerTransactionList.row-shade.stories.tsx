@@ -97,19 +97,71 @@ export const ActionsPanel: Story = {
   },
 };
 
+/** The shade `hoverable-row` gives a row under the pointer, read from its rule. */
+function hoverShade(rules: Iterable<CSSRule>, inHover = false): string {
+  for (const rule of rules) {
+    const isHover =
+      inHover ||
+      (rule instanceof CSSStyleRule &&
+        /hoverable-row:hover|&:hover/.test(rule.selectorText));
+    const own =
+      isHover && "style" in rule
+        ? rule.style.getPropertyValue("--row-hover")
+        : "";
+    const found =
+      own !== ""
+        ? own
+        : "cssRules" in rule
+          ? hoverShade(rule.cssRules as CSSRuleList, isHover)
+          : "";
+    if (found !== "") return found;
+  }
+  return "";
+}
+
 /**
- * Every row hovered: one shade for all, which the actions' panel takes too.
- * The test sets what `hoverable-row` does under the pointer, which it can't
- * hold, so the strength only has to differ from the alternate shade's.
+ * Every row hovered: one shade for all, which the actions' panel takes too. A
+ * test can't hold the pointer over a row, so it sets what the hover rule does.
  */
 export const ActionsPanelHovered: Story = {
   play: async ({ canvasElement }) => {
     const rows = transactionRows(canvasElement);
     const atRest = rows.map(backgroundOf);
-    for (const row of rows) row.style.setProperty("--row-hover", "3%");
+    const shade = hoverShade(
+      [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]),
+    );
+    await expect(shade).not.toBe("");
+    for (const row of rows) {
+      await expect(row).toHaveClass("hoverable-row");
+      row.style.setProperty("--row-hover", shade);
+    }
     const hovered = new Set(rows.map(backgroundOf));
     await expect(hovered.size).toBe(1);
     await expect(atRest).not.toContain([...hovered][0]);
     await expect(rows.map(panelMatches)).not.toContain(false);
+  },
+};
+
+const oklchOf = (row: Element) => {
+  const [lightness = NaN, chroma = NaN, hue = NaN] = (
+    backgroundOf(row).match(/[\d.]+/g) ?? []
+  ).map(Number);
+  return { lightness, chroma, hue };
+};
+
+/**
+ * Rows with a colour of their own (#1456): the alternate one is darker in the
+ * same hue and at least as colourful, never greyer.
+ */
+export const OwnColour: Story = {
+  play: async ({ canvasElement }) => {
+    const rows = transactionRows(canvasElement);
+    for (const row of rows) {
+      row.style.setProperty("--row-color", "oklch(0.96 0.03 95)");
+    }
+    const [plain, alternate] = rows.map(oklchOf);
+    await expect(alternate?.hue).toBeCloseTo(95, 1);
+    await expect(alternate?.lightness).toBeLessThan(plain?.lightness ?? 0);
+    await expect(alternate?.chroma).toBeGreaterThan(plain?.chroma ?? 1);
   },
 };
