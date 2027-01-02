@@ -37,6 +37,13 @@
   --destructive: oklch(0.44 0.19 25);
   --destructive-foreground: oklch(0.985 0.005 25);
 
+  /*
+   * Money in and money out (#1456), for a deposit's or an expense's icon:
+   * neutral, so neither a link's blue (--primary) nor a warning's amber.
+   */
+  --money-in: oklch(0.55 0.11 232);
+  --money-out: oklch(0.61 0.125 98);
+
   --border: oklch(0.86 0.006 250);
   --input: oklch(0.6 0.008 250);
   --ring: oklch(0.6 0.13 258);
@@ -110,6 +117,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-money-in: var(--money-in);
+  --color-money-out: var(--money-out);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

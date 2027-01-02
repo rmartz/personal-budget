@@ -16,6 +16,7 @@ import {
   WIDE_ONLY_CELL,
 } from "@/components/ledger-transactions/narrow-table";
 import type { TransactionWithBalance } from "@/components/ledger-transactions/running-balances";
+import { moneyToneOf } from "@/components/money-tone/money-tone";
 import {
   editDeleteActions,
   type SwipeOpenRowProps,
@@ -124,6 +125,7 @@ export function LedgerTransactionRow({
         "group border-b last:border-b-0",
         isStart ? "border-t bg-muted/40" : "alternating-row hoverable-row",
       )}
+      data-money-tone={moneyToneOf(tx)}
       data-starting-balance={isStart || undefined}
     >
       <TransactionDirectionCell transaction={tx} />
